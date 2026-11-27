@@ -187,18 +187,27 @@ namespace Sysnotify
 
 	void NotificationManager::HandleActionInvoked (uint id, const QString& action)
 	{
-		const auto& ad = CallID2AD_.take (id);
-		if (!ad.Handler_)
+		const auto pos = CallID2AD_.find (id);
+		if (pos == CallID2AD_.end ())
 			return;
 
+		bool isNumber = false;
+		const auto idx = action.toInt (&isNumber);
+		if (!isNumber || idx < 0 || idx >= pos->Actions_.size ())
+		{
+			qWarning () << "ignoring an action that was not offered:" << action;
+			return;
+		}
+
 		QMetaObject::invokeMethod (this,
-				[handler = ad.Handler_, idx = action.toInt ()]
+				[handler = pos->Handler_, idx]
 				{
 					QMetaObject::invokeMethod (handler.get (),
 							"notificationActionTriggered",
 							Q_ARG (int, idx));
 				},
 				Qt::QueuedConnection);
+		CallID2AD_.erase (pos);
 	}
 
 	void NotificationManager::HandleNotificationClosed (uint id)
