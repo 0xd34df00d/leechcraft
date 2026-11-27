@@ -171,11 +171,6 @@ namespace Sysnotify
 				<< serverVersion
 				<< versionString;
 
-		const auto& versionSplit = QStringView { versionString }.split ('.', Qt::SkipEmptyParts);
-		if (versionSplit.size () == 2)
-			Version_ = std::make_tuple (versionSplit.value (0).toInt (),
-					versionSplit.value (1).toInt ());
-
 		if (vendor == "LeechCraft")
 			reject ();
 	}

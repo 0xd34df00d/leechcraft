@@ -9,9 +9,7 @@
 #pragma once
 
 #include <optional>
-#include <tuple>
 #include <QObject>
-#include <QPointer>
 #include <QStringList>
 #include <interfaces/structures.h>
 #include <util/dbus/async.h>
@@ -36,8 +34,6 @@ namespace Sysnotify
 			QStringList Actions_;
 		};
 		QMap<uint, ActionData> CallID2AD_;
-
-		std::tuple<int, int> Version_ { 0, 0 };
 	public:
 		NotificationManager (QObject* = 0);
 
