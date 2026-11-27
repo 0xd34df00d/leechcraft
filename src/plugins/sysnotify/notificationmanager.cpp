@@ -122,12 +122,7 @@ namespace Sysnotify
 		QVariantMap hints;
 		const auto& image = ToImage (e.Additional_ ["NotificationPixmap"]);
 		if (!image.isNull ())
-		{
-			const auto& imageVar = QVariant::fromValue<ImageHint> (image);
-			hints ["image_data"] = imageVar;
-			hints ["icon_data"] = imageVar;
-			hints ["image-data"] = imageVar;
-		}
+			hints ["image-data"] = QVariant::fromValue<ImageHint> (image);
 
 		const auto eitherId = co_await Server_.Call<uint> ("Notify"_qs,
 				"LeechCraft"_qs,
