@@ -19,9 +19,10 @@ namespace LC::Azoth
 	class IAccount;
 
 	class EntriesManager;
+	class NotificationsManager;
 
-	void AuthorizeEntry (ICLEntry*);
-	void DenyAuthForEntry (ICLEntry*);
+	void AuthorizeEntry (NotificationsManager&, ICLEntry*);
+	void DenyAuthForEntry (NotificationsManager&, ICLEntry*);
 
 	QStringList GetMucParticipants (const EntriesManager&, const GlobalPersistentId& mucEntryId);
 

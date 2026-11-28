@@ -12,36 +12,31 @@
 #include <QSettings>
 #include <util/sll/prelude.h>
 #include <util/sll/qobjectrefcast.h>
-#include <util/xpc/util.h>
-#include <interfaces/core/icoreproxy.h>
-#include <interfaces/core/ientitymanager.h>
 #include <interfaces/azoth/iaccount.h>
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/imucentry.h>
 #include "util/azoth/util.h"
+#include "components/notifications/types.h"
+#include "../../notificationsmanager.h"
 #include "../../core.h"
 
 namespace LC::Azoth
 {
-	void AuthorizeEntry (ICLEntry *entry)
+	void AuthorizeEntry (NotificationsManager& notifications, ICLEntry *entry)
 	{
 		const auto account = entry->GetParentAccount ();
 		account->Authorize (entry->GetQObject ());
 		account->RequestAuth (entry->GetConventionalId ().ToString ());
 
-		const auto& e = Util::MakeANCancel ("org.LeechCraft.Azoth",
-				"org.LC.Plugins.Azoth.AuthRequestFrom/" + entry->GetEntryId ());
-		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+		notifications.Cancel<Notifications::AuthRequest> (*entry);
 	}
 
-	void DenyAuthForEntry (ICLEntry *entry)
+	void DenyAuthForEntry (NotificationsManager& notifications, ICLEntry *entry)
 	{
 		const auto account = entry->GetParentAccount ();
 		account->DenyAuth (entry->GetQObject ());
 
-		const auto& e = Util::MakeANCancel ("org.LeechCraft.Azoth",
-				"org.LC.Plugins.Azoth.AuthRequestFrom/" + entry->GetEntryId ());
-		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+		notifications.Cancel<Notifications::AuthRequest> (*entry);
 	}
 
 	QStringList GetMucParticipants (const EntriesManager& entries, const GlobalPersistentId& entryId)

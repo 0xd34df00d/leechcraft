@@ -9,9 +9,37 @@
 #pragma once
 
 #include <QString>
+#include <util/sll/richtextstring.h>
 #include <interfaces/azoth/iclentry.h>
 
 namespace LC::Azoth::Notifications
 {
+	struct AuthRequest
+	{
+		Util::PlainTextString Message_;
+	};
+
+	struct TheirSubscription
+	{
+		Util::PlainTextString Message_;
+
+		enum class Kind
+		{
+			Subscribed,
+			Unsubscribed,
+		} Kind_;
+	};
+
+	struct OurSubscription
+	{
+		Util::PlainTextString Message_;
+
+		enum class Kind
+		{
+			Granted,
+			Cancelled,
+		} Kind_;
+	};
+
 	struct Typing {};
 }

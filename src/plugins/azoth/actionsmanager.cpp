@@ -490,7 +490,7 @@ namespace Azoth
 		const ActionsVector_t BeforeRolesNames_;
 		const ActionsVector_t AfterRolesNames_;
 
-		ActionsVectors (AvatarsManager& am)
+		ActionsVectors (NotificationsManager& notifications, AvatarsManager& am)
 		: BeforeRolesNames_
 		{
 			{
@@ -596,8 +596,8 @@ namespace Azoth
 					})
 			},
 			{ "leave", SingleEntryActor_f (Leave) },
-			{ "authorize", SingleEntryActor_f (AuthorizeEntry) },
-			{ "denyauth", SingleEntryActor_f (DenyAuthForEntry) }
+			{ "authorize", SingleEntryActor_f (std::bind_front (AuthorizeEntry, std::ref (notifications))) },
+			{ "denyauth", SingleEntryActor_f (std::bind_front (DenyAuthForEntry, std::ref (notifications))) }
 		}
 		{
 		}
@@ -607,7 +607,7 @@ namespace Azoth
 	: QObject { parent }
 	, AvatarsManager_ { am }
 	, NotificationsManager_ { nm }
-	, ActionsVectors_ { std::make_shared<ActionsVectors> (am) }
+	, ActionsVectors_ { std::make_shared<ActionsVectors> (nm, am) }
 	{
 	}
 

@@ -68,9 +68,21 @@ namespace Azoth
 		template<typename Event>
 		void Cancel (const ICLEntry& conversation);
 
+		void Notify (ICLEntry& conversation, const Notifications::AuthRequest& event);
+		void Notify (ICLEntry& conversation, const Notifications::TheirSubscription& event);
+		void Notify (ICLEntry& conversation, const Notifications::OurSubscription& event);
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
 		void AddAccount (IAccount&);
+
+		struct OptionalMessagePattern
+		{
+			QString Lite_;
+			QString Full_;
+		};
+
+		template<typename Event>
+		void SendNotificationWithMessage (const Event& event, ICLEntry& conversation, const OptionalMessagePattern& pattern);
 
 		template<typename Event>
 		void SendNotification (const Event&, const EntryEventNotification& n);

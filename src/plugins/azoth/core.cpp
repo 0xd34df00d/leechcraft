@@ -59,6 +59,7 @@
 #include "components/dialogs/accounthandlerchooserdialog.h"
 #include "components/dialogs/addcontactdialog.h"
 #include "components/dialogs/joinconferencedialog.h"
+#include "components/notifications/accountnotifier.h"
 #include "components/notifications/typingnotifier.h"
 #include "components/roster/clmodel.h"
 #include "components/roster/cltooltipmanager.h"
@@ -138,6 +139,7 @@ namespace LC::Azoth
 	{
 		// TODO de-Core-ification: this should be stack-owned after all the args instead of `QObject`-owned
 		new Notifications::TypingNotifier { Entries_, *NotificationsManager_, this };
+		new Notifications::AccountNotifier { Accounts_, *NotificationsManager_, this };
 
 		connect (ChatTabsManager_,
 				&ChatTabsManager::entryMadeActive,

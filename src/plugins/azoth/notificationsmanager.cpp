@@ -7,8 +7,10 @@
  **********************************************************************/
 
 #include "notificationsmanager.h"
+#include <utility>
 #include <QMainWindow>
 #include <util/gui/util.h>
+#include <util/sll/enumarray.h>
 #include <util/sll/prelude.h>
 #include <util/sll/qobjectrefcast.h>
 #include <util/sll/qtutil.h>
@@ -246,26 +248,6 @@ namespace Azoth
 	{
 		const auto EventTitle = "Azoth"_qs;
 
-		auto NotifyWithReason (AvatarsManager& avatarsMgr,
-				const QString& eventType,
-				const QString& patternLite,
-				const QString& patternFull)
-		{
-			return [=, &avatarsMgr] (ICLEntry& entry, const QString& msg)
-			{
-				const auto& name = Util::FormatName (FormatNameWithAddress (entry));
-				const auto& str = msg.isEmpty () ?
-						patternLite.arg (name) :
-						patternFull.arg (name, msg);
-
-				auto e = Util::MakeNotification (EventTitle, str, Priority::Info);
-				e.Additional_ [AN::EF::EventType] = eventType;
-				e.Additional_ [AN::EF::Count] = 1;
-				e.Additional_ [Fields::Msg] = msg;
-				BuildAndSendNotification (e, { .Avatars_ = avatarsMgr, .Conversation_ = entry, .EventId_ = "Event"_qs });
-			};
-		}
-
 		void NotifyNonRosterUnsub (const QString& entryId, const QString& msg)
 		{
 			if (!XmlSettingsManager::Instance ().property ("NotifyAboutNonrosterUnsub").toBool ())
@@ -276,33 +258,6 @@ namespace Azoth
 					NotificationsManager::tr ("%1 unsubscribed from us.").arg (name) :
 					NotificationsManager::tr ("%1 unsubscribed from us: %2.").arg (name, msg);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification (EventTitle, str, Priority::Info));
-		}
-
-		void NotifyAuthRequested (AvatarsManager& avatarsMgr, ICLEntry& entry, const QString& msg)
-		{
-			/* TODO go through new typed hooks
-			const auto& proxy = std::make_shared<Util::DefaultHookProxy> ();
-			emit hookGotAuthRequest (proxy, entryObj, msg);
-			if (proxy->IsCancelled ())
-				return;
-				*/
-
-			const auto& name = Util::FormatName (entry.GetEntryName ());
-			const auto& str = msg.isEmpty () ?
-					NotificationsManager::tr ("%1 requested subscription.").arg (name) :
-					NotificationsManager::tr ("%1 requested subscription: %2.").arg (name, msg);
-			auto e = Util::MakeNotification (EventTitle, str, Priority::Info);
-			e.Additional_ [AN::EF::EventType] = AN::TypeIMSubscrRequest;
-			e.Additional_ [AN::EF::Count] = 1;
-			e.Additional_ [Fields::Msg] = msg;
-
-			const auto nh = new Util::NotificationActionHandler { e };
-			nh->AddFunction (NotificationsManager::tr ("Authorize"), [&entry] { AuthorizeEntry (&entry); });
-			nh->AddFunction (NotificationsManager::tr ("Deny"), [&entry] { DenyAuthForEntry (&entry); });
-			nh->AddFunction (NotificationsManager::tr ("View info"), [&entry] { entry.ShowInfo (); });
-			nh->AddDependentObject (entry.GetQObject ());
-
-			BuildAndSendNotification (e, { .Avatars_ = avatarsMgr, .Conversation_ = entry, .EventId_ = "AuthRequestFrom"_qs });
 		}
 
 		void SuggestJoiningMUC (IAccount *acc, QVariantMap ident)
@@ -351,37 +306,9 @@ namespace Azoth
 	{
 		auto& emitter = acc.GetAccountEmitter ();
 		connect (&emitter,
-				&Emitters::Account::itemSubscribed,
-				this,
-				NotifyWithReason (*AvatarsMgr_, AN::TypeIMSubscrSub,
-						tr ("%1 subscribed to us."),
-						tr ("%1 subscribed to us: %2.")));
-		connect (&emitter,
-				qOverload<ICLEntry&, const QString&> (&Emitters::Account::itemUnsubscribed),
-				this,
-				NotifyWithReason (*AvatarsMgr_, AN::TypeIMSubscrUnsub,
-						tr ("%1 unsubscribed from us."),
-						tr ("%1 unsubscribed from us: %2.")));
-		connect (&emitter,
 				qOverload<const QString&, const QString&> (&Emitters::Account::itemUnsubscribed),
 				this,
 				&NotifyNonRosterUnsub);
-		connect (&emitter,
-				&Emitters::Account::itemCancelledSubscription,
-				this,
-				NotifyWithReason (*AvatarsMgr_, AN::TypeIMSubscrRevoke,
-						tr ("%1 cancelled our subscription."),
-						tr ("%1 cancelled our subscription: %2.")));
-		connect (&emitter,
-				&Emitters::Account::itemGrantedSubscription,
-				this,
-				NotifyWithReason (*AvatarsMgr_, AN::TypeIMSubscrGrant,
-						tr ("%1 granted subscription."),
-						tr ("%1 granted subscription: %2.")));
-		connect (&emitter,
-				&Emitters::Account::authorizationRequested,
-				this,
-				std::bind_front (&NotifyAuthRequested, std::ref (*AvatarsMgr_)));
 
 		connect (&emitter,
 				&Emitters::Account::mucInvitationReceived,
@@ -622,7 +549,24 @@ namespace Azoth
 			return win;
 		}
 
+		QString AnTypeOf (const Notifications::AuthRequest&) { return AN::TypeIMSubscrRequest; }
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
+		QString AnTypeOf (const Notifications::TheirSubscription& event)
+		{
+			using enum Notifications::TheirSubscription::Kind;
+			return Util::MakeEnumArray ({
+					std::pair { Subscribed, AN::TypeIMSubscrSub },
+					std::pair { Unsubscribed, AN::TypeIMSubscrUnsub },
+				}) [event.Kind_];
+		}
+		QString AnTypeOf (const Notifications::OurSubscription& event)
+		{
+			using enum Notifications::OurSubscription::Kind;
+			return Util::MakeEnumArray ({
+					std::pair { Granted, AN::TypeIMSubscrGrant },
+					std::pair { Cancelled, AN::TypeIMSubscrRevoke },
+				}) [event.Kind_];
+		}
 
 		const auto SenderId = "org.LeechCraft.Azoth"_qba;
 
@@ -631,8 +575,10 @@ namespace Azoth
 		template<typename>
 		inline constexpr MustSpecialize EventId {};
 
-		template<>
-		inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
+		template<> inline const QString EventId<Notifications::AuthRequest> = "org.LC.Azoth.AuthRequest";
+		template<> inline const QString EventId<Notifications::TheirSubscription> = "org.LC.Azoth.TheirSubscription";
+		template<> inline const QString EventId<Notifications::OurSubscription> = "org.LC.Azoth.OurSubscription";
+		template<> inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
 
 		template<typename Event>
 		QString GetEventId (const ICLEntry& conversation, const EntriesManager& entries)
@@ -648,7 +594,52 @@ namespace Azoth
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}
 
+	template void NotificationsManager::Cancel<Notifications::AuthRequest> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::OurSubscription> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
+
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::AuthRequest& event)
+	{
+		const auto& name = Util::FormatName (conversation.GetEntryName ());
+		SendNotification (event,
+				{
+					.Conversation_ = conversation,
+					.Text_ = event.Message_.IsEmpty () ?
+							tr ("%1 requested subscription.").arg (name) :
+							tr ("%1 requested subscription: %2.").arg (name, event.Message_.ToHtml ()),
+					.Message_ = event.Message_,
+					.Actions_ =
+					{
+						{ tr ("Authorize"), [&] { AuthorizeEntry (*this, &conversation); } },
+						{ tr ("Deny"), [&] { DenyAuthForEntry (*this, &conversation); } },
+						{ tr ("View info"), [&] { conversation.ShowInfo (); } },
+					},
+					.IsAdvanced_ = false,
+				});
+	}
+
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::TheirSubscription& event)
+	{
+		using Kind = Notifications::TheirSubscription::Kind;
+		using enum Kind;
+		const auto pattern = Util::MakeEnumArray<Kind, OptionalMessagePattern> ({
+				{ Subscribed, { tr ("%1 subscribed to us."), tr ("%1 subscribed to us: %2.") } },
+				{ Unsubscribed, { tr ("%1 unsubscribed from us."), tr ("%1 unsubscribed from us: %2.") } },
+			}) [event.Kind_];
+		SendNotificationWithMessage (event, conversation, pattern);
+	}
+
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::OurSubscription& event)
+	{
+		using Kind = Notifications::OurSubscription::Kind;
+		using enum Kind;
+		const auto pattern = Util::MakeEnumArray<Kind, OptionalMessagePattern> ({
+				{ Granted, { tr ("%1 granted subscription."), tr ("%1 granted subscription: %2.") } },
+				{ Cancelled, { tr ("%1 cancelled our subscription."), tr ("%1 cancelled our subscription: %2.") } },
+			}) [event.Kind_];
+		SendNotificationWithMessage (event, conversation, pattern);
+	}
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::Typing& event)
 	{
@@ -660,6 +651,21 @@ namespace Azoth
 					.Message_ = {},
 					.Actions_ = { { tr ("Open chat"), openAction } },
 					.IsAdvanced_ = true,
+				});
+	}
+
+	template<typename Event>
+	void NotificationsManager::SendNotificationWithMessage (const Event& event, ICLEntry& conversation, const OptionalMessagePattern& pattern)
+	{
+		const auto& name = Util::FormatName (FormatNameWithAddress (conversation));
+		SendNotification (event,
+				{
+					.Conversation_ = conversation,
+					.Text_ = event.Message_.IsEmpty () ?
+							pattern.Lite_.arg (name) :
+							pattern.Full_.arg (name, event.Message_.ToHtml ()),
+					.Message_ = event.Message_,
+					.IsAdvanced_ = false,
 				});
 	}
 

@@ -79,6 +79,7 @@ LC_DEFINE_PLUGIN (
 		components/dialogs/userslistwidget.cpp
 		components/managers/accountsmanager.cpp
 		components/managers/entriesmanager.cpp
+		components/notifications/accountnotifier.cpp
 		components/notifications/types.cpp
 		components/notifications/typingnotifier.cpp
 		components/roster/clmodel.cpp
