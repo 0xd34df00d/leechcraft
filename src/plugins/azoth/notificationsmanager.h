@@ -64,6 +64,10 @@ namespace Azoth
 		void CreateParticipantEnterRule (const IMUCEntry&, const QString& nick);
 
 		void HandleMessage (IMessage*);
+
+		template<typename Event>
+		void Cancel (const ICLEntry& conversation);
+
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
 		void AddAccount (IAccount&);

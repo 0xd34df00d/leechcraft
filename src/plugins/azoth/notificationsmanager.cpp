@@ -624,6 +624,8 @@ namespace Azoth
 
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 
+		const auto SenderId = "org.LeechCraft.Azoth"_qba;
+
 		struct MustSpecialize {};
 
 		template<typename>
@@ -631,7 +633,22 @@ namespace Azoth
 
 		template<>
 		inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
+
+		template<typename Event>
+		QString GetEventId (const ICLEntry& conversation, const EntriesManager& entries)
+		{
+			return EventId<Event> + '/' + QString::number (entries.GetSessionStableId (conversation));
+		}
 	}
+
+	template<typename Event>
+	void NotificationsManager::Cancel (const ICLEntry& conversation)
+	{
+		const auto& e = Util::MakeANCancel (SenderId, GetEventId<Event> (conversation, EntriesMgr_));
+		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+	}
+
+	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::Typing& event)
 	{
@@ -665,12 +682,11 @@ namespace Azoth
 		}
 
 		const auto& convId = n.Conversation_.GetGlobalStrongestId ();
-		const auto& stableId = EntriesMgr_.GetSessionStableId (n.Conversation_);
 
-		e.Additional_ [AN::EF::SenderID] = "org.LeechCraft.Azoth"_qs;
+		e.Additional_ [AN::EF::SenderID] = SenderId;
 		e.Additional_ [AN::EF::EventCategory] = AN::CatIM;
 		e.Additional_ [AN::EF::EventType] = AnTypeOf (event);
-		e.Additional_ [AN::EF::EventID] = EventId<Event> + '/' + QString::number (stableId);
+		e.Additional_ [AN::EF::EventID] = GetEventId<Event> (n.Conversation_, EntriesMgr_);
 		e.Additional_ [AN::EF::VisualPath] = QStringList { n.Conversation_.GetEntryName () };
 		e.Additional_ [AN::EF::WindowIndex] = GetWindowOf (TabsMgr_, n.Conversation_);
 
