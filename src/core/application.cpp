@@ -67,6 +67,7 @@
 #include "splashscreen.h"
 #include "version.h"
 #include "entitymanager.h"
+#include "lcconfig.h"
 
 namespace LC
 {
@@ -143,6 +144,7 @@ namespace LC
 		QCoreApplication::setApplicationName ("Leechcraft");
 		QCoreApplication::setApplicationVersion (QString::fromUtf8 (Version));
 		QCoreApplication::setOrganizationName ("Deviant");
+		QGuiApplication::setDesktopFileName ("leechcraft" LC_LIBSUFFIX);
 
 		Util::InstallTranslator ("");
 
