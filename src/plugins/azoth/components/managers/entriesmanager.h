@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QObject>
+#include <util/compat/functional.h>
 #include "interfaces/azoth/core/ientriesmanager.h"
 #include "interfaces/azoth/azothcommon.h"
 
@@ -32,6 +33,8 @@ namespace LC::Azoth
 		quint64 StableCounter_ = StableSentinel + 1;
 	public:
 		explicit EntriesManager (const AccountsManager&, QObject* = nullptr);
+
+		void OnEachEntry (const QObject& context, std::copyable_function<void (ICLEntry&)> action) const;
 
 		template<typename T = ICLEntry>
 		T& GetEntry (const GlobalStrongestId&) const;

@@ -22,6 +22,20 @@ namespace LC::Azoth
 		accounts.OnEachAccount (*this, std::bind_front (&EntriesManager::AddAccount, this));
 	}
 
+	void EntriesManager::OnEachEntry (const QObject& context, std::copyable_function<void (ICLEntry&)> action) const
+	{
+		connect (this,
+				&EntriesManager::added,
+				&context,
+				[action] (const QList<ICLEntry*>& entries) mutable
+				{
+					for (const auto entry : entries)
+						action (*entry);
+				});
+		for (const auto entry : auto { Id2Entry_ })
+			action (*entry);
+	}
+
 	void EntriesManager::AddAccount (IAccount& account)
 	{
 		AddCLEntries (account.GetCLEntries (), account);
