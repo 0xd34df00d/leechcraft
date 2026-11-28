@@ -10,6 +10,7 @@
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusServiceWatcher>
+#include <QGuiApplication>
 #include <QIcon>
 #include <QDBusMetaType>
 #include <QtDebug>
@@ -123,6 +124,9 @@ namespace Sysnotify
 		const auto& image = ToImage (e.Additional_ ["NotificationPixmap"]);
 		if (!image.isNull ())
 			hints ["image-data"] = QVariant::fromValue<ImageHint> (image);
+		if (const auto& desktopEntry = QGuiApplication::desktopFileName ();
+			!desktopEntry.isEmpty ())
+			hints ["desktop-entry"] = desktopEntry;
 
 		const auto eitherId = co_await Server_.Call<uint> ("Notify"_qs,
 				"LeechCraft"_qs,
