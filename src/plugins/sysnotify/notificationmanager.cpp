@@ -17,8 +17,10 @@
 #include <interfaces/structures.h>
 #include <interfaces/core/icoreproxy.h>
 #include <util/sll/qtutil.h>
+#include <util/sll/unreachable.h>
 #include <util/threads/coro.h>
 #include <util/threads/coro/dbus.h>
+#include <util/xpc/entityconstants.h>
 #include <util/xpc/util.h>
 #include "bodymarkup.h"
 #include "imagehint.h"
@@ -79,6 +81,21 @@ namespace Sysnotify
 
 			return {};
 		}
+
+		QString GetIconName (Priority priority)
+		{
+			switch (priority)
+			{
+			case Priority::Info:
+				return "leechcraft_main"_qs;
+			case Priority::Warning:
+				return "dialog-warning"_qs;
+			case Priority::Critical:
+				return "dialog-error"_qs;
+			}
+
+			Util::Unreachable ();
+		}
 	}
 
 	Util::ContextTask<void> NotificationManager::HandleNotification (const Entity e)
@@ -131,7 +148,7 @@ namespace Sysnotify
 		const auto eitherId = co_await Server_.Call<uint> ("Notify"_qs,
 				"LeechCraft"_qs,
 				0u,
-				"leechcraft_main"_qs,
+				GetIconName (e.Additional_ [EF::Priority].value<Priority> ()),
 				header,
 				body,
 				fmtActions,
