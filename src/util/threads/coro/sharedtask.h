@@ -39,6 +39,11 @@ namespace LC::Util
 			return this->Awaiters_;
 		}
 
+		bool HasAwaiter (std::coroutine_handle<> outerTask) const noexcept
+		{
+			return Awaiters_.contains (outerTask);
+		}
+
 		template<typename R>
 		static const R& ResumeValue (R& ret) noexcept
 		{

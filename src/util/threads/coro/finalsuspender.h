@@ -27,21 +27,34 @@ namespace LC::Util::detail
 				std::lock_guard guard { Promise_ };
 				return Promise_.GetAwaiters ();
 			} ();
-			Promise_.DecRef ();
 
 			if constexpr (std::is_same_v<decltype (handles), std::coroutine_handle<>>)
+			{
+				Promise_.DecRef ();
 				return handles ? handles : std::noop_coroutine ();
+			}
 			else
 			{
 				if (handles.size () == 1)
+				{
+					Promise_.DecRef ();
 					return handles [0];
+				}
 
 				for (const auto& h : handles)
-					h.resume ();
+					if (IsStillAwaiting (h))
+						h.resume ();
+				Promise_.DecRef ();
 				return std::noop_coroutine ();
 			}
 		}
 
 		void await_resume () const noexcept {}
+	private:
+		bool IsStillAwaiting (std::coroutine_handle<> handle) const noexcept
+		{
+			std::lock_guard guard { Promise_ };
+			return Promise_.HasAwaiter (handle);
+		}
 	};
 }

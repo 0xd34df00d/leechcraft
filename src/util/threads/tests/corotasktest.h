@@ -53,6 +53,7 @@ namespace LC::Util
 		void testSharedTaskAwaiterRemovedOnOuterDestruction ();
 		void testSharedTaskExceptionManyAwaiters ();
 		void testSharedTaskLastCopyDestroyedByAwaiter ();
+		void testSharedTaskAwaiterCancelledByEarlierAwaiter ();
 		void testSharedTaskNonTriviallyMovableReturn ();
 
 		void testSharedContextTaskManyAwaitersContextAlive ();

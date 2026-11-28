@@ -637,6 +637,31 @@ namespace LC::Util
 		QCOMPARE (result, (std::tuple { 42, 42 }));
 	}
 
+	void CoroTaskTest::testSharedTaskAwaiterCancelledByEarlierAwaiter ()
+	{
+		auto shared = [] () -> SharedTask<int>
+		{
+			co_await 10ms;
+			co_return 42;
+		} ();
+
+		auto context = std::make_unique<CoroContext> ();
+		auto cancellingAwaiter = [] (SharedTask<int> shared, std::unique_ptr<CoroContext> *context) -> Task<int>
+		{
+			const auto result = co_await shared;
+			context->reset ();
+			co_return result;
+		} (shared, &context);
+		auto cancelledAwaiter = [] (SharedTask<int> shared, CoroContext *context) -> ContextTask<int>
+		{
+			co_await AddContext { *context };
+			co_return co_await shared;
+		} (shared, &*context);
+
+		QCOMPARE (GetTaskResult (cancellingAwaiter), 42);
+		QVERIFY_THROWS_EXCEPTION (ContextDeadException, GetTaskResult (cancelledAwaiter));
+	}
+
 	void CoroTaskTest::testSharedTaskNonTriviallyMovableReturn ()
 	{
 		// Long enough that a moved-from QString is different from the real one, avoiding any SSO shenanigans.
