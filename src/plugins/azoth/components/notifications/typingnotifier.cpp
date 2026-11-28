@@ -8,56 +8,107 @@
 
 #include "typingnotifier.h"
 #include "interfaces/azoth/iclentry.h"
+#include "util/azoth/util.h"
 #include "components/managers/entriesmanager.h"
-#include "chattabsmanager.h"
 #include "notificationsmanager.h"
 #include "types.h"
 
 namespace LC::Azoth::Notifications
 {
-	TypingNotifier::TypingNotifier (const EntriesManager& entries,
-			const ChatTabsManager& tabs,
+	TypingNotifier::TypingNotifier (const EntriesManager& entriesMgr,
 			NotificationsManager& notifications,
 			QObject *parent)
 	: QObject { parent }
 	, Notifications_ { notifications }
 	{
-		connect (&entries,
-				&EntriesManager::added,
+		entriesMgr.OnEachEntry (*this,
+				[this] (ICLEntry& entry)
+				{
+					auto& emitter = entry.GetCLEntryEmitter ();
+					connect (&emitter,
+							&Emitters::CLEntry::chatPartStateChanged,
+							this,
+							std::bind_front (&TypingNotifier::HandleChatPartStateChanged, this, std::ref (entry)));
+
+					connect (&emitter,
+							&Emitters::CLEntry::statusChanged,
+							this,
+							[&] (const EntryStatus& status, const QString& variant)
+							{
+								if (!IsOnline (status.State_))
+									HandleVariantStopped (entry, variant);
+							});
+				});
+		connect (&entriesMgr,
+				&EntriesManager::aboutToBeRemoved,
 				this,
 				[this] (const QList<ICLEntry*>& entries)
 				{
 					for (const auto entry : entries)
-						connect (&entry->GetCLEntryEmitter (),
-								&Emitters::CLEntry::chatPartStateChanged,
-								this,
-								std::bind_front (&TypingNotifier::HandleChatPartStateChanged, this, std::ref (*entry)));
+						if (const auto variants = TypingVariants_.take (entry->GetGlobalStrongestId ());
+							!variants.isEmpty ())
+							Notifications_.Cancel<Typing> (*entry);
 				});
-		connect (&entries,
+		connect (&entriesMgr,
 				&EntriesManager::strongestIdChanged,
 				this,
 				[this] (const GlobalConventionalId& oldId, const GlobalConventionalId& newId)
 				{
-					if (ShouldNotifyNext_.contains (oldId))
-						ShouldNotifyNext_ [newId] = ShouldNotifyNext_.take (oldId);
+					if (const auto oldVars = TypingVariants_.take (oldId);
+						!oldVars.isEmpty ())
+						TypingVariants_ [newId] = oldVars;
+					else
+						TypingVariants_.remove (newId);
 				});
-
-		connect (&tabs,
-				&ChatTabsManager::entryMadeActive,
-				this,
-				[this] (const ICLEntry& entry) { ShouldNotifyNext_ [entry.GetGlobalStrongestId ()] = true; });
 	}
 
-	void TypingNotifier::HandleChatPartStateChanged (ICLEntry& entry, ChatPartState state, const QString&)
+	namespace
+	{
+		enum class ContactTypingEdge : bool
+		{
+			NoChange,
+			Changed,
+		};
+
+		ContactTypingEdge RemoveVariant (auto& hash, auto variants, const QString& variant)
+		{
+			if (variants == hash.end ())
+				return ContactTypingEdge::NoChange;
+
+			variants->remove (variant);
+			if (variants->isEmpty ())
+			{
+				hash.erase (variants);
+				return ContactTypingEdge::Changed;
+			}
+
+			return ContactTypingEdge::NoChange;
+		}
+	}
+
+	void TypingNotifier::HandleVariantStopped (const ICLEntry& entry, const QString& variant)
+	{
+		if (const auto variants = TypingVariants_.find (entry.GetGlobalStrongestId ());
+			RemoveVariant (TypingVariants_, variants, variant) == ContactTypingEdge::Changed)
+			Notifications_.Cancel<Typing> (entry);
+	}
+
+	void TypingNotifier::HandleChatPartStateChanged (ICLEntry& entry, ChatPartState state, const QString& variant)
 	{
 		if (state != CPSComposing)
+		{
+			HandleVariantStopped (entry, variant);
 			return;
+		}
 
 		const auto& id = entry.GetGlobalStrongestId ();
-		if (!ShouldNotifyNext_.value (id, true))
-			return;
-
-		ShouldNotifyNext_ [id] = false;
-		Notifications_.Notify (entry, Typing {});
+		if (const auto variants = TypingVariants_.find (id);
+			variants == TypingVariants_.end ())
+		{
+			TypingVariants_.insert (id, { variant });
+			Notifications_.Notify (entry, Typing {});
+		}
+		else
+			variants->insert (variant);
 	}
 }

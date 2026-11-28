@@ -13,7 +13,6 @@
 
 namespace LC::Azoth
 {
-	class ChatTabsManager;
 	class EntriesManager;
 	class NotificationsManager;
 }
@@ -24,10 +23,11 @@ namespace LC::Azoth::Notifications
 	{
 		NotificationsManager& Notifications_;
 
-		QHash<GlobalStrongestId, bool> ShouldNotifyNext_;
+		QHash<GlobalStrongestId, QSet<QString>> TypingVariants_;
 	public:
-		explicit TypingNotifier (const EntriesManager&, const ChatTabsManager&, NotificationsManager&, QObject* = nullptr);
+		explicit TypingNotifier (const EntriesManager&, NotificationsManager&, QObject* = nullptr);
 	private:
+		void HandleVariantStopped (const ICLEntry&, const QString&);
 		void HandleChatPartStateChanged (ICLEntry&, ChatPartState, const QString&);
 	};
 }
