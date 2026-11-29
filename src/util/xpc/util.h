@@ -158,6 +158,10 @@ namespace LC::Util
 			const QString& text,
 			Priority priority);
 
+	UTIL_XPC_API Entity MakeNotification (const QString& header,
+			const RichTextString& text,
+			Priority priority);
+
 	/** @brief Returns the text of a notification.
 	 *
 	 * @param notification An `Entity` made by `MakeNotification()` or

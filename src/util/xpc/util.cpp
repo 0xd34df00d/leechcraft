@@ -45,7 +45,7 @@ namespace LC::Util
 			const QString& cat, const QStringList& types, AN::NotifyFlags flags,
 			bool openConfiguration, const QList<std::pair<QString, AN::ValueMatcher>>& fields)
 	{
-		auto e = MakeNotification (title, {}, {});
+		auto e = MakeNotification (title, RichTextString {}, {});
 		e.Additional_ [AN::EF::SenderID] = senderID;
 		e.Additional_ [AN::EF::EventID] = QStringLiteral ("org.LC.AdvNotifications.RuleRegister");
 		e.Additional_ [AN::EF::EventCategory] = cat;
@@ -95,21 +95,26 @@ namespace LC::Util
 	Entity MakeNotification (const QString& header,
 			const QString& text, Priority priority)
 	{
+		return MakeNotification (header,
+				Qt::mightBeRichText (text) ? RichTextString { text } : PlainTextString { text },
+				priority);
+	}
+
+	Entity MakeNotification (const QString& header,
+			const RichTextString& text, Priority priority)
+	{
 		auto result = MakeEntity (header,
 				{},
 				AutoAccept | OnlyHandle,
 				QStringLiteral ("x-leechcraft/notification"));
-		result.Additional_ [QStringLiteral ("Text")] = text;
+		result.Additional_ [QStringLiteral ("Text")] = text.ToHtml ();
 		result.Additional_ [QStringLiteral ("Priority")] = QVariant::fromValue (priority);
 		return result;
 	}
 
 	RichTextString GetNotificationText (const Entity& notification)
 	{
-		const auto& text = notification.Additional_ [EF::Text].toString ();
-		return Qt::mightBeRichText (text) ?
-				RichTextString { text } :
-				PlainTextString { text };
+		return RichTextString { notification.Additional_ [EF::Text].toString () };
 	}
 
 	QString ToPlainText (const RichTextString& text)
