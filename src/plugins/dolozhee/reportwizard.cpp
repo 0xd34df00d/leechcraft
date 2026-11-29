@@ -8,9 +8,9 @@
 
 #include "reportwizard.h"
 #include <QtDebug>
+#include <interfaces/core/icoreproxy.h>
 #include <util/sll/qtutil.h>
 #include <util/threads/coro.h>
-#include <util/xpc/util.h>
 #include "chooseuserpage.h"
 #include "userstatuspage.h"
 #include "reporttypepage.h"
@@ -19,17 +19,17 @@
 #include "fileattachpage.h"
 #include "previewpage.h"
 #include "finalpage.h"
+#include "util.h"
 
 namespace LC
 {
 namespace Dolozhee
 {
-	ReportWizard::ReportWizard (ICoreProxy_ptr proxy, QWidget *parent)
+	ReportWizard::ReportWizard (QWidget *parent)
 	: QWizard (parent)
-	, Proxy_ (proxy)
-	, ChooseUser_ (new ChooseUserPage (proxy))
-	, ReportType_ (new ReportTypePage (proxy))
-	, BugReportPage_ (new BugReportPage (proxy))
+	, ChooseUser_ (new ChooseUserPage ())
+	, ReportType_ (new ReportTypePage ())
+	, BugReportPage_ (new BugReportPage ())
 	, FRPage_ (new FeatureRequestPage)
 	, FilePage_ (new FileAttachPage)
 	, PreviewPage_ (new PreviewPage)
@@ -43,26 +43,22 @@ namespace Dolozhee
 		setPage (PageID::FeatureDetails, FRPage_);
 		setPage (PageID::PreviewRequestPage, PreviewPage_);
 		setPage (PageID::FilePage, FilePage_);
-		setPage (PageID::Final, new FinalPage (proxy));
+		setPage (PageID::Final, new FinalPage ());
 	}
 
-	Util::Task<Util::TempDownload_t> ReportWizard::PostRequest (const QString& address,
+	Util::Task<Util::NetworkResult> ReportWizard::PostRequest (const QString& address,
 			const QByteArray& data, const QByteArray& contentType)
 	{
 		const auto& user = ChooseUser_->GetLogin ().toUtf8 ();
 		const auto& pass = ChooseUser_->GetPassword ().toUtf8 ();
 
-		QVariantMap additional;
-		additional ["HttpHeaders"] = QVariantMap {
-					{ "Content-Type", contentType },
-					{ "Authorization", "Basic " + (user + ':' + pass).toBase64 () }
-				};
-		additional ["UploadData"] = data;
-		additional ["Operation"] = static_cast<int> (QNetworkAccessManager::PostOperation);
+		auto headers = GetStandardHeaders ();
+		headers.append (QHttpHeaders::WellKnownHeader::ContentType, contentType);
+		headers.append (QHttpHeaders::WellKnownHeader::Authorization, "Basic " + (user + ':' + pass).toBase64 ());
+		QNetworkRequest req { QUrl { "https://dev.leechcraft.org"_ql + address } };
+		req.setHeaders (std::move (headers));
 
-		return Util::DownloadAsTemporary (*Proxy_->GetEntityManager (),
-				QUrl { "https://dev.leechcraft.org"_ql + address },
-				Util::DownloadParams { .Additional_ = additional });
+		co_return co_await *GetProxyHolder ()->GetNetworkAccessManager ()->post (req, data);
 	}
 
 	ChooseUserPage* ReportWizard::GetChooseUserPage () const

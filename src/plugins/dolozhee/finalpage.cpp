@@ -8,15 +8,13 @@
 
 #include "finalpage.h"
 #include <QtDebug>
-#include <QDomDocument>
 #include <QFileInfo>
-#include <QMessageBox>
+#include <QDomDocument>
 #include <util/sll/qtutil.h>
 #include <util/sys/mimedetector.h>
 #include <util/threads/coro.h>
 #include <util/xpc/util.h>
 #include <interfaces/core/ientitymanager.h>
-#include <interfaces/idownload.h>
 #include "reportwizard.h"
 #include "reporttypepage.h"
 #include "bugreportpage.h"
@@ -57,9 +55,8 @@ namespace Dolozhee
 			const auto reply = co_await wiz->PostRequest ("/uploads.xml",
 					file.readAll (),
 					"application/octet-stream");
-			if (const auto err = reply.MaybeLeft ())
-				co_return Util::Left { FinalPage::tr ("Unable to upload %1: %2.").arg (filename, err->Message_) };
-
+			const auto data = co_await WithHandler (reply.ToEither (),
+					[&filename] (const QString& err) { return FinalPage::tr ("Unable to upload %1: %2.").arg (filename, err); });
 			QDomDocument doc;
 			if (!doc.setContent (reply.GetRight ()))
 			{
@@ -81,8 +78,8 @@ namespace Dolozhee
 			const auto reply = co_await wiz->PostRequest ("/issues.xml",
 					issueXml,
 					"application/xml");
-			const auto data = co_await WithHandler (reply,
-					[] (const IDownload::Error& err) { return Error { err.Message_ }; });
+			const auto data = co_await WithHandler (reply.ToEither (),
+					[] (const QString& err) { return Error { err }; });
 
 			QDomDocument doc;
 			if (!doc.setContent (data))

@@ -13,8 +13,8 @@
 #include <util/sll/unreachable.h>
 #include <util/sll/qtutil.h>
 #include <util/threads/coro.h>
-#include <util/xpc/downloadhelpers.h>
 #include "reportwizard.h"
+#include "util.h"
 
 namespace LC
 {
@@ -47,14 +47,15 @@ namespace Dolozhee
 		if (Ui_.CatCombo_->count () > 1)
 			return;
 
-		[this] -> Util::ContextTask<void>
+		[this] (this auto) -> Util::ContextTask<void>
 		{
 			co_await Util::AddContext { CoroContext_ };
 
-			const QUrl url { "https://dev.leechcraft.org/projects/leechcraft.xml?include=issue_categories"_qs };
-			const auto result = co_await Util::DownloadAsTemporary (*Proxy_->GetEntityManager (), url);
-			const auto data = co_await WithHandler (result,
-					[] (const IDownload::Error&) { /* TODO */ });
+			QNetworkRequest req { QUrl { "https://dev.leechcraft.org/projects/leechcraft.xml?include=issue_categories"_qs } };
+			req.setHeaders (GetStandardHeaders ());
+			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (req);
+			const auto data = co_await WithHandler (result.ToEither (),
+					[] (const QString&) { /* TODO */ });
 			ParseCategories (data);
 		} ();
 	}

@@ -15,5 +15,6 @@ LC_DEFINE_PLUGIN (
 		fileattachpage.cpp
 		finalpage.cpp
 		previewpage.cpp
+		util.cpp
 	QT_COMPONENTS Network Widgets Xml
 	)

@@ -10,14 +10,16 @@
 
 #include <QCoreApplication>
 #include <QWizard>
-#include <util/xpc/downloadhelpers.h>
 #include <interfaces/core/icoreproxy.h>
-#include <interfaces/idownload.h>
+#include <util/threads/coro/taskfwd.h>
+
+namespace LC::Util
+{
+	class NetworkResult;
+}
 
 namespace LC
 {
-struct Entity;
-
 namespace Dolozhee
 {
 	class ChooseUserPage;
@@ -54,7 +56,7 @@ namespace Dolozhee
 
 		explicit ReportWizard (ICoreProxy_ptr, QWidget* = nullptr);
 
-		Util::Task<Util::TempDownload_t> PostRequest (const QString&, const QByteArray&, const QByteArray&);
+		Util::Task<Util::NetworkResult> PostRequest (const QString&, const QByteArray&, const QByteArray&);
 
 		ChooseUserPage* GetChooseUserPage () const;
 		ReportTypePage* GetReportTypePage () const;
