@@ -8,7 +8,6 @@
 
 #include "accountsmanager.h"
 #include <QIODevice>
-#include <util/sll/qobjectrefcast.h>
 #include <util/sys/serialization.h>
 #include "interfaces/azoth/iaccount.h"
 #include "interfaces/azoth/icanhavesslerrors.h"
@@ -20,17 +19,18 @@ namespace LC::Azoth
 {
 	void AccountsManager::AddProtocol (IProtocol& proto)
 	{
-		for (const auto accObj : proto.GetRegisteredAccounts ())
-			addAccount (accObj);
+		for (const auto acc : proto.GetRegisteredAccounts ())
+			AddAccount (*acc);
 
-		connect (proto.GetQObject (),
-				SIGNAL (accountAdded (QObject*)),
+		const auto& emitter = proto.GetProtocolEmitter ();
+		connect (&emitter,
+				&Emitters::Protocol::accountAdded,
 				this,
-				SLOT (addAccount (QObject*)));
-		connect (proto.GetQObject (),
-				SIGNAL (accountRemoved (QObject*)),
+				&AccountsManager::AddAccount);
+		connect (&emitter,
+				&Emitters::Protocol::accountRemoved,
 				this,
-				SLOT (removeAccount (QObject*)));
+				&AccountsManager::RemoveAccount);
 	}
 
 	void AccountsManager::OnEachAccount (const QObject& context, std::copyable_function<void (IAccount&)> action) const
@@ -97,9 +97,8 @@ namespace LC::Azoth
 		}
 	}
 
-	void AccountsManager::addAccount (QObject* accObj)
+	void AccountsManager::AddAccount (IAccount& acc)
 	{
-		auto& acc = qobject_ref_cast<IAccount> (accObj);
 		Accounts_ << &acc;
 
 		connect (&acc.GetAccountEmitter (),
@@ -117,7 +116,7 @@ namespace LC::Azoth
 		if (const auto ichse = qobject_cast<ICanHaveSslErrors*> (acc.GetQObject ()))
 			new SslErrorsHandler { SslErrorsHandler::Account { accountId, accountName }, ichse };
 
-		connect (accObj,
+		connect (acc.GetQObject (),
 				&QObject::destroyed,
 				this,
 				[this, &acc]
@@ -134,10 +133,5 @@ namespace LC::Azoth
 	{
 		if (Accounts_.removeOne (&acc))
 			emit accountRemoved (acc);
-	}
-
-	void AccountsManager::removeAccount (QObject* accObj)
-	{
-		RemoveAccount (qobject_ref_cast<IAccount> (accObj));
 	}
 }

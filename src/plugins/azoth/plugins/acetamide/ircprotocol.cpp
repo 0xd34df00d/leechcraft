@@ -11,7 +11,6 @@
 #include <QInputDialog>
 #include <QMainWindow>
 #include <QSettings>
-#include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
@@ -33,7 +32,7 @@ namespace LC::Azoth::Acetamide
 	IrcProtocol::~IrcProtocol ()
 	{
 		for (auto acc : GetRegisteredAccounts ())
-			emit accountRemoved (acc);
+			emit Emitter_.accountRemoved (*acc);
 	}
 
 	const NickServIdentifyManager& IrcProtocol::GetNickServIdentifyManager () const
@@ -66,9 +65,9 @@ namespace LC::Azoth::Acetamide
 		return PFMUCsJoinable | PFSupportsMUCs;
 	}
 
-	QList<QObject*> IrcProtocol::GetRegisteredAccounts ()
+	QList<IAccount*> IrcProtocol::GetRegisteredAccounts ()
 	{
-		return Util::Map (IrcAccounts_, [] (auto obj) -> QObject* { return obj; });
+		return { IrcAccounts_.begin (), IrcAccounts_.end () };
 	}
 
 	QObject* IrcProtocol::GetParentProtocolPlugin () const
@@ -114,7 +113,7 @@ namespace LC::Azoth::Acetamide
 		account->SetAccountId (GetProtocolId () + "." + QString::number (QDateTime::currentSecsSinceEpoch ()));
 		IrcAccounts_ << account;
 		saveAccounts ();
-		emit accountAdded (account);
+		emit Emitter_.accountAdded (*account);
 	}
 
 	QWidget* IrcProtocol::GetMUCJoinWidget ()
@@ -127,7 +126,7 @@ namespace LC::Azoth::Acetamide
 		const auto accObj = qobject_cast<IrcAccount*> (acc);
 		if (IrcAccounts_.removeAll (accObj))
 		{
-			emit accountRemoved (accObj);
+			emit Emitter_.accountRemoved (*accObj);
 			accObj->deleteLater ();
 			saveAccounts ();
 		}
@@ -229,7 +228,7 @@ namespace LC::Azoth::Acetamide
 					&IrcProtocol::saveAccounts);
 
 			IrcAccounts_ << acc;
-			emit accountAdded (acc);
+			emit Emitter_.accountAdded (*acc);
 		}
 	}
 }

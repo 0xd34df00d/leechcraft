@@ -85,18 +85,8 @@ namespace Azoth
 			return;
 
 		const auto proto = Ui_.Protocol_->itemData (idx).value<IProtocol*> ();
-		for (const auto accObj : proto->GetRegisteredAccounts ())
+		for (const auto acc : proto->GetRegisteredAccounts ())
 		{
-			const auto acc = qobject_cast<IAccount*> (accObj);
-			if (!acc)
-			{
-				qWarning () << Q_FUNC_INFO
-						<< "unable to cast"
-						<< accObj
-						<< "to IAccount";
-				continue;
-			}
-
 			if (acc->GetState ().State_ == SOffline &&
 					!(acc->GetAccountFeatures () & IAccount::FCanAddContactsInOffline))
 				continue;

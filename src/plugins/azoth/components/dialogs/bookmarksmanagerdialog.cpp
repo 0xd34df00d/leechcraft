@@ -36,26 +36,15 @@ namespace Azoth
 			if (!qobject_cast<IMUCProtocol*> (proto->GetQObject ()))
 				continue;
 
-			for (auto accObj : proto->GetRegisteredAccounts ())
+			for (auto account : proto->GetRegisteredAccounts ())
 			{
-				const auto account = qobject_cast<IAccount*> (accObj);
-				if (!account)
-				{
-					qWarning () << Q_FUNC_INFO
-							<< "unable to cast"
-							<< accObj
-							<< "to IAccount for protocol"
-							<< proto->GetProtocolId ();
-					continue;
-				}
-
-				if (!qobject_cast<ISupportBookmarks*> (accObj))
+				if (!qobject_cast<ISupportBookmarks*> (account->GetQObject ()))
 					continue;
 
 				Ui_.AccountBox_->addItem (account->GetAccountName (),
 						QVariant::fromValue (account));
 
-				connect (accObj,
+				connect (account->GetQObject (),
 						SIGNAL (bookmarksChanged ()),
 						this,
 						SLOT (handleBookmarksChanged ()));

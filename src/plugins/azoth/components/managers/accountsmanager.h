@@ -30,10 +30,8 @@ namespace LC::Azoth
 
 		QList<IAccount*> GetAccounts () const;
 	private:
+		void AddAccount (IAccount&);
 		void RemoveAccount (IAccount&);
-	private slots:
-		void addAccount (QObject*);
-		void removeAccount (QObject*);
 	signals:
 		void accountAdded (IAccount&);
 		void accountRemoved (IAccount&);

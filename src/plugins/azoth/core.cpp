@@ -104,14 +104,9 @@ namespace LC::Azoth
 		QList<IAccount*> accounts;
 		for (const auto protoPlugin : protocols)
 			for (const auto protoObj : qobject_cast<IProtocolPlugin*> (protoPlugin)->GetProtocols ())
-			{
-				const auto proto = qobject_cast<IProtocol*> (protoObj);
-				if (!protoPred (proto))
-					continue;
-
-				for (const auto accountObj : proto->GetRegisteredAccounts ())
-					accounts << qobject_cast<IAccount*> (accountObj);
-			}
+				if (const auto proto = qobject_cast<IProtocol*> (protoObj);
+					protoPred (proto))
+					accounts += proto->GetRegisteredAccounts ();
 		return accounts;
 	}
 
@@ -427,8 +422,7 @@ namespace LC::Azoth
 							<< "doesn't implement IProtocol";
 					continue;
 				}
-				for (const auto accObj : proto->GetRegisteredAccounts ())
-					accounts << qobject_cast<IAccount*> (accObj);
+				accounts += proto->GetRegisteredAccounts ();
 			}
 		}
 
@@ -528,12 +522,9 @@ namespace LC::Azoth
 	IAccount* Core::GetAccount (const AccountId& id) const
 	{
 		for (const auto proto : GetProtocols ())
-			for (const auto accObj : proto->GetRegisteredAccounts ())
-			{
-				const auto acc = qobject_cast<IAccount*> (accObj);
-				if (acc && acc->GetAccountId () == id)
+			for (const auto acc : proto->GetRegisteredAccounts ())
+				if (acc->GetAccountId () == id)
 					return acc;
-			}
 
 		return nullptr;
 	}

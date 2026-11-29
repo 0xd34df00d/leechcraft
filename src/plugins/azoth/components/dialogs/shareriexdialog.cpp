@@ -114,10 +114,9 @@ namespace Azoth
 		if (Ui_.AllAccountsBox_->checkState () == Qt::Checked)
 		{
 			const auto proto = qobject_cast<IProtocol*> (acc->GetParentProtocol ());
-			for (const auto accObj : proto->GetRegisteredAccounts ())
+			for (const auto otherAcc : proto->GetRegisteredAccounts ())
 			{
-				const auto otherAcc = qobject_cast<IAccount*> (accObj);
-				if (!otherAcc || otherAcc == acc)
+				if (otherAcc == acc)
 					continue;
 
 				const auto others = GetEntries (otherAcc);

@@ -54,7 +54,7 @@ namespace LC::Azoth::Acetamide
 
 		QObject* GetQObject () override;
 		ProtocolFeatures GetFeatures () const override;
-		QList<QObject*> GetRegisteredAccounts () override;
+		QList<IAccount*> GetRegisteredAccounts () override;
 
 		QObject* GetParentProtocolPlugin () const override;
 		QString GetProtocolName () const override;
@@ -71,8 +71,5 @@ namespace LC::Azoth::Acetamide
 		void RestoreAccounts ();
 	private slots:
 		void saveAccounts () const;
-	signals:
-		void accountAdded (QObject*) override;
-		void accountRemoved (QObject*) override;
 	};
 }

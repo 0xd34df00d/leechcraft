@@ -15,8 +15,6 @@
 
 namespace LC
 {
-struct Entity;
-
 namespace Azoth
 {
 class IProxyObject;
@@ -57,7 +55,7 @@ namespace Xoox
 
 		QObject* GetQObject ();
 		ProtocolFeatures GetFeatures () const;
-		QList<QObject*> GetRegisteredAccounts ();
+		QList<IAccount*> GetRegisteredAccounts ();
 		QObject* GetParentProtocolPlugin () const;
 		QString GetProtocolName () const;
 		QIcon GetProtocolIcon () const;
@@ -75,9 +73,6 @@ namespace Xoox
 		void RestoreAccounts ();
 	private slots:
 		void saveAccounts () const;
-	signals:
-		void accountAdded (QObject*);
-		void accountRemoved (QObject*);
 	};
 }
 }

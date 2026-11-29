@@ -12,8 +12,6 @@
 #include <QDir>
 #include <QtDebug>
 #include <QXmppLogger.h>
-#include <util/sll/functional.h>
-#include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
 #include <util/sys/paths.h>
 #include <interfaces/azoth/iprotocolplugin.h>
@@ -53,7 +51,7 @@ namespace Xoox
 		for (auto acc : Accounts_)
 		{
 			acc->Release ();
-			emit accountRemoved (acc);
+			emit Emitter_.accountRemoved (*acc);
 		}
 	}
 
@@ -92,9 +90,9 @@ namespace Xoox
 		return PFSupportsMUCs | PFMUCsJoinable | PFSupportsInBandRegistration;
 	}
 
-	QList<QObject*> GlooxProtocol::GetRegisteredAccounts ()
+	QList<IAccount*> GlooxProtocol::GetRegisteredAccounts ()
 	{
-		return Util::Map (Accounts_, Util::Upcast<QObject*>);
+		return { Accounts_.begin (), Accounts_.end () };
 	}
 
 	QObject* GlooxProtocol::GetParentProtocolPlugin () const
@@ -182,7 +180,7 @@ namespace Xoox
 		account->Init ();
 
 		saveAccounts ();
-		emit accountAdded (account);
+		emit Emitter_.accountAdded (*account);
 	}
 
 	void GlooxProtocol::RemoveAccount (QObject *acc)
@@ -191,7 +189,7 @@ namespace Xoox
 
 		accObj->Release ();
 		Accounts_.removeAll (accObj);
-		emit accountRemoved (accObj);
+		emit Emitter_.accountRemoved (*accObj);
 
 		accObj->deleteLater ();
 		saveAccounts ();
@@ -363,7 +361,7 @@ namespace Xoox
 
 			Accounts_ << acc;
 
-			emit accountAdded (acc);
+			emit Emitter_.accountAdded (*acc);
 		}
 		settings.endArray ();
 	}

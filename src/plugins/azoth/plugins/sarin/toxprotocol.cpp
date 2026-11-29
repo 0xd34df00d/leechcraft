@@ -41,12 +41,9 @@ namespace LC::Azoth::Sarin
 		return PFSupportsMUCs | PFMUCsJoinable;
 	}
 
-	QList<QObject*> ToxProtocol::GetRegisteredAccounts ()
+	QList<IAccount*> ToxProtocol::GetRegisteredAccounts ()
 	{
-		QList<QObject*> result;
-		for (auto acc : Accounts_)
-			result << acc;
-		return result;
+		return { Accounts_.begin (), Accounts_.end () };
 	}
 
 	QObject* ToxProtocol::GetParentProtocolPlugin () const
@@ -83,7 +80,7 @@ namespace LC::Azoth::Sarin
 		SaveAccount (acc);
 
 		Accounts_ << acc;
-		emit accountAdded (acc);
+		emit Emitter_.accountAdded (*acc);
 
 		InitConnections (acc);
 	}
@@ -151,7 +148,7 @@ namespace LC::Azoth::Sarin
 	void ToxProtocol::ReleaseAccount (ToxAccount *account)
 	{
 		account->Release ();
-		emit accountRemoved (account);
+		emit Emitter_.accountRemoved (*account);
 		delete account;
 	}
 }

@@ -10,6 +10,7 @@
 
 #include <QFlags>
 #include <QMetaType>
+#include <util/azoth/emitters/protocol.h>
 
 class QObject;
 class QIcon;
@@ -40,9 +41,11 @@ namespace Azoth
 	 */
 	class IProtocol
 	{
-	public:
-		virtual ~IProtocol () {}
+	protected:
+		Emitters::Protocol Emitter_;
 
+		virtual ~IProtocol () = default;
+	public:
 		/** This enum describes the features that may be supported by a
 		 * protocol.
 		 */
@@ -98,6 +101,8 @@ namespace Azoth
 
 		Q_DECLARE_FLAGS (AccountAddOptions, AccountAddOption)
 
+		Emitters::Protocol& GetProtocolEmitter () { return Emitter_; }
+
 		/** @brief Returns the protocol object as a QObject.
 		 *
 		 * @return Protocol object as QObject.
@@ -114,7 +119,7 @@ namespace Azoth
 		 *
 		 * @return The list of accounts of this protocol.
 		 */
-		virtual QList<QObject*> GetRegisteredAccounts () = 0;
+		virtual QList<IAccount*> GetRegisteredAccounts () = 0;
 
 		/** @brief Returns the pointer to the parent protocol plugin
 		 * that this protocol belongs to.
@@ -176,8 +181,8 @@ namespace Azoth
 		 * list to the exact widget type and then use the values filled
 		 * by the user.
 		 *
-		 * If the account is added successfully, the accountAdded()
-		 * signal should be emitted, otherwise nothing should be done.
+		 * If the account is added successfully, the
+		 * `Emitters::Protocol::accountAdded()` signal shall be emitted.
 		 *
 		 * @note Since ownership of the widgets is transferred to the
 		 * caller, one shouldn't delete widgets in this method, and one
@@ -199,37 +204,12 @@ namespace Azoth
 		 * If the account is not registered, this function should do
 		 * nothing.
 		 *
-		 * After the removal, the accountRemoved() signal is expected to
-		 * be emitted.
+		 * After the removal, the `Emitters::Protocol::accountRemoved()`
+		 * signal shall be emitted.
 		 *
 		 * @param[in] account The account to remove.
 		 */
 		virtual void RemoveAccount (QObject *account) = 0;
-
-		/** @brief Notifies about new account.
-		 *
-		 * This signal should be emitted whenever a new account appears
-		 * in this protocol.
-		 *
-		 * @note This function is expected to be a signal.
-		 *
-		 * @param[out] account The newly added account, which must
-		 * implement IAccount.
-		 */
-		virtual void accountAdded (QObject *account) = 0;
-
-		/** @brief Notifies about an account having been removed.
-		 *
-		 * This signal should be emitted whenever an already registered
-		 * account is removed, for example, as the result of the call to
-		 * RemoveAccount().
-		 *
-		 * @note This function is expected to be a signal.
-		 *
-		 * @param[out] account The just removed account, which must
-		 * implement IAccount.
-		 */
-		virtual void accountRemoved (QObject *account) = 0;
 	};
 }
 }

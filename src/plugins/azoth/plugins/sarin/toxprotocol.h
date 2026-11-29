@@ -32,7 +32,7 @@ namespace LC::Azoth::Sarin
 
 		QObject* GetQObject () override;
 		ProtocolFeatures GetFeatures () const override;
-		QList<QObject*> GetRegisteredAccounts () override;
+		QList<IAccount*> GetRegisteredAccounts () override;
 		QObject* GetParentProtocolPlugin () const override;
 
 		QString GetProtocolName () const override;
@@ -49,8 +49,5 @@ namespace LC::Azoth::Sarin
 		void InitConnections (ToxAccount*);
 		void SaveAccount (ToxAccount*);
 		void ReleaseAccount (ToxAccount*);
-	signals:
-		void accountAdded (QObject*) override;
-		void accountRemoved (QObject*) override;
 	};
 }
