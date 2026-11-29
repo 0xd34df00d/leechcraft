@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "notificationmanager.h"
+#include <chrono>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusServiceWatcher>
@@ -20,6 +21,7 @@
 #include <util/sll/unreachable.h>
 #include <util/threads/coro.h>
 #include <util/threads/coro/dbus.h>
+#include <util/threads/coro/waitfor.h>
 #include <util/xpc/entityconstants.h>
 #include <util/xpc/util.h>
 #include "bodymarkup.h"
@@ -82,6 +84,21 @@ namespace Sysnotify
 			return {};
 		}
 
+		Util::Task<QImage> ToImage (Util::NotificationPixmapTask_t pixmap)
+		{
+			try
+			{
+				co_return (co_await pixmap).value_or ({}).convertToFormat (QImage::Format_ARGB32);
+			}
+			catch (const std::exception& e)
+			{
+				qWarning () << "unable to get the notification pixmap:" << e.what ();
+				co_return {};
+			}
+		}
+
+		constexpr std::chrono::milliseconds LazyImageWaitLimit { 100 };
+
 		QString GetIconName (Priority priority)
 		{
 			switch (priority)
@@ -137,32 +154,61 @@ namespace Sysnotify
 		if (!uus)
 			timeout = 5000;
 
-		QVariantMap hints;
-		const auto& image = ToImage (e.Additional_ ["NotificationPixmap"]);
-		if (!image.isNull ())
-			hints ["image-data"] = QVariant::fromValue<ImageHint> (image);
-		if (const auto& desktopEntry = QGuiApplication::desktopFileName ();
-			!desktopEntry.isEmpty ())
-			hints ["desktop-entry"] = desktopEntry;
+		const auto& pixmapVar = e.Additional_ ["NotificationPixmap"];
+		const auto lazyPixmap = pixmapVar.value<Util::LazyNotificationPixmap_t> ();
+		const auto lazyImage = lazyPixmap ? std::optional { ToImage (lazyPixmap ()) } : std::nullopt;
+		const auto imageInTime = lazyImage ?
+				co_await Util::WaitFor (*lazyImage, LazyImageWaitLimit) :
+				ToImage (pixmapVar);
+		if (UsableServer_ != server)
+			co_return;
 
-		const auto eitherId = co_await Server_.Call<uint> ("Notify"_qs,
-				"LeechCraft"_qs,
-				0u,
-				GetIconName (e.Additional_ [EF::Priority].value<Priority> ()),
-				header,
-				body,
-				fmtActions,
-				hints,
-				timeout);
+		const auto notify = [&] (uint replacesId, const QImage& shownImage)
+		{
+			QVariantMap hints;
+			if (!shownImage.isNull ())
+				hints ["image-data"] = QVariant::fromValue<ImageHint> (shownImage);
+			if (const auto& desktopEntry = QGuiApplication::desktopFileName ();
+				!desktopEntry.isEmpty ())
+				hints ["desktop-entry"] = desktopEntry;
+
+			return Server_.Call<uint> ("Notify"_qs,
+					"LeechCraft"_qs,
+					replacesId,
+					GetIconName (e.Additional_ [EF::Priority].value<Priority> ()),
+					header,
+					body,
+					fmtActions,
+					hints,
+					timeout);
+		};
+
+		const auto eitherId = co_await notify (0, imageInTime.value_or ({}));
 		const auto id = co_await Util::WithHandler (eitherId,
 				[] (const QDBusError& err) { qWarning () << "unable to show the notification:" << err; });
-		if (UsableServer_ == server && !actions.isEmpty ())
+		if (UsableServer_ != server)
+			co_return;
+
+		if (!actions.isEmpty ())
 			CallID2AD_ [id] = { e.Additional_ ["HandlingObject"].value<QObject_ptr> (), actions };
+
+		if (imageInTime)
+			co_return;
+
+		AwaitingImage_ << id;
+		const auto& lateImage = co_await *lazyImage;
+		if (UsableServer_ != server || !AwaitingImage_.remove (id) || lateImage.isNull ())
+			co_return;
+
+		const auto eitherSameId = co_await notify (id, lateImage);
+		co_await Util::WithHandler (eitherSameId,
+				[] (const QDBusError& err) { qWarning () << "unable to add the image to the notification:" << err; });
 	}
 
 	void NotificationManager::HandleServerChanged (const QString& server)
 	{
 		CallID2AD_.clear ();
+		AwaitingImage_.clear ();
 		UsableServer_ = server;
 		Capabilities_.reset ();
 		if (!server.isEmpty ())
@@ -224,6 +270,7 @@ namespace Sysnotify
 	void NotificationManager::HandleNotificationClosed (uint id)
 	{
 		CallID2AD_.remove (id);
+		AwaitingImage_.remove (id);
 	}
 }
 }
