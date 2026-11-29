@@ -497,15 +497,10 @@ namespace Azoth
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *conversation, .Actor_ = *other });
 	}
 
-	struct NotificationsManager::EntryEventNotification
+	struct NotificationsManager::EntryEvent
 	{
 		ICLEntry& Conversation_;
 		ICLEntry& Actor_ = Conversation_;
-
-		QString Text_;
-		Priority Priority_ = Priority::Info;
-
-		std::optional<Util::PlainTextString> Message_;
 
 		QList<std::pair<QString, std::function<void ()>>> Actions_ {};
 
@@ -513,7 +508,24 @@ namespace Azoth
 		struct Delta { int Delta_; };
 		std::variant<TotalCount, Delta> Count_ = TotalCount { 1 };
 
+		Priority Priority_ = Priority::Info;
 		bool IsAdvanced_;
+	};
+
+	struct NotificationsManager::MessageData
+	{
+		QString MessagefulTitle_;
+		Util::RichTextString MessagefulContent_;
+
+		QString MessagelessTitle_;
+		QString MessagelessContent_;
+	};
+
+	struct NotificationsManager::PreparedData
+	{
+		QString Title_ = EventTitle;
+		QString Body_;
+		std::optional<Util::PlainTextString> Message_;
 	};
 
 	namespace
@@ -601,14 +613,10 @@ namespace Azoth
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::AuthRequest& event)
 	{
-		const auto& name = Util::FormatName (conversation.GetEntryName ());
+		const auto& pattern = tr ("%1 requested subscription");
 		SendNotification (event,
 				{
 					.Conversation_ = conversation,
-					.Text_ = event.Message_.IsEmpty () ?
-							tr ("%1 requested subscription.").arg (name) :
-							tr ("%1 requested subscription: %2.").arg (name, event.Message_.ToHtml ()),
-					.Message_ = event.Message_,
 					.Actions_ =
 					{
 						{ tr ("Authorize"), [&] { AuthorizeEntry (*this, &conversation); } },
@@ -616,29 +624,56 @@ namespace Azoth
 						{ tr ("View info"), [&] { conversation.ShowInfo (); } },
 					},
 					.IsAdvanced_ = false,
+				},
+				{
+					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ()),
+					.MessagefulContent_ = event.Message_,
+
+					.MessagelessTitle_ = tr ("Authorization request"),
+					.MessagelessContent_ = pattern.arg (FormatNameWithAddress (conversation)),
 				});
 	}
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::TheirSubscription& event)
 	{
-		using Kind = Notifications::TheirSubscription::Kind;
-		using enum Kind;
-		const auto pattern = Util::MakeEnumArray<Kind, OptionalMessagePattern> ({
-				{ Subscribed, { tr ("%1 subscribed to us."), tr ("%1 subscribed to us: %2.") } },
-				{ Unsubscribed, { tr ("%1 unsubscribed from us."), tr ("%1 unsubscribed from us: %2.") } },
+		using enum Notifications::TheirSubscription::Kind;
+		const auto pattern = Util::MakeEnumArray ({
+				std::pair { Subscribed, tr ("%1 subscribed to us") },
+				std::pair { Unsubscribed, tr ("%1 unsubscribed from us") },
 			}) [event.Kind_];
-		SendNotificationWithMessage (event, conversation, pattern);
+		SendNotification (event,
+				{
+					.Conversation_ = conversation,
+					.IsAdvanced_ = false,
+				},
+				{
+					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ()),
+					.MessagefulContent_ = event.Message_,
+
+					.MessagelessTitle_ = tr ("Subscription change"),
+					.MessagelessContent_ = pattern.arg (FormatNameWithAddress (conversation)),
+				});
 	}
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::OurSubscription& event)
 	{
-		using Kind = Notifications::OurSubscription::Kind;
-		using enum Kind;
-		const auto pattern = Util::MakeEnumArray<Kind, OptionalMessagePattern> ({
-				{ Granted, { tr ("%1 granted subscription."), tr ("%1 granted subscription: %2.") } },
-				{ Cancelled, { tr ("%1 cancelled our subscription."), tr ("%1 cancelled our subscription: %2.") } },
+		using enum Notifications::OurSubscription::Kind;
+		const auto pattern = Util::MakeEnumArray ({
+				std::pair { Granted, tr ("%1 granted subscription") },
+				std::pair { Cancelled, tr ("%1 cancelled our subscription") },
 			}) [event.Kind_];
-		SendNotificationWithMessage (event, conversation, pattern);
+		SendNotification (event,
+				{
+					.Conversation_ = conversation,
+					.IsAdvanced_ = false,
+				},
+				{
+					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ()),
+					.MessagefulContent_ = event.Message_,
+
+					.MessagelessTitle_ = tr ("Subscription change"),
+					.MessagelessContent_ = pattern.arg (FormatNameWithAddress (conversation)),
+				});
 	}
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::Typing& event)
@@ -647,33 +682,36 @@ namespace Azoth
 		SendNotification (event,
 				{
 					.Conversation_ = conversation,
-					.Text_ = tr ("%1 started composing a message to you.").arg (Util::FormatName (conversation.GetEntryName ())),
-					.Message_ = {},
 					.Actions_ = { { tr ("Open chat"), openAction } },
 					.IsAdvanced_ = true,
-				});
-	}
-
-	template<typename Event>
-	void NotificationsManager::SendNotificationWithMessage (const Event& event, ICLEntry& conversation, const OptionalMessagePattern& pattern)
-	{
-		const auto& name = Util::FormatName (FormatNameWithAddress (conversation));
-		SendNotification (event,
+				},
 				{
-					.Conversation_ = conversation,
-					.Text_ = event.Message_.IsEmpty () ?
-							pattern.Lite_.arg (name) :
-							pattern.Full_.arg (name, event.Message_.ToHtml ()),
-					.Message_ = event.Message_,
-					.IsAdvanced_ = false,
+					.Body_ = tr ("%1 started composing a message to you.").arg (conversation.GetEntryName ()),
+					.Message_ = {},
 				});
 	}
 
 	template<typename Event>
-	void NotificationsManager::SendNotification (const Event& event, const EntryEventNotification& n)
+	void NotificationsManager::SendNotification (const Event& event, const EntryEvent& n, const MessageData& msg)
 	{
-		auto e = Util::MakeNotification (EventTitle,
-				n.Text_,
+		// TODO check if messages display is allowed
+		const auto hasMessage = !event.Message_.IsEmpty ();
+		const auto& body = hasMessage ?
+				msg.MessagefulContent_.ToHtml () :
+				msg.MessagelessContent_;
+		SendNotification (event, n,
+				{
+					.Title_ = hasMessage ? msg.MessagefulTitle_ : msg.MessagelessTitle_,
+					.Body_ = body,
+					.Message_ = event.Message_,
+				});
+	}
+
+	template<typename Event>
+	void NotificationsManager::SendNotification (const Event& event, const EntryEvent& n, const PreparedData& data)
+	{
+		auto e = Util::MakeNotification (data.Title_,
+				data.Body_,
 				n.Priority_);
 
 		if (n.IsAdvanced_)
@@ -697,15 +735,15 @@ namespace Azoth
 		e.Additional_ [AN::EF::WindowIndex] = GetWindowOf (TabsMgr_, n.Conversation_);
 
 		Util::Visit (n.Count_,
-				[&] (EntryEventNotification::TotalCount total) { e.Additional_ [AN::EF::Count] = total.Count_; },
-				[&] (EntryEventNotification::Delta delta) { e.Additional_ [AN::EF::DeltaCount] = delta.Delta_; });
+				[&] (EntryEvent::TotalCount total) { e.Additional_ [AN::EF::Count] = total.Count_; },
+				[&] (EntryEvent::Delta delta) { e.Additional_ [AN::EF::DeltaCount] = delta.Delta_; });
 
 		e.Additional_ [AN::Field::IMChatIsActive] = TabsMgr_.IsActiveChat (&n.Conversation_);
 		e.Additional_ [AN::Field::IMChatIsOpen] = static_cast<bool> (TabsMgr_.GetChatTab (convId));
 		e.Additional_ [AN::Field::IMChatHasBeenOpened] = TabsMgr_.HasChatBeenOpened (convId);
 
-		if (n.Message_)
-			e.Additional_ [Fields::Msg] = n.Message_->GetPlainText ();
+		if (data.Message_)
+			e.Additional_ [Fields::Msg] = data.Message_->GetPlainText ();
 
 		e.Additional_.insert (SourceFields (n.Actor_));
 		if (const auto room = RoomOf (n.Actor_))

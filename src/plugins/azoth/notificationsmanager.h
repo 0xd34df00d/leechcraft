@@ -48,8 +48,6 @@ namespace Azoth
 		QHash<ICLEntry*, int> UnreadCounts_;
 
 		QHash<IAccount*, QDateTime> LastAccountStatusChange_;
-
-		struct EntryEventNotification;
 	public:
 		static QList<AN::FieldData> GetANFields ();
 		static QVariantMap SourceFields (const ICLEntry&);
@@ -75,17 +73,15 @@ namespace Azoth
 	private:
 		void AddAccount (IAccount&);
 
-		struct OptionalMessagePattern
-		{
-			QString Lite_;
-			QString Full_;
-		};
+		struct EntryEvent;
+		struct MessageData;
+		struct PreparedData;
 
 		template<typename Event>
-		void SendNotificationWithMessage (const Event& event, ICLEntry& conversation, const OptionalMessagePattern& pattern);
+		void SendNotification (const Event&, const EntryEvent& n, const MessageData&);
 
 		template<typename Event>
-		void SendNotification (const Event&, const EntryEventNotification& n);
+		void SendNotification (const Event&, const EntryEvent& n, const PreparedData&);
 
 		void HandleStatusChanged (ICLEntry*, const EntryStatus&, const QString&);
 	public slots:
