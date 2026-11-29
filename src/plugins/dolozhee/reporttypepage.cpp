@@ -10,11 +10,11 @@
 #include <QDomDocument>
 #include <QtDebug>
 #include <interfaces/core/icoreproxy.h>
-#include <util/sll/debugprinters.h>
 #include <util/sll/domchildrenrange.h>
 #include <util/sll/qtutil.h>
 #include <util/sll/unreachable.h>
 #include <util/threads/coro.h>
+#include <util/threads/coro/asdomdocument.h>
 #include "reportwizard.h"
 #include "util.h"
 
@@ -57,7 +57,8 @@ namespace Dolozhee
 			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (req);
 			const auto data = co_await WithHandler (result.ToEither (),
 					[] (const QString&) { /* TODO */ });
-			ParseCategories (data);
+			const auto doc = co_await Util::AsDomDocument { data, {} };
+			ParseCategories (doc);
 		} ();
 	}
 
@@ -99,17 +100,8 @@ namespace Dolozhee
 		return static_cast<Priority> (Ui_.PriorityBox_->currentIndex ());
 	}
 
-	void ReportTypePage::ParseCategories (const QByteArray& data)
+	void ReportTypePage::ParseCategories (const QDomDocument& doc)
 	{
-		QDomDocument doc;
-		if (const auto parseResult = doc.setContent (data);
-			!parseResult)
-		{
-			qWarning () << "invalid data" << parseResult;
-			qWarning () << data;
-			return;
-		}
-
 		for (const auto categories = doc.documentElement ().firstChildElement ("issue_categories"_qs);
 			 const auto& category : Util::DomChildren (categories, "issue_category"_qs))
 		{

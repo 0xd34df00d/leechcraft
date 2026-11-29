@@ -12,6 +12,8 @@
 #include <util/threads/coro/corocontext.h>
 #include "ui_reporttypepage.h"
 
+class QDomDocument;
+
 namespace LC
 {
 namespace Dolozhee
@@ -45,7 +47,7 @@ namespace Dolozhee
 		QString GetCategoryName () const;
 		Priority GetPriority () const;
 	private:
-		void ParseCategories (const QByteArray&);
+		void ParseCategories (const QDomDocument&);
 
 		LC_CORO_CONTEXT
 	};
