@@ -323,8 +323,8 @@ namespace Azoth
 		const auto& text = offer.Description_.isEmpty () ?
 				tr ("File %1 (%2) offered from %3.").arg (offer.Name_, size, sender) :
 				tr ("File %1 (%2) offered from %3: %4")
-					.arg (offer.Name_, size, sender, offer.Description_.toHtmlEscaped ());
-		auto e = BuildNotification (Util::MakeNotification ("Azoth", text, Priority::Info),
+					.arg (offer.Name_, size, sender, offer.Description_);
+		auto e = BuildNotification (Util::MakeNotification ("Azoth", Util::PlainTextString { text }, Priority::Info),
 				{ .Avatars_ = *AvatarsMgr_, .Conversation_ = *offer.Entry_ });
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMIncFile;
 		e.Additional_ [AN::EF::EventID] = GetTransferEventId (offer);
