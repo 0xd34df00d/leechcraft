@@ -19,11 +19,13 @@ namespace LC::Util
 		if (const auto result = Doc_.setContent (data);
 			!result)
 			LogAt (loc).warning () << "failed to parse" << result << data;
+		else
+			Parsed_ = true;
 	}
 
 	bool AsDomDocument::await_ready () const
 	{
-		return !Doc_.isNull ();
+		return Parsed_;
 	}
 
 	QDomDocument AsDomDocument::await_resume () const

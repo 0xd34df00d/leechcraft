@@ -19,6 +19,7 @@ namespace LC::Util
 	{
 		QDomDocument Doc_;
 		QString ErrorMessage_;
+		bool Parsed_ = false;
 	public:
 		AsDomDocument (const QByteArray& data,
 				const QString& errorMessage,
