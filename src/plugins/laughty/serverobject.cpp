@@ -183,7 +183,7 @@ namespace Laughty
 
 	bool ServerObject::HandleImageData (Entity& e, const QVariantMap& hints)
 	{
-		const auto& dataVar = hints.value ("image-data", hints.value ("image_data"));
+		const auto& dataVar = hints.value ("image-data", hints.value ("image_data", hints.value ("icon_data")));
 		if (dataVar.isNull ())
 			return false;
 
