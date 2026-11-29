@@ -1242,14 +1242,13 @@ namespace Poshuku
 		QString text;
 		Priority prio = Priority::Info;
 
-		const auto& title = WebView_->GetTitle ();
 		if (ok)
 			text = tr ("Page load finished: %1")
-					.arg (title);
+					.arg (h);
 		else
 		{
 			text = tr ("Page load failed: %1")
-					.arg (title);
+					.arg (h);
 			prio = Priority::Warning;
 		}
 
