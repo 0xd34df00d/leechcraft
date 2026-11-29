@@ -36,5 +36,7 @@ namespace LC::Util
 		void testRunningOutOfTimeDestroysPendingAwaiter ();
 		void testChannelIsAwaitable ();
 		void testAwaiterIsResumedAsLvalue ();
+
+		void testRandomWalks ();
 	};
 }
