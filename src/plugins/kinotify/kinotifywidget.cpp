@@ -165,7 +165,7 @@ namespace LC::Kinotify
 
 	void KinotifyWidget::SetData ()
 	{
-		Ui_.Title_->setText ("<h3>" + Title_ + "</h3>");
+		Ui_.Title_->setText ("<h3>" + Title_.toHtmlEscaped () + "</h3>");
 		Ui_.Body_->setText (Body_.ToHtml ());
 		Ui_.Image_->setPixmap (Pixmap_);
 
