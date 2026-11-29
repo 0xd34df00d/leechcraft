@@ -21,6 +21,14 @@ namespace Dolozhee
 	class ReportTypePage : public QWizardPage
 	{
 		Ui::ReportTypePage Ui_;
+
+		enum class CategoriesState
+		{
+			NotLoaded,
+			Loading,
+			Loaded,
+		};
+		CategoriesState CategoriesState_ = CategoriesState::NotLoaded;
 	public:
 		enum class Type
 		{

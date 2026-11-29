@@ -13,6 +13,7 @@
 #include <util/sll/domchildrenrange.h>
 #include <util/sll/qtutil.h>
 #include <util/sll/unreachable.h>
+#include <util/sll/util.h>
 #include <util/threads/coro.h>
 #include <util/threads/coro/asdomdocument.h>
 #include "reportwizard.h"
@@ -45,12 +46,15 @@ namespace Dolozhee
 	void ReportTypePage::initializePage ()
 	{
 		QWizardPage::initializePage ();
-		if (Ui_.CatCombo_->count () > 1)
+		if (CategoriesState_ != CategoriesState::NotLoaded)
 			return;
 
 		[this] (this auto) -> Util::ContextTask<void>
 		{
 			co_await Util::AddContext { CoroContext_ };
+
+			CategoriesState_ = CategoriesState::Loading;
+			auto failureGuard = Util::MakeScopeGuard ([this] { CategoriesState_ = CategoriesState::NotLoaded; });
 
 			QNetworkRequest req { QUrl { "https://dev.leechcraft.org/projects/leechcraft.xml?include=issue_categories"_qs } };
 			req.setHeaders (GetStandardHeaders ());
@@ -59,6 +63,9 @@ namespace Dolozhee
 					[] (const QString&) { /* TODO */ });
 			const auto doc = co_await Util::AsDomDocument { data, {} };
 			ParseCategories (doc);
+
+			failureGuard.Dismiss ();
+			CategoriesState_ = CategoriesState::Loaded;
 		} ();
 	}
 
