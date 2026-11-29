@@ -23,6 +23,7 @@ if (ENABLE_UTIL_TESTS)
 	AddUtilTest (threads_coromutex tests/coromutextest.cpp UtilThreadsCoroMutexTest leechcraft-util-threads)
 	AddUtilTest (threads_corosignal tests/corosignaltest.cpp UtilThreadsCoroSignalTest leechcraft-util-threads)
 	AddUtilTest (threads_corotask tests/corotasktest.cpp UtilThreadsCoroTaskTest leechcraft-util-threads)
+	AddUtilTest (threads_corowaitfor tests/corowaitfortest.cpp UtilThreadsCoroWaitForTest leechcraft-util-threads)
 	AddUtilTest (threads_futures tests/futurestest.cpp UtilThreadsFuturesTest leechcraft-util-threads)
 	AddUtilTest (threads_workerthread tests/workerthreadtest.cpp UtilThreadsWorkerThreadTest leechcraft-util-threads)
 
