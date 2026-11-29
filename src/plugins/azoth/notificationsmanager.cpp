@@ -518,13 +518,13 @@ namespace Azoth
 		Util::RichTextString MessagefulContent_;
 
 		QString MessagelessTitle_;
-		QString MessagelessContent_;
+		Util::PlainTextString MessagelessContent_;
 	};
 
 	struct NotificationsManager::PreparedData
 	{
 		QString Title_ = EventTitle;
-		QString Body_;
+		Util::RichTextString Body_;
 		std::optional<Util::PlainTextString> Message_;
 	};
 
@@ -630,7 +630,7 @@ namespace Azoth
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = tr ("Authorization request"),
-					.MessagelessContent_ = pattern.arg (FormatNameWithAddress (conversation)),
+					.MessagelessContent_ = { pattern.arg (FormatNameWithAddress (conversation)) },
 				});
 	}
 
@@ -651,7 +651,7 @@ namespace Azoth
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = tr ("Subscription change"),
-					.MessagelessContent_ = pattern.arg (FormatNameWithAddress (conversation)),
+					.MessagelessContent_ = { pattern.arg (FormatNameWithAddress (conversation)) },
 				});
 	}
 
@@ -672,7 +672,7 @@ namespace Azoth
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = tr ("Subscription change"),
-					.MessagelessContent_ = pattern.arg (FormatNameWithAddress (conversation)),
+					.MessagelessContent_ = { pattern.arg (FormatNameWithAddress (conversation)) },
 				});
 	}
 
@@ -686,7 +686,7 @@ namespace Azoth
 					.IsAdvanced_ = true,
 				},
 				{
-					.Body_ = tr ("%1 started composing a message to you.").arg (conversation.GetEntryName ()),
+					.Body_ = Util::PlainTextString { tr ("%1 started composing a message to you.").arg (conversation.GetEntryName ()) },
 					.Message_ = {},
 				});
 	}
@@ -696,13 +696,10 @@ namespace Azoth
 	{
 		// TODO check if messages display is allowed
 		const auto hasMessage = !event.Message_.IsEmpty ();
-		const auto& body = hasMessage ?
-				msg.MessagefulContent_.ToHtml () :
-				msg.MessagelessContent_;
 		SendNotification (event, n,
 				{
 					.Title_ = hasMessage ? msg.MessagefulTitle_ : msg.MessagelessTitle_,
-					.Body_ = body,
+					.Body_ = hasMessage ? msg.MessagefulContent_ : msg.MessagelessContent_,
 					.Message_ = event.Message_,
 				});
 	}
