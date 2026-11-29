@@ -272,10 +272,7 @@ namespace Azoth
 
 		if (offer.Entry_)
 		{
-			auto e = Util::MakeNotification ("Azoth", {}, Priority::Info);
-			e.Additional_ [AN::EF::SenderID] = "org.LeechCraft.Azoth";
-			e.Additional_ [AN::EF::EventID] = GetTransferEventId (offer);
-			e.Additional_ [AN::EF::EventCategory] = AN::CatEventCancel;
+			const auto& e = Util::MakeANCancel ("org.LeechCraft.Azoth", GetTransferEventId (offer));
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 
 			Core::Instance ().IncreaseUnreadCount (&*offer.Entry_, -1);
