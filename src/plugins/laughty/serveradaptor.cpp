@@ -19,6 +19,14 @@ namespace Laughty
 	, Server_ (obj)
 	, Proxy_ (proxy)
 	{
+		connect (Server_,
+				&ServerObject::NotificationClosed,
+				this,
+				&ServerAdaptor::NotificationClosed);
+		connect (Server_,
+				&ServerObject::ActionInvoked,
+				this,
+				&ServerAdaptor::ActionInvoked);
 	}
 
 	QStringList ServerAdaptor::GetCapabilities () const
