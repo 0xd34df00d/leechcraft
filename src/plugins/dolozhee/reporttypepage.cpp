@@ -10,8 +10,11 @@
 #include <memory>
 #include <QDomDocument>
 #include <QtDebug>
-#include <util/sll/unreachable.h>
+#include <interfaces/core/icoreproxy.h>
+#include <util/sll/debugprinters.h>
+#include <util/sll/domchildrenrange.h>
 #include <util/sll/qtutil.h>
+#include <util/sll/unreachable.h>
 #include <util/threads/coro.h>
 #include "reportwizard.h"
 #include "util.h"

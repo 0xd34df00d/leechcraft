@@ -13,6 +13,7 @@
 #include <util/sll/qtutil.h>
 #include <util/sys/mimedetector.h>
 #include <util/threads/coro.h>
+#include <util/threads/coro/asdomdocument.h>
 #include <util/xpc/util.h>
 #include <interfaces/core/ientitymanager.h>
 #include "reportwizard.h"
@@ -57,13 +58,7 @@ namespace Dolozhee
 					"application/octet-stream");
 			const auto data = co_await WithHandler (reply.ToEither (),
 					[&filename] (const QString& err) { return FinalPage::tr ("Unable to upload %1: %2.").arg (filename, err); });
-			QDomDocument doc;
-			if (!doc.setContent (reply.GetRight ()))
-			{
-				qWarning () << "unable to parse reply" << reply.GetRight ();
-				co_return Util::Left { FinalPage::tr ("Unable to parse server reply.")};
-			}
-
+			const auto doc = co_await Util::AsDomDocument { data, FinalPage::tr ("Unable to parse server reply.") };
 			pending.Token_ = doc.documentElement ().firstChildElement ("token").text ();
 			co_return pending;
 		}
@@ -80,14 +75,7 @@ namespace Dolozhee
 					"application/xml");
 			const auto data = co_await WithHandler (reply.ToEither (),
 					[] (const QString& err) { return Error { err }; });
-
-			QDomDocument doc;
-			if (!doc.setContent (data))
-			{
-				qWarning () << "cannot parse" << data;
-				co_return Util::Left { Error { FinalPage::tr ("Unable to parse the server reply.") } };
-			}
-
+			const auto doc = co_await Util::AsDomDocument { data, FinalPage::tr ("Unable to parse server reply.") };
 			const auto& id = doc.documentElement ().firstChildElement ("id").text ();
 			if (id.isEmpty ())
 			{
