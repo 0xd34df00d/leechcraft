@@ -65,6 +65,11 @@ namespace LC::Util
 			const QString& id, const QStringList& visualPath,
 			int delta = 1, int count = 0);
 
+	UTIL_XPC_API Entity MakeAN (const QString& header, const RichTextString& text, Priority priority,
+			const QByteArray& senderID, const QString& cat, const QString& type,
+			const QString& id, const QStringList& visualPath,
+			int delta = 1, int count = 0);
+
 	/** @brief Creates an Entity defining an Advanced Notifications rule.
 	 *
 	 * Returns an entity describing a notifications rule triggering under
