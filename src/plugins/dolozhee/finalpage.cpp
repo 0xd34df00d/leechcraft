@@ -15,6 +15,7 @@
 #include <util/threads/coro.h>
 #include <util/threads/coro/asdomdocument.h>
 #include <util/xpc/util.h>
+#include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>
 #include "reportwizard.h"
 #include "reporttypepage.h"
@@ -27,9 +28,8 @@ namespace LC
 {
 namespace Dolozhee
 {
-	FinalPage::FinalPage (const ICoreProxy_ptr& proxy, QWidget *parent)
+	FinalPage::FinalPage (QWidget *parent)
 	: QWizardPage (parent)
-	, Proxy_ (proxy)
 	{
 		Ui_.setupUi (this);
 		Ui_.UploadProgress_->hide ();
@@ -188,7 +188,7 @@ namespace Dolozhee
 		const auto& e = Util::MakeEntity (QUrl (linkStr),
 					QString (),
 					OnlyHandle | FromUserInitiated);
-		Proxy_->GetEntityManager ()->HandleEntity (e);
+		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}
 }
 }

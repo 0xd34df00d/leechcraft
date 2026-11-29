@@ -9,7 +9,6 @@
 #pragma once
 
 #include <QWizardPage>
-#include <interfaces/core/icoreproxy.h>
 #include "ui_chooseuserpage.h"
 
 namespace LC
@@ -23,7 +22,6 @@ namespace Dolozhee
 		Q_OBJECT
 
 		Ui::ChooseUserPage Ui_;
-		const ICoreProxy_ptr Proxy_;
 	public:
 		enum class User
 		{
@@ -32,7 +30,7 @@ namespace Dolozhee
 			Existing
 		};
 
-		explicit ChooseUserPage (const ICoreProxy_ptr&, QWidget* = nullptr);
+		explicit ChooseUserPage (QWidget* = nullptr);
 
 		void initializePage () override;
 		int nextId () const override;

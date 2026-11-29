@@ -9,7 +9,6 @@
 #pragma once
 
 #include <QWizardPage>
-#include <interfaces/core/icoreproxy.h>
 #include "ui_bugreportpage.h"
 
 namespace LC
@@ -19,9 +18,8 @@ namespace Dolozhee
 	class BugReportPage : public QWizardPage
 	{
 		Ui::BugReportPage Ui_;
-		ICoreProxy_ptr Proxy_;
 	public:
-		explicit BugReportPage (ICoreProxy_ptr, QWidget* = nullptr);
+		explicit BugReportPage (QWidget* = nullptr);
 
 		int nextId () const override;
 		bool isComplete () const override;

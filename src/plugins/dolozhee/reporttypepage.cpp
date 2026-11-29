@@ -7,7 +7,6 @@
  **********************************************************************/
 
 #include "reporttypepage.h"
-#include <memory>
 #include <QDomDocument>
 #include <QtDebug>
 #include <interfaces/core/icoreproxy.h>
@@ -23,9 +22,8 @@ namespace LC
 {
 namespace Dolozhee
 {
-	ReportTypePage::ReportTypePage (const ICoreProxy_ptr& proxy, QWidget *parent)
+	ReportTypePage::ReportTypePage (QWidget *parent)
 	: QWizardPage { parent }
-	, Proxy_ { proxy }
 	{
 		Ui_.setupUi (this);
 		Ui_.CatCombo_->addItem (QString ());

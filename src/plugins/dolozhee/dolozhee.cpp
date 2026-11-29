@@ -104,7 +104,7 @@ namespace Dolozhee
 
 	ReportWizard* Plugin::initiateReporting ()
 	{
-		auto wizard = new ReportWizard (Proxy_);
+		auto wizard = new ReportWizard ();
 		wizard->show ();
 		return wizard;
 	}

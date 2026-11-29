@@ -10,7 +10,6 @@
 
 #include <QCoreApplication>
 #include <QWizard>
-#include <interfaces/core/icoreproxy.h>
 #include <util/threads/coro/taskfwd.h>
 
 namespace LC::Util
@@ -33,8 +32,6 @@ namespace Dolozhee
 	{
 		Q_DECLARE_TR_FUNCTIONS (LC::Dolozhee::ReportWizard)
 
-		ICoreProxy_ptr Proxy_;
-
 		ChooseUserPage *ChooseUser_;
 		ReportTypePage *ReportType_;
 		BugReportPage *BugReportPage_;
@@ -54,7 +51,7 @@ namespace Dolozhee
 			Final
 		};
 
-		explicit ReportWizard (ICoreProxy_ptr, QWidget* = nullptr);
+		explicit ReportWizard (QWidget* = nullptr);
 
 		Util::Task<Util::NetworkResult> PostRequest (const QString&, const QByteArray&, const QByteArray&);
 

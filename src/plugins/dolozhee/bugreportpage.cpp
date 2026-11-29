@@ -8,6 +8,7 @@
 
 #include "bugreportpage.h"
 #include <QtDebug>
+#include <interfaces/core/icoreproxy.h>
 #include <util/sys/sysinfo.h>
 #include "reportwizard.h"
 
@@ -15,9 +16,8 @@ namespace LC
 {
 namespace Dolozhee
 {
-	BugReportPage::BugReportPage (ICoreProxy_ptr proxy, QWidget *parent)
+	BugReportPage::BugReportPage (QWidget *parent)
 	: QWizardPage (parent)
-	, Proxy_ (proxy)
 	{
 		Ui_.setupUi (this);
 
@@ -53,9 +53,9 @@ namespace Dolozhee
 
 	namespace
 	{
-		QString GetFormattedVersionString (ICoreProxy_ptr proxy)
+		QString GetFormattedVersionString ()
 		{
-			return QString ("LeechCraft ") + proxy->GetVersion () + "\n" +
+			return QString ("LeechCraft ") + GetProxyHolder ()->GetVersion () + "\n" +
 					QString ("Built with Qt %1, running with Qt %2\n")
 							.arg (QT_VERSION_STR)
 							.arg (qVersion ()) +
@@ -72,7 +72,7 @@ namespace Dolozhee
 		result += "*Actual result:*\n" + Ui_.AR_->toPlainText () + "\n\n";
 
 		result += "*System information:*\n";
-		result += GetFormattedVersionString (Proxy_);
+		result += GetFormattedVersionString ();
 
 		return result;
 	}
@@ -85,7 +85,7 @@ namespace Dolozhee
 			{ "Expected result", Ui_.ER_->toPlainText () },
 			{ "Actual result", Ui_.AR_->toPlainText () },
 			{ "STR", Ui_.STR_->toPlainText () },
-			{ "System information", GetFormattedVersionString (Proxy_) }
+			{ "System information", GetFormattedVersionString () }
 		};
 	}
 }

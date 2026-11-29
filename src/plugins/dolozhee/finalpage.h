@@ -11,7 +11,6 @@
 #include <QWizardPage>
 #include <util/threads/coro/taskfwd.h>
 #include <util/threads/coro/corocontext.h>
-#include <interfaces/core/icoreproxy.h>
 #include "ui_finalpage.h"
 #include "structures.h"
 
@@ -26,10 +25,8 @@ namespace Dolozhee
 		Q_OBJECT
 
 		Ui::FinalPage Ui_;
-
-		const ICoreProxy_ptr Proxy_;
 	public:
-		explicit FinalPage (const ICoreProxy_ptr&, QWidget* = nullptr);
+		explicit FinalPage (QWidget* = nullptr);
 
 		void initializePage () override;
 	private:

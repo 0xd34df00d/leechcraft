@@ -9,7 +9,6 @@
 #pragma once
 
 #include <QWizardPage>
-#include <interfaces/core/icoreproxy.h>
 #include <util/threads/coro/corocontext.h>
 #include "ui_reporttypepage.h"
 
@@ -19,8 +18,6 @@ namespace Dolozhee
 {
 	class ReportTypePage : public QWizardPage
 	{
-		const ICoreProxy_ptr Proxy_;
-
 		Ui::ReportTypePage Ui_;
 	public:
 		enum class Type
@@ -36,7 +33,7 @@ namespace Dolozhee
 			High
 		};
 
-		explicit ReportTypePage (const ICoreProxy_ptr&, QWidget* = nullptr);
+		explicit ReportTypePage (QWidget* = nullptr);
 
 		int nextId () const override;
 		void initializePage () override;
