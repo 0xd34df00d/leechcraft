@@ -15,6 +15,7 @@
 #include <util/threads/futures.h>
 #include <util/threads/coro.h>
 #include <util/xpc/util.h>
+#include "components/network/util.h"
 #include "components/storage/storagebackendmanager.h"
 
 namespace LC::Aggregator
@@ -23,7 +24,9 @@ namespace LC::Aggregator
 	{
 		Util::Task<Util::Either<QString, QImage>> FetchImage (const QUrl& url)
 		{
-			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (QNetworkRequest { url });
+			QNetworkRequest req { url };
+			SetStandardHeaders (req);
+			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (req);
 			const auto imageData = co_await result.ToEither ();
 
 			const auto image = QImage::fromData (imageData);
