@@ -14,7 +14,7 @@
 
 namespace LC::Azoth::Emitters
 {
-	class AZOTH_UTIL_API TransferJob : public QObject
+	class AZOTH_UTIL_API TransferJob final : public QObject
 	{
 		Q_OBJECT
 	public:
@@ -34,7 +34,7 @@ namespace LC::Azoth::Emitters
 		void stateChanged (TransferState state);
 	};
 
-	class AZOTH_UTIL_API TransferManager : public QObject
+	class AZOTH_UTIL_API TransferManager final : public QObject
 	{
 		Q_OBJECT
 	public:

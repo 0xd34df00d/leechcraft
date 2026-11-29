@@ -15,7 +15,7 @@
 
 namespace LC::Azoth::Emitters
 {
-	class AZOTH_UTIL_API MediaCall : public QObject
+	class AZOTH_UTIL_API MediaCall final : public QObject
 	{
 		Q_OBJECT
 	public:

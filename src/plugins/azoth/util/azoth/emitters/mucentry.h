@@ -14,7 +14,7 @@
 
 namespace LC::Azoth::Emitters
 {
-	class AZOTH_UTIL_API MUCEntry : public QObject
+	class AZOTH_UTIL_API MUCEntry final : public QObject
 	{
 		Q_OBJECT
 	public:

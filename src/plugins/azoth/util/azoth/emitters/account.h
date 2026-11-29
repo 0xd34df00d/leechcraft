@@ -19,7 +19,7 @@ namespace LC::Azoth
 
 namespace LC::Azoth::Emitters
 {
-	class AZOTH_UTIL_API Account : public QObject
+	class AZOTH_UTIL_API Account final : public QObject
 	{
 		Q_OBJECT
 	public:
