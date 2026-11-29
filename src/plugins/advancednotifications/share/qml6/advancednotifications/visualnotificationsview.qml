@@ -84,6 +84,7 @@ Rectangle {
                     id: eventTitle
 
                     text: model.modelData.title
+                    textFormat: Text.PlainText
                     color: colorProxy.color_TextBox_TitleTextColor
                     font.bold: true
                     elide: Text.ElideRight
