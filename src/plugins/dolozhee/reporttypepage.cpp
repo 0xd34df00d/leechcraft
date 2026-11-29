@@ -104,34 +104,27 @@ namespace Dolozhee
 	void ReportTypePage::ParseCategories (const QByteArray& data)
 	{
 		QDomDocument doc;
-		if (!doc.setContent (data))
+		if (const auto parseResult = doc.setContent (data);
+			!parseResult)
 		{
-			qWarning () << Q_FUNC_INFO
-					<< "invalid data"
-					<< data;
+			qWarning () << "invalid data" << parseResult;
+			qWarning () << data;
 			return;
 		}
 
-		auto category = doc.documentElement ()
-				.firstChildElement ("issue_categories")
-				.firstChildElement ("issue_category");
-		while (!category.isNull ())
+		for (const auto categories = doc.documentElement ().firstChildElement ("issue_categories"_qs);
+			 const auto& category : Util::DomChildren (categories, "issue_category"_qs))
 		{
-			std::shared_ptr<void> guard (static_cast<void*> (0),
-					[&category] (void*) { category = category.nextSiblingElement ("issue_category"); });
 			const auto& idText = category.attribute ("id");
 			bool ok = false;
 			const int id = idText.toInt (&ok);
 			if (!ok)
 			{
-				qWarning () << Q_FUNC_INFO
-						<< "invalid category id"
-						<< idText;
+				qWarning () << "invalid category id" << idText;
 				continue;
 			}
 
 			const auto& name = category.attribute ("name");
-
 			Ui_.CatCombo_->addItem (name, id);
 		}
 	}
