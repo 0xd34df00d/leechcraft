@@ -74,7 +74,7 @@ namespace LC::Kinotify
 	EntityTestHandleResult Plugin::CouldHandle (const Entity& e) const
 	{
 		const bool could = e.Mime_ == LC::Mimes::Notification &&
-				!e.Additional_ [LC::EF::Text].toString ().isEmpty ();
+				!Util::GetNotificationText (e).IsEmpty ();
 		return could ?
 				EntityTestHandleResult (EntityTestHandleResult::PHigh) :
 				EntityTestHandleResult ();

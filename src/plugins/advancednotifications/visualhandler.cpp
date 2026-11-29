@@ -9,7 +9,7 @@
 #include "visualhandler.h"
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>
-#include <util/xpc/entityconstants.h>
+#include <util/xpc/util.h>
 #include <util/xpc/an/constants.h>
 #include <util/xpc/an/entityfields.h>
 #include <util/sll/qtutil.h>
@@ -32,7 +32,7 @@ namespace LC::AdvancedNotifications
 
 		Entity e = orig;
 
-		if (e.Additional_ [EF::Text].toString ().isEmpty ())
+		if (Util::GetNotificationText (e).IsEmpty ())
 		{
 			qWarning () << Q_FUNC_INFO
 					<< "refusing to rehandle entity with empty text:"

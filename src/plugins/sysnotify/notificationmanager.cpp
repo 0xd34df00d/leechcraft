@@ -68,7 +68,7 @@ namespace Sysnotify
 	{
 		return !UsableServer_.isEmpty () &&
 				e.Mime_ == "x-leechcraft/notification" &&
-				!e.Additional_ ["Text"].toString ().isEmpty ();
+				!Util::GetNotificationText (e).IsEmpty ();
 	}
 
 	namespace
