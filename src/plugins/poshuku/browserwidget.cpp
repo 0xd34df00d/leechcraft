@@ -1242,18 +1242,18 @@ namespace Poshuku
 		QString text;
 		Priority prio = Priority::Info;
 
-		const auto& escapedTitle = WebView_->GetTitle ().toHtmlEscaped ();
+		const auto& title = WebView_->GetTitle ();
 		if (ok)
 			text = tr ("Page load finished: %1")
-					.arg (escapedTitle);
+					.arg (title);
 		else
 		{
 			text = tr ("Page load failed: %1")
-					.arg (escapedTitle);
+					.arg (title);
 			prio = Priority::Warning;
 		}
 
-		Entity e = Util::MakeNotification ("Poshuku", text, prio);
+		Entity e = Util::MakeNotification ("Poshuku", Util::PlainTextString { text }, prio);
 		Util::NotificationActionHandler *nh = new Util::NotificationActionHandler (e, this);
 		nh->AddFunction (tr ("Open"), [this] () { emit raiseTab (); });
 		nh->AddDependentObject (this);
