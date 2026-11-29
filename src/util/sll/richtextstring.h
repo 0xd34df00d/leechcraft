@@ -46,6 +46,11 @@ namespace LC::Util
 
 		UTIL_SLL_API explicit (false) RichTextString (const PlainTextString& plain);
 
+		[[nodiscard]] bool IsEmpty () const
+		{
+			return Html_.isEmpty ();
+		}
+
 		[[nodiscard]] QString ToHtml () const
 		{
 			return Html_;
