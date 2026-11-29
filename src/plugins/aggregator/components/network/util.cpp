@@ -14,12 +14,16 @@
 
 namespace LC::Aggregator
 {
-	void SetStandardHeaders (QNetworkRequest& req)
+	QNetworkRequest MakeRequest (const QUrl& url)
 	{
+		QNetworkRequest req { url };
+
 		static const auto userAgent = "LC.Aggregator/%1 (+https://leechcraft.org/plugins-aggregator ; contact me at 0xd34df00d at gmail.com if you think this UA behaves badly )"_qs
 				.arg (GetProxyHolder ()->GetVersion ())
 				.toLatin1 ();
 		req.setHeader (QNetworkRequest::UserAgentHeader, userAgent);
+
+		return req;
 	}
 
 	QUrl FixupFeedScheme (QUrl url)

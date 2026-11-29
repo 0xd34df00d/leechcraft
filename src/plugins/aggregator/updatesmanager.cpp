@@ -196,9 +196,7 @@ namespace LC::Aggregator
 	{
 		Util::Task<Util::Either<QString, channels_container_t>> FetchChannels (IDType_t feedId, QString urlStr)
 		{
-			QNetworkRequest req { QUrl { urlStr } };
-			SetStandardHeaders (req);
-			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (req);
+			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (MakeRequest (QUrl { urlStr }));
 			const auto response = co_await result.ToEither ();
 			co_return co_await ParseChannels (response, urlStr, feedId);
 		}

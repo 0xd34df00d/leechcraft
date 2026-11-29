@@ -24,9 +24,7 @@ namespace LC::Aggregator
 	{
 		Util::Task<Util::Either<QString, QImage>> FetchImage (const QUrl& url)
 		{
-			QNetworkRequest req { url };
-			SetStandardHeaders (req);
-			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (req);
+			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (MakeRequest (url));
 			const auto imageData = co_await result.ToEither ();
 
 			const auto image = QImage::fromData (imageData);

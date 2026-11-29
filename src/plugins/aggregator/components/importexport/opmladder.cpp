@@ -56,9 +56,7 @@ namespace LC::Aggregator::Opml
 			if (url.isLocalFile ())
 				co_return LocalFile { url.toLocalFile () };
 
-			QNetworkRequest req { FixupFeedScheme (url) };
-			SetStandardHeaders (req);
-			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (req);
+			const auto result = co_await *GetProxyHolder ()->GetNetworkAccessManager ()->get (MakeRequest (FixupFeedScheme (url)));
 			const auto contents = co_await result.ToEither ()
 					.MapLeft ([&] (const QString& error)
 					{

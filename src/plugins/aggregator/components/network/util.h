@@ -13,6 +13,7 @@ class QUrl;
 
 namespace LC::Aggregator
 {
-	void SetStandardHeaders (QNetworkRequest&);
+	QNetworkRequest MakeRequest (const QUrl&);
+
 	QUrl FixupFeedScheme (QUrl);
 }
