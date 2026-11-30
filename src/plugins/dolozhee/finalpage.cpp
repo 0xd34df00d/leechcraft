@@ -23,6 +23,8 @@
 #include "featurerequestpage.h"
 #include "xmlgenerator.h"
 #include "fileattachpage.h"
+#include "chooseuserpage.h"
+#include "util.h"
 
 namespace LC
 {
@@ -37,8 +39,15 @@ namespace Dolozhee
 
 	namespace
 	{
+		struct Credentials
+		{
+			QString Login_;
+			QString Password_;
+		};
+
 		struct Report
 		{
+			Credentials Credentials_;
 			ReportTypePage::Type Type_;
 			ReportTypePage::Priority Priority_;
 			int Category_;
@@ -49,6 +58,7 @@ namespace Dolozhee
 
 		Report CollectReport (const ReportWizard& wiz)
 		{
+			const auto userPage = wiz.GetChooseUserPage ();
 			const auto typePage = wiz.GetReportTypePage ();
 			const auto type = typePage->GetReportType ();
 
@@ -72,6 +82,7 @@ namespace Dolozhee
 
 			return
 			{
+				.Credentials_ = { userPage->GetLogin (), userPage->GetPassword () },
 				.Type_ = type,
 				.Priority_ = typePage->GetPriority (),
 				.Category_ = typePage->GetCategoryID (),
@@ -81,10 +92,25 @@ namespace Dolozhee
 			};
 		}
 
+		Util::ContextTask<Util::NetworkResult> PostRequest (const Credentials& creds,
+				const QString& address, const QByteArray& data, const QByteArray& contentType)
+		{
+			const auto& user = creds.Login_.toUtf8 ();
+			const auto& pass = creds.Password_.toUtf8 ();
+
+			auto headers = GetStandardHeaders ();
+			headers.append (QHttpHeaders::WellKnownHeader::ContentType, contentType);
+			headers.append (QHttpHeaders::WellKnownHeader::Authorization, "Basic " + (user + ':' + pass).toBase64 ());
+			QNetworkRequest req { QUrl { "https://dev.leechcraft.org"_ql + address } };
+			req.setHeaders (std::move (headers));
+
+			co_return co_await *GetProxyHolder ()->GetNetworkAccessManager ()->post (req, data);
+		}
+
 		using UploadFileResult_t = Util::Either<QString, FileInfo>;
 
 		Util::ContextTask<UploadFileResult_t> UploadFile (FileInfo pending,
-				ReportWizard *wiz, std::invocable<QString> auto progressReporter)
+				Credentials creds, std::invocable<QString> auto progressReporter)
 		{
 			const auto& filename = QFileInfo { pending.Name_ }.fileName ();
 
@@ -97,7 +123,7 @@ namespace Dolozhee
 
 			progressReporter (FinalPage::tr ("Sending %1...").arg ("<em>" + filename + "</em>"));
 
-			const auto reply = co_await wiz->PostRequest ("/uploads.xml",
+			const auto reply = co_await PostRequest (creds, "/uploads.xml",
 					file.readAll (),
 					"application/octet-stream");
 			const auto data = co_await WithHandler (reply.ToEither (),
@@ -112,9 +138,9 @@ namespace Dolozhee
 
 		using IssueCreationResult = Util::Either<Error, IssueId>;
 
-		Util::ContextTask<IssueCreationResult> CreateIssue (QByteArray issueXml, ReportWizard *wiz)
+		Util::ContextTask<IssueCreationResult> CreateIssue (QByteArray issueXml, Credentials creds)
 		{
-			const auto reply = co_await wiz->PostRequest ("/issues.xml",
+			const auto reply = co_await PostRequest (creds, "/issues.xml",
 					issueXml,
 					"application/xml");
 			const auto data = co_await WithHandler (reply.ToEither (),
@@ -145,7 +171,7 @@ namespace Dolozhee
 			QList<UploadFileResult_t> uploadResults;
 			uploadResults.reserve (report.Files_.size ());
 			for (const auto& curUpload : report.Files_)
-				uploadResults << co_await UploadFile (curUpload, wiz, progressReporter);
+				uploadResults << co_await UploadFile (curUpload, report.Credentials_, progressReporter);
 			auto [uploadErrors, uploadedFiles] = Util::Partition (uploadResults);
 
 			Util::MimeDetector detector;
@@ -154,7 +180,7 @@ namespace Dolozhee
 
 			const auto& data = XMLGenerator ().CreateIssue (report.Title_, report.Description_,
 					report.Category_, report.Type_, report.Priority_, uploadedFiles);
-			const auto result = co_await CreateIssue (data, wiz);
+			const auto result = co_await CreateIssue (data, report.Credentials_);
 			co_return { uploadErrors, result };
 		}
 	}

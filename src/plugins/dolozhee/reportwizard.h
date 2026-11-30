@@ -10,12 +10,6 @@
 
 #include <QCoreApplication>
 #include <QWizard>
-#include <util/threads/coro/taskfwd.h>
-
-namespace LC::Util
-{
-	class NetworkResult;
-}
 
 namespace LC
 {
@@ -52,8 +46,6 @@ namespace Dolozhee
 		};
 
 		explicit ReportWizard (QWidget* = nullptr);
-
-		Util::ContextTask<Util::NetworkResult> PostRequest (const QString&, const QByteArray&, const QByteArray&);
 
 		ChooseUserPage* GetChooseUserPage () const;
 		ReportTypePage* GetReportTypePage () const;

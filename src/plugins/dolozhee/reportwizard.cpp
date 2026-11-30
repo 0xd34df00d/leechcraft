@@ -8,9 +8,6 @@
 
 #include "reportwizard.h"
 #include <QtDebug>
-#include <interfaces/core/icoreproxy.h>
-#include <util/sll/qtutil.h>
-#include <util/threads/coro.h>
 #include "chooseuserpage.h"
 #include "userstatuspage.h"
 #include "reporttypepage.h"
@@ -19,7 +16,6 @@
 #include "fileattachpage.h"
 #include "previewpage.h"
 #include "finalpage.h"
-#include "util.h"
 
 namespace LC
 {
@@ -44,21 +40,6 @@ namespace Dolozhee
 		setPage (PageID::PreviewRequestPage, PreviewPage_);
 		setPage (PageID::FilePage, FilePage_);
 		setPage (PageID::Final, new FinalPage ());
-	}
-
-	Util::ContextTask<Util::NetworkResult> ReportWizard::PostRequest (const QString& address,
-			const QByteArray& data, const QByteArray& contentType)
-	{
-		const auto& user = ChooseUser_->GetLogin ().toUtf8 ();
-		const auto& pass = ChooseUser_->GetPassword ().toUtf8 ();
-
-		auto headers = GetStandardHeaders ();
-		headers.append (QHttpHeaders::WellKnownHeader::ContentType, contentType);
-		headers.append (QHttpHeaders::WellKnownHeader::Authorization, "Basic " + (user + ':' + pass).toBase64 ());
-		QNetworkRequest req { QUrl { "https://dev.leechcraft.org"_ql + address } };
-		req.setHeaders (std::move (headers));
-
-		co_return co_await *GetProxyHolder ()->GetNetworkAccessManager ()->post (req, data);
 	}
 
 	ChooseUserPage* ReportWizard::GetChooseUserPage () const
