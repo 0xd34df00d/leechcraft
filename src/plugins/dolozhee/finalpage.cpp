@@ -256,9 +256,13 @@ namespace Dolozhee
 		};
 
 		const auto wiz = static_cast<ReportWizard*> (page->wizard ());
+		wiz->setOption (QWizard::DisabledBackButtonOnLastPage);
 		const auto result = co_await UploadPending (CollectReport (*wiz), setStatus);
 		if (page && page->isVisible ())
+		{
 			setStatus (MakeStatusMessage (result));
+			page->wizard ()->setOption (QWizard::DisabledBackButtonOnLastPage, result.IssueCreationResult_.IsRight ());
+		}
 		else
 			NotifyResult (result);
 	}
