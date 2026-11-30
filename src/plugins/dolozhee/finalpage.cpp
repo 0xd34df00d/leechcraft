@@ -175,6 +175,8 @@ namespace Dolozhee
 			for (auto& item : uploadedFiles)
 				item.Mime_ = detector (item.Name_);
 
+			progressReporter (FinalPage::tr ("Transmitting information..."));
+
 			const auto& data = XMLGenerator ().CreateIssue (report.Title_, report.Description_,
 					report.Category_, report.Type_, report.Priority_, uploadedFiles);
 			const auto result = co_await CreateIssue (data, report.Credentials_);

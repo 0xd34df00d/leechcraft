@@ -143,11 +143,6 @@
         <source>Thanks for your report!</source>
         <translation>Спасибо за ваше сообщение!</translation>
     </message>
-    <message>
-        <location filename="finalpage.ui" line="23"/>
-        <source>Transmitting information...</source>
-        <translation>Отправка информации...</translation>
-    </message>
 </context>
 <context>
     <name>LC::Dolozhee::ChooseUserPage</name>
@@ -186,6 +181,11 @@
         <location filename="finalpage.cpp" line="98"/>
         <source>Sending %1...</source>
         <translation>Отправка %1...</translation>
+    </message>
+    <message>
+        <location filename="finalpage.cpp" line="178"/>
+        <source>Transmitting information...</source>
+        <translation>Отправка информации...</translation>
     </message>
     <message>
         <location filename="finalpage.cpp" line="194"/>
