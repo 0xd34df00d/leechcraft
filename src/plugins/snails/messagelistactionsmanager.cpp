@@ -312,8 +312,8 @@ namespace Snails
 									[url] (Util::Void)
 									{
 										return Util::MakeNotification ("Snails",
-												QObject::tr ("Successfully sent unsubscribe request to %1.")
-													.arg ("<em>" + url.path () + "</em>"),
+												Util::PlainTextString { QObject::tr ("Successfully sent unsubscribe request to %1.") }
+													.Arg (Util::Name (url.path ())),
 												Priority::Info);
 									},
 									[url] (const auto& err)
@@ -321,9 +321,8 @@ namespace Snails
 										const auto& msg = Util::Visit (err,
 												[] (const auto& err) { return QString::fromUtf8 (err.what ()); });
 										return Util::MakeNotification ("Snails",
-												QObject::tr ("Unable to send unsubscribe request to %1: %2.")
-													.arg ("<em>" + url.path () + "</em>")
-													.arg (msg),
+												Util::PlainTextString { QObject::tr ("Unable to send unsubscribe request to %1: %2.") }
+													.Arg (Util::Name (url.path ()), Util::PlainTextString { msg }),
 												Priority::Warning);
 									});
 							Core::Instance ().GetProxy ()->GetEntityManager ()->HandleEntity (entity);

@@ -660,8 +660,8 @@ namespace OTRoid
 			co_return KeyGenResult::Rejected;
 
 		const auto& notify = Util::MakeNotification ("Azoth OTRoid",
-				tr ("Keys for account %1 are now being generated...")
-					.arg ("<em>" + hrAccName + "</em>"),
+				Util::PlainTextString { tr ("Keys for account %1 are now being generated...") }
+					.Arg (Util::Name (hrAccName)),
 				Priority::Info);
 		CoreProxy_->GetEntityManager ()->HandleEntity (notify);
 

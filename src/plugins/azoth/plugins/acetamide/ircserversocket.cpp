@@ -161,8 +161,8 @@ namespace LC::Azoth::Acetamide
 		{
 			qWarning () << "unknown encoding" << encoding << QStringConverter::availableCodecs ();
 			const auto& notify = Util::MakeNotification (Lits::AzothAcetamide,
-					tr ("Unknown encoding %1.")
-						.arg ("<em>" + encoding + "</em>"),
+					Util::PlainTextString { tr ("Unknown encoding %1.") }
+						.Arg (Util::Name (encoding)),
 					Priority::Critical);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (notify);
 

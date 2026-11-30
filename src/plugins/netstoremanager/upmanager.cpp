@@ -142,8 +142,8 @@ namespace NetStoreManager
 		RemovePending (filePath);
 		const auto& fileName = QFileInfo { filePath }.fileName ();
 		const auto& e = Util::MakeNotification ("NetStoreManager",
-				tr ("File %1 was uploaded successfully")
-						.arg ("<em>" + fileName + "</em>"),
+				Util::PlainTextString { tr ("File %1 was uploaded successfully") }
+						.Arg (Util::Name (fileName)),
 				Priority::Info);
 		Proxy_->GetEntityManager ()->HandleEntity (e);
 

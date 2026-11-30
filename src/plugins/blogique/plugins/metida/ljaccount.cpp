@@ -665,8 +665,8 @@ namespace Metida
 			return;
 
 		Entity e = Util::MakeNotification ("Blogique Metida",
-				tr ("You have unread messages in account %1")
-						.arg ("<em>" + GetAccountName () + "</em>"),
+				Util::PlainTextString { tr ("You have unread messages in account %1") }
+						.Arg (Util::Name (GetAccountName ())),
 				Priority::Info);
 		Util::NotificationActionHandler *nh =
 				new Util::NotificationActionHandler (e, this);

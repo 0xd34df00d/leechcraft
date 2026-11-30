@@ -253,10 +253,11 @@ namespace Azoth
 			if (!XmlSettingsManager::Instance ().property ("NotifyAboutNonrosterUnsub").toBool ())
 				return;
 
-			const auto& name = Util::FormatName (entryId);
+			const auto& name = Util::Name (entryId);
 			const auto& str = msg.isEmpty () ?
-					NotificationsManager::tr ("%1 unsubscribed from us.").arg (name) :
-					NotificationsManager::tr ("%1 unsubscribed from us: %2.").arg (name, msg);
+					Util::PlainTextString { NotificationsManager::tr ("%1 unsubscribed from us.") }.Arg (name) :
+					Util::PlainTextString { NotificationsManager::tr ("%1 unsubscribed from us: %2.") }
+							.Arg (name, Util::PlainTextString { msg });
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification (EventTitle, str, Priority::Info));
 		}
 
@@ -273,10 +274,10 @@ namespace Azoth
 			const auto& name = ident ["HumanReadableName"].toString ();
 
 			const auto str = reason.isEmpty () ?
-					NotificationsManager::tr ("You have been invited to %1 by %2.")
-							.arg (Util::FormatName (name), Util::FormatName (inviter)) :
-					NotificationsManager::tr ("You have been invited to %1 by %2: %3")
-							.arg (Util::FormatName (name), Util::FormatName (inviter), reason);
+					Util::PlainTextString { NotificationsManager::tr ("You have been invited to %1 by %2.") }
+							.Arg (Util::Name (name), Util::Name (inviter)) :
+					Util::PlainTextString { NotificationsManager::tr ("You have been invited to %1 by %2: %3") }
+							.Arg (Util::Name (name), Util::Name (inviter), Util::PlainTextString { reason });
 
 			auto e = Util::MakeNotification (EventTitle, str, Priority::Info);
 			e.Additional_ [AN::EF::SenderID] = "org.LeechCraft.Azoth";
@@ -755,20 +756,19 @@ namespace Azoth
 
 	namespace
 	{
-		QString GetStatusChangeText (const ICLEntry *entry,
+		Util::RichTextString GetStatusChangeText (const ICLEntry *entry,
 				const EntryStatus& entrySt, const QString& variant, QString status)
 		{
-			const auto& statusString = entrySt.StatusString_.toHtmlEscaped ();
-			if (!statusString.isEmpty ())
-				status += " (" + statusString + ")";
+			if (!entrySt.StatusString_.isEmpty ())
+				status += " (" + entrySt.StatusString_ + ")";
 
 			const auto& name = entry->GetEntryName ();
 			const auto parent = entry->GetParentCLEntry ();
 			if (!variant.isEmpty () || !parent)
-				return NotificationsManager::tr ("%1 is now %2.")
-						.arg (Util::FormatName (variant.isEmpty () ? name : name + '/' + variant), status);
-			return NotificationsManager::tr ("%1 in room %2 is now %3.")
-					.arg (Util::FormatName (name), Util::FormatName (parent->GetEntryName ()), status);
+				return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
+						.Arg (Util::Name (variant.isEmpty () ? name : name + '/' + variant), Util::PlainTextString { status });
+			return Util::PlainTextString { NotificationsManager::tr ("%1 in room %2 is now %3.") }
+					.Arg (Util::Name (name), Util::Name (parent->GetEntryName ()), Util::PlainTextString { status });
 		}
 	}
 
@@ -814,14 +814,14 @@ namespace Azoth
 
 	namespace
 	{
-		QString GetTuneHRText (ICLEntry *entry, const Media::AudioInfo& info)
+		Util::RichTextString GetTuneHRText (ICLEntry *entry, const Media::AudioInfo& info)
 		{
 			const auto& entryName = entry->GetEntryName ();
 			return !info.Title_.isEmpty () ?
-					NotificationsManager::tr ("%1 is now listening to %2 by %3.")
-							.arg (Util::FormatName (entryName), Util::FormatName (info.Title_), Util::FormatName (info.Artist_)) :
-					NotificationsManager::tr ("%1 stopped listening to music.")
-							.arg (Util::FormatName (entryName));
+					Util::PlainTextString { NotificationsManager::tr ("%1 is now listening to %2 by %3.") }
+							.Arg (Util::Name (entryName), Util::Name (info.Title_), Util::Name (info.Artist_)) :
+					Util::PlainTextString { NotificationsManager::tr ("%1 stopped listening to music.") }
+							.Arg (Util::Name (entryName));
 		}
 	}
 
@@ -849,21 +849,21 @@ namespace Azoth
 
 	namespace
 	{
-		QString GetActivityHRText (ICLEntry *entry, const ActivityInfo& info)
+		Util::RichTextString GetActivityHRText (ICLEntry *entry, const ActivityInfo& info)
 		{
 			const auto& entryName = entry->GetEntryName ();
 			if (info.General_.isEmpty ())
-				return NotificationsManager::tr ("%1 is not doing anything anymore.")
-						.arg (Util::FormatName (entryName));
+				return Util::PlainTextString { NotificationsManager::tr ("%1 is not doing anything anymore.") }
+						.Arg (Util::Name (entryName));
 
 			if (info.Specific_.isEmpty ())
-				return NotificationsManager::tr ("%1 is now %2.")
-						.arg (Util::FormatName (entryName), ActivityDialog::ToHumanReadable (info.General_));
+				return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
+						.Arg (Util::Name (entryName), Util::PlainTextString { ActivityDialog::ToHumanReadable (info.General_) });
 
-			return NotificationsManager::tr ("%1 is now %2 (in particular, %3).")
-					.arg (Util::FormatName (entryName),
-							ActivityDialog::ToHumanReadable (info.General_),
-							ActivityDialog::ToHumanReadable (info.Specific_));
+			return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2 (in particular, %3).") }
+					.Arg (Util::Name (entryName),
+							Util::PlainTextString { ActivityDialog::ToHumanReadable (info.General_) },
+							Util::PlainTextString { ActivityDialog::ToHumanReadable (info.Specific_) });
 		}
 	}
 
@@ -889,15 +889,15 @@ namespace Azoth
 
 	namespace
 	{
-		QString GetMoodHRText (ICLEntry *entry, const MoodInfo& info)
+		Util::RichTextString GetMoodHRText (ICLEntry *entry, const MoodInfo& info)
 		{
 			const auto& entryName = entry->GetEntryName ();
 			if (info.Mood_.isEmpty ())
-				return NotificationsManager::tr ("%1 is not in any particular mood anymore.")
-						.arg (Util::FormatName (entryName));
+				return Util::PlainTextString { NotificationsManager::tr ("%1 is not in any particular mood anymore.") }
+						.Arg (Util::Name (entryName));
 
-			return NotificationsManager::tr ("%1 is now %2.")
-					.arg (Util::FormatName (entryName), MoodDialog::ToHumanReadable (info.Mood_));
+			return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
+					.Arg (Util::Name (entryName), Util::PlainTextString { MoodDialog::ToHumanReadable (info.Mood_) });
 		}
 	}
 
@@ -931,25 +931,27 @@ namespace Azoth
 			QString Locality_;
 		};
 
-		QString GetHRLocationText (ICLEntry *entry, const GeolocationInfo& info)
+		Util::RichTextString GetHRLocationText (ICLEntry *entry, const GeolocationInfo& info)
 		{
 			const auto& entryName = entry->GetEntryName ();
 			if (!info.IsValid_)
-				return NotificationsManager::tr ("%1's location is not known.")
-						.arg (Util::FormatName (entryName));
+				return Util::PlainTextString { NotificationsManager::tr ("%1's location is not known.") }
+						.Arg (Util::Name (entryName));
 
 			const bool hasCountry = !info.Country_.isEmpty ();
 			const bool hasLocality = !info.Locality_.isEmpty ();
 			if (hasCountry && hasLocality)
-				return NotificationsManager::tr ("%1 is now in %2 (%3).")
-						.arg (Util::FormatName (entryName), info.Locality_, info.Country_);
+				return Util::PlainTextString { NotificationsManager::tr ("%1 is now in %2 (%3).") }
+						.Arg (Util::Name (entryName),
+								Util::PlainTextString { info.Locality_ },
+								Util::PlainTextString { info.Country_ });
 
 			if (hasCountry || hasLocality)
-				return NotificationsManager::tr ("%1 is now in %2.")
-						.arg (Util::FormatName (entryName), hasCountry ? info.Country_ : info.Locality_);
+				return Util::PlainTextString { NotificationsManager::tr ("%1 is now in %2.") }
+						.Arg (Util::Name (entryName), Util::PlainTextString { hasCountry ? info.Country_ : info.Locality_ });
 
-			return NotificationsManager::tr ("%1's location updated.")
-					.arg (Util::FormatName (entryName));
+			return Util::PlainTextString { NotificationsManager::tr ("%1's location updated.") }
+					.Arg (Util::Name (entryName));
 		}
 	}
 
@@ -1003,10 +1005,11 @@ namespace Azoth
 	{
 		auto& entry = qobject_ref_cast<ICLEntry> (*sender ());
 
-		const auto& name = Util::FormatName (entry.GetEntryName ());
+		const auto& name = Util::Name (entry.GetEntryName ());
 		const auto& str = text.isEmpty () ?
-				tr ("%1 requests your attention.").arg (name) :
-				tr ("%1 requests your attention: %2.").arg (name, text);
+				Util::PlainTextString { tr ("%1 requests your attention.") }.Arg (name) :
+				Util::PlainTextString { tr ("%1 requests your attention: %2.") }
+						.Arg (name, Util::PlainTextString { text });
 
 		auto e = Util::MakeNotification (EventTitle, str, Priority::Info);
 		e.Additional_ [AN::EF::DeltaCount] = 1;

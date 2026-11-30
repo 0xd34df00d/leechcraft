@@ -443,10 +443,11 @@ namespace Azoth
 						continue;
 					}
 
-					const auto& body = ActionsManager::tr ("Failed to change %1 for %2 in %3 due to insufficient permissions.")
-							.arg (perms->GetUserString (permClass))
-							.arg ("<em>" + realId + "</em>")
-							.arg (item->GetEntryName ());
+					const auto& pattern = ActionsManager::tr ("Failed to change %1 for %2 in %3 due to insufficient permissions.");
+					const auto& body = Util::PlainTextString { pattern }
+							.Arg (Util::PlainTextString { perms->GetUserString (permClass) },
+									Util::Name (realId),
+									Util::PlainTextString { item->GetEntryName () });
 					const auto& e = Util::MakeNotification ("Azoth", body, Priority::Warning);
 					Core::Instance ().GetProxy ()->GetEntityManager ()->HandleEntity (e);
 				}

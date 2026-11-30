@@ -9,7 +9,6 @@
 #include "feedserrormanager.h"
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>
-#include <util/gui/util.h>
 #include <util/xpc/util.h>
 
 namespace LC::Aggregator
@@ -32,8 +31,8 @@ namespace LC::Aggregator
 		emit gotErrors (id);
 
 		auto e = Util::MakeAN (NotificationTitle,
-				tr ("Error updating feed %1: %2.")
-					.arg (Util::FormatName (feedName), error.Message_),
+				Util::PlainTextString { tr ("Error updating feed %1: %2.") }
+					.Arg (Util::Name (feedName), Util::PlainTextString { error.Message_ }),
 				Priority::Warning,
 				PluginId,
 				AN::CatNews, AN::TypeNewsSourceBroken,

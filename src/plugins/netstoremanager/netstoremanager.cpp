@@ -163,8 +163,8 @@ namespace NetStoreManager
 		if (!account)
 		{
 			Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification ("NetStoreManager",
-					tr ("No account for service name %1.")
-						.arg ("<em>" + service + "</em>"),
+					Util::PlainTextString { tr ("No account for service name %1.") }
+						.Arg (Util::Name (service)),
 					Priority::Critical));
 			return;
 		}

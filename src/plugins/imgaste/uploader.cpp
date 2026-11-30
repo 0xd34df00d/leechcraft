@@ -40,7 +40,7 @@ namespace LC::Imgaste
 
 		void TryAnotherService (UploadContext);
 
-		void NotifyError (const UploadContext& ctx, const QString& text)
+		void NotifyError (const UploadContext& ctx, const Util::RichTextString& text)
 		{
 			auto e = Util::MakeNotification (PLUGIN_VISIBLE_NAME, text, Priority::Critical);
 			const auto nah = new Util::NotificationActionHandler { e };
@@ -57,8 +57,8 @@ namespace LC::Imgaste
 			{
 				QApplication::clipboard ()->setText (url, QClipboard::Clipboard);
 
-				const auto& text = QObject::tr ("Image pasted: %1, the URL was copied to the clipboard")
-						.arg ("<em>" + url + "</em>");
+				const auto& text = Util::PlainTextString { QObject::tr ("Image pasted: %1, the URL was copied to the clipboard") }
+						.Arg (Util::Name (url));
 				const auto& e = Util::MakeNotification (PLUGIN_VISIBLE_NAME, text, Priority::Info);
 				GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 			}
@@ -104,7 +104,7 @@ namespace LC::Imgaste
 				qWarning () << ctx.ServiceName_ << "failed with" << *error;
 				const auto& text = QObject::tr ("Image upload failed: %1")
 						.arg (error->ErrorText_);
-				co_return NotifyError (ctx, text);
+				co_return NotifyError (ctx, Util::PlainTextString { text });
 			}
 
 			const auto& replyBody = result.GetReplyData ();
@@ -112,8 +112,8 @@ namespace LC::Imgaste
 					[&] (auto&&)
 					{
 						qWarning () << ctx.ServiceName_ << "unable to get link from" << replyBody;
-						const auto& text = QObject::tr ("Image upload to %1 failed: service error.")
-								.arg ("<em>" + ctx.ServiceName_ + "</em>");
+						const auto& text = Util::PlainTextString { QObject::tr ("Image upload to %1 failed: service error.") }
+								.Arg (Util::Name (ctx.ServiceName_));
 						NotifyError (ctx, text);
 					});
 

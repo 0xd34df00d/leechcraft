@@ -45,16 +45,17 @@ namespace LC::Snails
 					[iem, name] (Util::Void)
 					{
 						iem->HandleEntity (Util::MakeNotification ("LeechCraft Snails",
-								QObject::tr ("Attachment %1 fetched successfully.")
-										.arg (Util::FormatName (name)),
+								Util::PlainTextString { QObject::tr ("Attachment %1 fetched successfully.") }
+										.Arg (Util::Name (name)),
 								Priority::Info));
 					},
 					[iem, name] (auto errVar)
 					{
+						const auto& msg = Util::Visit (errVar,
+								[] (const auto& err) { return QString::fromUtf8 (err.what ()); });
 						iem->HandleEntity (Util::MakeNotification ("LeechCraft Snails",
-								QObject::tr ("Unable to fetch %1: %2.")
-										.arg (Util::FormatName (name))
-										.arg (Util::Visit (errVar, [] (auto err) { return err.what (); })),
+								Util::PlainTextString { QObject::tr ("Unable to fetch %1: %2.") }
+										.Arg (Util::Name (name), Util::PlainTextString { msg }),
 								Priority::Critical));
 					}
 				};

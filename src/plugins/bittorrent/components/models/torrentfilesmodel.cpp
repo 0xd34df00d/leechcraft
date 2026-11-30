@@ -272,8 +272,8 @@ namespace LC::BitTorrent
 		const auto iem = GetProxyHolder ()->GetEntityManager ();
 		if (std::abs (item->Progress_ - 1) >= std::numeric_limits<decltype (item->Progress_)>::epsilon ())
 			iem->HandleEntity (Util::MakeNotification ("BitTorrent"_qs,
-					tr ("%1 hasn't finished downloading yet.")
-						.arg ("<em>" + item->Name_ + "</em>"),
+					Util::PlainTextString { tr ("%1 hasn't finished downloading yet.") }
+						.Arg (Util::Name (item->Name_)),
 					Priority::Warning));
 		else
 		{

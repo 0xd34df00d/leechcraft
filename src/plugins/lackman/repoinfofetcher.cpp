@@ -49,8 +49,8 @@ namespace LackMan
 			if (!result)
 			{
 				iem->HandleEntity (Util::MakeNotification (RepoInfoFetcher::tr ("Error fetching repository"),
-						RepoInfoFetcher::tr ("Could not find any plugins to fetch %1.")
-							.arg ("<em>" + url.toString () + "</em>"),
+						Util::PlainTextString { RepoInfoFetcher::tr ("Could not find any plugins to fetch %1.") }
+							.Arg (Util::Name (url.toString ())),
 						Priority::Critical));
 				return;
 			}

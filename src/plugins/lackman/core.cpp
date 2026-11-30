@@ -1124,8 +1124,8 @@ namespace LackMan
 		}
 
 		SendEntity (Util::MakeNotification (tr ("Package installed"),
-					tr ("Package %1 installed successfully.")
-						.arg ("<em>" + packageName + "</em>"),
+					Util::PlainTextString { tr ("Package %1 installed successfully.") }
+						.Arg (Util::Name (packageName)),
 					Priority::Info));
 	}
 
@@ -1153,8 +1153,8 @@ namespace LackMan
 		}
 
 		SendEntity (Util::MakeNotification (tr ("Package updated"),
-					tr ("Package %1 updated successfully.")
-						.arg ("<em>" + packageName + "</em>"),
+					Util::PlainTextString { tr ("Package %1 updated successfully.") }
+						.Arg (Util::Name (packageName)),
 					Priority::Info));
 	}
 

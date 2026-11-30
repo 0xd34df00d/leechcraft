@@ -54,9 +54,8 @@ namespace Snails
 				const vmime::security::cert::certificateException& err)
 		{
 			auto entity = Util::MakeNotification ("Snails",
-					Account::tr ("Connection failed for account %1: certificate check failed. %2")
-						.arg ("<em>" + accountName + "</em>")
-						.arg (QString::fromUtf8 (err.what ())),
+					Util::PlainTextString { Account::tr ("Connection failed for account %1: certificate check failed. %2") }
+						.Arg (Util::Name (accountName), Util::PlainTextString { QString::fromUtf8 (err.what ()) }),
 					Priority::Critical);
 
 			const auto& qCerts = ToSslCerts (err.getCertificate ());
@@ -118,9 +117,8 @@ namespace Snails
 								text += '.';
 
 							iem->HandleEntity (Util::MakeNotification ("Snails",
-									tr ("Connection failed for account %1: %2")
-										.arg ("<em>" + Config_.AccName_ + "</em>")
-										.arg (text),
+									Util::PlainTextString { tr ("Connection failed for account %1: %2") }
+										.Arg (Util::Name (Config_.AccName_), Util::PlainTextString { text }),
 									Priority::Critical));
 						};
 

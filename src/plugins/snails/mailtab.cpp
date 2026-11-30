@@ -1084,13 +1084,15 @@ namespace Snails
 				const auto& text = Util::Visit (err,
 						[name] (const FolderAlreadyExists&)
 						{
-							return MailTab::tr ("Folder %1 already exists.").arg (Util::FormatName (name));
+							return Util::PlainTextString { MailTab::tr ("Folder %1 already exists.") }
+									.Arg (Util::Name (name));
 						},
 						[] (const InvalidPathComponent& comp)
 						{
-							return MailTab::tr ("Path component %1 is invalid.").arg (Util::FormatName (comp.Component_));
+							return Util::PlainTextString { MailTab::tr ("Path component %1 is invalid.") }
+									.Arg (Util::Name (comp.Component_));
 						},
-						[] (const auto& e) { return QString { e.what () }; });
+						[] (const auto& e) -> Util::RichTextString { return Util::PlainTextString { QString::fromUtf8 (e.what ()) }; });
 				const auto& e = Util::MakeNotification ("Snails", text, Priority::Warning);
 				proxy->GetEntityManager ()->HandleEntity (e);
 			};

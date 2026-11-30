@@ -949,8 +949,8 @@ namespace Azoth
 							if (!GetMucParticipants (Entries_, id).contains (nick))
 							{
 								const auto& e = Util::MakeNotification ("Azoth",
-										tr ("%1 isn't present in this conference at the moment.")
-											.arg ("<em>" + nick + "</em>"),
+										Util::PlainTextString { tr ("%1 isn't present in this conference at the moment.") }
+											.Arg (Util::Name (nick)),
 										Priority::Warning);
 								GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 							}

@@ -38,8 +38,8 @@ namespace NetStoreManager
 		if (!res)
 		{
 			auto notif = Util::MakeNotification ("NetStoreManager",
-				tr ("Could not find plugin to download %1.")
-						.arg ("<em>" + e.Entity_.toString () + "</em>"),
+				Util::PlainTextString { tr ("Could not find plugin to download %1.") }
+						.Arg (Util::Name (e.Entity_.toString ())),
 				Priority::Critical);
 			SendEntity (notif);
 			return;
