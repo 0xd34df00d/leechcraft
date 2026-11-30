@@ -83,15 +83,10 @@ namespace Laughty
 		body.remove ("</html>");
 		body = body.trimmed ().replace ('\n', "<br/>");
 
-		if ((summary.isEmpty () || summary == app_name) && !body.isEmpty ())
-		{
-			summary = body;
-			body.clear ();
-		}
-
+		const auto hasSummary = !summary.isEmpty () && summary != app_name;
 		const auto& text = body.isEmpty () ?
-				summary :
-				summary.simplified ().toHtmlEscaped () + "<br/>" + body;
+				Util::PlainTextString { summary } :
+				Util::RichTextString { hasSummary ? summary.simplified ().toHtmlEscaped () + "<br/>" + body : body };
 
 		Entity e;
 		if (hints.value ("transient", false).toBool () || expire_timeout)
