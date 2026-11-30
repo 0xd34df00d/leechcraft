@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "richtextstring.h"
+#include <QUrl>
 #include "qtutil.h"
 
 namespace LC::Util
@@ -65,5 +66,16 @@ namespace LC::Util
 	RichTextString::RichTextString (const PlainTextString& plain)
 	: Html_ { ToMarkup (plain.Text_) }
 	{
+	}
+
+	RichTextString Name (const QString& name)
+	{
+		return RichTextString { "<i>"_qs + ToMarkup (name.simplified ()) + "</i>"_qs };
+	}
+
+	RichTextString Link (const QUrl& url)
+	{
+		const auto& href = QString::fromUtf8 (url.toEncoded ()).toHtmlEscaped ();
+		return RichTextString { R"(<a href="%1">%2</a>)"_qs.arg (href, ToMarkup (url.toString ())) };
 	}
 }

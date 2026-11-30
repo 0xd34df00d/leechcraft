@@ -8,12 +8,17 @@
 
 #pragma once
 
+#include <concepts>
 #include <utility>
 #include <QString>
 #include "sllconfig.h"
 
+class QUrl;
+
 namespace LC::Util
 {
+	class RichTextString;
+
 	/** @brief A text to be shown as it is.
 	 */
 	struct PlainTextString
@@ -25,6 +30,9 @@ namespace LC::Util
 		QString GetPlainText () const { return Text_; }
 
 		UTIL_SLL_API QString ToHtml () const;
+
+		template<std::convertible_to<RichTextString>... Args>
+		RichTextString Arg (const Args&... args) const;
 	};
 
 	/** @brief A text in Qt's rich text markup.
@@ -58,4 +66,14 @@ namespace LC::Util
 
 		bool operator== (const RichTextString&) const = default;
 	};
+
+	template<std::convertible_to<RichTextString>... Args>
+	RichTextString PlainTextString::Arg (const Args&... args) const
+	{
+		return RichTextString { ToHtml ().arg (RichTextString { args }.ToHtml ()...) };
+	}
+
+	UTIL_SLL_API RichTextString Name (const QString& name);
+
+	UTIL_SLL_API RichTextString Link (const QUrl& url);
 }
