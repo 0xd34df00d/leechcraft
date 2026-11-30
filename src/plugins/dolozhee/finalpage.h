@@ -8,9 +8,9 @@
 
 #pragma once
 
+#include <QPointer>
 #include <QWizardPage>
 #include <util/threads/coro/taskfwd.h>
-#include <util/threads/coro/corocontext.h>
 #include "ui_finalpage.h"
 #include "structures.h"
 
@@ -30,11 +30,9 @@ namespace Dolozhee
 
 		void initializePage () override;
 	private:
-		Util::ContextTask<void> RunUploading ();
+		static Util::Task<void> RunUploading (QPointer<FinalPage>);
 	private slots:
 		void on_Status__linkActivated (const QString&);
-
-		LC_CORO_CONTEXT
 	};
 }
 }

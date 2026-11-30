@@ -105,6 +105,7 @@ namespace Dolozhee
 	ReportWizard* Plugin::initiateReporting ()
 	{
 		auto wizard = new ReportWizard ();
+		wizard->setAttribute (Qt::WA_DeleteOnClose);
 		wizard->show ();
 		return wizard;
 	}

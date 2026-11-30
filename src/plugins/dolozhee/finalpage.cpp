@@ -162,12 +162,8 @@ namespace Dolozhee
 			IssueCreationResult IssueCreationResult_;
 		};
 
-		Util::ContextTask<UploadResult> UploadPending (ReportWizard *wiz, std::invocable<QString> auto progressReporter)
+		Util::ContextTask<UploadResult> UploadPending (Report report, std::invocable<QString> auto progressReporter)
 		{
-			co_await Util::AddContext { Util::CoroContext::Of (*wiz) };
-
-			const auto report = CollectReport (*wiz);
-
 			QList<UploadFileResult_t> uploadResults;
 			uploadResults.reserve (report.Files_.size ());
 			for (const auto& curUpload : report.Files_)
@@ -187,7 +183,7 @@ namespace Dolozhee
 
 	void FinalPage::initializePage ()
 	{
-		RunUploading ();
+		RunUploading (this);
 	}
 
 	namespace
@@ -221,14 +217,17 @@ namespace Dolozhee
 		}
 	}
 
-	Util::ContextTask<void> FinalPage::RunUploading ()
+	Util::Task<void> FinalPage::RunUploading (QPointer<FinalPage> page)
 	{
-		co_await Util::AddContext { CoroContext_ };
+		const auto setStatus = [page] (const QString& text)
+		{
+			if (page)
+				page->Ui_.Status_->setText (text);
+		};
 
-		auto wiz = static_cast<ReportWizard*> (wizard ());
-		const auto result = co_await UploadPending (wiz,
-				[this] (const QString& text) { Ui_.Status_->setText (text); });
-		Ui_.Status_->setText (MakeStatusMessage (result));
+		const auto wiz = static_cast<ReportWizard*> (page->wizard ());
+		const auto result = co_await UploadPending (CollectReport (*wiz), setStatus);
+		setStatus (MakeStatusMessage (result));
 	}
 
 	void FinalPage::on_Status__linkActivated (const QString& linkStr)
