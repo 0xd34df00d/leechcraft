@@ -14,6 +14,7 @@
 #include <util/sys/mimedetector.h>
 #include <util/threads/coro.h>
 #include <util/threads/coro/asdomdocument.h>
+#include <util/xpc/notificationactionhandler.h>
 #include <util/xpc/util.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>
@@ -215,6 +216,35 @@ namespace Dolozhee
 								err.Message_;
 					});
 		}
+
+		void NotifyResult (const UploadResult& result)
+		{
+			const auto iem = GetProxyHolder ()->GetEntityManager ();
+			Util::Visit (result.IssueCreationResult_,
+					[&] (const IssueId& id)
+					{
+						auto text = FinalPage::tr ("Your report has been sent, the issue number is %1.").arg (id.Id_);
+						if (!result.FileUploadErrors_.isEmpty ())
+						{
+							text += u' ';
+							text += result.FileUploadErrors_.join (u' ');
+						}
+
+						auto e = Util::MakeNotification ("Dolozhee"_qs, Util::PlainTextString { text }, Priority::Info);
+						const auto nah = new Util::NotificationActionHandler { e };
+						nah->AddFunction (FinalPage::tr ("Open"),
+								[iem, url = QUrl { "https://dev.leechcraft.org/issues/"_qs + id.Id_ }]
+								{
+									iem->HandleEntity (Util::MakeEntity (url, {}, OnlyHandle | FromUserInitiated));
+								});
+						iem->HandleEntity (e);
+					},
+					[&] (const Error& err)
+					{
+						const Util::PlainTextString text { FinalPage::tr ("Unable to send your report: %1").arg (err.Message_) };
+						iem->HandleEntity (Util::MakeNotification ("Dolozhee"_qs, text, Priority::Critical));
+					});
+		}
 	}
 
 	Util::Task<void> FinalPage::RunUploading (QPointer<FinalPage> page)
@@ -227,7 +257,10 @@ namespace Dolozhee
 
 		const auto wiz = static_cast<ReportWizard*> (page->wizard ());
 		const auto result = co_await UploadPending (CollectReport (*wiz), setStatus);
-		setStatus (MakeStatusMessage (result));
+		if (page && page->isVisible ())
+			setStatus (MakeStatusMessage (result));
+		else
+			NotifyResult (result);
 	}
 
 	void FinalPage::on_Status__linkActivated (const QString& linkStr)
