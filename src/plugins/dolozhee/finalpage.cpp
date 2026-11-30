@@ -37,6 +37,50 @@ namespace Dolozhee
 
 	namespace
 	{
+		struct Report
+		{
+			ReportTypePage::Type Type_;
+			ReportTypePage::Priority Priority_;
+			int Category_;
+			QString Title_;
+			QString Description_;
+			QList<FileInfo> Files_;
+		};
+
+		Report CollectReport (const ReportWizard& wiz)
+		{
+			const auto typePage = wiz.GetReportTypePage ();
+			const auto type = typePage->GetReportType ();
+
+			QString title;
+			QString desc;
+			switch (type)
+			{
+			case ReportTypePage::Type::Bug:
+				title = wiz.GetBugReportPage ()->GetTitle ();
+				desc = wiz.GetBugReportPage ()->GetText ();
+				break;
+			case ReportTypePage::Type::Feature:
+				title = wiz.GetFRPage ()->GetTitle ();
+				desc = wiz.GetFRPage ()->GetText ();
+				break;
+			}
+
+			QList<FileInfo> files;
+			for (const auto& file : wiz.GetFilePage ()->GetFiles ())
+				files.push_back ({ file, QString (), QString (), QString () });
+
+			return
+			{
+				.Type_ = type,
+				.Priority_ = typePage->GetPriority (),
+				.Category_ = typePage->GetCategoryID (),
+				.Title_ = title,
+				.Description_ = desc,
+				.Files_ = files,
+			};
+		}
+
 		using UploadFileResult_t = Util::Either<QString, FileInfo>;
 
 		Util::ContextTask<UploadFileResult_t> UploadFile (FileInfo pending,
@@ -92,14 +136,15 @@ namespace Dolozhee
 			IssueCreationResult IssueCreationResult_;
 		};
 
-		Util::ContextTask<UploadResult> UploadPending (QList<FileInfo> pendingFiles,
-				ReportWizard *wiz, std::invocable<QString> auto progressReporter)
+		Util::ContextTask<UploadResult> UploadPending (ReportWizard *wiz, std::invocable<QString> auto progressReporter)
 		{
 			co_await Util::AddContext { Util::CoroContext::Of (*wiz) };
 
+			const auto report = CollectReport (*wiz);
+
 			QList<UploadFileResult_t> uploadResults;
-			uploadResults.reserve (pendingFiles.size ());
-			for (const auto& curUpload : pendingFiles)
+			uploadResults.reserve (report.Files_.size ());
+			for (const auto& curUpload : report.Files_)
 				uploadResults << co_await UploadFile (curUpload, wiz, progressReporter);
 			auto [uploadErrors, uploadedFiles] = Util::Partition (uploadResults);
 
@@ -107,26 +152,8 @@ namespace Dolozhee
 			for (auto& item : uploadedFiles)
 				item.Mime_ = detector (item.Name_);
 
-			const auto typePage = wiz->GetReportTypePage ();
-			const auto type = typePage->GetReportType ();
-			const auto category = typePage->GetCategoryID ();
-
-			QString title;
-			QString desc;
-			switch (type)
-			{
-			case ReportTypePage::Type::Bug:
-				title = wiz->GetBugReportPage ()->GetTitle ();
-				desc = wiz->GetBugReportPage ()->GetText ();
-				break;
-			case ReportTypePage::Type::Feature:
-				title = wiz->GetFRPage ()->GetTitle ();
-				desc = wiz->GetFRPage ()->GetText ();
-				break;
-			}
-
-			const auto& data = XMLGenerator ().CreateIssue (title, desc,
-					category, type, typePage->GetPriority (), uploadedFiles);
+			const auto& data = XMLGenerator ().CreateIssue (report.Title_, report.Description_,
+					report.Category_, report.Type_, report.Priority_, uploadedFiles);
 			const auto result = co_await CreateIssue (data, wiz);
 			co_return { uploadErrors, result };
 		}
@@ -173,12 +200,7 @@ namespace Dolozhee
 		co_await Util::AddContext { CoroContext_ };
 
 		auto wiz = static_cast<ReportWizard*> (wizard ());
-
-		QList<FileInfo> files;
-		for (const auto& file : wiz->GetFilePage ()->GetFiles ())
-			files.push_back ({ file, QString (), QString (), QString () });
-
-		const auto result = co_await UploadPending (files, wiz,
+		const auto result = co_await UploadPending (wiz,
 				[this] (const QString& text) { Ui_.Status_->setText (text); });
 		Ui_.Status_->setText (MakeStatusMessage (result));
 	}
