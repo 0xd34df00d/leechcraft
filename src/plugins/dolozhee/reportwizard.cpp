@@ -46,7 +46,7 @@ namespace Dolozhee
 		setPage (PageID::Final, new FinalPage ());
 	}
 
-	Util::Task<Util::NetworkResult> ReportWizard::PostRequest (const QString& address,
+	Util::ContextTask<Util::NetworkResult> ReportWizard::PostRequest (const QString& address,
 			const QByteArray& data, const QByteArray& contentType)
 	{
 		const auto& user = ChooseUser_->GetLogin ().toUtf8 ();

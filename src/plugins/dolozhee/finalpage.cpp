@@ -39,7 +39,7 @@ namespace Dolozhee
 	{
 		using UploadFileResult_t = Util::Either<QString, FileInfo>;
 
-		Util::Task<UploadFileResult_t> UploadFile (FileInfo pending,
+		Util::ContextTask<UploadFileResult_t> UploadFile (FileInfo pending,
 				ReportWizard *wiz, std::invocable<QString> auto progressReporter)
 		{
 			const auto& filename = QFileInfo { pending.Name_ }.fileName ();
@@ -68,7 +68,7 @@ namespace Dolozhee
 
 		using IssueCreationResult = Util::Either<Error, IssueId>;
 
-		Util::Task<IssueCreationResult> CreateIssue (QByteArray issueXml, ReportWizard *wiz)
+		Util::ContextTask<IssueCreationResult> CreateIssue (QByteArray issueXml, ReportWizard *wiz)
 		{
 			const auto reply = co_await wiz->PostRequest ("/issues.xml",
 					issueXml,

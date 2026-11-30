@@ -53,7 +53,7 @@ namespace Dolozhee
 
 		explicit ReportWizard (QWidget* = nullptr);
 
-		Util::Task<Util::NetworkResult> PostRequest (const QString&, const QByteArray&, const QByteArray&);
+		Util::ContextTask<Util::NetworkResult> PostRequest (const QString&, const QByteArray&, const QByteArray&);
 
 		ChooseUserPage* GetChooseUserPage () const;
 		ReportTypePage* GetReportTypePage () const;
