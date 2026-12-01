@@ -29,6 +29,8 @@ namespace LMP
 	, NPWidget_ { npWidget }
 	, Player_ { player }
 	{
+		NPLabel_->setTextFormat (Qt::RichText);
+
 		connect (Player_,
 				SIGNAL (songChanged (MediaInfo)),
 				this,
@@ -56,22 +58,20 @@ namespace LMP
 		PixmapHandlers_ << handler;
 	}
 
-	QString NPStateUpdater::BuildNotificationText (const MediaInfo& info) const
+	Util::RichTextString NPStateUpdater::BuildNotificationText (const MediaInfo& info) const
 	{
 		if (Player_->GetState () == SourceState::Stopped)
-			return tr ("Playback is stopped.");
+			return Util::PlainTextString { tr ("Playback is stopped.") };
 
 		const auto& title = info.Title_.isEmpty () ? tr ("unknown song") : info.Title_;
 		const auto& album = info.Album_.isEmpty () ? tr ("unknown album") : info.Album_;
 		const auto& track = info.Artist_.isEmpty () ? tr ("unknown artist") : info.Artist_;
 
-		return tr ("Now playing: %1 from %2 by %3")
-				.arg ("<em>" + title + "</em>")
-				.arg ("<em>" + album + "</em>")
-				.arg ("<em>" + track + "</em>");
+		return Util::PlainTextString { tr ("Now playing: %1 from %2 by %3") }
+				.Arg (Util::Name (title), Util::Name (album), Util::Name (track));
 	}
 
-	void NPStateUpdater::EmitNotification (const QString& text, QPixmap notifyPx)
+	void NPStateUpdater::EmitNotification (const Util::RichTextString& text, QPixmap notifyPx)
 	{
 		if (text == LastNotificationString_)
 			return;
@@ -79,7 +79,7 @@ namespace LMP
 		ForceEmitNotification (text, notifyPx);
 	}
 
-	void NPStateUpdater::ForceEmitNotification (const QString& text, QPixmap notifyPx)
+	void NPStateUpdater::ForceEmitNotification (const Util::RichTextString& text, QPixmap notifyPx)
 	{
 		LastNotificationString_ = text;
 
@@ -130,14 +130,14 @@ namespace LMP
 		const auto& pxInfo = GetPixmap (info);
 
 		const auto& text = BuildNotificationText (info);
-		NPLabel_->setText (text);
+		NPLabel_->setText (text.ToHtml ());
 
 		NPWidget_->SetTrackInfo (info);
 
 		for (const auto& pxHandler : PixmapHandlers_)
 			pxHandler (info, pxInfo.CoverPath_, pxInfo.PX_);
 
-		if (!text.isEmpty () &&
+		if (!text.IsEmpty () &&
 				XmlSettingsManager::Instance ().property ("EnableNotifications").toBool ())
 			EmitNotification (text, pxInfo.PX_);
 	}

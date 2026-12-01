@@ -11,6 +11,7 @@
 #include <functional>
 #include <QObject>
 #include <QPixmap>
+#include <util/sll/richtextstring.h>
 #include "util/lmp/mediainfo.h"
 #include "interfaces/lmp/isourceobject.h"
 
@@ -32,7 +33,7 @@ namespace LMP
 
 		Player * const Player_;
 
-		QString LastNotificationString_;
+		Util::RichTextString LastNotificationString_;
 
 		bool IgnoreNextStop_ = false;
 	public:
@@ -44,9 +45,9 @@ namespace LMP
 
 		void AddPixmapHandler (const PixmapHandler_f&);
 	private:
-		QString BuildNotificationText (const MediaInfo&) const;
-		void EmitNotification (const QString&, QPixmap);
-		void ForceEmitNotification (const QString&, QPixmap);
+		Util::RichTextString BuildNotificationText (const MediaInfo&) const;
+		void EmitNotification (const Util::RichTextString&, QPixmap);
+		void ForceEmitNotification (const Util::RichTextString&, QPixmap);
 		void Update (MediaInfo);
 	public slots:
 		void forceEmitNotification ();
