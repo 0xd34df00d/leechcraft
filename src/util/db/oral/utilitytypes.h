@@ -65,8 +65,14 @@ namespace LC::Util::oral
 	template<typename From, typename To, auto Cvt>
 	concept Converter = requires (const From& from) { { std::invoke (Cvt, from) } -> std::same_as<To>; };
 
+	struct NotDecodable_t {};
+	constexpr NotDecodable_t NotDecodable {};
+
+	template<auto Cvt>
+	concept IsNotDecodable = std::same_as<std::decay_t<decltype (Cvt)>, NotDecodable_t>;
+
 	template<typename T, typename Base, auto ToBaseType, auto FromBaseType>
-		requires Converter<T, Base, ToBaseType> && Converter<Base, T, FromBaseType>
+		requires Converter<T, Base, ToBaseType> && (Converter<Base, T, FromBaseType> || IsNotDecodable<FromBaseType>)
 	struct ConvertVia
 	{
 		using BaseType = Base;
@@ -76,10 +82,16 @@ namespace LC::Util::oral
 			return Convert<BaseType> (std::invoke (ToBaseType, t));
 		}
 
-		static T operator() (const QVariant& var) noexcept (noexcept (std::invoke (FromBaseType, std::declval<const BaseType&> ())))
+		static T operator() (const QVariant& var)
+			noexcept (noexcept (std::invoke (FromBaseType, std::declval<const BaseType&> ())))
+			requires Converter<Base, T, FromBaseType>
 		{
 			return std::invoke (FromBaseType, Convert<BaseType> (var));
 		}
+
+		static T operator() (const QVariant& var)
+			requires IsNotDecodable<FromBaseType>
+			= delete ("No total decoder form the base type: select the other fields instead");
 	};
 
 	template<typename T>
