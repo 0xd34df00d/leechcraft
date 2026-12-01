@@ -9,13 +9,10 @@
 #pragma once
 
 #include <QObject>
-#include <QDateTime>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
 #include <interfaces/core/ihookproxy.h>
 #include <interfaces/azoth/azothcommon.h>
-
-class IPluginsManager;
 
 namespace LC
 {
@@ -24,7 +21,6 @@ namespace Azoth
 namespace LastSeen
 {
 	class OnDiskStorage;
-	struct EntryStats;
 
 	class Plugin : public QObject
 				 , public IInfo
@@ -48,8 +44,6 @@ namespace LastSeen
 		QIcon GetIcon () const;
 
 		QSet<QByteArray> GetPluginClasses () const;
-	private:
-		void Migrate (IPluginsManager*);
 	public slots:
 		void hookEntryStatusChanged (LC::IHookProxy_ptr proxy,
 				QObject *entry,

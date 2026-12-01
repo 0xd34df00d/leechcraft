@@ -6,6 +6,6 @@ LC_DEFINE_PLUGIN (
 	SRCS
 		lastseen.cpp
 		ondiskstorage.cpp
-	QT_COMPONENTS Concurrent Sql Widgets
+	QT_COMPONENTS Sql Widgets
 	INSTALL_SHARE
 	)

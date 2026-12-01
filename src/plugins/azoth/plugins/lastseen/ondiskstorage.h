@@ -15,11 +15,6 @@
 
 namespace LC
 {
-namespace Util
-{
-	class DBLock;
-}
-
 namespace Azoth
 {
 namespace LastSeen
@@ -40,8 +35,6 @@ namespace LastSeen
 
 		std::optional<EntryStats> GetEntryStats (const QString&);
 		void SetEntryStats (const QString&, const EntryStats&);
-
-		Util::DBLock BeginTransaction ();
 	};
 }
 }

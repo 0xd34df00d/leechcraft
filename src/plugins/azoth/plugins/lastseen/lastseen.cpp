@@ -7,17 +7,10 @@
  **********************************************************************/
 
 #include "lastseen.h"
-#include <QSettings>
-#include <QCoreApplication>
 #include <QIcon>
 #include <QTimer>
-#include <util/db/dblock.h>
-#include <util/sll/qtutil.h>
-#include <util/sll/util.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
-#include <interfaces/core/ipluginsmanager.h>
-#include <interfaces/core/iloadprogressreporter.h>
 #include <interfaces/azoth/iclentry.h>
 #include "ondiskstorage.h"
 #include "entrystats.h"
@@ -28,24 +21,9 @@ namespace Azoth
 {
 namespace LastSeen
 {
-	using LastHash_t = QHash<QString, QDateTime>;
-}
-}
-}
-
-namespace LC
-{
-namespace Azoth
-{
-namespace LastSeen
-{
-	void Plugin::Init (ICoreProxy_ptr proxy)
+	void Plugin::Init (ICoreProxy_ptr)
 	{
-		qRegisterMetaType<LastHash_t> ("LC::Azoth::LastSeen::LastHash_t");
-
 		Storage_ = std::make_shared<OnDiskStorage> ();
-
-		Migrate (proxy->GetPluginsManager ());
 	}
 
 	void Plugin::SecondInit ()
@@ -98,72 +76,6 @@ namespace LastSeen
 
 			return true;
 		}
-	}
-
-	void Plugin::Migrate (IPluginsManager *manager)
-	{
-		QSettings settings
-		{
-			QCoreApplication::organizationName (),
-			QCoreApplication::applicationName () + "_Azoth_LastSeen"
-		};
-
-		if (settings.allKeys ().isEmpty ())
-			return;
-
-		const auto& reporter = manager->CreateLoadProgressReporter (this);
-
-		qDebug () << Q_FUNC_INFO
-				<< "gonna migrate";
-
-		const auto& avail = settings.value ("LastAvailable").value<LastHash_t> ();
-		const auto& online = settings.value ("LastOnline").value<LastHash_t> ();
-		const auto& status = settings.value ("LastStatusChange").value<LastHash_t> ();
-		qDebug () << "done reading";
-
-		QHash<QString, EntryStats> stats;
-
-		{
-			const auto& proc = reporter->InitiateProcess (tr ("Uniting keys"), 0, 3);
-
-			for (const auto& pair : avail.asKeyValueRange ())
-				stats [pair.first].Available_ = pair.second;
-
-			++*proc;
-
-			for (const auto& pair : online.asKeyValueRange ())
-				stats [pair.first].Online_ = pair.second;
-
-			++*proc;
-
-			for (const auto& pair : status.asKeyValueRange ())
-				stats [pair.first].StatusChange_ = pair.second;
-
-			++*proc;
-		}
-
-		qDebug () << "done uniting";
-
-		{
-			auto lock = Storage_->BeginTransaction ();
-
-			const auto& proc = reporter->InitiateProcess (tr ("Writing the database"), 0, stats.size ());
-			for (const auto& pair : std::as_const (stats).asKeyValueRange ())
-			{
-				Storage_->SetEntryStats (pair.first, pair.second);
-				++*proc;
-			}
-
-			qDebug () << "done writing";
-
-			lock.Good ();
-
-			qDebug () << "done committing";
-		}
-
-		settings.clear ();
-
-		qDebug () << "done clearing";
 	}
 
 	void Plugin::hookEntryStatusChanged (IHookProxy_ptr, QObject *entryObj, QString variant)

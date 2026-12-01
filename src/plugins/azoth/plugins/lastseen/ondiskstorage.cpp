@@ -97,13 +97,6 @@ namespace LastSeen
 	{
 		AdaptedRecord_->Insert (Record::FromEntryStats (entryId, stats), Util::oral::InsertAction::Replace::Whole);
 	}
-
-	Util::DBLock OnDiskStorage::BeginTransaction ()
-	{
-		Util::DBLock lock { DB_ };
-		lock.Init ();
-		return lock;
-	}
 }
 }
 }
