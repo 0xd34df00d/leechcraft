@@ -525,33 +525,71 @@ This is useful, for example, when you need to re-add a bunch of torrents you wer
     </message>
     <message>
         <location filename="core.cpp" line="116"/>
-        <source>Saving resume data failed for torrent:&lt;br /&gt;%1&lt;br /&gt;%2</source>
-        <translation>Speichern der fortgesetzten Daten von Torrent:&lt;br /&gt;%1&lt;br /&gt;%2 fehlgeschlagen</translation>
+        <source>Saving resume data failed for torrent:
+%1
+%2</source>
+        <translation>Speichern der fortgesetzten Daten von Torrent:
+%1
+%2 fehlgeschlagen</translation>
     </message>
     <message>
         <location filename="core.cpp" line="123"/>
-        <source>Storage for torrent:&lt;br /&gt;%1&lt;br /&gt;moved successfully to:&lt;br /&gt;%2</source>
-        <translation>Der Speicherort für den Torrent: &lt;br /&gt;%1&lt;br /&gt;wurde erfolgreich geändert nach: &lt;br /&gt;%2</translation>
+        <source>Storage for torrent:
+%1
+moved successfully to:
+%2</source>
+        <translation>Der Speicherort für den Torrent:
+%1
+wurde erfolgreich geändert nach:
+%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="130"/>
-        <source>Storage move failure:&lt;br /&gt;%2&lt;br /&gt;for torrent:&lt;br /&gt;%1</source>
-        <translation>Speicherortänderung Nicht Erfolgreich:&lt;br /&gt;%2&lt;br /&gt;für den Torrent:&lt;br /&gt;%1</translation>
+        <source>Storage move failure:
+%2
+for torrent:
+%1</source>
+        <translation>Speicherortänderung Nicht Erfolgreich:
+%2
+für den Torrent:
+%1</translation>
     </message>
     <message>
         <location filename="core.cpp" line="138"/>
-        <source>File rename failed for torrent:&lt;br /&gt;%1&lt;br /&gt;file %2, error:&lt;br /&gt;%3</source>
-        <translation>Datei Namensänderung fehlgeschlagen für Torrent:&lt;br /&gt;%1&lt;br /&gt;Datei: %2, Fehler:&lt;br /&gt;%3</translation>
+        <source>File rename failed for torrent:
+%1
+file %2, error:
+%3</source>
+        <translation>Datei Namensänderung fehlgeschlagen für Torrent:
+%1
+Datei: %2, Fehler:
+%3</translation>
     </message>
     <message>
         <location filename="core.cpp" line="146"/>
-        <source>Failed to delete torrent:&lt;br /&gt;%1&lt;br /&gt;error:&lt;br /&gt;%2</source>
-        <translation>Löschen des Torrent:&lt;br /&gt;%1&lt;br /&gt; fehlgeschlagen. Error::&lt;br /&gt;%2</translation>
+        <source>Failed to delete torrent:
+%1
+error:
+%2</source>
+        <translation>Löschen des Torrent:
+%1
+fehlgeschlagen. Error::
+%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="153"/>
-        <source>File error for torrent:&lt;br /&gt;%1&lt;br /&gt;file:&lt;br /&gt;%2&lt;br /&gt;error:&lt;br /&gt;%3</source>
-        <translation>Datei Fehler aufgetreteb für den Torrent:&lt;br /&gt;%1&lt;br /&gt;Datei:&lt;br /&gt;%2&lt;br /&gt;Fehler:&lt;br /&gt;%3</translation>
+        <source>File error for torrent:
+%1
+file:
+%2
+error:
+%3</source>
+        <translation>Datei Fehler aufgetreteb für den Torrent:
+%1
+Datei:
+%2
+Fehler:
+%3</translation>
     </message>
     <message>
         <location filename="core.cpp" line="272"/>

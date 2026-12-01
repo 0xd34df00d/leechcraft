@@ -537,32 +537,51 @@ This is useful, for example, when you need to re-add a bunch of torrents you wer
     </message>
     <message>
         <location filename="core.cpp" line="116"/>
-        <source>Saving resume data failed for torrent:&lt;br /&gt;%1&lt;br /&gt;%2</source>
+        <source>Saving resume data failed for torrent:
+%1
+%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="core.cpp" line="123"/>
-        <source>Storage for torrent:&lt;br /&gt;%1&lt;br /&gt;moved successfully to:&lt;br /&gt;%2</source>
+        <source>Storage for torrent:
+%1
+moved successfully to:
+%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="core.cpp" line="130"/>
-        <source>Storage move failure:&lt;br /&gt;%2&lt;br /&gt;for torrent:&lt;br /&gt;%1</source>
+        <source>Storage move failure:
+%2
+for torrent:
+%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="core.cpp" line="138"/>
-        <source>File rename failed for torrent:&lt;br /&gt;%1&lt;br /&gt;file %2, error:&lt;br /&gt;%3</source>
+        <source>File rename failed for torrent:
+%1
+file %2, error:
+%3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="core.cpp" line="146"/>
-        <source>Failed to delete torrent:&lt;br /&gt;%1&lt;br /&gt;error:&lt;br /&gt;%2</source>
+        <source>Failed to delete torrent:
+%1
+error:
+%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="core.cpp" line="153"/>
-        <source>File error for torrent:&lt;br /&gt;%1&lt;br /&gt;file:&lt;br /&gt;%2&lt;br /&gt;error:&lt;br /&gt;%3</source>
+        <source>File error for torrent:
+%1
+file:
+%2
+error:
+%3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

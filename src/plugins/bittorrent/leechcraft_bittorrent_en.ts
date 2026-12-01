@@ -529,33 +529,71 @@ This is useful, for example, when you need to re-add a bunch of torrents you wer
     </message>
     <message>
         <location filename="core.cpp" line="116"/>
-        <source>Saving resume data failed for torrent:&lt;br /&gt;%1&lt;br /&gt;%2</source>
-        <translation>Saving resume data failed for torrent:&lt;br /&gt;%1&lt;br /&gt;%2</translation>
+        <source>Saving resume data failed for torrent:
+%1
+%2</source>
+        <translation>Saving resume data failed for torrent:
+%1
+%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="123"/>
-        <source>Storage for torrent:&lt;br /&gt;%1&lt;br /&gt;moved successfully to:&lt;br /&gt;%2</source>
-        <translation>Storage for torrent:&lt;br /&gt;%1&lt;br /&gt;moved successfully to:&lt;br /&gt;%2</translation>
+        <source>Storage for torrent:
+%1
+moved successfully to:
+%2</source>
+        <translation>Storage for torrent:
+%1
+moved successfully to:
+%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="130"/>
-        <source>Storage move failure:&lt;br /&gt;%2&lt;br /&gt;for torrent:&lt;br /&gt;%1</source>
-        <translation>Storage move failure:&lt;br /&gt;%2&lt;br /&gt;for torrent:&lt;br /&gt;%1</translation>
+        <source>Storage move failure:
+%2
+for torrent:
+%1</source>
+        <translation>Storage move failure:
+%2
+for torrent:
+%1</translation>
     </message>
     <message>
         <location filename="core.cpp" line="138"/>
-        <source>File rename failed for torrent:&lt;br /&gt;%1&lt;br /&gt;file %2, error:&lt;br /&gt;%3</source>
-        <translation>File rename failed for torrent:&lt;br /&gt;%1&lt;br /&gt;file %2, error:&lt;br /&gt;%3</translation>
+        <source>File rename failed for torrent:
+%1
+file %2, error:
+%3</source>
+        <translation>File rename failed for torrent:
+%1
+file %2, error:
+%3</translation>
     </message>
     <message>
         <location filename="core.cpp" line="146"/>
-        <source>Failed to delete torrent:&lt;br /&gt;%1&lt;br /&gt;error:&lt;br /&gt;%2</source>
-        <translation>Failed to delete torrent:&lt;br /&gt;%1&lt;br /&gt;error:&lt;br /&gt;%2</translation>
+        <source>Failed to delete torrent:
+%1
+error:
+%2</source>
+        <translation>Failed to delete torrent:
+%1
+error:
+%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="153"/>
-        <source>File error for torrent:&lt;br /&gt;%1&lt;br /&gt;file:&lt;br /&gt;%2&lt;br /&gt;error:&lt;br /&gt;%3</source>
-        <translation>File error for torrent:&lt;br /&gt;%1&lt;br /&gt;file:&lt;br /&gt;%2&lt;br /&gt;error:&lt;br /&gt;%3</translation>
+        <source>File error for torrent:
+%1
+file:
+%2
+error:
+%3</source>
+        <translation>File error for torrent:
+%1
+file:
+%2
+error:
+%3</translation>
     </message>
     <message>
         <location filename="core.cpp" line="272"/>

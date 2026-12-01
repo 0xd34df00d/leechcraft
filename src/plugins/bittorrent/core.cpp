@@ -149,48 +149,48 @@ namespace BitTorrent
 		Dispatcher_.RegisterHandler ([this] (const save_resume_data_alert& a) { SaveResumeData (a); });
 		Dispatcher_.RegisterHandler ([iem] (const save_resume_data_failed_alert& a)
 				{
-					const auto& text = tr ("Saving resume data failed for torrent:<br />%1<br />%2")
+					const auto& text = tr ("Saving resume data failed for torrent:\n%1\n%2")
 							.arg (GetTorrentName (a),
 								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Warning));
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Warning));
 				});
 		Dispatcher_.RegisterHandler ([iem] (const storage_moved_alert& a)
 				{
-					const auto& text = tr ("Storage for torrent:<br />%1<br />moved successfully to:<br />%2")
+					const auto& text = tr ("Storage for torrent:\n%1\nmoved successfully to:\n%2")
 							.arg (GetTorrentName (a),
 								  a.storage_path ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Info));
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Info));
 				});
 		Dispatcher_.RegisterHandler ([iem] (const storage_moved_failed_alert& a)
 				{
-					const auto& text = tr ("Storage move failure:<br />%2<br />for torrent:<br />%1")
+					const auto& text = tr ("Storage move failure:\n%2\nfor torrent:\n%1")
 							.arg (GetTorrentName (a),
 								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Critical));
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Critical));
 				});
 		Dispatcher_.RegisterHandler ([this] (const metadata_received_alert& a) { HandleMetadata (a); });
 		Dispatcher_.RegisterHandler ([iem] (const file_rename_failed_alert& a)
 				{
-					const auto& text = tr ("File rename failed for torrent:<br />%1<br />file %2, error:<br />%3")
+					const auto& text = tr ("File rename failed for torrent:\n%1\nfile %2, error:\n%3")
 							.arg (GetTorrentName (a),
 								  QString::number (static_cast<int> (a.index)),
 								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Critical));
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Critical));
 				});
 		Dispatcher_.RegisterHandler ([iem] (const torrent_delete_failed_alert& a)
 				{
-					const auto& text = tr ("Failed to delete torrent:<br />%1<br />error:<br />%2")
+					const auto& text = tr ("Failed to delete torrent:\n%1\nerror:\n%2")
 							.arg (GetTorrentName (a),
 								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Critical));
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Critical));
 				});
 		Dispatcher_.RegisterHandler ([iem] (const file_error_alert& a)
 				{
-					const auto& text = tr ("File error for torrent:<br />%1<br />file:<br />%2<br />error:<br />%3")
+					const auto& text = tr ("File error for torrent:\n%1\nfile:\n%2\nerror:\n%3")
 							.arg (GetTorrentName (a),
 								  a.filename (),
 								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Critical));
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Critical));
 				});
 		Dispatcher_.RegisterHandler ([this] (const state_update_alert& a)
 				{

@@ -509,33 +509,71 @@ This is useful, for example, when you need to re-add a bunch of torrents you wer
     </message>
     <message>
         <location filename="core.cpp" line="116"/>
-        <source>Saving resume data failed for torrent:&lt;br /&gt;%1&lt;br /&gt;%2</source>
-        <translation>Сохранение данных для восстановления для торрента завершилось неудачно:&lt;br /&gt;%1&lt;br /&gt;%2</translation>
+        <source>Saving resume data failed for torrent:
+%1
+%2</source>
+        <translation>Сохранение данных для восстановления для торрента завершилось неудачно:
+%1
+%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="123"/>
-        <source>Storage for torrent:&lt;br /&gt;%1&lt;br /&gt;moved successfully to:&lt;br /&gt;%2</source>
-        <translation>Файлы торрента:&lt;br /&gt;%1&lt;br /&gt;успешно перемещены в:&lt;br /&gt;%2</translation>
+        <source>Storage for torrent:
+%1
+moved successfully to:
+%2</source>
+        <translation>Файлы торрента:
+%1
+успешно перемещены в:
+%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="130"/>
-        <source>Storage move failure:&lt;br /&gt;%2&lt;br /&gt;for torrent:&lt;br /&gt;%1</source>
-        <translation>Не удалось переместить файлы торрента:&lt;br /&gt;%1&lt;br /&gt;возникла ошибка:&lt;br /&gt;%2</translation>
+        <source>Storage move failure:
+%2
+for torrent:
+%1</source>
+        <translation>Не удалось переместить файлы торрента:
+%1
+возникла ошибка:
+%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="138"/>
-        <source>File rename failed for torrent:&lt;br /&gt;%1&lt;br /&gt;file %2, error:&lt;br /&gt;%3</source>
-        <translation>Не удалось переименовать файл торрента:&lt;br /&gt;%1&lt;br /&gt;%2, ошибка:&lt;br /&gt;%3</translation>
+        <source>File rename failed for torrent:
+%1
+file %2, error:
+%3</source>
+        <translation>Не удалось переименовать файл торрента:
+%1
+%2, ошибка:
+%3</translation>
     </message>
     <message>
         <location filename="core.cpp" line="146"/>
-        <source>Failed to delete torrent:&lt;br /&gt;%1&lt;br /&gt;error:&lt;br /&gt;%2</source>
-        <translation>Не удалось удалить торрент:&lt;br /&gt;%1&lt;br /&gt;ошибка:&lt;br /&gt;%2</translation>
+        <source>Failed to delete torrent:
+%1
+error:
+%2</source>
+        <translation>Не удалось удалить торрент:
+%1
+ошибка:
+%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="153"/>
-        <source>File error for torrent:&lt;br /&gt;%1&lt;br /&gt;file:&lt;br /&gt;%2&lt;br /&gt;error:&lt;br /&gt;%3</source>
-        <translation>Файловая ошибка для торрента:&lt;br /&gt;%1&lt;br /&gt;файл:&lt;br /&gt;%2&lt;br /&gt;ошибка:&lt;br /&gt;%3</translation>
+        <source>File error for torrent:
+%1
+file:
+%2
+error:
+%3</source>
+        <translation>Файловая ошибка для торрента:
+%1
+файл:
+%2
+ошибка:
+%3</translation>
     </message>
     <message>
         <location filename="core.cpp" line="272"/>
