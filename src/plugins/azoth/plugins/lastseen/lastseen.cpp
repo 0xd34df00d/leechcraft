@@ -15,11 +15,7 @@
 #include "ondiskstorage.h"
 #include "entrystats.h"
 
-namespace LC
-{
-namespace Azoth
-{
-namespace LastSeen
+namespace LC::Azoth::LastSeen
 {
 	void Plugin::Init (ICoreProxy_ptr)
 	{
@@ -56,9 +52,7 @@ namespace LastSeen
 
 	QSet<QByteArray> Plugin::GetPluginClasses () const
 	{
-		QSet<QByteArray> result;
-		result << "org.LeechCraft.Plugins.Azoth.Plugins.IGeneralPlugin";
-		return result;
+		return { "org.LeechCraft.Plugins.Azoth.Plugins.IGeneralPlugin" };
 	}
 
 	namespace
@@ -146,33 +140,30 @@ namespace LastSeen
 
 		if (curState != SOnline)
 		{
-			const auto& avail = stats.Available_;
-			if (avail.isValid ())
-				addition += tr ("Was available: %1")
-					.arg (avail.toString ());
+			if (const auto& avail = stats.Available_;
+				avail.isValid ())
+				addition += tr ("Was available: %1").arg (avail.toString ());
 		}
 
 		if (curState == SOffline ||
 				curState == SError ||
 				curState == SInvalid)
 		{
-			const auto& online = stats.Online_;
-			if (online.isValid ())
+			if (const auto& online = stats.Online_;
+				online.isValid ())
 			{
 				if (!addition.isEmpty ())
 					addition += "<br/>";
-				addition += tr ("Was online: %1")
-					.arg (online.toString ());
+				addition += tr ("Was online: %1").arg (online.toString ());
 			}
 		}
 
-		const auto& lastChange = stats.StatusChange_;
-		if (lastChange.isValid ())
+		if (const auto& lastChange = stats.StatusChange_;
+			lastChange.isValid ())
 		{
 			if (!addition.isEmpty ())
 				addition += "<br/>";
-			addition += tr ("Last status change: %1")
-					.arg (lastChange.toString ());
+			addition += tr ("Last status change: %1").arg (lastChange.toString ());
 		}
 
 		if (addition.isEmpty ())
@@ -181,8 +172,6 @@ namespace LastSeen
 		const auto& tip = proxy->GetValue ("tooltip").toString ();
 		proxy->SetValue ("tooltip", tip + "<br/><br/>" + addition + "<br/>");
 	}
-}
-}
 }
 
 LC_EXPORT_PLUGIN (leechcraft_azoth_lastseen, LC::Azoth::LastSeen::Plugin);

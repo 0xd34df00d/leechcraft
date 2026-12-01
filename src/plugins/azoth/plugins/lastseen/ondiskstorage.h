@@ -13,11 +13,7 @@
 #include <QSqlDatabase>
 #include <util/db/oral/oralfwd.h>
 
-namespace LC
-{
-namespace Azoth
-{
-namespace LastSeen
+namespace LC::Azoth::LastSeen
 {
 	struct EntryStats;
 
@@ -36,6 +32,4 @@ namespace LastSeen
 		std::optional<EntryStats> GetEntryStats (const QString&);
 		void SetEntryStats (const QString&, const EntryStats&);
 	};
-}
-}
 }

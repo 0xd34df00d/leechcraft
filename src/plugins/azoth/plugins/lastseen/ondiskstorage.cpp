@@ -13,11 +13,7 @@
 #include <util/sys/paths.h>
 #include "entrystats.h"
 
-namespace LC
-{
-namespace Azoth
-{
-namespace LastSeen
+namespace LC::Azoth::LastSeen
 {
 	struct OnDiskStorage::Record
 	{
@@ -45,8 +41,6 @@ namespace LastSeen
 		constexpr static auto ClassName = "EntryStats"_ct;
 	};
 }
-}
-}
 
 using StatsRecord = LC::Azoth::LastSeen::OnDiskStorage::Record;
 
@@ -56,11 +50,7 @@ ORAL_ADAPT_STRUCT (StatsRecord,
 		Online_,
 		StatusChange_)
 
-namespace LC
-{
-namespace Azoth
-{
-namespace LastSeen
+namespace LC::Azoth::LastSeen
 {
 	namespace sph = Util::oral::sph;
 
@@ -74,8 +64,7 @@ namespace LastSeen
 
 		if (!DB_.open ())
 		{
-			qWarning () << Q_FUNC_INFO
-					<< "cannot open the database";
+			qWarning () << "cannot open the database";
 			Util::DBLock::DumpError (DB_.lastError ());
 			throw std::runtime_error { "Cannot create database" };
 		}
@@ -97,6 +86,4 @@ namespace LastSeen
 	{
 		AdaptedRecord_->Insert (Record::FromEntryStats (entryId, stats), Util::oral::InsertAction::Replace::Whole);
 	}
-}
-}
 }

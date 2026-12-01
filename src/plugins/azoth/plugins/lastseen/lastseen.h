@@ -14,11 +14,7 @@
 #include <interfaces/core/ihookproxy.h>
 #include <interfaces/azoth/azothcommon.h>
 
-namespace LC
-{
-namespace Azoth
-{
-namespace LastSeen
+namespace LC::Azoth::LastSeen
 {
 	class OnDiskStorage;
 
@@ -35,15 +31,15 @@ namespace LastSeen
 
 		std::shared_ptr<OnDiskStorage> Storage_;
 	public:
-		void Init (ICoreProxy_ptr);
-		void SecondInit ();
-		QByteArray GetUniqueID () const;
-		void Release ();
-		QString GetName () const;
-		QString GetInfo () const;
-		QIcon GetIcon () const;
+		void Init (ICoreProxy_ptr) override;
+		void SecondInit () override;
+		QByteArray GetUniqueID () const override;
+		void Release () override;
+		QString GetName () const override;
+		QString GetInfo () const override;
+		QIcon GetIcon () const override;
 
-		QSet<QByteArray> GetPluginClasses () const;
+		QSet<QByteArray> GetPluginClasses () const override;
 	public slots:
 		void hookEntryStatusChanged (LC::IHookProxy_ptr proxy,
 				QObject *entry,
@@ -51,6 +47,4 @@ namespace LastSeen
 		void hookTooltipBeforeVariants (LC::IHookProxy_ptr proxy,
 				QObject *entry);
 	};
-}
-}
 }
