@@ -10,6 +10,7 @@
 
 #include <concepts>
 #include <utility>
+#include <QList>
 #include <QString>
 #include "sllconfig.h"
 
@@ -76,4 +77,12 @@ namespace LC::Util
 	UTIL_SLL_API RichTextString Name (const QString& name);
 
 	UTIL_SLL_API RichTextString Link (const QUrl& url);
+
+	enum class ListKind
+	{
+		Ordered,
+		Unordered,
+	};
+
+	UTIL_SLL_API RichTextString List (const QList<RichTextString>& items, ListKind kind = ListKind::Unordered);
 }

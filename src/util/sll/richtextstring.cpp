@@ -78,4 +78,17 @@ namespace LC::Util
 		const auto& href = QString::fromUtf8 (url.toEncoded ()).toHtmlEscaped ();
 		return RichTextString { R"(<a href="%1">%2</a>)"_qs.arg (href, ToMarkup (url.toString ())) };
 	}
+
+	RichTextString List (const QList<RichTextString>& items, ListKind kind)
+	{
+		if (items.isEmpty ())
+			return {};
+
+		const auto isOrdered = kind == ListKind::Ordered;
+		auto html = isOrdered ? "<ol>"_qs : "<ul>"_qs;
+		for (const auto& item : items)
+			html += "<li>"_qs + item.ToHtml () + "</li>"_qs;
+		html += isOrdered ? "</ol>"_qs : "</ul>"_qs;
+		return RichTextString { html };
+	}
 }
