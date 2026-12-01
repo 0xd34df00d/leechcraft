@@ -929,7 +929,7 @@ namespace NetStoreManager
 		const auto isfl = qobject_cast<ISupportFileListings*> (acc->GetQObject ());
 		Util::Sequence (this, isfl->RequestUrl (id)) >>
 				Utils::HandleRequestFileUrlResult (Proxy_->GetEntityManager (),
-						tr ("Unable to request file URL."),
+						Util::PlainTextString { tr ("Unable to request file URL.") },
 						urlHandler);
 	}
 

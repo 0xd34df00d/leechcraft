@@ -160,7 +160,8 @@ namespace NetStoreManager
 
 		Util::Sequence (this, ifl->RequestUrl (id)) >>
 				Utils::HandleRequestFileUrlResult (Proxy_->GetEntityManager (),
-						tr ("Failed to auto-share file %1.").arg ("<em>" + fileName + "</em>"),
+						Util::PlainTextString { tr ("Failed to auto-share file %1.") }
+								.Arg (Util::Name (fileName)),
 						[=, this] (const QUrl& url) { emit fileUploaded (filePath, url); });
 	}
 

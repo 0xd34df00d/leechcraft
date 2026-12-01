@@ -11,6 +11,7 @@
 #include <functional>
 #include <QString>
 #include <QDir>
+#include <util/sll/richtextstring.h>
 #include "interfaces/netstoremanager/isupportfilelistings.h"
 
 class IEntityManager;
@@ -27,7 +28,7 @@ namespace Utils
 	bool RemoveDirectoryContent (const QString& dirPath);
 
 	std::function<void (ISupportFileListings::RequestUrlResult_t)> HandleRequestFileUrlResult (IEntityManager *entityMgr,
-			const QString& errorText,
+			const Util::RichTextString& errorText,
 			const std::function<void (QUrl)>& urlHandler);
 
 	QIcon GetStorageIcon (IStoragePlugin*);

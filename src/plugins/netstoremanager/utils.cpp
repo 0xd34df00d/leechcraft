@@ -12,6 +12,7 @@
 #include <QtDebug>
 #include <util/sll/visitor.h>
 #include <util/sll/either.h>
+#include <util/sll/qtutil.h>
 #include <util/sys/resourceloader.h>
 #include <util/xpc/util.h>
 #include <interfaces/core/ientitymanager.h>
@@ -62,7 +63,7 @@ namespace Utils
 	}
 
 	std::function<void (ISupportFileListings::RequestUrlResult_t)> HandleRequestFileUrlResult (IEntityManager *entityMgr,
-			const QString& errorText,
+			const Util::RichTextString& errorText,
 			const std::function<void (QUrl)>& urlHandler)
 	{
 		return Util::Visitor
@@ -79,7 +80,8 @@ namespace Utils
 				[=] (const QString& errStr)
 				{
 					const auto& e = Util::MakeNotification ("NetStoreManager",
-							errorText + " " + errStr,
+							Util::PlainTextString { "%1 %2"_qs }
+									.Arg (errorText, Util::PlainTextString { errStr }),
 							Priority::Critical);
 					entityMgr->HandleEntity (e);
 				}
