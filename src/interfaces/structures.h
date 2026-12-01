@@ -186,7 +186,7 @@ namespace LC
 	template<>
 	inline constexpr int MaxValue<CustomDataRoles> = +CustomDataRoles::Tags;
 
-	enum class Priority
+	enum class Priority : std::uint8_t
 	{
 		Info,
 		Warning,
