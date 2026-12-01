@@ -27,7 +27,7 @@ namespace LC::Azoth::LastSeen
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.LastSeen")
 
-		QHash<QString, State> LastState_;
+		QHash<GlobalStrongestId, State> LastState_;
 
 		std::shared_ptr<OnDiskStorage> Storage_;
 	public:

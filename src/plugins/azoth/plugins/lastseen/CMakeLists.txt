@@ -7,5 +7,6 @@ LC_DEFINE_PLUGIN (
 		lastseen.cpp
 		ondiskstorage.cpp
 	QT_COMPONENTS Sql Widgets
+	LINK_LIBRARIES leechcraft-azoth-util
 	INSTALL_SHARE
 	)

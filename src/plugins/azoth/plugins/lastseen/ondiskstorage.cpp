@@ -11,18 +11,19 @@
 #include <QSqlError>
 #include <util/db/oral/oral.h>
 #include <util/sys/paths.h>
+#include <util/azoth/entryidoral.h>
 #include "entrystats.h"
 
 namespace LC::Azoth::LastSeen
 {
 	struct OnDiskStorage::Record
 	{
-		Util::oral::PKey<QString, Util::oral::NoAutogen> EntryId_;
+		Util::oral::PKey<GlobalStrongestId, Util::oral::NoAutogen> EntryId_;
 		QDateTime Available_;
 		QDateTime Online_;
 		QDateTime StatusChange_;
 
-		static Record FromEntryStats (const QString& entryId, const EntryStats& stats)
+		static Record FromEntryStats (const GlobalStrongestId& entryId, const EntryStats& stats)
 		{
 			return
 			{
@@ -33,12 +34,7 @@ namespace LC::Azoth::LastSeen
 			};
 		}
 
-		EntryStats ToEntryStats () const
-		{
-			return { .Available_ = Available_, .Online_ = Online_, .StatusChange_ = StatusChange_ };
-		}
-
-		constexpr static auto ClassName = "EntryStats"_ct;
+		constexpr static auto ClassName = "EntryStats2"_ct;
 	};
 }
 
@@ -77,12 +73,18 @@ namespace LC::Azoth::LastSeen
 
 	OnDiskStorage::~OnDiskStorage () = default;
 
-	std::optional<EntryStats> OnDiskStorage::GetEntryStats (const QString& entryId)
+	std::optional<EntryStats> OnDiskStorage::GetEntryStats (const GlobalStrongestId& entryId)
 	{
-		return AdaptedRecord_->SelectOne (sph::f<&Record::EntryId_> == entryId).transform (&Record::ToEntryStats);
+		const auto row = AdaptedRecord_->SelectOne (sph::fields<&Record::Available_, &Record::Online_, &Record::StatusChange_>,
+				sph::f<&Record::EntryId_> == entryId);
+		if (!row)
+			return {};
+
+		const auto& [available, online, statusChange] = *row;
+		return EntryStats { .Available_ = available, .Online_ = online, .StatusChange_ = statusChange };
 	}
 
-	void OnDiskStorage::SetEntryStats (const QString& entryId, const EntryStats& stats)
+	void OnDiskStorage::SetEntryStats (const GlobalStrongestId& entryId, const EntryStats& stats)
 	{
 		AdaptedRecord_->Insert (Record::FromEntryStats (entryId, stats), Util::oral::InsertAction::Replace::Whole);
 	}

@@ -81,7 +81,7 @@ namespace LC::Azoth::LastSeen
 			return;
 
 		const auto entry = qobject_cast<ICLEntry*> (entryObj);
-		const auto& id = entry->GetEntryId ();
+		const auto& id = entry->GetGlobalStrongestId ();
 		const auto& status = entry->GetStatus ();
 
 		if (!LastState_.contains (id))
@@ -126,7 +126,7 @@ namespace LC::Azoth::LastSeen
 			return;
 
 		const auto entry = qobject_cast<ICLEntry*> (entryObj);
-		const auto& id = entry->GetEntryId ();
+		const auto& id = entry->GetGlobalStrongestId ();
 
 		const auto& maybeStats = Storage_->GetEntryStats (id);
 		if (!maybeStats)

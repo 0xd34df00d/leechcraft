@@ -12,6 +12,7 @@
 #include <QObject>
 #include <QSqlDatabase>
 #include <util/db/oral/oralfwd.h>
+#include <interfaces/azoth/azothcommon.h>
 
 namespace LC::Azoth::LastSeen
 {
@@ -29,7 +30,7 @@ namespace LC::Azoth::LastSeen
 		OnDiskStorage (QObject* = nullptr);
 		~OnDiskStorage ();
 
-		std::optional<EntryStats> GetEntryStats (const QString&);
-		void SetEntryStats (const QString&, const EntryStats&);
+		std::optional<EntryStats> GetEntryStats (const GlobalStrongestId&);
+		void SetEntryStats (const GlobalStrongestId&, const EntryStats&);
 	};
 }
