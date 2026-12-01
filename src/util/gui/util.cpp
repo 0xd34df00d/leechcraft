@@ -124,6 +124,15 @@ namespace LC::Util
 		return "<i>" + name + "</i>";
 	}
 
+	namespace
+	{
+		QString GetListConjunctionPattern ()
+		{
+			//: %1 is a comma-separated list having at least one item, %2 is the final item
+			return QObject::tr ("%1 and %2");
+		}
+	}
+
 	QString FormatHumanReadableList (QStringList items)
 	{
 		switch (items.size ())
@@ -135,8 +144,23 @@ namespace LC::Util
 		default:
 		{
 			const auto& last = items.takeLast ();
-			//: %1 is a comma-separated list having at least one item, %2 is the final item
-			return QObject::tr ("%1 and %2").arg (items.join (u", "_qsv), last);
+			return GetListConjunctionPattern ().arg (items.join (u", "_qsv), last);
+		}
+		}
+	}
+
+	RichTextString FormatHumanReadableList (const QList<RichTextString>& items)
+	{
+		switch (items.size ())
+		{
+		case 0:
+			return {};
+		case 1:
+			return items [0];
+		default:
+		{
+			const auto& head = Map (items.first (items.size () - 1), &RichTextString::ToHtml).join (u", "_qsv);
+			return PlainTextString { GetListConjunctionPattern () }.Arg (RichTextString { head }, items.last ());
 		}
 		}
 	}
@@ -151,6 +175,21 @@ namespace LC::Util
 		case 2:
 		case 3:
 			return few.arg (FormatHumanReadableList (items));
+		default:
+			return many;
+		}
+	}
+
+	RichTextString FormatHumanReadableList (const QList<RichTextString>& items,
+			const PlainTextString& one, const PlainTextString& few, const PlainTextString& many)
+	{
+		switch (items.size ())
+		{
+		case 1:
+			return one.Arg (items.first ());
+		case 2:
+		case 3:
+			return few.Arg (FormatHumanReadableList (items));
 		default:
 			return many;
 		}

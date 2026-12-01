@@ -13,6 +13,7 @@
 #include <QPalette>
 #include <QMimeData>
 #include <QIODevice>
+#include <util/sll/richtextstring.h>
 #include "guiconfig.h"
 
 class QSize;
@@ -125,6 +126,8 @@ namespace LC::Util
 	 */
 	UTIL_GUI_API QString FormatHumanReadableList (QStringList items);
 
+	UTIL_GUI_API RichTextString FormatHumanReadableList (const QList<RichTextString>& items);
+
 	/** @brief Builds a sentence about `items`, choosing its form by their count.
 	 *
 	 * A single item is substituted into `one` as `%1`, two or three items
@@ -135,6 +138,9 @@ namespace LC::Util
 	 */
 	UTIL_GUI_API QString FormatHumanReadableList (const QStringList& items,
 			const QString& one, const QString& few, const QString& many);
+
+	UTIL_GUI_API RichTextString FormatHumanReadableList (const QList<RichTextString>& items,
+			const PlainTextString& one, const PlainTextString& few, const PlainTextString& many);
 
 	UTIL_GUI_API QPixmap DrawOverlayText (QPixmap px, const QString& text, QFont font, const QPen& pen, const QBrush& brush);
 
