@@ -125,8 +125,8 @@
     </message>
     <message>
         <location filename="ljaccount.cpp" line="751"/>
-        <source>Reply was posted successfully:</source>
-        <translation>Reply was posted successfully:</translation>
+        <source>Reply was posted successfully: %1</source>
+        <translation>Reply was posted successfully: %1</translation>
     </message>
 </context>
 <context>

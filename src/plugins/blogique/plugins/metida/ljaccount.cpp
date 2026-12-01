@@ -747,8 +747,8 @@ namespace Metida
 	void LJAccount::handleCommentSent (const QUrl& url)
 	{
 		Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Blogique Metida",
-				tr ("Reply was posted successfully:") +
-						QString (" <a href=\"%1\">%1</a>\n").arg (url.toString ()),
+				Util::PlainTextString { tr ("Reply was posted successfully: %1") }
+						.Arg (Util::Link (url)),
 				Priority::Info));
 		LJXmlRpc_->RequestRecentCommments ();
 	}

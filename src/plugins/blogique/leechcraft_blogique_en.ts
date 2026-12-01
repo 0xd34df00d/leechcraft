@@ -663,8 +663,8 @@ You can specify all export parameters in this wizard.</translation>
     <name>LC::Blogique::Core</name>
     <message>
         <location filename="core.cpp" line="329"/>
-        <source>Entry was posted successfully:</source>
-        <translation>Entry was posted successfully:</translation>
+        <source>Entry was posted successfully: %1</source>
+        <translation>Entry was posted successfully: %1</translation>
     </message>
     <message>
         <location filename="core.cpp" line="335"/>

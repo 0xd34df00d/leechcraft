@@ -289,9 +289,8 @@ namespace Blogique
 			return;
 
 		auto e = Util::MakeNotification ("Blogique",
-				tr ("Entry was posted successfully:") +
-					QString (" <a href=\"%1\">%1</a>\n")
-						.arg (entries.value (0).EntryUrl_.toString ()),
+				Util::PlainTextString { tr ("Entry was posted successfully: %1") }
+					.Arg (Util::Link (entries.value (0).EntryUrl_)),
 				Priority::Info);
 
 		auto nh = new Util::NotificationActionHandler (e, this);
