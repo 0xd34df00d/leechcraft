@@ -107,8 +107,6 @@ namespace OTRoid
 		void NotifyConvFlow (const AccountId& accId, const EntryStrongestId& entryId, const QString& msg);
 		void NotifyConvFlow (ICLEntry& entry, const QString& msg);
 
-		void Notify (Priority, const QString& title, const QString& primary, const QString& secondary);
-
 		QString GetAccountName (const AccountId& accId);
 		ICLEntry* GetEntry (const AccountId& accId, const EntryStrongestId& entryId);
 		QString GetVisibleEntryName (const AccountId& accId, const EntryStrongestId& entryId);

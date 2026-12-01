@@ -83,29 +83,6 @@ namespace OTRoid
 				qWarning () << "unknown entry" << accName << recipient;
 		}
 
-		void Notify (void *opData, OtrlNotifyLevel level,
-				const char*, const char*,
-				const char*, const char *title,
-				const char *primary, const char *secondary)
-		{
-			Priority prio = Priority::Info;
-			switch (level)
-			{
-			case OTRL_NOTIFY_ERROR:
-				prio = Priority::Critical;
-				break;
-			case OTRL_NOTIFY_WARNING:
-				prio = Priority::Warning;
-				break;
-			case OTRL_NOTIFY_INFO:
-				prio = Priority::Info;
-				break;
-			}
-
-			auto u = [] (const char *cs) { return QString::fromUtf8 (cs); };
-			static_cast<OtrHandler*> (opData)->Notify (prio, u (title), u (primary), u (secondary));
-		}
-
 		void HandleSmpEvent (void *opData, OtrlSMPEvent smpEvent,
 				ConnContext *context, unsigned short progressPercent,
 				char *question)
@@ -563,15 +540,6 @@ namespace OTRoid
 	void OtrHandler::NotifyConvFlow (ICLEntry& entry, const QString& msg)
 	{
 		AzothProxy_->InjectMessage (entry, { .Body_ = msg, .Kind_ = InjectedMessage::Service {} });
-	}
-
-	void OtrHandler::Notify (Priority prio, const QString& title, const QString& prim, const QString& sec)
-	{
-		QString text = prim;
-		if (!sec.isEmpty ())
-			text += "<br />" + sec;
-
-		CoreProxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification (title, text, prio));
 	}
 
 	QString OtrHandler::GetAccountName (const AccountId& accId)
