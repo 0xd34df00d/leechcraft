@@ -8,6 +8,7 @@
 
 #include "sourceerrorhandler.h"
 #include <QFileInfo>
+#include <util/sll/qtutil.h>
 #include <util/xpc/util.h>
 #include <interfaces/core/ientitymanager.h>
 #include "engine/sourceobject.h"
@@ -29,41 +30,41 @@ namespace LMP
 
 	void SourceErrorHandler::handleSourceError (const QString& sourceText, SourceError error)
 	{
-		QString text;
+		Util::RichTextString text;
 
 		const auto& curSource = Source_->GetCurrentSource ();
 		const auto& curPath = curSource.ToUrl ().path ();
-		const auto& filename = "<em>" + QFileInfo { curPath }.fileName () + "</em>";
+		const auto& filename = Util::Name (QFileInfo { curPath }.fileName ());
 		switch (error)
 		{
 		case SourceError::MissingPlugin:
-			text = tr ("Cannot find a proper audio decoder for file %1. "
-					"You probably don't have all the codec plugins installed.")
-					.arg (filename);
-			text += "<br/>" + sourceText;
+			text = Util::PlainTextString { tr ("Cannot find a proper audio decoder for file %1. "
+					"You probably don't have all the codec plugins installed.") }
+					.Arg (filename);
+			text = Util::PlainTextString { "%1\n%2"_qs }.Arg (text, Util::PlainTextString { sourceText });
 			emit nextTrack ();
 			break;
 		case SourceError::SourceNotFound:
-			text = tr ("Audio source %1 not found, playing next track...")
-					.arg (filename);
+			text = Util::PlainTextString { tr ("Audio source %1 not found, playing next track...") }
+					.Arg (filename);
 			emit nextTrack ();
 			break;
 		case SourceError::CannotOpenSource:
-			text = tr ("Cannot open source %1, playing next track...")
-					.arg (filename);
+			text = Util::PlainTextString { tr ("Cannot open source %1, playing next track...") }
+					.Arg (filename);
 			emit nextTrack ();
 			break;
 		case SourceError::InvalidSource:
-			text = tr ("Audio source %1 is invalid, playing next track...")
-					.arg (filename);
+			text = Util::PlainTextString { tr ("Audio source %1 is invalid, playing next track...") }
+					.Arg (filename);
 			emit nextTrack ();
 			break;
 		case SourceError::DeviceBusy:
-			text = tr ("Cannot play %1 because the output device is busy.")
-					.arg (filename);
+			text = Util::PlainTextString { tr ("Cannot play %1 because the output device is busy.") }
+					.Arg (filename);
 			break;
 		case SourceError::Other:
-			text = sourceText;
+			text = Util::PlainTextString { sourceText };
 			break;
 		}
 
