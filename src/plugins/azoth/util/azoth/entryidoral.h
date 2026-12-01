@@ -11,6 +11,7 @@
 #include <QString>
 #include <util/db/oral/utilitytypes.h>
 #include <interfaces/azoth/azothcommon.h>
+#include "entryidops.h"
 
 namespace LC::Util::oral
 {
@@ -30,5 +31,14 @@ namespace LC::Util::oral
 			QString,
 			&Azoth::EntryId<K>::ToString,
 			&Azoth::EntryId<K>::FromString
+		> {};
+
+	template<>
+	struct ConvertT<Azoth::GlobalStrongestId>
+		: ConvertVia<
+			Azoth::GlobalStrongestId,
+			QString,
+			&Azoth::SerializeString<Azoth::GlobalStrongestId>,
+			NotDecodable
 		> {};
 }
