@@ -528,9 +528,7 @@ This is useful, for example, when you need to re-add a bunch of torrents you wer
         <source>Saving resume data failed for torrent:
 %1
 %2</source>
-        <translation>Не вдалося зберегти дані відновлення для торрента:
-%1
-%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="123"/>
@@ -538,10 +536,7 @@ This is useful, for example, when you need to re-add a bunch of torrents you wer
 %1
 moved successfully to:
 %2</source>
-        <translation>Файл торрента:
-%1
-був успішно переміщений до:
-%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="130"/>
@@ -549,10 +544,7 @@ moved successfully to:
 %2
 for torrent:
 %1</source>
-        <translation>Файл торрента:
-%1
-не вдалося перемістити ув&apos;язку з наступною помилкою:
-%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="138"/>
@@ -560,10 +552,7 @@ for torrent:
 %1
 file %2, error:
 %3</source>
-        <translation>Не вдалося перейменувати торрент:
-%1
-файл %2, помилка:
-%3</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="146"/>
@@ -571,10 +560,7 @@ file %2, error:
 %1
 error:
 %2</source>
-        <translation>Не вдалося видалити торрент:
-%1
-помилка:
-%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="153"/>
@@ -584,12 +570,7 @@ file:
 %2
 error:
 %3</source>
-        <translation>Помилка файлу для торрента:
-%1
-файл:
-%2
-помилка:
-%3</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="272"/>
