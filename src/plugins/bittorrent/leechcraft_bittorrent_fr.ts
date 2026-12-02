@@ -528,9 +528,7 @@ This is useful, for example, when you need to re-add a bunch of torrents you wer
         <source>Saving resume data failed for torrent:
 %1
 %2</source>
-        <translation>Enregistrement des données de suspension échoué pour le fichier torrent :
-%1
-%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="123"/>
@@ -538,10 +536,7 @@ This is useful, for example, when you need to re-add a bunch of torrents you wer
 %1
 moved successfully to:
 %2</source>
-        <translation>Stockage pour le fichier torrent :
-%1
-déplacé avec succès vers :
-%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="130"/>
@@ -549,10 +544,7 @@ déplacé avec succès vers :
 %2
 for torrent:
 %1</source>
-        <translation>Erreur du déplacement du stockage :
-%2
-pour le fichier torrent :
-%1</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="138"/>
@@ -560,10 +552,7 @@ pour le fichier torrent :
 %1
 file %2, error:
 %3</source>
-        <translation>Fichier renommé pour le fichier torrent :
-%1
-fichier %2, erreur :
-%3</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="146"/>
@@ -571,10 +560,7 @@ fichier %2, erreur :
 %1
 error:
 %2</source>
-        <translation>Effacement du fichier terrent échoué  :
-%1
-erreur :
-%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="153"/>
@@ -584,12 +570,7 @@ file:
 %2
 error:
 %3</source>
-        <translation>Erreur de fichier pour le torrent :
-%1
-fichier :
-%2
-erreur :
-%3</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="272"/>
