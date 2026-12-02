@@ -243,10 +243,12 @@ namespace LC::LMP
 				return !XcodingErrors_.isEmpty () || !CopyErrors_.isEmpty ();
 			}
 
-			QString GetMessage () const
+			Util::RichTextString GetMessage () const
 			{
-				return ShowList (tr ("%n file(s) were not transcoded:", nullptr, XcodingErrors_.size ()), XcodingErrors_) +
-						ShowList (tr ("%n file(s) were not copied:", nullptr, CopyErrors_.size ()), CopyErrors_);
+				return Util::Unlines ({
+						ShowList ({ tr ("%n file(s) were not transcoded:", nullptr, XcodingErrors_.size ()) }, XcodingErrors_),
+						ShowList ({ tr ("%n file(s) were not copied:", nullptr, CopyErrors_.size ()) }, CopyErrors_),
+					});
 			}
 
 			void HandleSyncEvent (const SyncEvents::Event& event)
@@ -257,26 +259,28 @@ namespace LC::LMP
 						[] (const auto&) {});
 			}
 		private:
-			static QString FormatError (const Error& error)
+			static Util::RichTextString FormatError (const Error& error)
 			{
-				return Util::FormatName (QFileInfo { error.Orig_ }.fileName ()) + ": "_qs + error.Message_;
+				const auto& name = Util::Name (QFileInfo { error.Orig_ }.fileName ());
+				const Util::PlainTextString message { error.Message_.simplified () };
+				return Util::PlainTextString { "%1: %2"_qs }.Arg (name, message);
 			}
 
-			static QString ShowList (const QString& header, const QList<Error>& errors)
+			static Util::RichTextString ShowList (const Util::PlainTextString& header, const QList<Error>& errors)
 			{
 				if (errors.isEmpty ())
 					return {};
 
 				if (errors.size () == 1)
-					return header + ' ' + FormatError (errors [0]);
+					return Util::PlainTextString { "%1 %2"_qs }.Arg (header, FormatError (errors [0]));
 
 				constexpr auto maxDetailed = 3;
 
-				auto strings = Util::Map (errors.mid (0, maxDetailed), &ErrorAccumulator::FormatError);
+				auto items = Util::Map (errors.mid (0, maxDetailed), &ErrorAccumulator::FormatError);
 				if (errors.size () > maxDetailed)
-					strings += u"…"_qs;
+					items << Util::PlainTextString { u"…"_qs };
 
-				return header + "<ul><li>"_qs + strings.join ("</li><li>"_qs) + "</li></ul>"_qs;
+				return Util::Unlines ({ header, Util::List (items) });
 			}
 		};
 	}
@@ -331,7 +335,7 @@ namespace LC::LMP
 					});
 
 			if (errors.HasErrors ())
-				errorsReporter (Util::RichTextString { errors.GetMessage () });
+				errorsReporter (errors.GetMessage ());
 			else
 			{
 				const auto& msg = tr ("Successfully uploaded %n tracks.", nullptr, count);
