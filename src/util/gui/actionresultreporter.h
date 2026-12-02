@@ -12,6 +12,7 @@
 #include <QPointer>
 #include <QString>
 #include <interfaces/structures.h>
+#include <util/sll/richtextstring.h>
 #include "guiconfig.h"
 
 class QWidget;
@@ -53,7 +54,7 @@ namespace LC::Util
 
 		explicit ActionResultReporter (IEntityManager& iem, Config config, QWidget *parent = nullptr);
 
-		void operator() (const QString&);
+		void operator() (const RichTextString&);
 	private:
 		bool FocusChanged () const;
 	};

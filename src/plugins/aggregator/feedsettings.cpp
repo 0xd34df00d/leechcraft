@@ -78,7 +78,8 @@ namespace LC::Aggregator
 					Util::ActionResultReporter reporter { iem, { .Context_ = MessageBoxTitle }, this };
 
 					const auto result = co_await UpdateFavicon (ChannelId_, link);
-					co_await WithHandler (result, reporter);
+					co_await WithHandler (result,
+							[&reporter] (const QString& error) { reporter (Util::PlainTextString { error }); });
 				});
 
 		Ui_.ChannelTags_->setText (itm->JoinIDs (channel.Tags_));

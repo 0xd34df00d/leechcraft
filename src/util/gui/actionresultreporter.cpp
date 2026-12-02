@@ -10,6 +10,7 @@
 #include <QApplication>
 #include <QMessageBox>
 #include <interfaces/core/ientitymanager.h>
+#include <util/sll/unreachable.h>
 #include <util/sll/visitor.h>
 #include <util/xpc/util.h>
 
@@ -24,6 +25,21 @@ namespace LC::Util
 			return Visit (policy,
 					[] (const ActionResultReporter::TimeoutBackgroundPolicy& policy) { return QDeadlineTimer { policy.Timeout_ }; },
 					[] (const auto&) { return QDeadlineTimer { QDeadlineTimer::Forever }; });
+		}
+
+		QMessageBox::Icon GetIcon (Priority priority)
+		{
+			switch (priority)
+			{
+			case Priority::Info:
+				return QMessageBox::Information;
+			case Priority::Warning:
+				return QMessageBox::Warning;
+			case Priority::Critical:
+				return QMessageBox::Critical;
+			}
+
+			Unreachable ();
 		}
 	}
 
@@ -42,25 +58,19 @@ namespace LC::Util
 				});
 	}
 
-	void ActionResultReporter::operator() (const QString& error)
+	void ActionResultReporter::operator() (const RichTextString& text)
 	{
 		const auto isBackground = FocusChanged () || TimerBackground_.hasExpired () || (!Parent_ && HadParent_);
 
 		if (isBackground)
-			IEM_.HandleEntity (MakeNotification (Context_, error, Priority_));
-		else
-			switch (Priority_)
-			{
-			case Priority::Info:
-				QMessageBox::information (Parent_, Context_, error);
-				break;
-			case Priority::Warning:
-				QMessageBox::warning (Parent_, Context_, error);
-				break;
-			case Priority::Critical:
-				QMessageBox::critical (Parent_, Context_, error);
-				break;
-			}
+		{
+			IEM_.HandleEntity (MakeNotification (Context_, text, Priority_));
+			return;
+		}
+
+		QMessageBox box { GetIcon (Priority_), Context_, text.ToHtml (), QMessageBox::Ok, Parent_ };
+		box.setTextFormat (Qt::RichText);
+		box.exec ();
 	}
 
 	bool ActionResultReporter::FocusChanged () const

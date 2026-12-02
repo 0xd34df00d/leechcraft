@@ -331,7 +331,7 @@ namespace LC::LMP
 					});
 
 			if (errors.HasErrors ())
-				errorsReporter (errors.GetMessage ());
+				errorsReporter (Util::RichTextString { errors.GetMessage () });
 			else
 			{
 				const auto& msg = tr ("Successfully uploaded %n tracks.", nullptr, count);
