@@ -13,11 +13,13 @@
 #include <QMimeData>
 #include <QFileInfo>
 #include <interfaces/core/icoreproxy.h>
+#include <interfaces/core/ientitymanager.h>
 #include <interfaces/core/itagsmanager.h>
 #include <util/models/modelsanitizer.h>
 #include <util/sll/prelude.h>
 #include <util/sll/views.h>
 #include <util/xpc/defaulthookproxy.h>
+#include <util/xpc/util.h>
 #include "core.h"
 #include "editbookmarkdialog.h"
 
@@ -299,6 +301,15 @@ namespace Poshuku
 			ChangeURL (source, dia.GetURL ());
 	}
 
+	namespace
+	{
+		void ReportError (const Util::RichTextString& text)
+		{
+			const auto& e = Util::MakeNotification ("Poshuku", text, Priority::Warning);
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+		}
+	}
+
 	void FavoritesModel::ChangeURL (const QModelIndex& index,
 			const QString& url)
 	{
@@ -311,13 +322,13 @@ namespace Poshuku
 
 		if (url.isEmpty ())
 		{
-			emit error (tr ("The bookmark URL cannot be empty."));
+			ReportError (Util::PlainTextString { tr ("The bookmark URL cannot be empty.") });
 			return;
 		}
 
 		if (IsUrlExists (url))
 		{
-			emit error (tr ("A bookmark with the URL %1 already exists.").arg (url));
+			ReportError (Util::PlainTextString { tr ("A bookmark with the URL %1 already exists.") }.Arg (Util::Name (url)));
 			return;
 		}
 
@@ -328,7 +339,7 @@ namespace Poshuku
 		catch (const std::exception& e)
 		{
 			qWarning () << Q_FUNC_INFO << e.what ();
-			emit error (tr ("Unable to change the bookmark URL."));
+			ReportError (Util::PlainTextString { tr ("Unable to change the bookmark URL.") });
 			return;
 		}
 

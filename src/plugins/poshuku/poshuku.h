@@ -104,7 +104,6 @@ namespace Poshuku
 		void PrepopulateShortcuts ();
 	private slots:
 		void createTabFirstTime ();
-		void handleError (const QString&);
 		void handleSettingsClicked (const QString&);
 		void handleCheckFavorites ();
 		void handleReloadAll ();

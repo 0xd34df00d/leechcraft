@@ -91,7 +91,8 @@ namespace Poshuku
 		}
 		catch (const std::runtime_error& s)
 		{
-			emit error (QString::fromUtf8 (s.what ()));
+			const auto& e = Util::MakeNotification ("Poshuku", Util::PlainTextString { QString::fromUtf8 (s.what ()) }, Priority::Warning);
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 			throw;
 		}
 

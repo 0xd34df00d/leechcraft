@@ -75,11 +75,6 @@ namespace Poshuku
 
 		PrepopulateShortcuts ();
 
-		connect (Core::Instance ().GetFavoritesModel (),
-				SIGNAL (error (const QString&)),
-				this,
-				SLOT (handleError (const QString&)));
-
 		connect (ImportXbel_,
 				SIGNAL (triggered ()),
 				&Core::Instance (),
@@ -248,11 +243,6 @@ namespace Poshuku
 				SIGNAL (pushButtonClicked (const QString&)),
 				this,
 				SLOT (handleSettingsClicked (const QString&)));
-
-		connect (&Core::Instance (),
-				SIGNAL (error (const QString&)),
-				this,
-				SLOT (handleError (const QString&)));
 	}
 
 	void Poshuku::PrepopulateShortcuts ()
@@ -290,12 +280,6 @@ namespace Poshuku
 		if (firstTime || startWithHome)
 			Core::Instance ().NewURL ("about:home", true);
 		XmlSettingsManager::Instance ().setProperty ("FirstTimeRun", false);
-	}
-
-	void Poshuku::handleError (const QString& msg)
-	{
-		const auto& e = Util::MakeNotification ("Poshuku", msg, Priority::Warning);
-		Core::Instance ().GetProxy ()->GetEntityManager ()->HandleEntity (e);
 	}
 
 	void Poshuku::handleSettingsClicked (const QString& name)

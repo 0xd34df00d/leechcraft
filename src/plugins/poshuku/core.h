@@ -143,7 +143,6 @@ namespace Poshuku
 		void handleWebViewCreated (const std::shared_ptr<IWebView>&, LC::Poshuku::NewWebViewBehavior::Enum);
 		void favoriteTagsUpdated (const QStringList&);
 	signals:
-		void error (const QString&) const;
 		void bookmarkAdded (const QString&);
 		void bookmarkRemoved (const QString&);
 		void browserWidgetCreated (BrowserWidget*);

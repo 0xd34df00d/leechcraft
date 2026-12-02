@@ -85,8 +85,6 @@ namespace Poshuku
 	private slots:
 		void loadData ();
 	signals:
-		void error (const QString&);
-
 		// Hook support
 		void hookAddedToFavorites (LC::IHookProxy_ptr,
 				QString title, QString url, QStringList tags);
