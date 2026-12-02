@@ -9,9 +9,13 @@
 #include "lastseen.h"
 #include <QIcon>
 #include <QTimer>
+#include <util/sll/qobjectrefcast.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/azoth/iclentry.h>
+#include <interfaces/azoth/iproxyobject.h>
+#include <interfaces/azoth/core/ientriesmanager.h>
+#include <util/azoth/util.h>
 #include "ondiskstorage.h"
 #include "entrystats.h"
 
@@ -53,6 +57,33 @@ namespace LC::Azoth::LastSeen
 	QSet<QByteArray> Plugin::GetPluginClasses () const
 	{
 		return { "org.LeechCraft.Plugins.Azoth.Plugins.IGeneralPlugin" };
+	}
+
+	void Plugin::initPlugin (QObject *obj)
+	{
+		auto& entriesEmitter = qobject_ref_cast<IProxyObject> (obj).GetEntriesManager ().GetEmitter ();
+		connect (&entriesEmitter,
+				&Emitters::EntriesManager::strongestIdChanged,
+				this,
+				[this] (const GlobalConventionalId& oldId, const GlobalConventionalId& newId)
+				{
+					if (const auto pos = LastState_.find (oldId);
+						pos != LastState_.end ())
+					{
+						const auto state = *pos;
+						LastState_.erase (pos);
+						LastState_ [newId] = state;
+					}
+
+					try
+					{
+						Storage_->MoveEntryStats (oldId, newId);
+					}
+					catch (const std::exception& e)
+					{
+						qWarning () << "failed to move entry stats" << oldId << newId;
+					}
+				});
 	}
 
 	namespace

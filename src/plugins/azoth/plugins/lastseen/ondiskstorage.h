@@ -32,5 +32,8 @@ namespace LC::Azoth::LastSeen
 
 		std::optional<EntryStats> GetEntryStats (const GlobalStrongestId&);
 		void SetEntryStats (const GlobalStrongestId&, const EntryStats&);
+		void DeleteEntryStats (const GlobalStrongestId&);
+
+		void MoveEntryStats (const GlobalConventionalId&, const GlobalStrongestId&);
 	};
 }

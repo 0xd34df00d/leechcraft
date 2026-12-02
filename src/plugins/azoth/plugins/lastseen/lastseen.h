@@ -41,6 +41,8 @@ namespace LC::Azoth::LastSeen
 
 		QSet<QByteArray> GetPluginClasses () const override;
 	public slots:
+		void initPlugin (QObject*);
+
 		void hookEntryStatusChanged (LC::IHookProxy_ptr proxy,
 				QObject *entry,
 				QString variant);

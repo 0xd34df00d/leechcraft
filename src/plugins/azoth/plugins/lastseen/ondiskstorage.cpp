@@ -88,4 +88,23 @@ namespace LC::Azoth::LastSeen
 	{
 		AdaptedRecord_->Insert (Record::FromEntryStats (entryId, stats), Util::oral::InsertAction::Replace::Whole);
 	}
+
+	void OnDiskStorage::DeleteEntryStats (const GlobalStrongestId& entryId)
+	{
+		AdaptedRecord_->DeleteBy (sph::f<&Record::EntryId_> == entryId);
+	}
+
+	void OnDiskStorage::MoveEntryStats (const GlobalConventionalId& oldId, const GlobalStrongestId& newId)
+	{
+		// TODO replace with a single `UPDATE` when Oral learns conflict resolution in updates
+		const auto entryStats = GetEntryStats (oldId);
+		if (!entryStats)
+			return;
+
+		Util::DBLock lock { DB_ };
+		lock.Init ();
+		DeleteEntryStats (oldId);
+		SetEntryStats (newId, *entryStats);
+		lock.Good ();
+	}
 }
