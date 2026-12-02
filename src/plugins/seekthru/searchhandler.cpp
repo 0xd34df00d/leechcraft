@@ -143,6 +143,15 @@ namespace LC::SeekThru
 		return parent.isValid () ? 0 : Results_.size ();
 	}
 
+	namespace
+	{
+		void ReportError (const Util::RichTextString& text)
+		{
+			const auto& e = Util::MakeNotification ("SeekThru", text, Priority::Critical);
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+		}
+	}
+
 	void SearchHandler::Start (const Request& r)
 	{
 		SearchString_ = r.String_;
@@ -179,18 +188,18 @@ namespace LC::SeekThru
 			auto result = IEM_->DelegateEntity (e);
 			if (!result)
 			{
-				emit error (tr ("Job for request<br />%1<br />wasn't delegated.")
-						.arg (url.toString ()));
+				ReportError (Util::PlainTextString { tr ("Job for request\n%1\nwasn't delegated.") }
+						.Arg (Util::Name (url.toString ())));
 				continue;
 			}
 
 			Util::Sequence (this, result.DownloadResult_) >>
 					Util::Visitor
 					{
-						[=, this] (const IDownload::Error&)
+						[url] (const IDownload::Error&)
 						{
-							emit error (tr ("Search request for URL<br />%1<br />was delegated, but it failed.")
-									.arg (url.toString ()));
+							ReportError (Util::PlainTextString { tr ("Search request for URL\n%1\nwas delegated, but it failed.") }
+									.Arg (Util::Name (url.toString ())));
 						},
 						[=, this] (IDownload::Success) { HandleJobFinished (job, fname); }
 					};
@@ -202,8 +211,7 @@ namespace LC::SeekThru
 		QFile file { filename };
 		if (!file.open (QIODevice::ReadOnly))
 		{
-			emit error (tr ("Could not open file %1.")
-					.arg (filename));
+			ReportError (Util::PlainTextString { tr ("Could not open file %1.") }.Arg (Util::Name (filename)));
 			return;
 		}
 

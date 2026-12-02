@@ -10,8 +10,6 @@
 #include <interfaces/entitytesthandleresult.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
-#include <interfaces/core/ientitymanager.h>
-#include <util/xpc/util.h>
 #include <xmlsettingsdialog/xmlsettingsdialog.h>
 #include "core.h"
 #include "xmlsettingsmanager.h"
@@ -26,11 +24,6 @@ namespace LC::SeekThru
 
 		Core::Instance ().SetProxy (proxy);
 
-		connect (&Core::Instance (),
-				SIGNAL (error (const QString&)),
-				this,
-				SLOT (handleError (const QString&)),
-				Qt::QueuedConnection);
 		connect (&Core::Instance (),
 				SIGNAL (categoriesChanged (const QStringList&, const QStringList&)),
 				this,
@@ -152,11 +145,6 @@ namespace LC::SeekThru
 	{
 		// TODO ISyncProxy
 		return nullptr;
-	}
-
-	void SeekThru::handleError (const QString& error)
-	{
-		Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification ("SeekThru", error, Priority::Critical));
 	}
 }
 

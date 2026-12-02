@@ -77,9 +77,6 @@ namespace SeekThru
 		void HandleJobFinished (Result, const QString&);
 	private slots:
 		void subscribe ();
-	signals:
-		void error (const QString&);
-		void warning (const QString&);
 	};
 
 	typedef std::shared_ptr<SearchHandler> SearchHandler_ptr;

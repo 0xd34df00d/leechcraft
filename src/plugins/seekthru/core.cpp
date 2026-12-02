@@ -207,6 +207,15 @@ namespace LC::SeekThru
 			}
 	}
 
+	namespace
+	{
+		void ReportError (const Util::RichTextString& text)
+		{
+			const auto& e = Util::MakeNotification ("SeekThru", text, Priority::Critical);
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+		}
+	}
+
 	void Core::Add (const QUrl& url)
 	{
 		auto name = Util::GetTemporaryName ();
@@ -219,26 +228,24 @@ namespace LC::SeekThru
 		auto result = Proxy_->GetEntityManager ()->DelegateEntity (e);
 		if (!result)
 		{
-			emit error (tr ("%1 wasn't delegated")
-					.arg (url.toString ()));
+			ReportError (Util::PlainTextString { tr ("%1 wasn't delegated") }.Arg (Util::Name (url.toString ())));
 			return;
 		}
 
 		Util::Sequence (this, result.DownloadResult_) >>
 				Util::Visitor
 				{
-					[=, this] (const IDownload::Error&)
+					[] (const IDownload::Error&)
 					{
-						emit error (tr ("A job was delegated, but it failed.")
-								.arg (name));
+						ReportError (Util::PlainTextString { tr ("A job was delegated, but it failed.") });
 					},
 					[=, this] (IDownload::Success)
 					{
 						QFile file { name };
 						if (!file.open (QIODevice::ReadOnly))
 						{
-							emit error (tr ("Could not open file %1.")
-									.arg (name));
+							ReportError (Util::PlainTextString { tr ("Could not open file %1.") }
+									.Arg (Util::Name (name)));
 							return;
 						}
 
@@ -315,14 +322,7 @@ namespace LC::SeekThru
 		{
 			const auto& ht = Proxy_->GetTagsManager ()->GetTags (d.Tags_);
 			if (ht.contains (r.Category_))
-			{
-				auto sh = std::make_shared<SearchHandler> (d, Proxy_->GetEntityManager ());
-				connect (sh.get (),
-						SIGNAL (error (const QString&)),
-						this,
-						SIGNAL (error (const QString&)));
-				handlers << sh;
-			}
+				handlers << std::make_shared<SearchHandler> (d, Proxy_->GetEntityManager ());
 		}
 
 		auto fp = std::make_shared<FindProxy> (r);
@@ -395,7 +395,7 @@ namespace LC::SeekThru
 			!parseResult)
 		{
 			qWarning () << "unable to parse XML:" << parseResult << "at\n" << contents;
-			emit error (tr ("XML parse error."));
+			ReportError (Util::PlainTextString { tr ("XML parse error.") });
 			throw std::runtime_error ("Parse error");
 		}
 

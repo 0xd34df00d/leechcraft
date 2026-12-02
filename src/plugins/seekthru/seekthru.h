@@ -70,8 +70,6 @@ namespace LC::SeekThru
 		QList<QWizardPage*> GetWizardPages () const override;
 
 		ISyncProxy* GetSyncProxy () override;
-	private slots:
-		void handleError (const QString&);
 	signals:
 		void categoriesChanged (const QStringList&, const QStringList&) override;
 	};

@@ -78,8 +78,12 @@
     </message>
     <message>
         <location filename="searchhandler.cpp" line="218"/>
-        <source>Job for request&lt;br /&gt;%1&lt;br /&gt;wasn&apos;t delegated.</source>
-        <translation>Завдання для запиту&lt;br /&gt;%1&lt;br /&gt;не було делеговано.</translation>
+        <source>Job for request
+%1
+wasn&apos;t delegated.</source>
+        <translation>Завдання для запиту
+%1
+не було делеговано.</translation>
     </message>
     <message>
         <location filename="searchhandler.cpp" line="242"/>
@@ -93,8 +97,12 @@
     </message>
     <message>
         <location filename="searchhandler.cpp" line="297"/>
-        <source>Search request for URL&lt;br /&gt;%1&lt;br /&gt;was delegated, but it failed.</source>
-        <translation>Запит для адреси&lt;br /&gt;%1&lt;br /&gt;був делегований, але зазнав невдачі.</translation>
+        <source>Search request for URL
+%1
+was delegated, but it failed.</source>
+        <translation>Запит для адреси
+%1
+був делегований, але зазнав невдачі.</translation>
     </message>
 </context>
 <context>

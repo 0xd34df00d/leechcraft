@@ -90,7 +90,6 @@ namespace LC::SeekThru
 		bool HandleDADescrRemoved (QDataStream&);
 		bool HandleDATagsChanged (QDataStream&);
 	signals:
-		void error (const QString&);
 		void categoriesChanged (const QStringList&, const QStringList&);
 	};
 }

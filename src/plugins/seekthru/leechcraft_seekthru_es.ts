@@ -76,8 +76,12 @@
     </message>
     <message>
         <location filename="searchhandler.cpp" line="218"/>
-        <source>Job for request&lt;br /&gt;%1&lt;br /&gt;wasn&apos;t delegated.</source>
-        <translation>La tarea para la petición&lt;br /&gt;%1&lt;br /&gt;no ha sido delegada.</translation>
+        <source>Job for request
+%1
+wasn&apos;t delegated.</source>
+        <translation>La tarea para la petición
+%1
+no ha sido delegada.</translation>
     </message>
     <message>
         <location filename="searchhandler.cpp" line="242"/>
@@ -91,7 +95,9 @@
     </message>
     <message>
         <location filename="searchhandler.cpp" line="297"/>
-        <source>Search request for URL&lt;br /&gt;%1&lt;br /&gt;was delegated, but it failed.</source>
+        <source>Search request for URL
+%1
+was delegated, but it failed.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
