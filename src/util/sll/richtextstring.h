@@ -85,4 +85,6 @@ namespace LC::Util
 	};
 
 	UTIL_SLL_API RichTextString List (const QList<RichTextString>& items, ListKind kind = ListKind::Unordered);
+
+	UTIL_SLL_API RichTextString Unlines (const QList<RichTextString>& lines);
 }

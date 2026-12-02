@@ -91,4 +91,13 @@ namespace LC::Util
 		html += isOrdered ? "</ol>"_qs : "</ul>"_qs;
 		return RichTextString { html };
 	}
+
+	RichTextString Unlines (const QList<RichTextString>& lines)
+	{
+		QString html;
+		for (const auto& line : lines)
+			if (!line.IsEmpty ())
+				html += "<div>"_qs + line.ToHtml () + "</div>"_qs;
+		return RichTextString { html };
+	}
 }
