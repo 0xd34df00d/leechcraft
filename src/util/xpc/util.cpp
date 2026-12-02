@@ -8,8 +8,9 @@
 
 #include "util.h"
 #include <QStandardItem>
+#include <QTextBlock>
 #include <QTextDocument>
-#include <QTextDocumentFragment>
+#include <QTextList>
 #include <util/sll/qtutil.h>
 #include <interfaces/idatafilter.h>
 #include <interfaces/core/ientitymanager.h>
@@ -135,9 +136,42 @@ namespace LC::Util
 
 	QString ToPlainText (const RichTextString& text)
 	{
-		auto plain = QTextDocumentFragment::fromHtml (text.ToHtml ()).toPlainText ();
+		QTextDocument doc;
+		doc.setHtml (text.ToHtml ());
+
+		QStringList lines;
+		for (auto block = doc.begin (); block.isValid (); block = block.next ())
+			lines << GetListItemPrefix (block) + block.text ();
+
+		auto plain = lines.join (u'\n');
+		plain.replace (QChar::LineSeparator, u'\n');
+		plain.replace (QChar::Nbsp, u' ');
 		plain.remove (QChar::ObjectReplacementCharacter);
 		return plain;
+	}
+
+	QString GetListItemPrefix (const QTextBlock& block)
+	{
+		const auto list = block.textList ();
+		if (!list)
+			return {};
+
+		const auto& format = list->format ();
+		switch (format.style ())
+		{
+		case QTextListFormat::ListDisc:
+		case QTextListFormat::ListCircle:
+		case QTextListFormat::ListSquare:
+			return u"• "_qs;
+		case QTextListFormat::ListDecimal:
+		case QTextListFormat::ListLowerAlpha:
+		case QTextListFormat::ListUpperAlpha:
+		case QTextListFormat::ListLowerRoman:
+		case QTextListFormat::ListUpperRoman:
+			return QString::number (format.start () + list->itemNumber (block)) + ". "_qs;
+		default:
+			return {};
+		}
 	}
 
 	Entity MakeANCancel (const Entity& event)

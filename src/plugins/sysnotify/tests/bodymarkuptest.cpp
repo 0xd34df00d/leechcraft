@@ -64,7 +64,9 @@ namespace LC::Sysnotify
 		QTest::newRow ("line feed in the source") << "one\ntwo"_qs << "one two"_qs;
 		QTest::newRow ("paragraphs") << "<p>first</p><p>second</p>"_qs << "first\nsecond"_qs;
 		QTest::newRow ("heading") << "<h3>Heading</h3>text"_qs << "<b>Heading</b>\ntext"_qs;
-		QTest::newRow ("list") << "before<ul><li>one</li><li>two</li></ul>after"_qs << "before\none\ntwo\nafter"_qs;
+		QTest::newRow ("list") << "before<ul><li>one</li><li>two</li></ul>after"_qs << u"before\n• one\n• two\nafter"_qs;
+		QTest::newRow ("ordered list") << "<ol><li>one</li><li>two</li></ol>"_qs << "1. one\n2. two"_qs;
+		QTest::newRow ("markup in a list item") << "<ul><li><i>name</i>: text</li></ul>"_qs << u"• <i>name</i>: text"_qs;
 		QTest::newRow ("document")
 				<< "<html><body><p>Full <b>document</b></p><p>second paragraph</p></body></html>"_qs
 				<< "Full <b>document</b>\nsecond paragraph"_qs;
@@ -142,6 +144,7 @@ namespace LC::Sysnotify
 			{ "<p>"_qs, "</p>"_qs },
 			{ "<h3>"_qs, "</h3>"_qs },
 			{ "<ul><li>"_qs, "</li></ul>"_qs },
+			{ "<ol><li>"_qs, "</li></ol>"_qs },
 		};
 
 		const QStringList Standalone

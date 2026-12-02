@@ -11,6 +11,7 @@
 #include <QTextDocument>
 #include <QTextFragment>
 #include <util/sll/qtutil.h>
+#include <util/xpc/util.h>
 
 namespace LC::Sysnotify
 {
@@ -85,7 +86,7 @@ namespace LC::Sysnotify
 		QStringList lines;
 		for (auto block = doc.begin (); block.isValid (); block = block.next ())
 		{
-			QString line;
+			auto line = Escape (Util::GetListItemPrefix (block));
 			for (auto it = block.begin (); !it.atEnd (); ++it)
 				line += ToMarkup (it.fragment (), withLinks);
 			lines << line;

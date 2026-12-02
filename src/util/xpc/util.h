@@ -22,6 +22,7 @@
 
 class IEntityManager;
 class QStandardItem;
+class QTextBlock;
 
 namespace LC::Util
 {
@@ -180,6 +181,8 @@ namespace LC::Util
 	 * objects such as images are left out.
 	 */
 	UTIL_XPC_API QString ToPlainText (const RichTextString& text);
+
+	UTIL_XPC_API QString GetListItemPrefix (const QTextBlock& block);
 
 	/** @brief Makes an event for canceling another Advanced
 	 * Notifications event.
