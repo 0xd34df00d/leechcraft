@@ -2,7 +2,7 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es_ES">
 <context>
-    <name>LC::Summary</name>
+    <name>LC::Summary::Summary</name>
     <message>
         <location filename="summary.cpp" line="67"/>
         <location filename="summary.cpp" line="82"/>

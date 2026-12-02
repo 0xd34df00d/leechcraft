@@ -222,7 +222,7 @@
     </message>
 </context>
 <context>
-    <name>LC::Liznoo::WinAPI::FakeQWidgetWinAPI</name>
+    <name>LC::Liznoo::Windows::FakeQWidgetWinAPI</name>
     <message>
         <location filename="platform/winapi/fakeqwidgetwinapi.cpp" line="33"/>
         <source>Power saver</source>

@@ -2,7 +2,7 @@
 <!DOCTYPE TS>
 <TS version="2.0" language="fr">
 <context>
-    <name>LC::Plugins::SeekThru::Core</name>
+    <name>LC::SeekThru::Core</name>
     <message>
         <location filename="core.cpp" line="81"/>
         <source>Short name</source>
@@ -55,7 +55,7 @@
     </message>
 </context>
 <context>
-    <name>LC::Plugins::SeekThru::SearchHandler</name>
+    <name>LC::SeekThru::SearchHandler</name>
     <message>
         <location filename="searchhandler.cpp" line="49"/>
         <source>Subscribe</source>
@@ -104,7 +104,7 @@ a été déléguée, mais elle a échoué.</translation>
     </message>
 </context>
 <context>
-    <name>LC::Plugins::SeekThru::SearchersList</name>
+    <name>LC::SeekThru::SearchersList</name>
     <message>
         <location filename="searcherslist.cpp" line="52"/>
         <source>No description</source>
@@ -157,7 +157,7 @@ a été déléguée, mais elle a échoué.</translation>
     </message>
 </context>
 <context>
-    <name>LC::Plugins::SeekThru::SeekThru</name>
+    <name>LC::SeekThru::SeekThru</name>
     <message>
         <location filename="seekthru.cpp" line="99"/>
         <source>Search via OpenSearch-aware search providers.</source>
@@ -165,7 +165,7 @@ a été déléguée, mais elle a échoué.</translation>
     </message>
 </context>
 <context>
-    <name>LC::Plugins::SeekThru::StartupFirstPage</name>
+    <name>LC::SeekThru::StartupFirstPage</name>
     <message>
         <location filename="startupfirstpage.cpp" line="72"/>
         <source>Select default search engines</source>

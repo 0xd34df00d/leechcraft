@@ -30,7 +30,7 @@
     </message>
 </context>
 <context>
-    <name>LC::CSTP</name>
+    <name>LC::CSTP::CSTP</name>
     <message>
         <location filename="cstp.cpp" line="136"/>
         <source>Remove</source>

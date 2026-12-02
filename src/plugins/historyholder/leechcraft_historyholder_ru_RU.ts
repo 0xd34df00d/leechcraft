@@ -10,7 +10,7 @@
     </message>
 </context>
 <context>
-    <name>LC::Plugins::HistoryHolder::Core</name>
+    <name>LC::HistoryHolder::Core</name>
     <message>
         <location filename="core.cpp" line="83"/>
         <source>Entity/location</source>
@@ -38,7 +38,7 @@
     </message>
 </context>
 <context>
-    <name>LC::Plugins::HistoryHolder::Plugin</name>
+    <name>LC::HistoryHolder::Plugin</name>
     <message>
         <location filename="historyholder.cpp" line="68"/>
         <source>Holds downloads history from various plugins.</source>

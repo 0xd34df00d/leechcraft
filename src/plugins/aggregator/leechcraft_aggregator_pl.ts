@@ -412,7 +412,7 @@
     </message>
 </context>
 <context>
-    <name>LC::Aggregator</name>
+    <name>LC::Aggregator::Aggregator</name>
     <message>
         <location filename="aggregator.cpp" line="127"/>
         <source>RSS/Atom feed reader.</source>
