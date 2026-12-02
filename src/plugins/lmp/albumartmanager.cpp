@@ -164,7 +164,8 @@ namespace LC::LMP
 		{
 			qWarning () << "unable to create" << path;
 			const auto& e = Util::MakeNotification (Lits::LMP,
-					tr ("Path %1 cannot be used as album art storage, default path will be used instead."),
+					Util::PlainTextString { tr ("Path %1 cannot be used as album art storage, default path will be used instead.") }
+						.Arg (Util::Name (path)),
 					Priority::Warning);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 			AADir_ = Util::GetUserDir (Util::UserDir::Cache, "lmp/covers"_qs);

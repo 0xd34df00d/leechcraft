@@ -69,8 +69,9 @@ namespace LC::Azoth::Autopaste
 			QApplication::clipboard ()->setText (pasteUrl, QClipboard::Selection);
 
 			const Entity& e = Util::MakeNotification (tr ("Text pasted"),
-					tr ("Your text has been pasted: %1. The URL has "
-						"been copied to the clipboard."),
+					Util::PlainTextString { tr ("Your text has been pasted: %1. The URL has "
+						"been copied to the clipboard.") }
+						.Arg (Util::Name (pasteUrl)),
 					Priority::Info);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 
