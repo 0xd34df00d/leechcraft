@@ -46,6 +46,7 @@
 #include <util/sll/either.h>
 #include <util/sll/macros.h>
 #include <util/sll/exceptions.h>
+#include <util/sll/qtutil.h>
 #include <util/sys/paths.h>
 #include <util/threads/futures.h>
 #include "xmlsettingsmanager.h"
@@ -149,48 +150,48 @@ namespace BitTorrent
 		Dispatcher_.RegisterHandler ([this] (const save_resume_data_alert& a) { SaveResumeData (a); });
 		Dispatcher_.RegisterHandler ([iem] (const save_resume_data_failed_alert& a)
 				{
-					const auto& text = tr ("Saving resume data failed for torrent:\n%1\n%2")
-							.arg (GetTorrentName (a),
-								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Warning));
+					const auto& text = Util::PlainTextString { tr ("Saving resume data failed for torrent:\n%1\n%2") }
+							.Arg (Util::Name (GetTorrentName (a)),
+									Util::PlainTextString { QString::fromStdString (a.error.message ()) });
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Warning));
 				});
 		Dispatcher_.RegisterHandler ([iem] (const storage_moved_alert& a)
 				{
-					const auto& text = tr ("Storage for torrent:\n%1\nmoved successfully to:\n%2")
-							.arg (GetTorrentName (a),
-								  a.storage_path ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Info));
+					const auto& text = Util::PlainTextString { tr ("Storage for torrent:\n%1\nmoved successfully to:\n%2") }
+							.Arg (Util::Name (GetTorrentName (a)),
+									Util::Name (QString::fromUtf8 (a.storage_path ())));
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Info));
 				});
 		Dispatcher_.RegisterHandler ([iem] (const storage_moved_failed_alert& a)
 				{
-					const auto& text = tr ("Storage move failure:\n%2\nfor torrent:\n%1")
-							.arg (GetTorrentName (a),
-								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Critical));
+					const auto& text = Util::PlainTextString { tr ("Storage move failure:\n%2\nfor torrent:\n%1") }
+							.Arg (Util::Name (GetTorrentName (a)),
+									Util::PlainTextString { QString::fromStdString (a.error.message ()) });
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Critical));
 				});
 		Dispatcher_.RegisterHandler ([this] (const metadata_received_alert& a) { HandleMetadata (a); });
 		Dispatcher_.RegisterHandler ([iem] (const file_rename_failed_alert& a)
 				{
-					const auto& text = tr ("File rename failed for torrent:\n%1\nfile %2, error:\n%3")
-							.arg (GetTorrentName (a),
-								  QString::number (static_cast<int> (a.index)),
-								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Critical));
+					const auto& text = Util::PlainTextString { tr ("File rename failed for torrent:\n%1\nfile %2, error:\n%3") }
+							.Arg (Util::Name (GetTorrentName (a)),
+									Util::PlainTextString { QString::number (static_cast<int> (a.index)) },
+									Util::PlainTextString { QString::fromStdString (a.error.message ()) });
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Critical));
 				});
 		Dispatcher_.RegisterHandler ([iem] (const torrent_delete_failed_alert& a)
 				{
-					const auto& text = tr ("Failed to delete torrent:\n%1\nerror:\n%2")
-							.arg (GetTorrentName (a),
-								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Critical));
+					const auto& text = Util::PlainTextString { tr ("Failed to delete torrent:\n%1\nerror:\n%2") }
+							.Arg (Util::Name (GetTorrentName (a)),
+									Util::PlainTextString { QString::fromStdString (a.error.message ()) });
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Critical));
 				});
 		Dispatcher_.RegisterHandler ([iem] (const file_error_alert& a)
 				{
-					const auto& text = tr ("File error for torrent:\n%1\nfile:\n%2\nerror:\n%3")
-							.arg (GetTorrentName (a),
-								  a.filename (),
-								  a.error.message ().c_str ());
-					iem->HandleEntity (Util::MakeNotification ("BitTorrent", Util::PlainTextString { text }, Priority::Critical));
+					const auto& text = Util::PlainTextString { tr ("File error for torrent:\n%1\nfile:\n%2\nerror:\n%3") }
+							.Arg (Util::Name (GetTorrentName (a)),
+									Util::Name (QString::fromUtf8 (a.filename ())),
+									Util::PlainTextString { QString::fromStdString (a.error.message ()) });
+					iem->HandleEntity (Util::MakeNotification ("BitTorrent", text, Priority::Critical));
 				});
 		Dispatcher_.RegisterHandler ([this] (const state_update_alert& a)
 				{
@@ -813,7 +814,7 @@ namespace BitTorrent
 			libtorrent::parse_magnet_uri (magnet.toStdString (), atp, ec);
 			if (ec)
 			{
-				ShowError (tr ("libtorrent error: %1").arg (QString::fromStdString (ec.message ())));
+				ShowError (Util::PlainTextString { tr ("libtorrent error: %1").arg (QString::fromStdString (ec.message ())) });
 				return MakeErrorResult ("Torrent error");
 			}
 			torrentFileName = StoredTorrentFileName (atp.info_hashes);
@@ -847,9 +848,8 @@ namespace BitTorrent
 		QFile file (filename);
 		if (!file.open (QIODevice::ReadOnly))
 		{
-			ShowError (tr ("File %1 could not be read: %2.")
-					.arg (filename)
-					.arg (file.errorString ()));
+			ShowError (Util::PlainTextString { tr ("File %1 could not be read: %2.") }
+					.Arg (Util::Name (filename), Util::PlainTextString { file.errorString () }));
 			return MakeErrorResult ("Cannot read file");
 		}
 		const auto& contents = file.readAll ();
@@ -1224,7 +1224,7 @@ namespace BitTorrent
 			QFile torrent (torrentsDir.filePath (filename));
 			if (!torrent.open (QIODevice::ReadOnly))
 			{
-				ShowError (tr ("Could not open saved torrent %1 for read.").arg (filename));
+				ShowError (Util::PlainTextString { tr ("Could not open saved torrent %1 for read.") }.Arg (Util::Name (filename)));
 				continue;
 			}
 			QByteArray data = torrent.readAll ();
@@ -1331,7 +1331,7 @@ namespace BitTorrent
 			return;
 
 		auto notifyE = Util::MakeAN ("BitTorrent",
-				tr ("Torrent finished: %1").arg (name),
+				Util::PlainTextString { tr ("Torrent finished: %1") }.Arg (Util::Name (name)),
 				Priority::Info,
 				"org.LeechCraft.BitTorrent",
 				AN::CatDownloads,
@@ -1393,7 +1393,7 @@ namespace BitTorrent
 		SaveScheduled_ = true;
 	}
 
-	void Core::ShowError (const QString& msg)
+	void Core::ShowError (const Util::RichTextString& msg)
 	{
 		const auto& e = Util::MakeNotification ("BitTorrent", msg, Priority::Critical);
 		Proxy_->GetEntityManager ()->HandleEntity (e);
@@ -1428,9 +1428,9 @@ namespace BitTorrent
 			{
 				QFile file_info (torrentsDir.filePath (Handles_.at (i).TorrentFileName_));
 				if (!file_info.open (QIODevice::WriteOnly))
-					ShowError (QString ("Cannot write settings! "
-								"Cannot open file %1 for write!")
-							.arg (Handles_.at (i).TorrentFileName_));
+					ShowError (Util::PlainTextString { "Cannot write settings! "
+								"Cannot open file %1 for write!"_qs }
+							.Arg (Util::Name (Handles_.at (i).TorrentFileName_)));
 				else
 				{
 					file_info.write (Handles_.at (i).TorrentFileContents_);

@@ -160,8 +160,8 @@ namespace LC::BitTorrent
 				{
 					if (str.endsWith (".torrent"_ql, Qt::CaseInsensitive))
 					{
-						auto msg = TorrentPlugin::tr ("Rejecting file %1 because it's bigger than current auto limit.")
-								.arg (str);
+						const auto& msg = Util::PlainTextString { TorrentPlugin::tr ("Rejecting file %1 because it's bigger than current auto limit.") }
+								.Arg (Util::Name (str));
 						const auto& entity = Util::MakeNotification ("BitTorrent"_qs,
 								msg, Priority::Warning);
 						GetProxyHolder ()->GetEntityManager ()->HandleEntity (entity);

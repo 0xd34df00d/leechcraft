@@ -198,7 +198,7 @@ namespace LC::Azoth::Sarin
 		return Errors::tr ("unknown error");
 	}
 
-	void ReportError (const QString& text)
+	void ReportError (const Util::RichTextString& text)
 	{
 		const auto& e = Util::MakeNotification ("Azoth Sarin"_qs, text, Priority::Critical);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);

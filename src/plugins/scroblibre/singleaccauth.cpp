@@ -276,24 +276,24 @@ namespace Scroblibre
 		else if (status.startsWith ("FAILED"))
 		{
 			const auto& e = Util::MakeNotification ("Scroblibre",
-					tr ("Temporary server failure for %1, please try again later.")
-						.arg (UrlToService (BaseURL_)),
+					Util::PlainTextString { tr ("Temporary server failure for %1, please try again later.") }
+						.Arg (Util::Name (UrlToService (BaseURL_))),
 					Priority::Critical);
 			Proxy_->GetEntityManager ()->HandleEntity (e);
 		}
 		else if (status == "BANNED")
 		{
 			const auto& e = Util::MakeNotification ("Scroblibre",
-					tr ("Sorry, the client is banned on %1.")
-						.arg (UrlToService (BaseURL_)),
+					Util::PlainTextString { tr ("Sorry, the client is banned on %1.") }
+						.Arg (Util::Name (UrlToService (BaseURL_))),
 					Priority::Critical);
 			Proxy_->GetEntityManager ()->HandleEntity (e);
 		}
 		else if (status == "BADAUTH")
 		{
 			const auto& e = Util::MakeNotification ("Scroblibre",
-					tr ("Invalid authentication on %1.")
-						.arg (UrlToService (BaseURL_)),
+					Util::PlainTextString { tr ("Invalid authentication on %1.") }
+						.Arg (Util::Name (UrlToService (BaseURL_))),
 					Priority::Critical);
 			Proxy_->GetEntityManager ()->HandleEntity (e);
 			reauth (true);
@@ -302,8 +302,8 @@ namespace Scroblibre
 		else
 		{
 			const auto& e = Util::MakeNotification ("Scroblibre",
-					tr ("General server error for %1.")
-						.arg (UrlToService (BaseURL_)),
+					Util::PlainTextString { tr ("General server error for %1.") }
+						.Arg (Util::Name (UrlToService (BaseURL_))),
 					Priority::Critical);
 			Proxy_->GetEntityManager ()->HandleEntity (e);
 		}

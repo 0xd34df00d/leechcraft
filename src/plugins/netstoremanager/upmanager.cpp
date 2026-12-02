@@ -86,9 +86,8 @@ namespace NetStoreManager
 		else if (Uploads_ [acc].contains (path))
 		{
 			const Entity& e = Util::MakeNotification ("NetStoreManager",
-					tr ("%1 is already uploading to %2.")
-						.arg (QFileInfo (path).fileName ())
-						.arg (acc->GetAccountName ()),
+					Util::PlainTextString { tr ("%1 is already uploading to %2.") }
+						.Arg (Util::Name (QFileInfo (path).fileName ()), Util::Name (acc->GetAccountName ())),
 					Priority::Warning);
 			Proxy_->GetEntityManager ()->HandleEntity (e);
 			return;
@@ -123,9 +122,8 @@ namespace NetStoreManager
 
 		auto plugin = GetSenderPlugin ();
 		const Entity& e = Util::MakeNotification (plugin->GetStorageName (),
-				tr ("Failed to upload %1: %2.")
-					.arg (path)
-					.arg (str),
+				Util::PlainTextString { tr ("Failed to upload %1: %2.") }
+					.Arg (Util::Name (path), Util::PlainTextString { str }),
 				Priority::Warning);
 		Proxy_->GetEntityManager ()->HandleEntity (e);
 	}

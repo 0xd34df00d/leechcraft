@@ -414,9 +414,8 @@ namespace Otlozhu
 					<< filename
 					<< file.errorString ();
 			iem->HandleEntity (Util::MakeNotification ("Otlozhu",
-						tr ("Unable to export to %1: %2.")
-							.arg (filename)
-							.arg (file.errorString ()),
+						Util::PlainTextString { tr ("Unable to export to %1: %2.") }
+							.Arg (Util::Name (filename), Util::PlainTextString { file.errorString () }),
 						Priority::Critical));
 			return;
 		}
@@ -429,8 +428,8 @@ namespace Otlozhu
 		file.write (gen ());
 
 		iem->HandleEntity (Util::MakeNotification ("Otlozhu",
-					tr ("Todo items were successfully exported to %1.")
-						.arg (QFileInfo (filename).fileName ()),
+					Util::PlainTextString { tr ("Todo items were successfully exported to %1.") }
+						.Arg (Util::Name (QFileInfo (filename).fileName ())),
 					Priority::Info));
 	}
 }

@@ -15,6 +15,7 @@
 #include <QStringList>
 #include <QDir>
 #include <QIcon>
+#include <util/sll/richtextstring.h>
 #include "loaders/ipluginloader.h"
 #include "interfaces/iinfo.h"
 #include "interfaces/core/ipluginsmanager.h"
@@ -48,7 +49,7 @@ namespace LC
 
 		QStringList Headers_;
 		QIcon DefaultPluginIcon_;
-		QStringList PluginLoadErrors_;
+		QList<Util::RichTextString> PluginLoadErrors_;
 		mutable QMap<QByteArray, QObject*> PluginID2PluginCache_;
 
 		std::shared_ptr<PluginTreeBuilder> PluginTreeBuilder_;
@@ -116,7 +117,7 @@ namespace LC
 
 		QIcon GetPluginIcon (QObject*) override;
 
-		const QStringList& GetPluginLoadErrors () const;
+		const QList<Util::RichTextString>& GetPluginLoadErrors () const;
 
 		InitStage GetInitStage () const;
 	private:

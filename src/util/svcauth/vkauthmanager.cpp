@@ -250,10 +250,9 @@ namespace LC::Util::SvcAuth
 		}
 
 		const auto& e = Util::MakeNotification (QStringLiteral ("VK.com"),
-				tr ("VK.com authentication for %1 failed because of error %2. "
-					"Report upstream please.")
-					.arg (AccountHR_)
-					.arg (errNum),
+				Util::PlainTextString { tr ("VK.com authentication for %1 failed because of error %2. "
+					"Report upstream please.") }
+					.Arg (Util::Name (AccountHR_), Util::PlainTextString { QString::number (errNum) }),
 				Priority::Critical);
 		Proxy_->GetEntityManager ()->HandleEntity (e);
 
@@ -318,9 +317,9 @@ namespace LC::Util::SvcAuth
 		if (browsers.isEmpty ())
 		{
 			const auto& e = Util::MakeNotification (tr ("VK.com authentication"),
-					tr ("Could not authenticate %1 since authentication requires a browser plugin. "
-						"Consider installing one like Poshuku.")
-						.arg (AccountHR_),
+					Util::PlainTextString { tr ("Could not authenticate %1 since authentication requires a browser plugin. "
+						"Consider installing one like Poshuku.") }
+						.Arg (Util::Name (AccountHR_)),
 					Priority::Critical);
 			Proxy_->GetEntityManager ()->HandleEntity (e);
 			emit authCanceled ();

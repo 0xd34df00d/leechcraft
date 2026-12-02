@@ -201,13 +201,15 @@ namespace LC::Azoth::Sarin
 		const auto friendNum = co_await tox->Run ([pubkey] (ToxW& tox) { return tox.ResolveFriendNum (pubkey); });
 		if (!friendNum)
 		{
-			ReportError (tr ("Unable to invite %1 to %2: not a friend.").arg (name, GetEntryName ()));
+			ReportError (Util::PlainTextString { tr ("Unable to invite %1 to %2: not a friend.") }
+					.Arg (Util::Name (name), Util::Name (GetEntryName ())));
 			co_return;
 		}
 
 		const auto result = co_await tox->RunWithErrorUnwrapping (&tox_group_invite_friend, GroupNum_, *friendNum);
 		if (result.IsLeft ())
-			ReportError (tr ("Unable to invite %1 to %2: %3.").arg (name, GetEntryName (), ToUserString (result.GetLeft ())));
+			ReportError (Util::PlainTextString { tr ("Unable to invite %1 to %2: %3.") }
+					.Arg (Util::Name (name), Util::Name (GetEntryName ()), Util::PlainTextString { ToUserString (result.GetLeft ()) }));
 	}
 
 	void GroupChatEntry::HandlePeerJoined (uint32_t peerId)

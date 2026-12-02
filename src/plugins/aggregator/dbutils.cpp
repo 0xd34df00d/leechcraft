@@ -69,8 +69,8 @@ namespace LC::Aggregator
 			qWarning () << "skipped duplicates:" << duplicates;
 
 			const auto& msg = duplicates.size () > 1 ?
-					QObject::tr ("%n already existing feed(s) were not added.", nullptr, duplicates.size ()) :
-					QObject::tr ("Already existing feed %1 was not added.").arg (duplicates [0]);
+					Util::PlainTextString { QObject::tr ("%n already existing feed(s) were not added.", nullptr, duplicates.size ()) } :
+					Util::PlainTextString { QObject::tr ("Already existing feed %1 was not added.") }.Arg (Util::Name (duplicates [0]));
 
 			auto e = Util::MakeNotification (NotificationTitle, msg, Priority::Warning);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);

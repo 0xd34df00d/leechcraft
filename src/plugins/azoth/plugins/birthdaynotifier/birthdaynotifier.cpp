@@ -99,9 +99,10 @@ namespace BirthdayNotifier
 		const auto& entryName = entry->GetEntryName ();
 		const auto& entryId = entry->GetGlobalStrongestId ();
 
-		const QString& notify = days ?
-				tr ("%1 has birthday in %n day(s)!", 0, days).arg (entryName) :
-				tr ("%1 has birthday today!").arg (entryName);
+		const auto& name = Util::Name (entryName);
+		const auto& notify = days ?
+				Util::PlainTextString { tr ("%1 has birthday in %n day(s)!", 0, days) }.Arg (name) :
+				Util::PlainTextString { tr ("%1 has birthday today!") }.Arg (name);
 		auto e = Util::MakeNotification (tr ("Birthday reminder"), notify, Priority::Info);
 
 		e.Additional_ ["org.LC.AdvNotifications.SenderID"] = GetUniqueID ();

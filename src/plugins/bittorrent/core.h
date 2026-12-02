@@ -23,6 +23,7 @@
 #include <interfaces/idownload.h>
 #include <interfaces/core/itagsmanager.h>
 #include <util/sll/either.h>
+#include <util/sll/richtextstring.h>
 #include "fileinfo.h"
 #include "torrentcreationinfo.h"
 #include "types.h"
@@ -245,7 +246,7 @@ namespace BitTorrent
 
 		void ScheduleSave ();
 
-		void ShowError (const QString&);
+		void ShowError (const Util::RichTextString&);
 	private slots:
 		void writeSettings ();
 		void checkFinished ();

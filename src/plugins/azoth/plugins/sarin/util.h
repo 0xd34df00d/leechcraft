@@ -12,6 +12,7 @@
 #include <optional>
 #include <QString>
 #include <tox/tox.h>
+#include <util/sll/richtextstring.h>
 #include <util/sll/typegetter.h>
 #include <util/sll/void.h>
 #include <util/threads/coro/eithercoro.h>
@@ -74,7 +75,7 @@ namespace LC::Azoth::Sarin
 	QString ToUserString (Tox_Err_Conference_Invite);
 	QString ToUserString (Tox_Err_Group_Invite_Friend);
 
-	void ReportError (const QString& text);
+	void ReportError (const Util::RichTextString& text);
 
 	std::optional<Pubkey> GetEntryPubkey (const ICLEntry& entry);
 	IMUCEntry::InviteCheckResult_t CheckInvitee (const ToxAccount& account, const ICLEntry& entry);

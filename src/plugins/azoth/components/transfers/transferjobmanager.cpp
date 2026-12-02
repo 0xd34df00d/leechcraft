@@ -198,7 +198,8 @@ namespace Azoth
 		{
 			DeclineOffer (offer);
 			const auto& e = Util::MakeNotification ("Azoth",
-					tr ("Unable to accept %1: the contact is no longer available.").arg (offer.Name_),
+					Util::PlainTextString { tr ("Unable to accept %1: the contact is no longer available.") }
+						.Arg (Util::Name (offer.Name_)),
 					Priority::Critical);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 			return;
@@ -217,7 +218,7 @@ namespace Azoth
 		{
 			qWarning () << "unable to accept job";
 			const auto& e = Util::MakeNotification ("Azoth",
-					tr ("Unable to accept %1.").arg (offer.Name_),
+					Util::PlainTextString { tr ("Unable to accept %1.") }.Arg (Util::Name (offer.Name_)),
 					Priority::Critical);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 		}
@@ -291,8 +292,8 @@ namespace Azoth
 			opener ();
 
 		auto e = Util::MakeAN ("Azoth",
-				tr ("Received file from %1: %2.")
-					.arg (context.EntryName_, QFileInfo { inInfo.SavePath_ }.fileName ()),
+				Util::PlainTextString { tr ("Received file from %1: %2.") }
+					.Arg (Util::Name (context.EntryName_), Util::Name (QFileInfo { inInfo.SavePath_ }.fileName ())),
 				Priority::Info,
 				"org.LeechCraft.Azoth",
 				AN::CatDownloads,
@@ -318,13 +319,14 @@ namespace Azoth
 
 		Entry2Incoming_ [&*offer.Entry_] << offer;
 
-		const auto& size = Util::MakePrettySize (offer.Size_);
-		const auto& sender = FormatNameWithAddress (*offer.Entry_);
+		const auto& name = Util::Name (offer.Name_);
+		const Util::PlainTextString size { Util::MakePrettySize (offer.Size_) };
+		const auto& sender = Util::Name (FormatNameWithAddress (*offer.Entry_));
 		const auto& text = offer.Description_.isEmpty () ?
-				tr ("File %1 (%2) offered from %3.").arg (offer.Name_, size, sender) :
-				tr ("File %1 (%2) offered from %3: %4")
-					.arg (offer.Name_, size, sender, offer.Description_);
-		auto e = BuildNotification (Util::MakeNotification ("Azoth", Util::PlainTextString { text }, Priority::Info),
+				Util::PlainTextString { tr ("File %1 (%2) offered from %3.") }.Arg (name, size, sender) :
+				Util::PlainTextString { tr ("File %1 (%2) offered from %3: %4") }
+					.Arg (name, size, sender, Util::PlainTextString { offer.Description_ });
+		auto e = BuildNotification (Util::MakeNotification ("Azoth", text, Priority::Info),
 				{ .Avatars_ = *AvatarsMgr_, .Conversation_ = *offer.Entry_ });
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMIncFile;
 		e.Additional_ [AN::EF::EventID] = GetTransferEventId (offer);
@@ -399,20 +401,22 @@ namespace Azoth
 					else
 					{
 						const auto& e = Util::MakeNotification ("Azoth",
-								GetNotificationMessageTemplate (phase).arg (GetFilename (context), context.EntryName_),
+								Util::PlainTextString { GetNotificationMessageTemplate (phase) }
+									.Arg (Util::Name (GetFilename (context)), Util::Name (context.EntryName_)),
 								Priority::Info);
 						GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 					}
 				},
 				[&] (const Transfers::Error& error)
 				{
-					auto str = GetErrorMessageTemplate (context).arg (context.EntryName_);
-					str += ' ' + XferError2Str (error.Reason_);
+					const auto& what = Util::PlainTextString { GetErrorMessageTemplate (context) }
+							.Arg (Util::Name (context.EntryName_));
+					auto details = XferError2Str (error.Reason_);
 					if (!error.Message_.isEmpty ())
-						str += ' ' + error.Message_;
+						details += ' ' + error.Message_;
 
 					const auto& e = Util::MakeNotification ("Azoth",
-							str,
+							Util::PlainTextString { "%1 %2"_qs }.Arg (what, Util::PlainTextString { details }),
 							error.Reason_ == Transfers::ErrorReason::Aborted ?
 									Priority::Warning :
 									Priority::Critical);

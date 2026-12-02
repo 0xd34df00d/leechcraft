@@ -418,8 +418,8 @@ namespace LC
 			{
 				const auto& what = Util::DescribeCurrentException ();
 				qWarning () << "failed to initialize" << obj << what;
-				PluginLoadErrors_ << tr ("Plugin %1 failed to initialize and has been unloaded: %2")
-						.arg (ii->GetName (), what);
+				PluginLoadErrors_ << Util::PlainTextString { tr ("Plugin %1 failed to initialize and has been unloaded: %2") }
+						.Arg (Util::Name (ii->GetName ()), Util::PlainTextString { what });
 				return obj;
 			}
 
@@ -511,8 +511,8 @@ namespace LC
 			{
 				const auto& what = Util::DescribeCurrentException ();
 				qWarning () << "second init failed for" << obj << what;
-				PluginLoadErrors_ << tr ("Plugin %1 failed to finish initialization and may misbehave: %2")
-						.arg (ii->GetName (), what);
+				PluginLoadErrors_ << Util::PlainTextString { tr ("Plugin %1 failed to finish initialization and may misbehave: %2") }
+						.Arg (Util::Name (ii->GetName ()), Util::PlainTextString { what });
 			}
 		}
 
@@ -731,7 +731,7 @@ namespace LC
 		return qobject_cast<IInfo*> (obj)->GetIcon ();
 	}
 
-	const QStringList& PluginManager::GetPluginLoadErrors () const
+	const QList<Util::RichTextString>& PluginManager::GetPluginLoadErrors () const
 	{
 		return PluginLoadErrors_;
 	}
@@ -859,10 +859,10 @@ namespace LC
 	{
 		struct Fail
 		{
-			QString Error_;
+			Util::RichTextString Error_;
 			bool Unload_;
 
-			Fail (const QString& e, bool unload = false)
+			Fail (const Util::RichTextString& e, bool unload = false)
 			: Error_ (e)
 			, Unload_ (unload)
 			{
@@ -875,8 +875,8 @@ namespace LC
 			{
 				qWarning () << "A plugin isn't really a file, aborting load:"
 						<< loader->GetFileName ();
-				throw Fail (PluginManager::tr ("Refusing to load plugin from %1 because it's not a file.")
-							.arg (QFileInfo (loader->GetFileName ()).fileName ()));
+				throw Fail (Util::PlainTextString { PluginManager::tr ("Refusing to load plugin from %1 because it's not a file.") }
+							.Arg (Util::Name (QFileInfo (loader->GetFileName ()).fileName ())));
 			}
 		}
 
@@ -889,8 +889,8 @@ namespace LC
 						<< "API level mismatch for"
 						<< loader->GetFileName ();
 
-				throw Fail (PluginManager::tr ("Could not load plugin from %1: API level mismatch.")
-							.arg (loader->GetFileName ()));
+				throw Fail (Util::PlainTextString { PluginManager::tr ("Could not load plugin from %1: API level mismatch.") }
+							.Arg (Util::Name (loader->GetFileName ())));
 			}
 		}
 
@@ -925,9 +925,8 @@ namespace LC
 					qWarning () << "demangled name:"
 							<< demangled;
 
-				throw Fail (PluginManager::tr ("Could not load plugin from %1: %2.")
-							.arg (loader->GetFileName ())
-							.arg (loader->GetErrorString ()));
+				throw Fail (Util::PlainTextString { PluginManager::tr ("Could not load plugin from %1: %2.") }
+							.Arg (Util::Name (loader->GetFileName ()), Util::PlainTextString { loader->GetErrorString () }));
 			}
 		}
 
@@ -942,9 +941,9 @@ namespace LC
 			{
 				const auto& what = Util::DescribeCurrentException ();
 				qWarning () << "failed to construct the instance for" << loader->GetFileName () << what;
-				throw Fail (PluginManager::tr ("Could not load plugin from %1: "
-								"failed to construct plugin instance with exception %2.")
-							.arg (loader->GetFileName (), what),
+				throw Fail (Util::PlainTextString { PluginManager::tr ("Could not load plugin from %1: "
+								"failed to construct plugin instance with exception %2.") }
+							.Arg (Util::Name (loader->GetFileName ()), Util::PlainTextString { what }),
 						true);
 			}
 
@@ -952,9 +951,9 @@ namespace LC
 			{
 				qWarning () << "Casting to IInfo failed:"
 						<< loader->GetFileName ();
-				throw Fail (PluginManager::tr ("Could not load plugin from %1: "
-								"unable to cast plugin instance to IInfo*.")
-							.arg (loader->GetFileName ()),
+				throw Fail (Util::PlainTextString { PluginManager::tr ("Could not load plugin from %1: "
+								"unable to cast plugin instance to IInfo*.") }
+							.Arg (Util::Name (loader->GetFileName ())),
 						true);
 			}
 		}
@@ -1070,12 +1069,12 @@ namespace LC
 				const QByteArray& id = info->GetUniqueID ();
 				if (id2source.contains (id))
 				{
-					PluginLoadErrors_ << tr ("Plugin with ID %1 is "
+					PluginLoadErrors_ << Util::PlainTextString { tr ("Plugin with ID %1 is "
 							"already loaded from %2; aborting load "
-							"from %3.")
-						.arg (QString::fromUtf8 (id.constData ()))
-						.arg (id2source [id])
-						.arg (loader->GetFileName ());
+							"from %3.") }
+						.Arg (Util::Name (QString::fromUtf8 (id.constData ())),
+								Util::Name (id2source [id]),
+								Util::Name (loader->GetFileName ()));
 					PluginContainers_.removeAt (i--);
 				}
 				else
@@ -1085,8 +1084,8 @@ namespace LC
 			{
 				const auto& what = Util::DescribeCurrentException ();
 				qWarning () << "failed to obtain plugin ID for plugin from" << loader->GetFileName () << what;
-				PluginLoadErrors_ << tr ("Could not load plugin from %1: failed to obtain its ID: %2.")
-						.arg (loader->GetFileName (), what);
+				PluginLoadErrors_ << Util::PlainTextString { tr ("Could not load plugin from %1: failed to obtain its ID: %2.") }
+						.Arg (Util::Name (loader->GetFileName ()), Util::PlainTextString { what });
 				PluginContainers_.removeAt (i--);
 				continue;
 			}

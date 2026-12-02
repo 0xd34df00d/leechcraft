@@ -34,7 +34,7 @@ namespace LC::BitTorrent
 					(fi.isDir () || fi.isFile () || fi.isSymLink ());
 		}
 
-		void ReportError (const QString& error)
+		void ReportError (const Util::RichTextString& error)
 		{
 			const auto& entity = Util::MakeNotification ("BitTorrent", error, Priority::Critical);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (entity);
@@ -55,7 +55,7 @@ namespace LC::BitTorrent
 		QFile file (filename);
 		if (!file.open (QIODevice::WriteOnly | QIODevice::Truncate))
 		{
-			ReportError (Tr::tr ("Could not open file %1 for write!").arg (filename));
+			ReportError (Util::PlainTextString { Tr::tr ("Could not open file %1 for write!") }.Arg (Util::Name (filename)));
 			return {};
 		}
 
@@ -101,7 +101,7 @@ namespace LC::BitTorrent
 		catch (const libtorrent::system_error& e)
 		{
 			qWarning () << "torrent creation failed:" << e.what () << e.code ().category ().name ();
-			ReportError (Tr::tr ("Torrent creation failed: %1").arg (QString::fromUtf8 (e.what ())));
+			ReportError (Util::PlainTextString { Tr::tr ("Torrent creation failed: %1").arg (QString::fromUtf8 (e.what ())) });
 			return {};
 		}
 		file.write (outbuf);

@@ -417,8 +417,8 @@ namespace CleanWeb
 		bool result = Load (url, subscrName);
 		if (result)
 		{
-			QString str = tr ("The subscription %1 was successfully added.")
-					.arg (subscrName);
+			const auto& str = Util::PlainTextString { tr ("The subscription %1 was successfully added.") }
+					.Arg (Util::Name (subscrName));
 			Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Poshuku CleanWeb",
 					str, Priority::Info));
 		}
@@ -447,8 +447,8 @@ namespace CleanWeb
 					<< subscrName
 					<< url.toString ();
 
-			const auto& str = tr ("The subscription %1 wasn't delegated.")
-					.arg (subscrName);
+			const auto& str = Util::PlainTextString { tr ("The subscription %1 wasn't delegated.") }
+					.Arg (Util::Name (subscrName));
 			iem->HandleEntity (Util::MakeNotification ("Poshuku CleanWeb",
 					str, Priority::Critical));
 			return false;

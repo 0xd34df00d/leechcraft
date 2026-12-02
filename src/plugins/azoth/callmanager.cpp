@@ -112,7 +112,7 @@ namespace Azoth
 		const auto& name = mediaCall->GetEntry ().GetEntryName ();
 
 		auto e = Util::MakeNotification ("Azoth",
-				tr ("Incoming call from %1").arg (name),
+				Util::PlainTextString { tr ("Incoming call from %1") }.Arg (Util::Name (name)),
 				Priority::Info);
 		const auto nh = new Util::NotificationActionHandler (e, this);
 		nh->AddFunction (tr ("Accept"), [mediaCall] { mediaCall->Accept (); });

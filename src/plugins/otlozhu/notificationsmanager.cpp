@@ -45,7 +45,7 @@ namespace Otlozhu
 
 	void NotificationsManager::handleTimer ()
 	{
-		const QString& notify = tr ("%1 is due now!").arg (NextEvent_->GetTitle ());
+		const auto& notify = Util::PlainTextString { tr ("%1 is due now!") }.Arg (Util::Name (NextEvent_->GetTitle ()));
 		auto e = Util::MakeNotification ("Otlozhu", notify, Priority::Info);
 
 		e.Additional_ ["org.LC.AdvNotifications.SenderID"] = "org.LeechCraft.Otlozhu";

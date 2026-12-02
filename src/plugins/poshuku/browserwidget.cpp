@@ -1239,20 +1239,18 @@ namespace Poshuku
 		if (h.isEmpty ())
 			return;
 
-		QString text;
+		QString pattern;
 		Priority prio = Priority::Info;
 
 		if (ok)
-			text = tr ("Page load finished: %1")
-					.arg (h);
+			pattern = tr ("Page load finished: %1");
 		else
 		{
-			text = tr ("Page load failed: %1")
-					.arg (h);
+			pattern = tr ("Page load failed: %1");
 			prio = Priority::Warning;
 		}
 
-		Entity e = Util::MakeNotification ("Poshuku", Util::PlainTextString { text }, prio);
+		Entity e = Util::MakeNotification ("Poshuku", Util::PlainTextString { pattern }.Arg (Util::Name (h)), prio);
 		Util::NotificationActionHandler *nh = new Util::NotificationActionHandler (e, this);
 		nh->AddFunction (tr ("Open"), [this] () { emit raiseTab (); });
 		nh->AddDependentObject (this);

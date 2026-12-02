@@ -10,6 +10,7 @@
 #include <QTimer>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>
+#include <util/sll/qtutil.h>
 #include <util/xpc/util.h>
 #include <util/network/socketerrorstrings.h>
 #include "clientconnection.h"
@@ -80,13 +81,10 @@ namespace Xoox
 		const auto& condStr = HandleErrorCondition (error.condition ());
 
 		const auto& text = error.text ().isEmpty () ?
-				tr ("Error from %1: %2")
-					.arg (msg.from ())
-					.arg (condStr) :
-				tr ("Error from %1: %2 (%3).")
-					.arg (msg.from ())
-					.arg (condStr)
-					.arg (error.text ());
+				Util::PlainTextString { tr ("Error from %1: %2") }
+					.Arg (Util::Name (msg.from ()), Util::PlainTextString { condStr }) :
+				Util::PlainTextString { tr ("Error from %1: %2 (%3).") }
+					.Arg (Util::Name (msg.from ()), Util::PlainTextString { condStr }, Util::PlainTextString { error.text () });
 		const auto& e = Util::MakeNotification ("Azoth",
 				text,
 				Priority::Critical);
@@ -167,18 +165,17 @@ namespace Xoox
 				break;
 			}
 
-		QString typeText;
-		if (!iq.from ().isEmpty ())
-			typeText = tr ("Error from %1: ")
-					.arg (iq.from ());
-		typeText += HandleErrorCondition (error.condition ());
+		const auto& from = iq.from ().isEmpty () ?
+				Util::RichTextString {} :
+				Util::PlainTextString { tr ("Error from %1: ") }.Arg (Util::Name (iq.from ()));
 
+		auto details = HandleErrorCondition (error.condition ());
 		if (!error.text ().isEmpty ())
-			typeText += " " + tr ("Error text: %1.")
+			details += " " + tr ("Error text: %1.")
 					.arg (error.text ());
 
 		const Entity& e = Util::MakeNotification ("Azoth",
-				typeText,
+				Util::PlainTextString { "%1%2"_qs }.Arg (from, Util::PlainTextString { details }),
 				Priority::Critical);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 
@@ -257,8 +254,9 @@ namespace Xoox
 		}
 
 		const Entity& e = Util::MakeNotification ("Azoth",
-				tr ("Account %1:").arg (ClientConn_->GetOurJid ()) +
-					' ' + str,
+				Util::PlainTextString { "%1 %2"_qs }
+					.Arg (Util::PlainTextString { tr ("Account %1:") }.Arg (Util::Name (ClientConn_->GetOurJid ())),
+							Util::PlainTextString { str }),
 				Priority::Critical);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}

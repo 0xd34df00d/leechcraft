@@ -547,13 +547,11 @@ namespace CSTP
 
 		if (notifyUser)
 		{
-			QString text = err ?
-					tr ("Failed downloading %1 (%2).")
-						.arg (url)
-						.arg (errorStr) :
-					tr ("Finished downloading %1 (%2).")
-						.arg (filename)
-						.arg (url);
+			const auto& text = err ?
+					Util::PlainTextString { tr ("Failed downloading %1 (%2).") }
+						.Arg (Util::Name (url), Util::PlainTextString { errorStr }) :
+					Util::PlainTextString { tr ("Finished downloading %1 (%2).") }
+						.Arg (Util::Name (filename), Util::Name (url));
 
 			auto e = Util::MakeAN ("CSTP",
 					text,

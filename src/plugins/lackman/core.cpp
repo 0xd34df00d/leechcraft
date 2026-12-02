@@ -370,8 +370,8 @@ namespace LackMan
 				qWarning () << Q_FUNC_INFO
 						<< str;
 				SendEntity (Util::MakeNotification (tr ("Error updating repository"),
-						tr ("Unable to find repository with URL %1.")
-							.arg (url.toString ()),
+						Util::PlainTextString { tr ("Unable to find repository with URL %1.") }
+							.Arg (Util::Name (url.toString ())),
 						Priority::Critical));
 				return;
 			}
@@ -857,8 +857,8 @@ namespace LackMan
 					<< "incorrect url"
 					<< str;
 			SendEntity (Util::MakeNotification (tr ("Repository addition error"),
-					tr ("Incorrect URL %1.")
-						.arg (str),
+					Util::PlainTextString { tr ("Incorrect URL %1.") }
+						.Arg (Util::Name (str)),
 					Priority::Critical));
 			return;
 		}
@@ -928,8 +928,8 @@ namespace LackMan
 					<< repoId
 					<< e.what ();
 			SendEntity (Util::MakeNotification (tr ("Error parsing component"),
-					tr ("Unable to load component ID for component %1.")
-						.arg (component),
+					Util::PlainTextString { tr ("Unable to load component ID for component %1.") }
+						.Arg (Util::Name (component)),
 					Priority::Critical));
 			return;
 		}
@@ -947,8 +947,8 @@ namespace LackMan
 					<< "unable to get installed or present packages in component:"
 					<< e.what ();
 			SendEntity (Util::MakeNotification (tr ("Error handling component"),
-					tr ("Unable to load packages already present in the component %1.")
-						.arg (component),
+					Util::PlainTextString { tr ("Unable to load packages already present in the component %1.") }
+						.Arg (Util::Name (component)),
 					Priority::Critical));
 			return;
 		}
@@ -966,8 +966,8 @@ namespace LackMan
 						<< "unable to get present package:"
 						<< e.what ();
 				SendEntity (Util::MakeNotification (tr ("Error handling component"),
-						tr ("Unable to load package already present in the component %1.")
-							.arg (component),
+						Util::PlainTextString { tr ("Unable to load package already present in the component %1.") }
+							.Arg (Util::Name (component)),
 						Priority::Critical));
 				return;
 			}
@@ -1001,8 +1001,8 @@ namespace LackMan
 							<< presentPId
 							<< e.what ();
 					SendEntity (Util::MakeNotification (tr ("Error handling component"),
-							tr ("Unable to remove package which has been removed upstream from %1.")
-								.arg (component),
+							Util::PlainTextString { tr ("Unable to remove package which has been removed upstream from %1.") }
+								.Arg (Util::Name (component)),
 							Priority::Critical));
 					return;
 				}
@@ -1050,8 +1050,8 @@ namespace LackMan
 			qWarning () << Q_FUNC_INFO
 					<< e.what ();
 			SendEntity (Util::MakeNotification (tr ("Error retrieving package"),
-					tr ("Unable to save package %1.")
-						.arg (pInfo.Name_),
+					Util::PlainTextString { tr ("Unable to save package %1.") }
+						.Arg (Util::Name (pInfo.Name_)),
 					Priority::Critical));
 		}
 
@@ -1068,8 +1068,8 @@ namespace LackMan
 						<< pInfo.IconURL_
 						<< e.what ();
 				SendEntity (Util::MakeNotification (tr ("Error retrieving package icon"),
-						tr ("Unable to retrieve icon for package %1.")
-							.arg (pInfo.Name_),
+						Util::PlainTextString { tr ("Unable to retrieve icon for package %1.") }
+							.Arg (Util::Name (pInfo.Name_)),
 						Priority::Critical));
 			}
 		}
@@ -1089,15 +1089,13 @@ namespace LackMan
 					<< e.what ();
 		}
 
-		QString prepared = tr ("Error while fetching package %1: %2.");
-		QString msg;
-		if (packageName.size ())
-			msg = prepared.arg (packageName).arg (error);
-		else
-			msg = prepared.arg (packageId).arg (error);
+		const auto& package = packageName.isEmpty () ?
+				Util::PlainTextString { QString::number (packageId) } :
+				Util::Name (packageName);
 
 		SendEntity (Util::MakeNotification (tr ("Error installing package"),
-					msg,
+					Util::PlainTextString { tr ("Error while fetching package %1: %2.") }
+						.Arg (package, Util::PlainTextString { error }),
 					Priority::Critical));
 	}
 

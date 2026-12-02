@@ -447,7 +447,7 @@ namespace Azoth
 					const auto& body = Util::PlainTextString { pattern }
 							.Arg (Util::PlainTextString { perms->GetUserString (permClass) },
 									Util::Name (realId),
-									Util::PlainTextString { item->GetEntryName () });
+									Util::Name (item->GetEntryName ()));
 					const auto& e = Util::MakeNotification ("Azoth", body, Priority::Warning);
 					Core::Instance ().GetProxy ()->GetEntityManager ()->HandleEntity (e);
 				}

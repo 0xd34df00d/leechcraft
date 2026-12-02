@@ -126,7 +126,7 @@ namespace LC::Vrooby::UDisks2
 					[] (const QString& path)
 					{
 						HandleEntity (Util::MakeNotification (NotificationTitle,
-								Backend::tr ("Device has been successfully mounted at %1.").arg (path),
+								Util::PlainTextString { Backend::tr ("Device has been successfully mounted at %1.") }.Arg (Util::Name (path)),
 								Priority::Info));
 					},
 					[] (const QDBusError& error)

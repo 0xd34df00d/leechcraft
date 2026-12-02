@@ -1078,10 +1078,8 @@ namespace LMP
 		}
 
 		const auto& mediaInfo = GetCurrentMediaInfo ();
-		const auto& str = tr ("%1 by %2 is now %3")
-				.arg (mediaInfo.Title_)
-				.arg (mediaInfo.Artist_)
-				.arg (hrStateStr);
+		const auto& str = Util::PlainTextString { tr ("%1 by %2 is now %3") }
+				.Arg (Util::Name (mediaInfo.Title_), Util::Name (mediaInfo.Artist_), Util::PlainTextString { hrStateStr });
 
 		auto e = Util::MakeAN ("LMP", str, Priority::Info,
 				"org.LeechCraft.LMP", AN::CatMediaPlayer, AN::TypeMediaPlaybackStatus,

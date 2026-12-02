@@ -62,8 +62,8 @@ namespace LackMan
 						[proxy, url, failureHeading, location] (const IDownload::Error&)
 						{
 							proxy->GetEntityManager ()->HandleEntity (Util::MakeNotification (failureHeading,
-									RepoInfoFetcher::tr ("Error downloading file from %1.")
-											.arg (url.toString ()),
+									Util::PlainTextString { RepoInfoFetcher::tr ("Error downloading file from %1.") }
+											.Arg (Util::Name (url.toString ())),
 									Priority::Critical));
 							QFile::remove (location);
 						}
@@ -161,9 +161,8 @@ namespace LackMan
 					<< error
 					<< proc->readAllStandardError ();
 			const auto& notification = Util::MakeNotification (RepoInfoFetcher::tr ("Component unpack error"),
-					RepoInfoFetcher::tr ("Unable to unpack file. Exit code: %1. Problematic file is at %2.")
-						.arg (error)
-						.arg (filename),
+					Util::PlainTextString { RepoInfoFetcher::tr ("Unable to unpack file. Exit code: %1. Problematic file is at %2.") }
+						.Arg (Util::PlainTextString { QString::number (error) }, Util::Name (filename)),
 					Priority::Critical);
 			iem->HandleEntity (notification);
 		}
@@ -185,10 +184,9 @@ namespace LackMan
 						if (exitCode)
 						{
 							iem->HandleEntity (Util::MakeNotification (RepoInfoFetcher::tr ("Repository unpack error"),
-									RepoInfoFetcher::tr ("Unable to unpack the repository file. gunzip error: %1. "
-										"Problematic file is at %2.")
-											.arg (exitCode)
-											.arg (location),
+									Util::PlainTextString { RepoInfoFetcher::tr ("Unable to unpack the repository file. gunzip error: %1. "
+										"Problematic file is at %2.") }
+											.Arg (Util::PlainTextString { QString::number (exitCode) }, Util::Name (location)),
 									Priority::Critical));
 							return;
 						}
@@ -247,8 +245,8 @@ namespace LackMan
 						qWarning () << Q_FUNC_INFO
 								<< e.what ();
 						Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification (tr ("Component parse error"),
-								tr ("Unable to parse component %1 description file.")
-										.arg (component),
+								Util::PlainTextString { tr ("Unable to parse component %1 description file.") }
+										.Arg (Util::Name (component)),
 								Priority::Critical));
 					}
 				});

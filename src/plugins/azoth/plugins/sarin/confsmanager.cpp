@@ -69,15 +69,15 @@ namespace LC::Azoth::Sarin
 					co_await (1s * (i + 1));
 					continue;
 				case TOX_ERR_CONFERENCE_JOIN_DUPLICATE:
-					ReportError (ConfsManager::tr ("You have already joined this conference."));
+					ReportError (Util::PlainTextString { ConfsManager::tr ("You have already joined this conference.") });
 					co_return {};
 				default:
-					ReportError (ConfsManager::tr ("Unable to join the conference: %1.").arg (errMsg));
+					ReportError (Util::PlainTextString { ConfsManager::tr ("Unable to join the conference: %1.").arg (errMsg) });
 					co_return {};
 				}
 			}
 
-			ReportError (ConfsManager::tr ("Unable to join the conference after %n attempt(s).", nullptr, maxRetries));
+			ReportError (Util::PlainTextString { ConfsManager::tr ("Unable to join the conference after %n attempt(s).", nullptr, maxRetries) });
 			co_return {};
 		}
 
@@ -88,7 +88,7 @@ namespace LC::Azoth::Sarin
 				co_return confId;
 
 			qWarning () << "unable to join AV conference";
-			ReportError (ConfsManager::tr ("Unable to join AV conference."));
+			ReportError (Util::PlainTextString { ConfsManager::tr ("Unable to join AV conference.") });
 			co_return {};
 		}
 	}

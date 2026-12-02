@@ -118,8 +118,8 @@ namespace Azoth
 		if (!success)
 		{
 			const auto& e = Util::MakeNotification ("Azoth",
-						tr ("Unable to send file to %1.")
-							.arg (Entry_->GetEntryName ()),
+						Util::PlainTextString { tr ("Unable to send file to %1.") }
+							.Arg (Util::Name (Entry_->GetEntryName ())),
 						Priority::Critical);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 		}
