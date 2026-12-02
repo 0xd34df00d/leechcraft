@@ -78,6 +78,12 @@ namespace CSTP
 
 	namespace
 	{
+		void ReportError (const Util::RichTextString& text)
+		{
+			const auto& e = Util::MakeNotification ("CSTP", text, Priority::Critical);
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+		}
+
 		QString MakeFilename (const QUrl& entity)
 		{
 			QFileInfo fileInfo (entity.toString (QUrl::RemoveFragment | QUrl::RemoveQuery));
@@ -228,7 +234,7 @@ namespace CSTP
 					QString msg = tr ("Could not truncate file ") +
 								  td.File_->errorString ();
 					qWarning () << Q_FUNC_INFO << msg;
-					emit error (msg);
+					ReportError (Util::PlainTextString { msg });
 					return Util::MakeReadyFuture (IDownload::Result {
 							Util::AsLeft,
 							{
@@ -488,12 +494,14 @@ namespace CSTP
 			return;
 		if (!selected.File_->open (QIODevice::ReadWrite))
 		{
-			QString msg = tr ("Could not open file %1: %2")
-				.arg (selected.File_->fileName ())
-				.arg (selected.File_->error ());
+			const auto& fileName = selected.File_->fileName ();
+			const auto& reason = selected.File_->errorString ();
 			qWarning () << Q_FUNC_INFO
-				<< msg;
-			emit error (msg);
+				<< "could not open"
+				<< fileName
+				<< reason;
+			ReportError (Util::PlainTextString { tr ("Could not open file %1: %2") }
+					.Arg (Util::Name (fileName), Util::PlainTextString { reason }));
 			return;
 		}
 		selected.Task_->Start (selected.File_);
@@ -612,7 +620,7 @@ namespace CSTP
 					<< errorStr;
 			taskdscr->ErrorFlag_ = true;
 			if (notifyUser)
-				emit error (errorStr);
+				ReportError (Util::PlainTextString { errorStr });
 			if (taskdscr->Parameters_ & LC::NotPersistent)
 				Remove (taskdscr);
 		}

@@ -62,7 +62,6 @@ namespace CSTP
 		void SetupToolbar ();
 	private slots:
 		void handleFileExists (Core::FileExistsBehaviour*);
-		void handleError (const QString&);
 	};
 }
 }

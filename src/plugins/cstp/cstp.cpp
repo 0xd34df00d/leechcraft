@@ -34,11 +34,6 @@ namespace CSTP
 				"cstpsettings.xml");
 
 		SetupToolbar ();
-
-		connect (&Core::Instance (),
-				SIGNAL (error (QString)),
-				this,
-				SLOT (handleError (QString)));
 	}
 
 	void CSTP::SecondInit ()
@@ -196,11 +191,6 @@ namespace CSTP
 			*remove = Core::FileExistsBehaviour::Remove;
 		else
 			*remove = Core::FileExistsBehaviour::Abort;
-	}
-
-	void CSTP::handleError (const QString& error)
-	{
-		GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("HTTP error", error, Priority::Critical));
 	}
 }
 }
