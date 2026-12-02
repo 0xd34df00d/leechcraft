@@ -90,8 +90,8 @@
     </message>
     <message>
         <location filename="core.cpp" line="450"/>
-        <source>Unable to remove the component `%1` which disappeared from the list of components for repo %2.</source>
-        <translation>Невозможно удалить компонент `%1`, который исчез из списка компонентов для репозитория %2.</translation>
+        <source>Unable to remove the component %1 which disappeared from the list of components for repo %2.</source>
+        <translation>Невозможно удалить компонент %1, который исчез из списка компонентов для репозитория %2.</translation>
     </message>
     <message>
         <location filename="core.cpp" line="496"/>
@@ -112,13 +112,13 @@
     </message>
     <message>
         <location filename="core.cpp" line="605"/>
-        <source>Unable to load package ID for package `%1`-%2</source>
-        <translation>Невозможно загрузить идентификатор пакета для пакета `%1`-%2</translation>
+        <source>Unable to load package ID for package %1-%2</source>
+        <translation>Невозможно загрузить идентификатор пакета для пакета %1-%2</translation>
     </message>
     <message>
         <location filename="core.cpp" line="632"/>
-        <source>Unable to save package location for package `%1`-%2 and component %3</source>
-        <translation>Невозможно сохранить расположение пакета для пакета `%1`-%2 и компонента %3</translation>
+        <source>Unable to save package location for package %1-%2 and component %3</source>
+        <translation>Невозможно сохранить расположение пакета для пакета %1-%2 и компонента %3</translation>
     </message>
     <message>
         <location filename="core.cpp" line="657"/>

@@ -466,11 +466,11 @@
     <name>LC::Aggregator::DBUpdateThread</name>
     <message numerus="yes">
         <location filename="dbupdatethread.cpp" line="156"/>
-        <source>Added channel &quot;%1&quot; (%n item(s))</source>
+        <source>Added channel %1 (%n item(s))</source>
         <translation>
-            <numerusform>Добавлен канал &quot;%1&quot; (%n статья)</numerusform>
-            <numerusform>Добавлен канал &quot;%1&quot; (%n статьи)</numerusform>
-            <numerusform>Добавлен канал &quot;%1&quot; (%n статей)</numerusform>
+            <numerusform>Добавлен канал %1 (%n статья)</numerusform>
+            <numerusform>Добавлен канал %1 (%n статьи)</numerusform>
+            <numerusform>Добавлен канал %1 (%n статей)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -495,8 +495,8 @@
     </message>
     <message>
         <location filename="dbupdatethread.cpp" line="274"/>
-        <source>Updated channel &quot;%1&quot; (%2).</source>
-        <translation>Обновлен канал &quot;%1&quot; (%2).</translation>
+        <source>Updated channel %1 (%2).</source>
+        <translation>Обновлен канал %1 (%2).</translation>
     </message>
 </context>
 <context>

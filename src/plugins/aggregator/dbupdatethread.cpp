@@ -153,8 +153,8 @@ namespace LC::Aggregator
 
 				SB_->AddChannel (channel);
 
-				auto str = DBUpdateThread::tr ("Added channel \"%1\" (%n item(s))", nullptr, channel.Items_.size ())
-						.arg (channel.Title_);
+				const auto& str = Util::PlainTextString { DBUpdateThread::tr ("Added channel %1 (%n item(s))", nullptr, channel.Items_.size ()) }
+						.Arg (Util::Name (channel.Title_));
 				GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification (NotificationTitle, str, Priority::Info));
 			}
 
@@ -271,9 +271,8 @@ namespace LC::Aggregator
 					substrs << DBUpdateThread::tr ("%n new item(s)", "Channel update", newItems);
 				if (updatedItems)
 					substrs << DBUpdateThread::tr ("%n updated item(s)", "Channel update", updatedItems);
-				const auto& str = DBUpdateThread::tr ("Updated channel \"%1\" (%2).")
-						.arg (channel.Title_)
-						.arg (substrs.join (", "));
+				const auto& str = Util::PlainTextString { DBUpdateThread::tr ("Updated channel %1 (%2).") }
+						.Arg (Util::Name (channel.Title_), Util::PlainTextString { substrs.join (", ") });
 				GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification (NotificationTitle, str, Priority::Info));
 			}
 		};

@@ -466,7 +466,7 @@
     <name>LC::Aggregator::DBUpdateThread</name>
     <message numerus="yes">
         <location filename="dbupdatethread.cpp" line="156"/>
-        <source>Added channel &quot;%1&quot; (%n item(s))</source>
+        <source>Added channel %1 (%n item(s))</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
@@ -504,7 +504,7 @@
     </message>
     <message>
         <location filename="dbupdatethread.cpp" line="274"/>
-        <source>Updated channel &quot;%1&quot; (%2).</source>
+        <source>Updated channel %1 (%2).</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

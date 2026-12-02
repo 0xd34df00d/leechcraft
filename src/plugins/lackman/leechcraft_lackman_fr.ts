@@ -75,7 +75,7 @@
     </message>
     <message>
         <location filename="core.cpp" line="431"/>
-        <source>Unable to remove the component `%1` which disappeared from the list of components for repo %2.</source>
+        <source>Unable to remove the component %1 which disappeared from the list of components for repo %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -98,7 +98,7 @@
     </message>
     <message>
         <location filename="core.cpp" line="669"/>
-        <source>Unable to load package ID for package `%1`-%2</source>
+        <source>Unable to load package ID for package %1-%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -108,7 +108,7 @@
     </message>
     <message>
         <location filename="core.cpp" line="710"/>
-        <source>Unable to save package location for package `%1`-%2 and component %3</source>
+        <source>Unable to save package location for package %1-%2 and component %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

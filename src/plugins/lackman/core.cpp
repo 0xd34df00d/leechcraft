@@ -416,10 +416,9 @@ namespace LackMan
 							<< "because of"
 							<< e.what ();
 					SendEntity (Util::MakeNotification (tr ("Error updating repository"),
-							tr ("Unable to remove the component `%1` which "
-								"disappeared from the list of components for repo %2.")
-								.arg (oc)
-								.arg (url.toString ()),
+							Util::PlainTextString { tr ("Unable to remove the component %1 which "
+								"disappeared from the list of components for repo %2.") }
+								.Arg (Util::Name (oc), Util::Name (url.toString ())),
 							Priority::Critical));
 					return;
 				}
@@ -569,9 +568,8 @@ namespace LackMan
 							<< version
 							<< e.what ();
 					SendEntity (Util::MakeNotification (tr ("Error parsing component"),
-							tr ("Unable to load package ID for package `%1`-%2")
-								.arg (info.Name_)
-								.arg (version),
+							Util::PlainTextString { tr ("Unable to load package ID for package %1-%2") }
+								.Arg (Util::Name (info.Name_), Util::PlainTextString { version }),
 							Priority::Critical));
 					return;
 				}
@@ -596,11 +594,9 @@ namespace LackMan
 							<< version
 							<< e.what ();
 					SendEntity (Util::MakeNotification (tr ("Error parsing component"),
-							tr ("Unable to save package location for "
-								"package `%1`-%2 and component %3")
-								.arg (info.Name_)
-								.arg (version)
-								.arg (component),
+							Util::PlainTextString { tr ("Unable to save package location for "
+								"package %1-%2 and component %3") }
+								.Arg (Util::Name (info.Name_), Util::PlainTextString { version }, Util::Name (component)),
 							Priority::Critical));
 					return;
 				}
