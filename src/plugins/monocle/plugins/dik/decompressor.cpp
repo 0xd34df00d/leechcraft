@@ -133,7 +133,7 @@ namespace Dik
 			const quint32 Len_;
 		public:
 			ToBits (const QByteArray& ba)
-			: Data_ (ba + "\0\0\0\0")
+			: Data_ (ba)
 			, Len_ (Data_.size () * 8)
 			{
 			}
@@ -144,8 +144,9 @@ namespace Dik
 				quint64 r = 0;
 				while (g < 32)
 				{
-					r = (r << 8) | static_cast<quint8> (Data_ [(Pos_ + g) >> 3]);
-					g = g + 8 - ((Pos_ + g) & 7);
+					const auto bit = Pos_ + g;
+					r = (r << 8) | (bit < Len_ ? static_cast<quint8> (Data_ [bit >> 3]) : 0);
+					g = g + 8 - (bit & 7);
 				}
 
 				return r >> (g - 32);
