@@ -29,9 +29,9 @@ namespace LC::Azoth::Acetamide
 
 		const auto& paramsMessage = options.Parameters_.mid (1).join (' ');
 		Entity e = Util::MakeNotification (Lits::AzothAcetamide,
-				paramsMessage.isEmpty () ?
+				Util::PlainTextString { paramsMessage.isEmpty () ?
 						options.Message_ :
-						(paramsMessage + ": " + options.Message_),
+						(paramsMessage + ": " + options.Message_) },
 				Priority::Warning);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}

@@ -48,8 +48,8 @@ namespace LMP
 	void VolumeNotifyController::notify ()
 	{
 		auto e = Util::MakeNotification ("LMP",
-				tr ("LMP volume has been changed to %1%.")
-					.arg (static_cast<int> (Output_->GetVolume () * 100)),
+				Util::PlainTextString { tr ("LMP volume has been changed to %1%.")
+					.arg (static_cast<int> (Output_->GetVolume () * 100)) },
 				Priority::Info);
 		e.Additional_ ["org.LC.AdvNotifications.SenderID"] = "org.LeechCraft.LMP";
 		e.Additional_ ["org.LC.AdvNotifications.EventID"] = "VolumeChange";

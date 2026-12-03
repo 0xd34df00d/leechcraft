@@ -474,7 +474,7 @@ namespace Blogique
 
 		Core::Instance ().GetCoreProxy ()->GetEntityManager ()->
 				HandleEntity (Util::MakeNotification ("Blogique",
-						tr ("Exporting finished"),
+						Util::PlainTextString { tr ("Exporting finished") },
 						Priority::Info));
 		deleteLater ();
 	}

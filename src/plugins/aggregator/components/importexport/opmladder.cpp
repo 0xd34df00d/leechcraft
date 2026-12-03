@@ -41,7 +41,7 @@ namespace LC::Aggregator::Opml
 
 	namespace
 	{
-		void ReportError (const QString& body)
+		void ReportError (const Util::RichTextString& body)
 		{
 			auto e = Util::MakeNotification (QObject::tr ("OPML import error"), body, Priority::Critical);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
@@ -51,7 +51,7 @@ namespace LC::Aggregator::Opml
 		struct RemoteContents { QByteArray Contents_; QUrl Url_; };
 		using FetchedOpml = std::variant<RemoteContents, LocalFile>;
 
-		Util::Task<Util::Either<QString, FetchedOpml>> HandleOpmlUrl (QUrl url)
+		Util::Task<Util::Either<Util::RichTextString, FetchedOpml>> HandleOpmlUrl (QUrl url)
 		{
 			if (url.isLocalFile ())
 				co_return LocalFile { url.toLocalFile () };
@@ -60,7 +60,8 @@ namespace LC::Aggregator::Opml
 			const auto contents = co_await result.ToEither ()
 					.MapLeft ([&] (const QString& error)
 					{
-						return QObject::tr ("Unable to download the OPML file %1: %2.").arg (url.toString (), error);
+						return Util::PlainTextString { QObject::tr ("Unable to download the OPML file %1: %2.") }
+								.Arg (Util::Name (url.toString ()), Util::PlainTextString { error });
 					});
 			co_return RemoteContents { contents, url };
 		}

@@ -243,7 +243,9 @@ namespace LC::BitTorrent
 			{
 				const auto& msg = tr ("Unable to save the torrent to a temporary file: %1.")
 						.arg (tmpFile->errorString ());
-				const auto& entity = Util::MakeNotification ("BitTorrent"_qs, msg, Priority::Critical);
+				const auto& entity = Util::MakeNotification ("BitTorrent"_qs,
+						Util::PlainTextString { msg },
+						Priority::Critical);
 				GetProxyHolder ()->GetEntityManager ()->HandleEntity (entity);
 				co_return MakeReadyFuture (Result { AsLeft, { Error::Type::LocalError, msg } });
 			}

@@ -308,7 +308,8 @@ namespace DeathNote
 			return false;
 
 		Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Blasq DeathNote",
-				tr ("%1 (original message: %2)").arg (LocalizedErrorFromCode (err->Code_), err->Text_),
+				Util::PlainTextString { tr ("%1 (original message: %2)")
+						.arg (LocalizedErrorFromCode (err->Code_), err->Text_) },
 				Priority::Warning));
 		return true;
 	}

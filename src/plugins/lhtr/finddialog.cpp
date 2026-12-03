@@ -66,7 +66,7 @@ namespace LC::LHTR
 			{
 				const int encounters = html.count (text, csFlag);
 				const auto e = Util::MakeNotification (FindDialog::tr ("Text editor"),
-						FindDialog::tr ("%n replacement(s) have been made", nullptr, encounters),
+						Util::PlainTextString { FindDialog::tr ("%n replacement(s) have been made", nullptr, encounters) },
 						Priority::Info);
 				GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 
@@ -82,7 +82,7 @@ namespace LC::LHTR
 			if (origHtml == html)
 			{
 				const auto& e = Util::MakeNotification (FindDialog::tr ("Text editor"),
-						FindDialog::tr ("No replacements were made"),
+						Util::PlainTextString { FindDialog::tr ("No replacements were made") },
 						Priority::Warning);
 				GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				return {};

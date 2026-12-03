@@ -339,7 +339,7 @@ namespace LC::LMP
 			else
 			{
 				const auto& msg = tr ("Successfully uploaded %n tracks.", nullptr, count);
-				iem.HandleEntity (Util::MakeNotification ("LMP"_qs, msg, Priority::Info));
+				iem.HandleEntity (Util::MakeNotification ("LMP"_qs, Util::PlainTextString { msg }, Priority::Info));
 			}
 		} ();
 	}

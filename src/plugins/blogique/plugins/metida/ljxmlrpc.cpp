@@ -375,7 +375,7 @@ namespace Metida
 				[] (const auto& error)
 				{
 					const auto e = Util::MakeNotification ("Blogique",
-						tr ("Unable to get authentication challenge.") + ' ' + error.Text_,
+						Util::PlainTextString { tr ("Unable to get authentication challenge.") + ' ' + error.Text_ },
 						Priority::Critical);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				});

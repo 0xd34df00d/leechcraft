@@ -62,7 +62,7 @@ namespace LC::Azoth::ChatHistory
 				[]
 				{
 					const auto& e = Util::MakeNotification ("Azoth ChatHistory",
-							tr ("No more search results, wrapping the search around…"),
+							Util::PlainTextString { tr ("No more search results, wrapping the search around…") },
 							Priority::Info);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				},

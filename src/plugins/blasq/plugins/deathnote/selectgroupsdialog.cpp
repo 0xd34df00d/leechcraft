@@ -54,7 +54,7 @@ namespace DeathNote
 	{
 		void NotifyError (const QString& msg)
 		{
-			const auto entity = Util::MakeNotification ("Blasq", msg, Priority::Warning);
+			const auto entity = Util::MakeNotification ("Blasq", Util::PlainTextString { msg }, Priority::Warning);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (entity);
 		}
 

@@ -269,7 +269,7 @@ namespace Scroblibre
 		if (status == "BADTIME")
 		{
 			const auto& e = Util::MakeNotification ("Scroblibre",
-					tr ("Your system clock is too incorrect."),
+					Util::PlainTextString { tr ("Your system clock is too incorrect.") },
 					Priority::Critical);
 			Proxy_->GetEntityManager ()->HandleEntity (e);
 		}

@@ -47,7 +47,7 @@ namespace LC::Kinotify
 
 		Entity MakeTestNotification (const QString& eventId, const QString& body)
 		{
-			auto e = Util::MakeNotification ("Kinotify"_qs, body, Priority::Info);
+			auto e = Util::MakeNotification ("Kinotify"_qs, Util::PlainTextString { body }, Priority::Info);
 			e.Additional_ [AN::EF::SenderID] = "org.LeechCraft.Kinotify.Test"_qs;
 			e.Additional_ [AN::EF::EventID] = eventId;
 			e.Additional_ [EF::NotificationTimeout] = 50;

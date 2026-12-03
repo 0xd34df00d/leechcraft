@@ -259,7 +259,8 @@ namespace LC::Azoth::Sarin
 				{
 					qWarning () << "cannot add friend:" << error.Message_;
 					const auto& e = Util::MakeNotification ("Azoth Sarin"_qs,
-							tr ("Unable to add contact: %1.").arg (ToUserString (error.Code_)),
+							Util::PlainTextString { tr ("Unable to add contact: %1.")
+									.arg (ToUserString (error.Code_)) },
 							Priority::Critical);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				});
@@ -279,7 +280,8 @@ namespace LC::Azoth::Sarin
 				{
 					qWarning () << "cannot get friend info:" << error.Message_;
 					const auto& e = Util::MakeNotification ("Azoth Sarin"_qs,
-							tr ("Unable to resolve contact info: %1.").arg (ToUserString (error.Code_)),
+							Util::PlainTextString { tr ("Unable to resolve contact info: %1.")
+									.arg (ToUserString (error.Code_)) },
 							Priority::Critical);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				});
@@ -410,7 +412,8 @@ namespace LC::Azoth::Sarin
 
 					// TODO human-readable message for the code
 					const auto& e = Util::MakeNotification ("Azoth Sarin"_qs,
-							tr ("Unable to initialize Tox: %1 (%2).").arg (static_cast<int> (error.Code_)).arg (error.Message_),
+							Util::PlainTextString { tr ("Unable to initialize Tox: %1 (%2).")
+									.arg (static_cast<int> (error.Code_)).arg (error.Message_) },
 							Priority::Critical);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				});

@@ -78,7 +78,7 @@ namespace LC::Aggregator
 
 			const auto iem = GetProxyHolder ()->GetEntityManager ();
 			iem->HandleEntity (Util::MakeNotification (NotificationTitle,
-						QObject::tr ("Finished exporting items."),
+						Util::PlainTextString { QObject::tr ("Finished exporting items.") },
 						Priority::Info));
 		}
 	}

@@ -314,7 +314,7 @@ namespace Blogique
 			return;
 
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Blogique",
-				tr ("Entry was removed successfully."),
+				Util::PlainTextString { tr ("Entry was removed successfully.") },
 				Priority::Info));
 		acc->RequestStatistics ();
 		acc->RequestTags ();
@@ -330,7 +330,7 @@ namespace Blogique
 			return;
 
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Blogique",
-				tr ("Entry was updated successfully."),
+				Util::PlainTextString { tr ("Entry was updated successfully.") },
 				Priority::Info));
 		acc->RequestStatistics ();
 		acc->RequestTags ();
@@ -346,8 +346,7 @@ namespace Blogique
 				<< errorString;
 
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Blogique",
-				tr ("%1 (original message: %2)")
-					.arg (localizedErrorString, errorString),
+				Util::PlainTextString { tr ("%1 (original message: %2)").arg (localizedErrorString, errorString) },
 				Priority::Warning));
 	}
 

@@ -765,7 +765,7 @@ namespace Popishu
 				{
 					if (!QFile::exists (filePath))
 						Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification (tr ("File not found"),
-									tr ("The requested file doesn't exist anymore."),
+									Util::PlainTextString { tr ("The requested file doesn't exist anymore.") },
 									Priority::Warning));
 					else
 						Open (filePath);

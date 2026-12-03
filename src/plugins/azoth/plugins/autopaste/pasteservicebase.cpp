@@ -98,7 +98,7 @@ namespace LC::Azoth::Autopaste
 				reply->errorString ();
 
 		const Entity& e = Util::MakeNotification (tr ("Text paste failure"),
-				tr ("Couldn't paste text. %1").arg (message),
+				Util::PlainTextString { tr ("Couldn't paste text. %1").arg (message) },
 				Priority::Critical);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 

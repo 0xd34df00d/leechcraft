@@ -66,7 +66,7 @@ namespace LC::Vrooby
 		{
 			qWarning () << "no backends are available";
 			const auto& e = Util::MakeNotification ("Vrooby",
-					tr ("No removable device management backends are available."),
+					Util::PlainTextString { tr ("No removable device management backends are available.") },
 					Priority::Critical);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 			return;

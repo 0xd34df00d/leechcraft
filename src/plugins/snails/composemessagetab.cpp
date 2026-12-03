@@ -372,9 +372,9 @@ namespace Snails
 							AppendAttachment (path, {});
 
 						const auto& notify = Util::MakeNotification ("Snails",
-								tr ("Attached %n file(s) from the source message.",
+								Util::PlainTextString { tr ("Attached %n file(s) from the source message.",
 										0,
-										result.Paths_.size ()),
+										result.Paths_.size ()) },
 								Priority::Info);
 						Core::Instance ().GetProxy ()->GetEntityManager ()->HandleEntity (notify);
 					},
@@ -575,7 +575,7 @@ namespace Snails
 										[] (const vmime::exceptions::connection_error&)
 										{
 											const auto& notify = Util::MakeNotification ("Snails",
-													tr ("Unable to send email: operation timed out."),
+													Util::PlainTextString { tr ("Unable to send email: operation timed out.") },
 													Priority::Critical);
 											Core::Instance ().GetProxy ()->GetEntityManager ()->HandleEntity (notify);
 										},
@@ -584,8 +584,8 @@ namespace Snails
 											qWarning () << Q_FUNC_INFO << "caught exception:" << err.what ();
 
 											const auto& notify = Util::MakeNotification ("Snails",
-													tr ("Unable to send email: %1.")
-															.arg (QString::fromUtf8 (err.what ())),
+													Util::PlainTextString { tr ("Unable to send email: %1.")
+															.arg (QString::fromUtf8 (err.what ())) },
 													Priority::Critical);
 											Core::Instance ().GetProxy ()->GetEntityManager ()->HandleEntity (notify);
 										});

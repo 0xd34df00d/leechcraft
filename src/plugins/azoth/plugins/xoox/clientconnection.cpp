@@ -352,7 +352,7 @@ namespace Xoox
 		{
 			if (!asAutojoin)
 				GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Azoth",
-						tr ("This room is already joined."),
+						Util::PlainTextString { tr ("This room is already joined.") },
 						Priority::Critical));
 			return nullptr;
 		}

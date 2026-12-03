@@ -133,8 +133,8 @@ namespace LC::Vrooby::UDisks2
 					{
 						qWarning () << error.name () << error.message ();
 						HandleEntity (Util::MakeNotification (NotificationTitle,
-								Backend::tr ("Failed to mount the device: %1 (%2).")
-									.arg (GetErrorText (error.name ()), error.message ()),
+								Util::PlainTextString { Backend::tr ("Failed to mount the device: %1 (%2).")
+									.arg (GetErrorText (error.name ()), error.message ()) },
 								Priority::Critical));
 					});
 		}
@@ -146,15 +146,15 @@ namespace LC::Vrooby::UDisks2
 					[] (Util::Void)
 					{
 						HandleEntity (Util::MakeNotification (NotificationTitle,
-								Backend::tr ("Device has been successfully unmounted."),
+								Util::PlainTextString { Backend::tr ("Device has been successfully unmounted.") },
 								Priority::Info));
 					},
 					[] (const QDBusError& error)
 					{
 						qWarning () << error.name () << error.message ();
 						HandleEntity (Util::MakeNotification (NotificationTitle,
-								Backend::tr ("Failed to unmount the device: %1 (%2).")
-										.arg (GetErrorText (error.name ()), error.message ()),
+								Util::PlainTextString { Backend::tr ("Failed to unmount the device: %1 (%2).")
+										.arg (GetErrorText (error.name ()), error.message ()) },
 								Priority::Critical));
 					});
 		}

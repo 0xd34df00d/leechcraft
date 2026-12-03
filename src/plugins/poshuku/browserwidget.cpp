@@ -1010,8 +1010,8 @@ namespace Poshuku
 			if (!file.open (QIODevice::WriteOnly))
 			{
 				iem->HandleEntity (Util::MakeNotification ("Poshuku",
-						BrowserWidget::tr ("Unable to save the image. Unable to open file for writing: %1.")
-							.arg (file.errorString ()),
+						Util::PlainTextString { BrowserWidget::tr ("Unable to save the image. Unable to open file for writing: %1.")
+							.arg (file.errorString ()) },
 						Priority::Critical));
 				return;
 			}

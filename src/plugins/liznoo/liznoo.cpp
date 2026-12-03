@@ -181,8 +181,8 @@ namespace Liznoo
 		const auto iem = GetProxyHolder ()->GetEntityManager ();
 		if (isExtremeLow || isLow)
 			iem->HandleEntity (Util::MakeNotification ("Liznoo",
-						tr ("Battery charge level is %1%.")
-							.arg (static_cast<int> (info.Percentage_)),
+						Util::PlainTextString { tr ("Battery charge level is %1%.")
+							.arg (static_cast<int> (info.Percentage_)) },
 						isLow ? Priority::Info : Priority::Warning));
 
 		if (xsm.property ("NotifyOnPowerTransitions").toBool ())
@@ -194,11 +194,11 @@ namespace Liznoo
 
 			if (startedCharging)
 				iem->HandleEntity (Util::MakeNotification ("Liznoo",
-							tr ("The device started charging."),
+							Util::PlainTextString { tr ("The device started charging.") },
 							Priority::Info));
 			else if (startedDischarging)
 				iem->HandleEntity (Util::MakeNotification ("Liznoo",
-							tr ("The device started discharging."),
+							Util::PlainTextString { tr ("The device started discharging.") },
 							Priority::Warning));
 		}
 	}
@@ -254,7 +254,9 @@ namespace Liznoo
 					auto msg = GetReasonString (failure.Reason_);
 					if (!failure.ReasonString_.isEmpty ())
 						msg += " " + failure.ReasonString_;
-					const auto& entity = Util::MakeNotification ("Liznoo", msg, Priority::Critical);
+					const auto& entity = Util::MakeNotification ("Liznoo",
+							Util::PlainTextString { msg },
+							Priority::Critical);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (entity);
 				});
 	}

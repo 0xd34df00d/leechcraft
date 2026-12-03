@@ -107,7 +107,7 @@ namespace LC::Azoth::Acetamide
 		if (ish->IsChannelExists (channelId))
 		{
 			const auto& e = Util::MakeNotification (Lits::AzothAcetamide,
-					tr ("This channel is already joined."),
+					Util::PlainTextString { tr ("This channel is already joined.") },
 					Priority::Warning);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity(e);
 			return;
@@ -185,7 +185,7 @@ namespace LC::Azoth::Acetamide
 		if (hadUnknownVersions)
 		{
 			const auto& entity = Util::MakeNotification (Lits::AzothAcetamide,
-					tr ("Some bookmarks were lost due to unknown storage version."),
+					Util::PlainTextString { tr ("Some bookmarks were lost due to unknown storage version.") },
 					Priority::Warning);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (entity);
 		}

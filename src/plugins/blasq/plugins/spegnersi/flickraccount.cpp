@@ -254,7 +254,7 @@ namespace Spegnersi
 				[] (const QString& error)
 				{
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Blasq Spegnersi"_qs,
-								tr ("Unable to refresh collections: %1.").arg (error),
+								Util::PlainTextString { tr ("Unable to refresh collections: %1.").arg (error) },
 								Priority::Critical));
 				});
 		HandleCollectionsReply (data);

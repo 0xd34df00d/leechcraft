@@ -690,14 +690,14 @@ namespace Metida
 	void LJAccount::handleMessagesRead ()
 	{
 		Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Blogique Metida",
-				tr ("All unread messages were marked as read"),
+				Util::PlainTextString { tr ("All unread messages were marked as read") },
 				Priority::Info));
 	}
 
 	void LJAccount::handleMessageSent ()
 	{
 		Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Blogique Metida",
-				tr ("Message has been sent successfully"),
+				Util::PlainTextString { tr ("Message has been sent successfully") },
 				Priority::Info));
 	}
 

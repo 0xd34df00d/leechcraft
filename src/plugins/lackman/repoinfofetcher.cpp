@@ -223,8 +223,8 @@ namespace LackMan
 						qWarning () << Q_FUNC_INFO
 								<< error;
 						Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification (tr ("Repository parse error"),
-								tr ("Unable to parse repository description: %1.")
-										.arg (error),
+								Util::PlainTextString { tr ("Unable to parse repository description: %1.")
+										.arg (error) },
 								Priority::Critical));
 					}
 				});
@@ -266,7 +266,7 @@ namespace LackMan
 						qWarning () << Q_FUNC_INFO
 								<< e.what ();
 						Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification (tr ("Package parse error"),
-								tr ("Unable to parse package description file."),
+								Util::PlainTextString { tr ("Unable to parse package description file.") },
 								Priority::Critical));
 					}
 				});

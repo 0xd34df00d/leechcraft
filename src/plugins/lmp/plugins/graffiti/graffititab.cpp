@@ -572,7 +572,9 @@ namespace LC::LMP::Graffiti
 				splitter,
 				[] (const QString& error)
 				{
-					const auto& e = Util::MakeNotification (Lits::LMPGraffiti, error, Priority::Critical);
+					const auto& e = Util::MakeNotification (Lits::LMPGraffiti,
+							Util::PlainTextString { error },
+							Priority::Critical);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				});
 		connect (splitter,
@@ -581,7 +583,7 @@ namespace LC::LMP::Graffiti
 				[]
 				{
 					const auto& e = Util::MakeNotification (Lits::LMPGraffiti,
-							tr ("Finished splitting CUE file"),
+							Util::PlainTextString { tr ("Finished splitting CUE file") },
 							Priority::Info);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				});

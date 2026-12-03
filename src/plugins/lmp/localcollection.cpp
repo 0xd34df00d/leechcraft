@@ -819,7 +819,9 @@ namespace LC::LMP
 					.arg (artistsMsg)
 					.arg (albumsMsg)
 					.arg (tracksMsg);
-			GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("LMP", msg, Priority::Info));
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("LMP",
+					Util::PlainTextString { msg },
+					Priority::Info));
 
 			UpdateNewArtists_ = UpdateNewAlbums_ = UpdateNewTracks_ = 0;
 		}

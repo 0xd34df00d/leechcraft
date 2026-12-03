@@ -916,7 +916,9 @@ namespace NetStoreManager
 			qApp->clipboard ()->setText (str, QClipboard::Selection);
 
 			const auto& text = tr ("File URL has been copied to the clipboard.");
-			Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification ("NetStoreManager", text, Priority::Info));
+			Proxy_->GetEntityManager ()->HandleEntity (Util::MakeNotification ("NetStoreManager",
+					Util::PlainTextString { text },
+					Priority::Info));
 		};
 
 		const auto& id = GetCurrentID ();

@@ -182,7 +182,7 @@ namespace Xoox
 		if (Account_->GetState ().State_ == SOffline)
 		{
 			auto e = LC::Util::MakeNotification ("Azoth",
-					tr ("Can't view info while offline"),
+					LC::Util::PlainTextString { tr ("Can't view info while offline") },
 					Priority::Critical);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 

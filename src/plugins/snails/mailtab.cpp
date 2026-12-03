@@ -1051,7 +1051,9 @@ namespace Snails
 						const auto& text = stats.NewMsgsCount_ ?
 								tr ("Got %n new messages.", 0, stats.NewMsgsCount_) :
 								tr ("No new messages.");
-						const auto& e = Util::MakeNotification ("Snails", text, Priority::Info);
+						const auto& e = Util::MakeNotification ("Snails",
+								Util::PlainTextString { text },
+								Priority::Info);
 						proxy->GetEntityManager ()->HandleEntity (e);
 					},
 					[proxy] (const auto& err)
@@ -1059,7 +1061,9 @@ namespace Snails
 						qDebug () << "!!";
 						const auto& text = tr ("Error fetching new mail: %1")
 								.arg (Util::Visit (err, [] (auto e) { return e.what (); }));
-						const auto& e = Util::MakeNotification ("Snails", text, Priority::Critical);
+						const auto& e = Util::MakeNotification ("Snails",
+								Util::PlainTextString { text },
+								Priority::Critical);
 						proxy->GetEntityManager ()->HandleEntity (e);
 					}
 				};

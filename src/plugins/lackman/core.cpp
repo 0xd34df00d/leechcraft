@@ -388,8 +388,7 @@ namespace LackMan
 			qWarning () << Q_FUNC_INFO
 					<< str;
 			SendEntity (Util::MakeNotification (tr ("Error updating repository"),
-					tr ("While trying to update the repository: %1.")
-						.arg (str),
+					Util::PlainTextString { tr ("While trying to update the repository: %1.").arg (str) },
 					Priority::Critical));
 			return;
 		}
@@ -462,7 +461,7 @@ namespace LackMan
 						<< "while installing"
 						<< packageId;
 				SendEntity (Util::MakeNotification (tr ("Unable to install package"),
-							str,
+							Util::PlainTextString { str },
 							Priority::Critical));
 				continue;
 			}
@@ -483,7 +482,7 @@ namespace LackMan
 						<< "while updating to"
 						<< packageId;
 				SendEntity (Util::MakeNotification (tr ("Unable to update package"),
-							str,
+							Util::PlainTextString { str },
 							Priority::Critical));
 				continue;
 			}
@@ -618,9 +617,9 @@ namespace LackMan
 
 		if (newPackages)
 			SendEntity (Util::MakeNotification (tr ("Repositories updated"),
-					tr ("Got %n new or updated packages, "
+					Util::PlainTextString { tr ("Got %n new or updated packages, "
 						"open LackMan tab to view them.",
-						0, newPackages),
+						0, newPackages) },
 					Priority::Info));
 	}
 
@@ -639,7 +638,7 @@ namespace LackMan
 					<< "while removing"
 					<< packageId;
 			SendEntity (Util::MakeNotification (tr ("Unable to remove package"),
-						str,
+						Util::PlainTextString { str },
 						Priority::Critical));
 			return;
 		}
@@ -681,7 +680,7 @@ namespace LackMan
 					<< "while trying to record installed package"
 					<< e.what ();
 			SendEntity (Util::MakeNotification (tr ("Error installing package"),
-						tr ("Error recording package to the package DB."),
+						Util::PlainTextString { tr ("Error recording package to the package DB.") },
 						Priority::Critical));
 
 			try
@@ -714,7 +713,7 @@ namespace LackMan
 					<< packageId
 					<< str;
 			SendEntity (Util::MakeNotification (tr ("Unable to remove package"),
-						str,
+						Util::PlainTextString { str },
 						Priority::Critical));
 			return false;
 		}
@@ -885,8 +884,7 @@ namespace LackMan
 			qWarning () << Q_FUNC_INFO
 					<< str;
 			SendEntity (Util::MakeNotification (tr ("Error adding/updating repository"),
-					tr ("While trying to add or update the repository: %1.")
-						.arg (str),
+					Util::PlainTextString { tr ("While trying to add or update the repository: %1.").arg (str) },
 					Priority::Critical));
 		}
 

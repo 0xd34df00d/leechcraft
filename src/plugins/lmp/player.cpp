@@ -1541,8 +1541,7 @@ namespace LMP
 	void Player::handleStationError (const QString& error)
 	{
 		const auto& e = Util::MakeNotification ("LMP",
-				tr ("Radio station error: %1.")
-					.arg (error),
+				Util::PlainTextString { tr ("Radio station error: %1.").arg (error) },
 				Priority::Critical);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}

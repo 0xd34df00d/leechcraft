@@ -283,7 +283,7 @@ namespace LC::Eleeminator
 	void TermTab::HandleBell () const
 	{
 		auto e = Util::MakeAN ("Eleeminator"_qs,
-				tr ("Bell in terminal."),
+				Util::PlainTextString { tr ("Bell in terminal.") },
 				Priority::Info,
 				"org.LeechCraft.Eleeminator",
 				AN::CatTerminal,

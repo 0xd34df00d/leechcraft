@@ -753,7 +753,7 @@ namespace LC::Azoth::Acetamide
 					ServerCLEntry_->SetStatus (EntryStatus (SError, errorString));
 
 					const auto& e = Util::MakeNotification (Lits::AzothAcetamide,
-							errorString,
+							Util::PlainTextString { errorString },
 							Priority::Warning);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				});
@@ -766,7 +766,7 @@ namespace LC::Azoth::Acetamide
 					ServerCLEntry_->SetStatus (EntryStatus (SError, errorString));
 
 					const auto& e = Util::MakeNotification (Lits::AzothAcetamide,
-							errorString,
+							Util::PlainTextString { errorString },
 							Priority::Critical);
 					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 				});
