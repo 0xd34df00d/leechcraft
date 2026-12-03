@@ -87,7 +87,9 @@ namespace Qrosp
 	QObject* UtilProxy::MakeNotification (const QString& header,
 			const QString& text, QString priorityStr) const
 	{
-		return new EntityWrapper (Util::MakeNotification (header, text, Str2Priority (priorityStr)));
+		return new EntityWrapper (Util::MakeNotification (header,
+				Util::PlainTextString { text },
+				Str2Priority (priorityStr)));
 	}
 }
 }
