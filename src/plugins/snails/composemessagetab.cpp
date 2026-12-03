@@ -339,9 +339,9 @@ namespace Snails
 
 	namespace
 	{
-		QString AttachmentsFetchErrorDescr (const AttachmentsFetcher::Errors_t& err)
+		Util::PlainTextString AttachmentsFetchErrorDescr (const AttachmentsFetcher::Errors_t& err)
 		{
-			return Util::Visit (err,
+			const auto& text = Util::Visit (err,
 					[] (const AttachmentsFetcher::TemporaryDirError&)
 					{
 						return ComposeMessageTab::tr ("Unable to create temporary directory to "
@@ -350,8 +350,9 @@ namespace Snails
 					[] (const auto& e)
 					{
 						return ComposeMessageTab::tr ("Unable to fetch the attachments of the source message: %1.")
-								.arg ("<em>" + QString::fromUtf8 (e.what ()) + "</em>");
+								.arg (QString::fromUtf8 (e.what ()));
 					});
+			return Util::PlainTextString { text };
 		}
 	}
 
@@ -634,7 +635,16 @@ namespace Snails
 					},
 					[=] (auto err)
 					{
-						QMessageBox::critical (this, "LeechCraft", AttachmentsFetchErrorDescr (err));
+						QMessageBox box
+						{
+							QMessageBox::Critical,
+							"LeechCraft",
+							AttachmentsFetchErrorDescr (err).Text_,
+							QMessageBox::Ok,
+							this
+						};
+						box.setTextFormat (Qt::PlainText);
+						box.exec ();
 					}
 				};
 	}
