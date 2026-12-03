@@ -170,7 +170,7 @@ namespace Herbicide
 				InsertAccount (entry->GetParentAccount ());
 
 		const auto maybeEntryPKey = AdaptedEntry_->SelectOne (sph::fields<&EntryRecord::PKey_>,
-				sph::f<&AccountRecord::AccountId_> == entryId);
+				sph::f<&EntryRecord::EntryId_> == entryId);
 		const auto entryPKey = maybeEntryPKey ?
 				*maybeEntryPKey :
 				InsertEntry (accPKey, entry);
