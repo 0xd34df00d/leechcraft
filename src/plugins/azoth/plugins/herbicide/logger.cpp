@@ -161,7 +161,7 @@ namespace Herbicide
 	void Logger::LogEvent (Logger::Event event, const ICLEntry *entry, const QString& descr)
 	{
 		const auto accId = entry->GetParentAccount ()->GetAccountId ();
-		const auto& entryId = entry->GetEntryId ();
+		const auto& entryId = entry->GetGlobalStrongestId ().ToString ();
 
 		const auto& maybeAccPKey = AdaptedAccount_->SelectOne (sph::fields<&AccountRecord::PKey_>,
 				sph::f<&AccountRecord::AccountId_> == accId.ToString ());
@@ -192,7 +192,7 @@ namespace Herbicide
 		return AdaptedEntry_->Insert ({
 				{},
 				accPKey,
-				entry->GetEntryId (),
+				entry->GetGlobalStrongestId ().ToString (),
 				entry->GetHumanReadableAddress (),
 				entry->GetEntryName ()
 			},
