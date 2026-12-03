@@ -19,7 +19,7 @@
     <message>
         <location filename="core.cpp" line="100"/>
         <source>Remove</source>
-        <translation>Supprimer</translation>
+        <translation>Enlever</translation>
     </message>
     <message>
         <location filename="core.cpp" line="187"/>
