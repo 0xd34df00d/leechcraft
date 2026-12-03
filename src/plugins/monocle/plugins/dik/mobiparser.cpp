@@ -198,7 +198,7 @@ namespace Dik
 			offset += 4;
 			len -= 8;
 
-			const auto& result = codec.decode (data.mid (offset, len));
+			const QString result = codec.decode (data.mid (offset, len));
 			offset += len;
 			return result;
 		}
