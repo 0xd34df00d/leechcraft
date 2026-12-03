@@ -176,7 +176,7 @@ namespace LC::Util
 
 	Entity MakeANCancel (const Entity& event)
 	{
-		Entity e = MakeNotification (event.Entity_.toString (), QString (), Priority::Info);
+		Entity e = MakeNotification (event.Entity_.toString (), RichTextString {}, Priority::Info);
 		e.Additional_ [AN::EF::SenderID] = event.Additional_ [AN::EF::SenderID];
 		e.Additional_ [AN::EF::EventID] = event.Additional_ [AN::EF::EventID];
 		e.Additional_ [AN::EF::EventCategory] = AN::CatEventCancel;
@@ -185,7 +185,7 @@ namespace LC::Util
 
 	Entity MakeANCancel (const QByteArray& senderId, const QString& eventId)
 	{
-		Entity e = MakeNotification (QString (), QString (), Priority::Info);
+		Entity e = MakeNotification (QString (), RichTextString {}, Priority::Info);
 		e.Additional_ [AN::EF::SenderID] = senderId;
 		e.Additional_ [AN::EF::EventID] = eventId;
 		e.Additional_ [AN::EF::EventCategory] = AN::CatEventCancel;
