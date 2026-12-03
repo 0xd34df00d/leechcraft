@@ -89,7 +89,7 @@
     <message>
         <location filename="core.cpp" line="450"/>
         <source>Unable to remove the component %1 which disappeared from the list of components for repo %2.</source>
-        <translation>Неможливо видалити компонент %1, який зник зі списку компонентів для репозиторію %2.</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="496"/>
@@ -111,12 +111,12 @@
     <message>
         <location filename="core.cpp" line="605"/>
         <source>Unable to load package ID for package %1-%2</source>
-        <translation>Неможливо завантажити ідентифікатор пакету для пакету %1-%2</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="632"/>
         <source>Unable to save package location for package %1-%2 and component %3</source>
-        <translation>Неможливо зберегти положення пакету для пакету %1-%2 і компоненту %3</translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <location filename="core.cpp" line="657"/>
