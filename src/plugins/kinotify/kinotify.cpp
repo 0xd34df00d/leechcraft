@@ -205,7 +205,7 @@ namespace LC::Kinotify
 	void Plugin::TestNotification ()
 	{
 		auto e = Util::MakeNotification (tr ("Test notification"),
-				tr ("This is a <em>test</em> notification body that will soon disappear."),
+				Util::RichTextString { tr ("This is a <em>test</em> notification body that will soon disappear.") },
 				Priority::Info);
 		auto nah = new Util::NotificationActionHandler { e };
 		nah->AddFunction (tr ("An action"), [] {});
