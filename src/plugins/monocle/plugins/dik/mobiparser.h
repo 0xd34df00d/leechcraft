@@ -38,6 +38,7 @@ namespace Dik
 
 		quint16 TextRecordsCount_ = 0;
 		quint16 MaxRecordSize_ = 0;
+		quint16 ExtraDataFlags_ = 0;
 
 		quint16 FirstImgRec_ = 0;
 

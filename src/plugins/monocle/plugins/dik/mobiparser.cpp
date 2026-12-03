@@ -55,15 +55,48 @@ namespace Dik
 				File_->read (RecordOffsets_.at (idx + 1) - offset);
 	}
 
+	namespace
+	{
+		qsizetype GetTrailingEntriesSize (const QByteArray& record, quint16 flags)
+		{
+			qsizetype size = 0;
+			for (int bit = 15; bit > 0; --bit)
+			{
+				if (!(flags & (1 << bit)))
+					continue;
+
+				quint32 entrySize = 0;
+				auto pos = record.size () - size;
+				for (int shift = 0; pos > 0 && shift < 28; shift += 7)
+				{
+					const auto byte = static_cast<uchar> (record [--pos]);
+					entrySize |= (byte & 0x7f) << shift;
+					if (byte & 0x80)
+						break;
+				}
+				size += entrySize;
+			}
+
+			const bool hasMultibyteOverlap = flags & 1;
+			if (hasMultibyteOverlap && size < record.size ())
+				size += (static_cast<uchar> (record [record.size () - size - 1]) & 0x3) + 1;
+
+			return size;
+		}
+	}
+
 	QString MobiParser::GetText () const
 	{
 		QByteArray result;
 		for (quint32 i = 1; i <= TextRecordsCount_; ++i)
 		{
+			auto record = GetRecord (i);
+			record.chop (GetTrailingEntriesSize (record, ExtraDataFlags_));
+
 			QByteArray decompressed;
 			try
 			{
-				decompressed = (*Dec_) (GetRecord (i));
+				decompressed = (*Dec_) (record);
 			}
 			catch (const std::exception& e)
 			{
@@ -180,6 +213,8 @@ namespace Dik
 
 		TextRecordsCount_ = twoBytes (8);
 		MaxRecordSize_ = twoBytes (10);
+		if (headrec.size () >= 0xf4 && Read32 (headrec, 0x14) >= 0xe4)
+			ExtraDataFlags_ = twoBytes (0xf2);
 
 		const auto isUnicode = headrec.size () > 31 && Read32 (headrec, 28) == 65001;
 		Codec_ = std::make_unique<QStringDecoder> (isUnicode ? "UTF-8" : "CP1252");
