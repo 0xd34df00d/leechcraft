@@ -13,11 +13,9 @@
 #include <QPointer>
 #include <QtDebug>
 #include <tox/tox.h>
-#include <util/xpc/util.h>
 #include <util/sll/functional.h>
 #include <util/sll/qtutil.h>
 #include <util/threads/futures.h>
-#include <interfaces/core/ientitymanager.h>
 #include "toxprotocol.h"
 #include "toxthread.h"
 #include "showtoxiddialog.h"
@@ -258,11 +256,8 @@ namespace LC::Azoth::Sarin
 				[] (const ToxError<AddFriendError>& error)
 				{
 					qWarning () << "cannot add friend:" << error.Message_;
-					const auto& e = Util::MakeNotification ("Azoth Sarin"_qs,
-							Util::PlainTextString { tr ("Unable to add contact: %1.")
-									.arg (ToUserString (error.Code_)) },
-							Priority::Critical);
-					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+					ReportError (Util::PlainTextString { tr ("Unable to add contact: %1.")
+							.arg (ToUserString (error.Code_)) });
 				});
 		const auto resolveResult = co_await tox->Run (&ToxW::ResolveFriend, friendNum);
 		Util::Visit (resolveResult,
@@ -279,11 +274,8 @@ namespace LC::Azoth::Sarin
 				[] (const ToxError<FriendQueryError>& error)
 				{
 					qWarning () << "cannot get friend info:" << error.Message_;
-					const auto& e = Util::MakeNotification ("Azoth Sarin"_qs,
-							Util::PlainTextString { tr ("Unable to resolve contact info: %1.")
-									.arg (ToUserString (error.Code_)) },
-							Priority::Critical);
-					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+					ReportError (Util::PlainTextString { tr ("Unable to resolve contact info: %1.")
+							.arg (ToUserString (error.Code_)) });
 				});
 	}
 
@@ -411,11 +403,8 @@ namespace LC::Azoth::Sarin
 					Tox_.reset ();
 
 					// TODO human-readable message for the code
-					const auto& e = Util::MakeNotification ("Azoth Sarin"_qs,
-							Util::PlainTextString { tr ("Unable to initialize Tox: %1 (%2).")
-									.arg (static_cast<int> (error.Code_)).arg (error.Message_) },
-							Priority::Critical);
-					GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+					ReportError (Util::PlainTextString { tr ("Unable to initialize Tox: %1 (%2).")
+							.arg (static_cast<int> (error.Code_)).arg (error.Message_) });
 				});
 
 		co_await LoadFriends ();
