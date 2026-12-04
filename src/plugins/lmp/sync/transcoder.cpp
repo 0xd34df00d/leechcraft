@@ -54,7 +54,7 @@ namespace LC::LMP
 #ifdef Q_OS_UNIX
 				return "lmp_transcode_%1"_qs.arg (getuid ());
 #else
-				return "lmp_transcode";
+				return "lmp_transcode"_qs;
 #endif
 			} ();
 
