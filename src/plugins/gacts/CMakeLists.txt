@@ -4,7 +4,7 @@ include (InitLCPlugin NO_POLICY_SCOPE)
 
 include_directories (${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/qxt)
 
-if (UNIX AND NOT APPLE)
+if (WITH_X11)
 	find_package (PkgConfig)
 	pkg_check_modules (X11 REQUIRED IMPORTED_TARGET x11)
 endif ()
@@ -13,12 +13,12 @@ LC_DEFINE_PLUGIN (
 	SRCS
 		gacts.cpp
 		3rdparty/qxt/qxtglobalshortcut.cpp
-		$<$<PLATFORM_ID:Linux,FreeBSD>:3rdparty/qxt/qxtglobalshortcut_x11.cpp>
+		$<$<BOOL:${WITH_X11}>:3rdparty/qxt/qxtglobalshortcut_x11.cpp>
 		$<$<PLATFORM_ID:Darwin>:3rdparty/qxt/qxtglobalshortcut_mac.cpp>
 		$<$<PLATFORM_ID:Windows>:3rdparty/qxt/qxtglobalshortcut_win.cpp>
 	QT_COMPONENTS Core
 	LINK_LIBRARIES
-		$<$<PLATFORM_ID:Linux,FreeBSD>:PkgConfig::X11>
+		$<$<BOOL:${WITH_X11}>:PkgConfig::X11>
 		"$<$<PLATFORM_ID:Darwin>:-framework CoreFoundation>"
 		"$<$<PLATFORM_ID:Darwin>:-framework Carbon>"
 	)

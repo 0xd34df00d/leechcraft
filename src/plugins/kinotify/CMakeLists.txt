@@ -6,7 +6,7 @@ LC_DEFINE_PLUGIN (
 	SRCS
 		kinotify.cpp
 		kinotifywidget.cpp
-		$<$<PLATFORM_ID:Linux,FreeBSD>:fswinwatcher_x11.cpp>
+		$<$<BOOL:${WITH_X11}>:fswinwatcher_x11.cpp>
 		$<$<PLATFORM_ID:Windows>:fswinwatcher_win.cpp>
 		$<$<PLATFORM_ID:Darwin>:fswinwatcher_mac.mm>
 	SETTINGS kinotifysettings.xml
