@@ -57,9 +57,9 @@ namespace Poshuku
 				this,
 				SLOT (updateFavoritesFilter ()));
 		connect (Ui_.FavoritesFilterCaseSensitivity_,
-				SIGNAL (stateChanged (int)),
+				&QCheckBox::toggled,
 				this,
-				SLOT (updateFavoritesFilter ()));
+				&BookmarksWidget::updateFavoritesFilter);
 
 		const auto itemsHeader = Ui_.FavoritesView_->header ();
 		const auto& fm = fontMetrics ();

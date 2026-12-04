@@ -25,8 +25,6 @@ namespace Devmon
 {
 	class UDevBackend : public QObject
 	{
-		Q_OBJECT
-
 		ICoreProxy_ptr Proxy_;
 
 		std::shared_ptr<udev> UDev_;
@@ -42,8 +40,7 @@ namespace Devmon
 	private:
 		void EnumerateAll ();
 		QStandardItem* FindItemForPath (const QString&) const;
-	private slots:
-		void handleSocket (int);
+		void HandleSocket ();
 	};
 }
 }

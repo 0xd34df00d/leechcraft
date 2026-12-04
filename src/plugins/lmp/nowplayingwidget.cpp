@@ -34,9 +34,9 @@ namespace LMP
 		Ui_.BioPage_->layout ()->addWidget (BioWidget_);
 		Ui_.SimilarPage_->layout ()->addWidget (SimilarView_);
 		connect (Ui_.SimilarIncludeCollection_,
-				SIGNAL (stateChanged (int)),
+				&QCheckBox::toggled,
 				this,
-				SLOT (resetSimilarArtists ()));
+				[this] { SetSimilarArtists (LastInfos_); });
 
 		auto mgr = GetProxyHolder ()->GetIconThemeManager ();
 		Ui_.PrevLyricsButton_->setIcon (mgr->GetIcon ("go-previous"));
@@ -155,11 +155,6 @@ namespace LMP
 		}
 
 		menu->exec (Ui_.LyricsBrowser_->mapToGlobal (p));
-	}
-
-	void NowPlayingWidget::resetSimilarArtists ()
-	{
-		SetSimilarArtists (LastInfos_);
 	}
 }
 }

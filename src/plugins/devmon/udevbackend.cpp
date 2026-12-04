@@ -35,9 +35,9 @@ namespace Devmon
 		Notifier_ = new QSocketNotifier (udev_monitor_get_fd (Mon_.get ()),
 				QSocketNotifier::Read, this);
 		connect (Notifier_,
-				SIGNAL (activated (int)),
+				&QSocketNotifier::activated,
 				this,
-				SLOT (handleSocket (int)));
+				&UDevBackend::HandleSocket);
 	}
 
 	QAbstractItemModel* UDevBackend::GetModel () const
@@ -138,7 +138,7 @@ namespace Devmon
 		return 0;
 	}
 
-	void UDevBackend::handleSocket (int)
+	void UDevBackend::HandleSocket ()
 	{
 		Notifier_->setEnabled (false);
 		std::shared_ptr<udev_device> device (udev_monitor_receive_device (Mon_.get ()), udev_device_unref);
