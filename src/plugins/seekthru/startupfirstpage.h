@@ -40,8 +40,8 @@ namespace LC::SeekThru
 		void initializePage () override;
 	private:
 		void Populate (const QString&);
+		void HandleCurrentIndexChanged (const QString&);
 	private slots:
 		void handleAccepted ();
-		void handleCurrentIndexChanged (const QString&);
 	};
 }

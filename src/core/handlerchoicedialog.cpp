@@ -31,9 +31,9 @@ namespace LC
 		Ui_.HandlersLabel_->hide ();
 
 		connect (Buttons_.get (),
-				SIGNAL (buttonReleased (int)),
+				&QButtonGroup::buttonReleased,
 				this,
-				SLOT (populateLocationsBox ()));
+				&HandlerChoiceDialog::PopulateLocationsBox);
 	}
 
 	void HandlerChoiceDialog::SetFilenameSuggestion (const QString& location)
@@ -82,7 +82,7 @@ namespace LC
 		Infos_ [name] = ii;
 
 		if (!(Downloaders_.size () + Handlers_.size ()))
-			populateLocationsBox ();
+			PopulateLocationsBox ();
 
 		return but;
 	}
@@ -198,7 +198,7 @@ namespace LC
 		return l;
 	}
 
-	void HandlerChoiceDialog::populateLocationsBox ()
+	void HandlerChoiceDialog::PopulateLocationsBox ()
 	{
 		while (Ui_.LocationsBox_->count () > 1)
 			Ui_.LocationsBox_->removeItem (1);

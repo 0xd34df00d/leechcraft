@@ -49,9 +49,9 @@ namespace LC::SeekThru
 		setSubTitle (tr ("Select default search engines"));
 
 		connect (Ui_.LocalizationBox_,
-				SIGNAL (currentIndexChanged (const QString&)),
+				&QComboBox::currentTextChanged,
 				this,
-				SLOT (handleCurrentIndexChanged (const QString&)));
+				&StartupFirstPage::HandleCurrentIndexChanged);
 
 		QMap<QString, int> languages;
 		languages ["ru"] = 1;
@@ -61,7 +61,7 @@ namespace LC::SeekThru
 			languages [language] :
 			0;
 		Ui_.LocalizationBox_->setCurrentIndex (selectedIdx);
-		handleCurrentIndexChanged (QString ("(") + language + ")");
+		HandleCurrentIndexChanged (QString ("(") + language + ")");
 	}
 
 	void StartupFirstPage::initializePage ()
@@ -121,7 +121,7 @@ namespace LC::SeekThru
 		}
 	}
 
-	void StartupFirstPage::handleCurrentIndexChanged (const QString& text)
+	void StartupFirstPage::HandleCurrentIndexChanged (const QString& text)
 	{
 		Ui_.Tree_->clear ();
 		if (text.endsWith (')'))

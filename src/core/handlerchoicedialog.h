@@ -159,15 +159,15 @@ namespace LC
 		QStringList GetPluginSavePaths (const QString& name) const;
 
 		QRadioButton* AddCommon (const IInfo*, const QString&);
-	private slots:
+
 		/** Fills the combobox with save locations with items in
 		 * right order:
 		 * - First, the suggested filename if it isn't empty.
 		 * - Second, previous save locations for this plugin.
 		 * - Third, save locations for all other plugins.
 		 */
-		void populateLocationsBox ();
-
+		void PopulateLocationsBox ();
+	private slots:
 		void on_BrowseButton__released ();
 	};
 }
