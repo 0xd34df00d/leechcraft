@@ -46,15 +46,16 @@ namespace LC::TabSessManager
 		bool eventFilter (QObject*, QEvent*) override;
 	private:
 		QByteArray GetCurrentSession () const;
+
+		void HandleNewTab (int, QWidget*);
+		void HandleWindow (int);
 	public slots:
 		void handleTabRecoverDataChanged ();
 
 		void handleRemoveTab (QWidget*);
 	private slots:
-		void handleNewTab (int, QWidget*);
 		void handleTabMoved (int, int);
 
-		void handleWindow (int);
 		void handleWindowRemoved (int);
 	signals:
 		void gotCustomSession (const QString&);

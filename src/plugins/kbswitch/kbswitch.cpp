@@ -52,16 +52,16 @@ namespace KBSwitch
 
 		auto rootWM = proxy->GetRootWindowsManager ();
 		for (int i = 0; i < rootWM->GetWindowsCount (); ++i)
-			handleWindow (i);
+			HandleWindow (i);
 
-		connect (rootWM->GetQObject (),
-				SIGNAL (windowAdded (int)),
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::windowAdded,
 				this,
-				SLOT (handleWindow (int)));
-		connect (rootWM->GetQObject (),
-				SIGNAL (currentWindowChanged (int, int)),
+				&Plugin::HandleWindow);
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::currentWindowChanged,
 				this,
-				SLOT(handleCurrentWindowChanged (int, int)));
+				&Plugin::HandleCurrentWindowChanged);
 
 		Indicator_ = std::make_shared<QuarkComponent> ("kbswitch", "IndicatorQuark.qml");
 		Indicator_->DynamicProps_.append ({ "KBSwitch_proxy", new QuarkProxy });
@@ -119,18 +119,24 @@ namespace KBSwitch
 		KBLayoutSwitcher_->updateKBLayouts (currentWidget, prevWidget);
 	}
 
-	void Plugin::handleCurrentWindowChanged (int from, int to)
+	void Plugin::HandleCurrentWindowChanged (const Util::Emitters::RootWindowsManager::CurrentWindowChange& change)
 	{
 		auto rootWM = Proxy_->GetRootWindowsManager ();
 
-		auto currentTW = rootWM->GetTabWidget (to);
-		auto prevTW = rootWM->GetTabWidget (from);
+		auto currentTW = rootWM->GetTabWidget (change.ToWindowIndex_);
 		auto currentWidget = currentTW->Widget (currentTW->CurrentIndex ());
-		auto prevWidget = prevTW->Widget (prevTW->CurrentIndex ());
+
+		QWidget *prevWidget = nullptr;
+		if (change.FromWindowIndex_)
+		{
+			auto prevTW = rootWM->GetTabWidget (*change.FromWindowIndex_);
+			prevWidget = prevTW->Widget (prevTW->CurrentIndex ());
+		}
+
 		KBLayoutSwitcher_->updateKBLayouts (currentWidget, prevWidget);
 	}
 
-	void Plugin::handleWindow (int index)
+	void Plugin::HandleWindow (int index)
 	{
 		auto tabWidget = Proxy_->GetRootWindowsManager ()->GetTabWidget (index);
 		connect (tabWidget->GetQObject (),

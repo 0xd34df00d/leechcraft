@@ -62,10 +62,10 @@ namespace LC
 		CoreInstanceObject_->GetCorePluginManager ()->RegisterHookable (DM_);
 		CoreInstanceObject_->GetCorePluginManager ()->RegisterHookable (RootWindowsManager_.get ());
 
-		connect (RootWindowsManager_.get (),
-				SIGNAL (tabIsMoving (int, int, int)),
+		connect (&RootWindowsManager_->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabIsMoving,
 				DM_,
-				SLOT (handleTabMove (int, int, int)));
+				&DockManager::HandleTabMove);
 
 		connect (CoreInstanceObject_->GetSettingsDialog ().get (),
 				SIGNAL (pushButtonClicked (const QString&)),

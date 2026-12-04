@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QWidget>
+#include <util/xpc/emitters/rootwindowsmanager.h>
 #include "interfaces/ihavetabs.h"
 
 class QMainWindow;
@@ -21,9 +22,7 @@ class IMWProxy;
  * windows (or main windows). It is used to support various multiwindow
  * features.
  *
- * Since the implementation is guaranteed to have signals (see the
- * protected functions below), it also has a GetQObject() method that
- * returns a QObject that can be used to expose these signals.
+ * Changes of the windows and their tabs are announced by `GetEmitter()`.
  *
  * \section MultiwindowNotes Multiple window notes
  *
@@ -44,17 +43,14 @@ class IMWProxy;
  */
 class Q_DECL_EXPORT IRootWindowsManager
 {
+protected:
+	LC::Util::Emitters::RootWindowsManager Emitter_;
 public:
 	virtual ~IRootWindowsManager () {}
 
-	/** @brief Returns this object as a QObject.
-	 *
-	 * The returned QObject can be used to connect its signals, which
-	 * are declared as protected functions here.
-	 *
-	 * @return This object as a QObject.
+	/** @brief Returns the emitter of this manager's signals.
 	 */
-	virtual QObject* GetQObject () = 0;
+	const LC::Util::Emitters::RootWindowsManager& GetEmitter () const { return Emitter_; }
 
 	/** @brief Returns the current window count.
 	 *
@@ -179,84 +175,6 @@ public:
 
 		return -1;
 	}
-protected:
-	/** @brief Emitted after a new window is added.
-	 *
-	 * @param[out] index The index of the newly added window.
-	 *
-	 * @sa windowRemoved()
-	 * @sa GetQObject()
-	 */
-	virtual void windowAdded (int index) = 0;
-
-	/** @brief Emitted before a window at the given index is removed.
-	 *
-	 * Since the signal is emitted before the window is removed, the
-	 * window still can be obtained via GetMainWindow() (as well as its
-	 * helper classes via GetMWProxy() and GetTabWidget()).
-	 *
-	 * @param[out] index The index of the window being removed.
-	 *
-	 * @sa windowAdded()
-	 * @sa GetQObject()
-	 */
-	virtual void windowRemoved (int index) = 0;
-
-	/** @brief Emitted when current LeechCraft window changes.
-	 *
-	 * @param[out] to The new active window index.
-	 * @param[out] from The previous active window index.
-	 *
-	 * @sa GetQObject()
-	 */
-	virtual void currentWindowChanged (int to, int from) = 0;
-
-	/** @brief Emitted after a new tab is added to the given window.
-	 *
-	 * @param[out] windowIdx The index of the window tab is added to.
-	 * @param[out] tab The tab that was added.
-	 *
-	 * @sa tabIsRemoving()
-	 * @sa GetQObject()
-	 */
-	virtual void tabAdded (int windowIdx, QWidget *tab) = 0;
-
-	/** @brief Emitted before a tab is removed from the given window.
-	 *
-	 * @param[out] windowIdx The index of the window tab is being removed
-	 * from.
-	 * @param[out] tab The tab that will be removed.
-	 *
-	 * @sa tabAdded()
-	 * @sa GetQObject()
-	 */
-	virtual void tabIsRemoving (int windowIdx, QWidget *tab) = 0;
-
-	/** @brief Emitted before a tab is moved from a window to another one.
-	 *
-	 * The tab index is given in the window \em from which the tab is moved.
-	 *
-	 * @param[out] fromWin The window from which the tab is being removed.
-	 * @param[out] toWin The window to which the tab is being added.
-	 * @param[out] tabIdx The index of the tab being moved in the window
-	 * it is moved from.
-	 *
-	 * @sa GetQObject()
-	 */
-	virtual void tabIsMoving (int fromWin, int toWin, int tabIdx) = 0;
-
-	/** @brief Emitted after a tab is moved from a window to another one.
-	 *
-	 * The tab index is given in the window \em to which the tab is moved.
-	 *
-	 * @param[out] fromWin The window from which the tab is removed.
-	 * @param[out] toWin The window to which the tab is added.
-	 * @param[out] tabIdx The index of the tab being moved in the window
-	 * it is moved to.
-	 *
-	 * @sa GetQObject()
-	 */
-	virtual void tabMoved (int fromWin, int toWin, int tabIdx) = 0;
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS (IRootWindowsManager::AddTabFlags)

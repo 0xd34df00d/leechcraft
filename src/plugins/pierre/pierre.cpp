@@ -32,12 +32,12 @@ namespace LC::Pierre
 	{
 		auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
 		for (int i = 0; i < rootWM->GetWindowsCount (); ++i)
-			handleWindow (i);
+			HandleWindow (i);
 
-		connect (rootWM->GetQObject (),
-				SIGNAL (windowAdded (int)),
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::windowAdded,
 				this,
-				SLOT (handleWindow (int)));
+				&Plugin::HandleWindow);
 	}
 
 	QByteArray Plugin::GetUniqueID () const
@@ -98,7 +98,7 @@ namespace LC::Pierre
 				SLOT (fillMenu ()));
 	}
 
-	void Plugin::handleWindow (int index)
+	void Plugin::HandleWindow (int index)
 	{
 		qDebug () << Q_FUNC_INFO;
 		auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();

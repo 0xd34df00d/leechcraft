@@ -16,6 +16,7 @@ add_util_library (util-xpc
 		downloaderrorstrings.cpp
 		progressmanager.cpp
 		sessionprops.cpp
+		emitters/rootwindowsmanager.cpp
 	DEPENDS
 		leechcraft-util-models
 		leechcraft-util-sll

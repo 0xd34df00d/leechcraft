@@ -30,12 +30,12 @@ namespace LC
 	, RootWM_ (rootWM)
 	{
 		for (int i = 0; i < RootWM_->GetWindowsCount (); ++i)
-			handleWindow (i);
+			HandleWindow (i);
 
-		connect (RootWM_,
-				SIGNAL (windowAdded (int)),
+		connect (&RootWM_->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::windowAdded,
 				this,
-				SLOT (handleWindow (int)));
+				&DockManager::HandleWindow);
 	}
 
 	void DockManager::AddDockWidget (QDockWidget *dw, const IMWProxy::DockWidgetParams& params)
@@ -204,16 +204,15 @@ namespace LC
 			ForcefullyClosed_ << dock;
 	}
 
-	void DockManager::handleTabMove (int from, int to, int tab)
+	void DockManager::HandleTabMove (const Util::Emitters::RootWindowsManager::TabMove& move)
 	{
 		auto rootWM = Core::Instance ().GetRootWindowsManager ();
 
-		auto fromWin = rootWM->GetMainWindow (from);
-		auto toWin = rootWM->GetMainWindow (to);
-		auto widget = fromWin->GetTabWidget ()->Widget (tab);
+		auto fromWin = rootWM->GetMainWindow (move.FromWindowIndex_);
+		auto toWin = rootWM->GetMainWindow (move.ToWindowIndex_);
 
 		for (auto i = Dock2Info_.begin (), end = Dock2Info_.end (); i != end; ++i)
-			if (i->Associated_ == widget)
+			if (i->Associated_ == move.Tab_)
 				MoveDock (i.key (), fromWin, toWin);
 	}
 
@@ -275,7 +274,7 @@ namespace LC
 		std::ranges::for_each (toShowLast, addDock);
 	}
 
-	void DockManager::handleWindow (int index)
+	void DockManager::HandleWindow (int index)
 	{
 		auto win = RootWM_->GetMainWindow (index);
 		Window2DockToolbarMgr_ [win] = new DockToolbarManager (win, this);

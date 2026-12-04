@@ -13,6 +13,7 @@
 #include <interfaces/ihavesettings.h>
 #include <interfaces/iquarkcomponentprovider.h>
 #include <interfaces/core/icoretabwidget.h>
+#include <util/xpc/emitters/rootwindowsmanager.h>
 
 namespace LC
 {
@@ -47,10 +48,11 @@ namespace KBSwitch
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
 
 		QuarkComponents_t GetComponents () const;
+	private:
+		void HandleCurrentWindowChanged (const Util::Emitters::RootWindowsManager::CurrentWindowChange&);
+		void HandleWindow (int);
 	private slots:
 		void handleCurrentChanged (int index);
-		void handleCurrentWindowChanged (int from, int to);
-		void handleWindow (int);
 	};
 }
 }

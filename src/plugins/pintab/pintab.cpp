@@ -21,18 +21,36 @@ namespace LC::PinTab
 	void Plugin::Init (ICoreProxy_ptr proxy)
 	{
 		Proxy_ = proxy;
-		connect (proxy->GetRootWindowsManager ()->GetQObject (),
-				SIGNAL (tabAdded (int, QWidget*)),
+		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabAdded,
 				this,
-				SLOT (checkPinState (int, QWidget*)));
-		connect (proxy->GetRootWindowsManager ()->GetQObject (),
-				SIGNAL (tabIsRemoving (int, QWidget*)),
+				[this] (int windowId, QWidget *tab)
+				{
+					if (tab->property ("SessionData/org.LeechCraft.PinTab.PinState").toBool ())
+						PinTab (tab, windowId);
+				});
+		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabIsRemoving,
 				this,
-				SLOT (handleTabRemoving (int, QWidget*)));
-		connect (proxy->GetRootWindowsManager ()->GetQObject (),
-				SIGNAL (windowRemoved (int)),
+				[this] (int windowId, QWidget *tab)
+				{
+					auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowId);
+					if (!window)
+						return;
+
+					Window2Widget2TabData_ [window].remove (tab);
+				});
+		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::windowRemoved,
 				this,
-				SLOT (handleWindowRemoved (int)));
+				[this] (int index)
+				{
+					auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (index);
+					if (!window)
+						return;
+
+					Window2Widget2TabData_.remove (window);
+				});
 
 		CloseSide_ = proxy->GetRootWindowsManager ()->GetTabWidget (0)->GetCloseButtonPosition ();
 	}
@@ -190,30 +208,6 @@ namespace LC::PinTab
 		const auto widget = tw->Widget (index);
 		if (Window2Widget2TabData_.value (window).contains (widget))
 			proxy->CancelDefault ();
-	}
-
-	void Plugin::checkPinState (int windowId, QWidget *tab)
-	{
-		if (tab->property ("SessionData/org.LeechCraft.PinTab.PinState").toBool ())
-			PinTab (tab, windowId);
-	}
-
-	void Plugin::handleTabRemoving (int windowId, QWidget *tab)
-	{
-		auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowId);
-		if (!window)
-			return;
-
-		Window2Widget2TabData_ [window].remove (tab);
-	}
-
-	void Plugin::handleWindowRemoved (int index)
-	{
-		auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (index);
-		if (!window)
-			return;
-
-		Window2Widget2TabData_.remove (window);
 	}
 }
 

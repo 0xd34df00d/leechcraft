@@ -47,9 +47,10 @@ namespace LC::Pierre
 		void hookTrayIconVisibilityChanged (LC::IHookProxy_ptr,
 				QSystemTrayIcon*,
 				bool);
+	private:
+		void HandleWindow (int);
 	private slots:
 		void handleGotActions (const QList<QAction*>&, LC::ActionsEmbedPlace);
-		void handleWindow (int);
 		void fillMenu ();
 	};
 }

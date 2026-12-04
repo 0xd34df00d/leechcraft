@@ -55,10 +55,5 @@ namespace LC::PinTab
 				int windowId);
 		void hookTabSetText (const LC::IHookProxy_ptr& proxy, int index,
 				int windowId);
-	private slots:
-		void checkPinState (int windowId, QWidget *tab);
-		void handleTabRemoving (int windowId, QWidget *tab);
-
-		void handleWindowRemoved (int index);
 	};
 }

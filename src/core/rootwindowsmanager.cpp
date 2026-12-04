@@ -89,18 +89,13 @@ namespace LC
 		for (const auto& dock : dm->GetWindowDocks (win))
 			dm->MoveDock (dock, win, mainWindow);
 
-		emit windowRemoved (index);
+		emit Emitter_.windowRemoved (index);
 
 		Windows_.removeAt (index);
 
 		win->deleteLater ();
 
 		return true;
-	}
-
-	QObject* RootWindowsManager::GetQObject ()
-	{
-		return this;
 	}
 
 	int RootWindowsManager::GetWindowsCount () const
@@ -225,7 +220,7 @@ namespace LC
 		Windows_.push_back ({ win, proxy, tm });
 		win->Init ();
 
-		emit windowAdded (nextIdx);
+		emit Emitter_.windowAdded (nextIdx);
 
 		return win;
 	}
@@ -258,14 +253,20 @@ namespace LC
 		const auto& name = sourceTW->TabText (tabIdx);
 		const auto& icon = sourceTW->TabIcon (tabIdx);
 
-		emit tabIsMoving (fromWin, toWin, tabIdx);
+		const Util::Emitters::RootWindowsManager::TabMove move
+		{
+			.FromWindowIndex_ = fromWin,
+			.ToWindowIndex_ = toWin,
+			.Tab_ = widget,
+		};
+		emit Emitter_.tabIsMoving (move);
 
 		auto targetMgr = Windows_ [toWin].TM_;
 		Windows_ [fromWin].TM_->remove (widget);
 		targetMgr->add (name, widget);
 		targetMgr->changeTabIcon (widget, icon);
 
-		emit tabMoved (fromWin, toWin, Windows_ [toWin].TM_->FindTabForWidget (widget));
+		emit Emitter_.tabMoved (move);
 	}
 
 	void RootWindowsManager::CloseWindowTabs (int index)
@@ -341,7 +342,7 @@ namespace LC
 		if (oldWinIdx >= 0 && oldWinIdx != winIdx)
 		{
 			const auto& oldData = Windows_ [oldWinIdx];
-			emit tabIsRemoving (winIdx, w);
+			emit Emitter_.tabIsRemoving (winIdx, w);
 			oldData.TM_->remove (w);
 		}
 
@@ -360,7 +361,7 @@ namespace LC
 		window.Window_->setWindowRole (QString::fromUtf8 (tc));
 		SetWMClass (window.Window_, tc);
 		window.TM_->add (name, w);
-		emit tabAdded (winIdx, w);
+		emit Emitter_.tabAdded (winIdx, w);
 
 		ConnectSignals (w);
 
@@ -400,7 +401,7 @@ namespace LC
 	{
 		PerformWithSender ([this] (TabManager *tm, QWidget *w, int winIdx)
 			{
-				emit tabIsRemoving (winIdx, w);
+				emit Emitter_.tabIsRemoving (winIdx, w);
 				tm->remove (w);
 			});
 	}

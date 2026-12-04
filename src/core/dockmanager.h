@@ -15,6 +15,7 @@
 #include <QPointer>
 #include <interfaces/core/ihookproxy.h>
 #include <interfaces/imwproxy.h>
+#include <util/xpc/emitters/rootwindowsmanager.h>
 
 class QMainWindow;
 class QDockWidget;
@@ -59,19 +60,18 @@ namespace LC
 		void MoveDock (QDockWidget *dock, MainWindow *from, MainWindow *to);
 
 		QSet<QDockWidget*> GetForcefullyClosed () const;
+
+		void HandleTabMove (const Util::Emitters::RootWindowsManager::TabMove&);
 	protected:
 		bool eventFilter (QObject*, QEvent*);
 	private:
 		void SetupDockAction (QDockWidget*);
 		void SetupSizing (QDockWidget*, const QByteArray&);
 		void HandleDockToggled (QDockWidget*, bool);
-	public slots:
-		void handleTabMove (int, int, int);
+		void HandleWindow (int);
 	private slots:
 		void handleDockDestroyed ();
 		void handleTabChanged (QWidget*);
-
-		void handleWindow (int);
 	signals:
 		void hookDockWidgetActionVisToggled (LC::IHookProxy_ptr, QMainWindow*, QDockWidget*, bool);
 	};

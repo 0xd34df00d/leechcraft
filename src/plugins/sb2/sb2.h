@@ -73,9 +73,8 @@ namespace LC::SB2
 				QMainWindow*, QAction*, Qt::DockWidgetArea);
 		void hookDockBarWillBeShown (const LC::IHookProxy_ptr&,
 				QMainWindow*, QToolBar*, Qt::DockWidgetArea);
-	private slots:
-		void handleWindow (int, bool init = false);
-		void handleWindowRemoved (int);
+	private:
+		void HandleWindow (int, bool init = false);
 	signals:
 		void pluginsAvailable ();
 	};

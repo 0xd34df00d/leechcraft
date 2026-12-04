@@ -47,8 +47,6 @@ namespace LC
 
 		bool WindowCloseRequested (MainWindow*);
 
-		QObject* GetQObject () override;
-
 		int GetWindowsCount () const override;
 		int GetPreferredWindowIndex () const override;
 		int GetPreferredWindowIndex (const ITabWidget*) const;
@@ -80,14 +78,6 @@ namespace LC
 		void changeTabIcon (const QIcon&);
 		void bringToFront ();
 	signals:
-		void windowAdded (int) override;
-		void windowRemoved (int) override;
-		void currentWindowChanged (int, int) override;
-		void tabAdded (int, QWidget*) override;
-		void tabIsRemoving (int, QWidget*) override;
-		void tabIsMoving (int, int, int) override;
-		void tabMoved (int, int, int) override;
-
 		void hookTabAdding (LC::IHookProxy_ptr, QWidget*);
 		void hookGetPreferredWindowIndex (LC::IHookProxy_ptr, const QWidget*) const;
 		void hookGetPreferredWindowIndex (LC::IHookProxy_ptr, const QByteArray&) const;

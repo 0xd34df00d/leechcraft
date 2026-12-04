@@ -42,16 +42,16 @@ namespace LC::SB2
 
 		auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
 		for (int i = 0; i < rootWM->GetWindowsCount (); ++i)
-			handleWindow (i, true);
+			HandleWindow (i, true);
 
-		connect (rootWM->GetQObject (),
-				SIGNAL (windowAdded (int)),
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::windowAdded,
 				this,
-				SLOT (handleWindow (int)));
-		connect (rootWM->GetQObject (),
-				SIGNAL (windowRemoved (int)),
+				[this] (int index) { HandleWindow (index); });
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::windowRemoved,
 				this,
-				SLOT (handleWindowRemoved (int)));
+				[this] (int index) { Managers_.removeAt (index); });
 	}
 
 	void Plugin::SecondInit ()
@@ -137,7 +137,7 @@ namespace LC::SB2
 		proxy->CancelDefault ();
 	}
 
-	void Plugin::handleWindow (int index, bool init)
+	void Plugin::HandleWindow (int index, bool init)
 	{
 		auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
 		auto win = rootWM->GetMainWindow (index);
@@ -179,11 +179,6 @@ namespace LC::SB2
 			mgr->SecondInit ();
 
 		Managers_.push_back ({ mgr, tray, launcher, dock });
-	}
-
-	void Plugin::handleWindowRemoved (int index)
-	{
-		Managers_.removeAt (index);
 	}
 }
 

@@ -36,19 +36,19 @@ namespace LC::TabSessManager
 	, TabsPropsMgr_ { tpm }
 	{
 		const auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
-		connect (rootWM->GetQObject (),
-				SIGNAL (tabAdded (int, QWidget*)),
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabAdded,
 				this,
-				SLOT (handleNewTab (int, QWidget*)),
+				&SessionsManager::HandleNewTab,
 				Qt::QueuedConnection);
 
 		for (int i = 0; i < rootWM->GetWindowsCount (); ++i)
-			handleWindow (i);
+			HandleWindow (i);
 
-		connect (rootWM->GetQObject (),
-				SIGNAL (windowAdded (int)),
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::windowAdded,
 				this,
-				SLOT (handleWindow (int)));
+				&SessionsManager::HandleWindow);
 	}
 
 	QStringList SessionsManager::GetCustomSessions () const
@@ -367,7 +367,7 @@ namespace LC::TabSessManager
 		handleTabRecoverDataChanged ();
 	}
 
-	void SessionsManager::handleNewTab (int, QWidget *widget)
+	void SessionsManager::HandleNewTab (int, QWidget *widget)
 	{
 		const auto restoredPos = TabsPropsMgr_->TakeRestoredPosition (widget);
 
@@ -443,7 +443,7 @@ namespace LC::TabSessManager
 		handleTabRecoverDataChanged ();
 	}
 
-	void SessionsManager::handleWindow (int index)
+	void SessionsManager::HandleWindow (int index)
 	{
 		Tabs_ << QList<QObject*> {};
 		connect (GetProxyHolder ()->GetRootWindowsManager ()->GetTabWidget (index)->GetQObject (),
