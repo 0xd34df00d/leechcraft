@@ -8,12 +8,14 @@
 
 #pragma once
 
+#include <optional>
 #include <QObject>
 #include <interfaces/core/irootwindowsmanager.h>
 #include "mainwindow.h"
 
 class QIcon;
 class QScreen;
+class QWindow;
 
 namespace LC
 {
@@ -35,6 +37,7 @@ namespace LC
 		QList<WinData> Windows_;
 
 		bool IsShuttingDown_ = false;
+		std::optional<int> CurrentWindow_;
 	public:
 		RootWindowsManager (QObject* = nullptr);
 
@@ -69,6 +72,8 @@ namespace LC
 
 		void MoveTab (int tab, int fromWin, int toWin);
 		void CloseWindowTabs (int index);
+
+		void HandleFocusWindowChanged (QWindow*);
 	public slots:
 		void moveTabToNewWindow ();
 		void moveTabToExistingWindow ();

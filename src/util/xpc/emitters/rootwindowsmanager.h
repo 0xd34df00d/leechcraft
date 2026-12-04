@@ -70,7 +70,10 @@ namespace LC::Util::Emitters
 		 */
 		void windowRemoved (int index);
 
-		/** @brief Emitted when the current LeechCraft window changes.
+		/** @brief Emitted when another LeechCraft window becomes the current one.
+		 *
+		 * The current window is the main window that got the focus last,
+		 * so dialogs and other windows don't change it.
 		 *
 		 * @param change The previous and the new current windows.
 		 */

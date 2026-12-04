@@ -9,6 +9,7 @@
 #include "rootwindowsmanager.h"
 #include <iterator>
 #include <algorithm>
+#include <utility>
 #include <QGuiApplication>
 #include <util/xpc/defaulthookproxy.h>
 #include <interfaces/ihavetabs.h>
@@ -31,6 +32,10 @@ namespace LC
 	RootWindowsManager::RootWindowsManager (QObject *parent)
 	: QObject (parent)
 	{
+		connect (qGuiApp,
+				&QGuiApplication::focusWindowChanged,
+				this,
+				&RootWindowsManager::HandleFocusWindowChanged);
 	}
 
 	void RootWindowsManager::Initialize ()
@@ -92,6 +97,10 @@ namespace LC
 		emit Emitter_.windowRemoved (index);
 
 		Windows_.removeAt (index);
+		if (CurrentWindow_ == index)
+			CurrentWindow_.reset ();
+		else if (CurrentWindow_ > index)
+			--*CurrentWindow_;
 
 		win->deleteLater ();
 
@@ -274,6 +283,28 @@ namespace LC
 		const auto& data = Windows_ [index];
 		for (int i = data.TM_->GetWidgetCount () - 1; i >= 0; --i)
 			qobject_cast<ITabWidget*> (data.TM_->GetWidget (i))->Remove ();
+	}
+
+	void RootWindowsManager::HandleFocusWindowChanged (QWindow *window)
+	{
+		if (!window || IsShuttingDown_)
+			return;
+
+		const auto pos = std::ranges::find_if (Windows_,
+				[window] (const WinData& data) { return data.Window_->windowHandle () == window; });
+		if (pos == Windows_.end ())
+			return;
+
+		const int index = std::distance (Windows_.begin (), pos);
+		if (index == CurrentWindow_)
+			return;
+
+		const Util::Emitters::RootWindowsManager::CurrentWindowChange change
+		{
+			.FromWindowIndex_ = std::exchange (CurrentWindow_, index),
+			.ToWindowIndex_ = index,
+		};
+		emit Emitter_.currentWindowChanged (change);
 	}
 
 	void RootWindowsManager::moveTabToNewWindow ()
