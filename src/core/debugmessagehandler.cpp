@@ -13,7 +13,8 @@
 #include <iomanip>
 #include <cstdlib>
 #include <cstring>
-#ifndef __APPLE__
+#include <version>
+#ifdef __cpp_lib_stacktrace
 #include <stacktrace>
 #endif
 #ifndef Q_OS_WIN32
@@ -120,7 +121,7 @@ namespace
 
 	void PrintBacktrace (const std::shared_ptr<std::ostream>& ostr)
 	{
-#ifndef __APPLE__
+#ifdef __cpp_lib_stacktrace
 		constexpr auto skip = 5;
 		const auto trace = std::stacktrace::current (skip);
 		for (const auto& e : trace)

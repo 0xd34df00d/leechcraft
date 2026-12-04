@@ -12,6 +12,9 @@ if (WITH_X11)
 	find_package (X11)
 endif ()
 
+include (CheckCXXSymbolExists)
+check_cxx_symbol_exists (__GLIBCXX__ version HAVE_LIBSTDCXX)
+
 add_compile_definitions (
 	$<$<BOOL:${WITH_DBUS_LOADERS}>:WITH_DBUS_LOADERS>
 	$<$<BOOL:${WITH_QWT}>:WITH_QWT>
@@ -122,7 +125,7 @@ target_link_libraries (leechcraft-core
 		Boost::headers
 		${LEECHCRAFT_LIBRARIES}
 		$<$<BOOL:${X11_FOUND}>:${X11_X11_LIB}>
-		$<$<NOT:$<OR:$<PLATFORM_ID:Darwin>,$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>>:stdc++exp>
+		$<$<BOOL:${HAVE_LIBSTDCXX}>:stdc++exp>
 		)
 
 if (APPLE AND USE_UNIX_LAYOUT)
