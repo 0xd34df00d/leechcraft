@@ -18,6 +18,7 @@
 #include <util/threads/coro/inparallel.h>
 #include "platform/screen/platform.h"
 #include "platform/battery/platform.h"
+#include "platform/events/platform.h"
 
 #if defined(Q_OS_LINUX)
 	#include "platform/battery/upower.h"
