@@ -36,9 +36,7 @@ namespace LC::Azoth
 {
 	bool SendMessage (ICLEntry& e, OutgoingMessage message)
 	{
-		bool cancel = false;
-		emit HooksInstance::Instance ().messageWillBeCreated (cancel, e, message);
-		if (cancel)
+		if (HooksInstance::Instance ().Emit (&Hooks::messageWillBeCreated, e, message).IsCancelled ())
 			return false;
 
 		e.SendMessage (message);

@@ -262,7 +262,7 @@ namespace OTRoid
 		otrl_userstate_free (FragmentsState_);
 	}
 
-	void OtrHandler::HandleMessageCreated (bool& cancel, ICLEntry& entry, OutgoingMessage& msg)
+	void OtrHandler::HandleMessageCreated (ICLEntry& entry, OutgoingMessage& msg, Hooks::CancellationFlag& cancel)
 	{
 		const auto entryObj = entry.GetQObject ();
 		if (!Entry2Action_.contains (entryObj) ||
@@ -292,7 +292,7 @@ namespace OTRoid
 		if (err)
 		{
 			qWarning () << "OTR error occured, aborting";
-			cancel = true;
+			cancel ();
 			return;
 		}
 

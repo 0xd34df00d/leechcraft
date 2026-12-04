@@ -208,7 +208,7 @@ namespace Modnok
 		return body;
 	}
 
-	void Plugin::ProcessOutgoingMessage (bool&, ICLEntry&, OutgoingMessage& msg)
+	void Plugin::ProcessOutgoingMessage (ICLEntry&, OutgoingMessage& msg)
 	{
 		// TODO check the entry really supports rich messages;
 		if (ConvScriptPath_.isEmpty ())

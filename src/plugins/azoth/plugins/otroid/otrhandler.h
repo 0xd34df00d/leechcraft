@@ -15,10 +15,12 @@
 #include <QDir>
 #include <QObject>
 #include <QSet>
+#include <interfaces/structures.h>
+#include <interfaces/core/ihookproxy.h>
+#include <interfaces/core/icoreproxy.h>
 #include <util/sll/trackingpointer.h>
 #include <util/threads/coro/task.h>
 #include <util/threads/coro/corocontext.h>
-#include "interfaces/azoth/iclentry.h"
 
 extern "C"
 {
@@ -27,9 +29,8 @@ extern "C"
 }
 
 #include <interfaces/azoth/imessage.h>
-#include <interfaces/structures.h>
-#include <interfaces/core/ihookproxy.h>
-#include <interfaces/core/icoreproxy.h>
+#include <interfaces/azoth/iclentry.h>
+#include <util/azoth/hooks.h>
 
 class QTimer;
 class QMenu;
@@ -93,7 +94,7 @@ namespace OTRoid
 		OtrHandler (const ICoreProxy_ptr&, IProxyObject*);
 		~OtrHandler ();
 
-		void HandleMessageCreated (bool& cancel, ICLEntry& other, OutgoingMessage& msg);
+		void HandleMessageCreated (ICLEntry& other, OutgoingMessage& msg, Hooks::CancellationFlag& cancel);
 		void HandleGotMessage (const IHookProxy_ptr&, QObject*);
 		void HandleEntryActionsRemoved (QObject*);
 		void HandleEntryActionsRequested (const IHookProxy_ptr&, QObject*);

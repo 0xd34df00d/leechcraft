@@ -58,7 +58,7 @@ namespace Modnok
 		std::optional<QString> NormalizeAndRender (QString);
 		QString HandleBody (QString);
 
-		void ProcessOutgoingMessage (bool&, ICLEntry&, OutgoingMessage&);
+		void ProcessOutgoingMessage (ICLEntry&, OutgoingMessage&);
 	public slots:
 		void initPlugin (QObject*);
 

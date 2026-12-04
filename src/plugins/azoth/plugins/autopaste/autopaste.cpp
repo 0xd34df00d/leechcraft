@@ -215,7 +215,7 @@ namespace LC::Azoth::Autopaste
 			}
 		}
 
-		void CheckMessage (bool& cancel, ICLEntry& entry, OutgoingMessage& message)
+		void CheckMessage (ICLEntry& entry, OutgoingMessage& message, Azoth::Hooks::CancellationFlag& cancel)
 		{
 			const auto& text = message.Body_;
 			const int maxLines = XmlSettingsManager::Instance ().property ("LineCount").toInt ();
@@ -227,8 +227,8 @@ namespace LC::Azoth::Autopaste
 				return;
 
 			PerformPaste (&entry, text, std::make_shared<CountingUserChoiceHandler> (&entry),
-					[&] { cancel = true; },
-					[&] { cancel = true; });
+					[&] { cancel (); },
+					[&] { cancel (); });
 		}
 	}
 

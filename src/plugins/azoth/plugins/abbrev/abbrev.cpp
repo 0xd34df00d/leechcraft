@@ -180,7 +180,7 @@ namespace LC::Azoth::Abbrev
 		connect (&AzothProxy_->GetHooks (),
 				&Hooks::messageWillBeCreated,
 				this,
-				[this] (bool&, ICLEntry& entry, OutgoingMessage& message)
+				[this] (ICLEntry& entry, OutgoingMessage& message)
 				{
 					try
 					{
