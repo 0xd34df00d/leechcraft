@@ -44,8 +44,9 @@ namespace LC::SB2
 
 		void HandleLauncherHovered ();
 		void HandleLauncherUnhovered ();
+	private:
+		void HandleTabRemoving (int, QWidget*);
 	private slots:
-		void handleTabRemoved (QWidget*);
 		void switchToItem (int);
 		void closeItem (int);
 	};

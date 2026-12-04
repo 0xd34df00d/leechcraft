@@ -20,6 +20,7 @@
 #include <util/models/rolenamesmixin.h>
 #include <interfaces/ihavetabs.h>
 #include <interfaces/core/icoretabwidget.h>
+#include <interfaces/core/irootwindowsmanager.h>
 
 namespace LC::SB2
 {
@@ -93,14 +94,12 @@ namespace LC::SB2
 			item->setData (QVariant::fromValue<QObject*> (w), TabsListModel::Roles::TabWidgetObj);
 
 			Model_->appendRow (item);
-
-			auto itw = qobject_cast<ITabWidget*> (w);
-			auto parent	= itw->ParentMultiTabs ();
-			connect (parent,
-					SIGNAL (removeTab (QWidget*)),
-					this,
-					SLOT (handleTabRemoved (QWidget*)));
 		}
+
+		connect (&GetProxyHolder ()->GetRootWindowsManager ()->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabIsRemoving,
+				this,
+				&TabListView::HandleTabRemoving);
 
 		for (const auto& cand : Util::GetPathCandidates (Util::SysPath::QML, {}))
 			engine ()->addImportPath (cand);
@@ -146,7 +145,7 @@ namespace LC::SB2
 		UnhoverDeleteMixin_->Start (1200);
 	}
 
-	void TabListView::handleTabRemoved (QWidget *widget)
+	void TabListView::HandleTabRemoving (int, QWidget *widget)
 	{
 		for (int i = 0; i < Model_->rowCount (); ++i)
 		{

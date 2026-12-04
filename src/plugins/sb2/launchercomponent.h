@@ -61,6 +61,10 @@ namespace SB2
 		QStandardItem* CreateItem (const TabClassInfo&);
 
 		std::pair<TabClassInfo, IHaveTabs*> FindTC (const QByteArray&) const;
+
+		bool IsOwnWindow (int) const;
+		void TrackTab (QWidget*);
+		void ForgetTab (QWidget*);
 	public slots:
 		void handlePluginsAvailable ();
 
@@ -71,8 +75,6 @@ namespace SB2
 		void tabListRequested (const QByteArray&, int, int);
 		void tabListUnhovered (const QByteArray&);
 	private slots:
-		void handleNewTab (const QString&, QWidget*);
-		void handleRemoveTab (QWidget*);
 		void handleCurrentTabChanged (int);
 	};
 }

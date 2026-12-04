@@ -18,6 +18,7 @@
 #include <util/models/rolenamesmixin.h>
 #include <interfaces/core/ipluginsmanager.h>
 #include <interfaces/core/icoretabwidget.h>
+#include <interfaces/core/irootwindowsmanager.h>
 #include <interfaces/ihavetabs.h>
 #include "tablistview.h"
 #include "launcherdroparea.h"
@@ -194,26 +195,49 @@ namespace LC::SB2
 
 	void LauncherComponent::handlePluginsAvailable ()
 	{
-		auto hasTabs = GetProxyHolder ()->GetPluginsManager ()->
-				GetAllCastableRoots<IHaveTabs*> ();
-		for (auto ihtObj : hasTabs)
-		{
-			auto iht = qobject_cast<IHaveTabs*> (ihtObj);
+		for (auto iht : GetProxyHolder ()->GetPluginsManager ()->GetAllCastableTo<IHaveTabs*> ())
 			for (const auto& tc : iht->GetTabClasses ())
 			{
 				TC2Obj_ [tc.TabClass_] = iht;
 				TryAddTC (tc);
 			}
 
-			connect (ihtObj,
-					SIGNAL (addNewTab (QString, QWidget*)),
-					this,
-					SLOT (handleNewTab (QString, QWidget*)));
-			connect (ihtObj,
-					SIGNAL (removeTab (QWidget*)),
-					this,
-					SLOT (handleRemoveTab (QWidget*)));
-		}
+		const auto& emitter = GetProxyHolder ()->GetRootWindowsManager ()->GetEmitter ();
+		connect (&emitter,
+				&Util::Emitters::RootWindowsManager::tabAdded,
+				this,
+				[this] (int windowIdx, QWidget *tab)
+				{
+					if (IsOwnWindow (windowIdx))
+						TrackTab (tab);
+				});
+		connect (&emitter,
+				&Util::Emitters::RootWindowsManager::tabIsRemoving,
+				this,
+				[this] (int windowIdx, QWidget *tab)
+				{
+					if (IsOwnWindow (windowIdx))
+						ForgetTab (tab);
+				});
+		connect (&emitter,
+				&Util::Emitters::RootWindowsManager::tabIsMoving,
+				this,
+				[this] (const Util::Emitters::RootWindowsManager::TabMove& move)
+				{
+					if (IsOwnWindow (move.FromWindowIndex_))
+						ForgetTab (move.Tab_);
+				});
+		connect (&emitter,
+				&Util::Emitters::RootWindowsManager::tabMoved,
+				this,
+				[this] (const Util::Emitters::RootWindowsManager::TabMove& move)
+				{
+					if (IsOwnWindow (move.ToWindowIndex_))
+						TrackTab (move.Tab_);
+				});
+
+		for (int i = 0; i < ICTW_->WidgetCount (); ++i)
+			TrackTab (ICTW_->Widget (i));
 	}
 
 	void LauncherComponent::tabOpenRequested (const QByteArray& tc)
@@ -326,7 +350,12 @@ namespace LC::SB2
 			CurrentTabList_->HandleLauncherUnhovered ();
 	}
 
-	void LauncherComponent::handleNewTab (const QString&, QWidget *w)
+	bool LauncherComponent::IsOwnWindow (int windowIdx) const
+	{
+		return GetProxyHolder ()->GetRootWindowsManager ()->GetTabWidget (windowIdx) == ICTW_;
+	}
+
+	void LauncherComponent::TrackTab (QWidget *w)
 	{
 		auto itw = qobject_cast<ITabWidget*> (w);
 		const auto& tc = itw->GetTabClassInfo ();
@@ -344,7 +373,7 @@ namespace LC::SB2
 			item->setData (wList.size (), LauncherModel::Roles::OpenedTabsCount);
 	}
 
-	void LauncherComponent::handleRemoveTab (QWidget *w)
+	void LauncherComponent::ForgetTab (QWidget *w)
 	{
 		auto itw = qobject_cast<ITabWidget*> (w);
 		const auto& tc = itw->GetTabClassInfo ();
