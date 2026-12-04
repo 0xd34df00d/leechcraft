@@ -55,6 +55,8 @@ namespace LC::Azoth::Depester
 		void SaveIgnores () const;
 		void LoadIgnores ();
 	public slots:
+		void initPlugin (QObject *proxy);
+
 		void hookEntryActionAreasRequested (LC::IHookProxy_ptr proxy,
 				QObject *action,
 				QObject *entry);
@@ -63,10 +65,6 @@ namespace LC::Azoth::Depester
 		void hookEntryActionsRequested (LC::IHookProxy_ptr proxy,
 				QObject *entry);
 		void hookGonnaAppendMsg (LC::IHookProxy_ptr proxy,
-				QObject *message);
-		void hookGotMessage (LC::IHookProxy_ptr proxy,
-				QObject *message);
-		void hookShouldCountUnread (LC::IHookProxy_ptr proxy,
 				QObject *message);
 
 		void hookCollectContactIcons (LC::IHookProxy_ptr, QObject*, QList<QIcon>&);

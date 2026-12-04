@@ -14,6 +14,7 @@
 #include <interfaces/ihavesettings.h>
 #include <interfaces/core/ihookproxy.h>
 #include <interfaces/azoth/iaccountactionsprovider.h>
+#include <util/azoth/hooks.h>
 
 namespace LC
 {
@@ -65,16 +66,17 @@ namespace Herbicide
 		bool IsConfValid (IAccount*) const;
 		bool IsEntryAllowed (QObject*) const;
 
-		void ChallengeEntry (IHookProxy_ptr, QObject*);
+		void ChallengeEntry (QObject*);
 		void GreetEntry (QObject*);
 
 		void ShowAccountAntispamConfig (IAccount*);
+
+		void CheckMessage (const IMessage&, Hooks::CancellationFlag&);
 	public slots:
+		void initPlugin (QObject *proxy);
 		void hookGotAuthRequest (LC::IHookProxy_ptr proxy,
 				QObject *entry,
 				QString msg);
-		void hookGotMessage (LC::IHookProxy_ptr proxy,
-				QObject *message);
 	};
 }
 }

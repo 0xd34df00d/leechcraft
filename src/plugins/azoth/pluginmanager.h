@@ -137,26 +137,6 @@ namespace Azoth
 				QObject *entry,
 				QString msg);
 
-		/** @brief Hook for handling incoming messages.
-		 *
-		 * This hook is called for handling incoming messages. The
-		 * message object could be modified accordingly, if possible,
-		 * and the result would be visible to the rest of Azoth.
-		 *
-		 * The message object, of course, implements IMessage.
-		 *
-		 * If the hook handler cancels default handler (by calling
-		 * IHookProxy::CancelDefault on the proxy object), nothing would
-		 * be done with the message: particularly, it won't be appended
-		 * to the chat window and such.
-		 *
-		 * @param[out] proxy The proxy object.
-		 * @param[out] message The message object implementing IMessage.
-		 */
-		void hookGotMessage (LC::IHookProxy_ptr proxy,
-				QObject *message);
-		void hookGotMessage2 (LC::IHookProxy_ptr proxy,
-				QObject *message);
 		void hookFormatNickname (LC::IHookProxy_ptr proxy,
 				QObject *chatTab,
 				QString nick,
@@ -166,8 +146,6 @@ namespace Azoth
 		void hookFormatBodyEnd (LC::IHookProxy_ptr proxy,
 				QObject *message);
 		void hookIsHighlightMessage (LC::IHookProxy_ptr proxy,
-				QObject *message);
-		void hookShouldCountUnread (LC::IHookProxy_ptr proxy,
 				QObject *message);
 		void hookThemeReloaded (LC::IHookProxy_ptr proxy,
 				QObject *chatTab,

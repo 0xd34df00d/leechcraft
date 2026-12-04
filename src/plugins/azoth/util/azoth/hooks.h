@@ -15,6 +15,7 @@
 namespace LC::Azoth
 {
 	class ICLEntry;
+	class IMessage;
 
 	struct OutgoingMessage;
 
@@ -49,5 +50,14 @@ namespace LC::Azoth
 		void messageWillBeCreated (ICLEntry& entry,
 				OutgoingMessage& message,
 				CancellationFlag& cancel);
+
+		void gotMessage (IMessage& msg, CancellationFlag& cancel);
+		void gotMessage2 (IMessage& msg);
+
+		/** @brief Whether the given message should be considered as unread.
+		 *
+		 * Cancellation flag means the message is considered as _read_.
+		 */
+		void consideringAsUnread (const IMessage& message, CancellationFlag& cancel);
 	};
 }

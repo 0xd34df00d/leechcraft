@@ -99,11 +99,6 @@ namespace OTRoid
 
 		OtrHandler_ = new OtrHandler (CoreProxy_, AzothProxy_);
 
-		connect (&AzothProxy_->GetHooks (),
-				&Hooks::messageWillBeCreated,
-				OtrHandler_,
-				&OtrHandler::HandleMessageCreated);
-
 		FPManager_ = new FPManager (OtrHandler_->GetUserState (), AzothProxy_);
 		connect (FPManager_,
 				SIGNAL (fingerprintsChanged ()),
@@ -142,11 +137,6 @@ namespace OTRoid
 	void Plugin::hookEntryActionsRequested (IHookProxy_ptr proxy, QObject *entry)
 	{
 		OtrHandler_->HandleEntryActionsRequested (proxy, entry);
-	}
-
-	void Plugin::hookGotMessage (IHookProxy_ptr proxy, QObject *msgObj)
-	{
-		OtrHandler_->HandleGotMessage (proxy, msgObj);
 	}
 }
 }

@@ -310,13 +310,7 @@ namespace LC::Azoth
 		void hookGonnaHandleSmiles (LC::IHookProxy_ptr proxy,
 				QString body,
 				QString pack);
-		void hookGotMessage (LC::IHookProxy_ptr proxy,
-				QObject *message);
-		void hookGotMessage2 (LC::IHookProxy_ptr proxy,
-				QObject *message);
 		void hookIsHighlightMessage (LC::IHookProxy_ptr proxy,
-				QObject *message);
-		void hookShouldCountUnread (LC::IHookProxy_ptr proxy,
 				QObject *message);
 	};
 }

@@ -22,6 +22,7 @@
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/imessage.h>
 #include <interfaces/azoth/iaccount.h>
+#include <interfaces/azoth/iproxyobject.h>
 #include <xmlsettingsdialog/xmlsettingsdialog.h>
 #include "xmlsettingsmanager.h"
 #include "confwidget.h"
@@ -230,7 +231,7 @@ namespace Herbicide
 		return false;
 	}
 
-	void Plugin::ChallengeEntry (IHookProxy_ptr proxy, QObject *entryObj)
+	void Plugin::ChallengeEntry (QObject *entryObj)
 	{
 		auto entry = qobject_cast<ICLEntry*> (entryObj);
 		AskedEntries_ << entryObj;
@@ -243,8 +244,6 @@ namespace Herbicide
 		Logger_->LogEvent (Logger::Event::Challenged, entry, text);
 
 		entry->SendMessage ({ .Body_ = text, .Hidden_ = true });
-
-		proxy->CancelDefault ();
 	}
 
 	void Plugin::GreetEntry (QObject *entryObj)
@@ -330,6 +329,15 @@ namespace Herbicide
 				SLOT (deleteLater ()));
 	}
 
+	void Plugin::initPlugin (QObject *proxy)
+	{
+		const auto& hooks = qobject_cast<IProxyObject*> (proxy)->GetHooks ();
+		connect (&hooks,
+				&Hooks::gotMessage,
+				this,
+				&Plugin::CheckMessage);
+	}
+
 	void Plugin::hookGotAuthRequest (IHookProxy_ptr proxy, QObject *entry, QString msg)
 	{
 		const auto acc = qobject_cast<ICLEntry*> (entry)->GetParentAccount ();
@@ -344,27 +352,18 @@ namespace Herbicide
 
 		if (!AskedEntries_.contains (entry))
 		{
-			ChallengeEntry (proxy, entry);
+			ChallengeEntry (entry);
+			proxy->CancelDefault ();
 			DeniedAuth_ [entry] = msg;
 		}
 	}
 
-	void Plugin::hookGotMessage (LC::IHookProxy_ptr proxy,
-				QObject *message)
+	void Plugin::CheckMessage (const IMessage& msg, Hooks::CancellationFlag& cancel)
 	{
-		const auto msg = qobject_cast<IMessage*> (message);
-		if (!msg)
-		{
-			qWarning () << Q_FUNC_INFO
-					<< message
-					<< "doesn't implement IMessage";
-			return;
-		}
-
-		if (msg->GetMessageType () != IMessage::Type::ChatMessage)
+		if (msg.GetMessageType () != IMessage::Type::ChatMessage)
 			return;
 
-		const auto entryObj = msg->OtherPart ();
+		const auto entryObj = msg.OtherPart ();
 		const auto entry = qobject_cast<ICLEntry*> (entryObj);
 		const auto acc = entry->GetParentAccount ();
 
@@ -374,25 +373,25 @@ namespace Herbicide
 		if (IsEntryAllowed (entryObj))
 			return;
 
-		if (msg->GetDirection () == IMessage::Direction::Out)
+		if (msg.GetDirection () == IMessage::Direction::Out)
 		{
-			proxy->CancelDefault ();
+			cancel ();
 			return;
 		}
 
 		if (!AskedEntries_.contains (entryObj))
-			ChallengeEntry (proxy, entryObj);
-		else if (GetAnswers (acc).contains (msg->GetBody ().toLower ()))
+			ChallengeEntry (entryObj);
+		else if (GetAnswers (acc).contains (msg.GetBody ().toLower ()))
 		{
-			Logger_->LogEvent (Logger::Event::Succeeded, entry, msg->GetBody ());
+			Logger_->LogEvent (Logger::Event::Succeeded, entry, msg.GetBody ());
 			GreetEntry (entryObj);
 		}
 		else
 		{
-			Logger_->LogEvent (Logger::Event::Failed, entry, msg->GetBody ());
+			Logger_->LogEvent (Logger::Event::Failed, entry, msg.GetBody ());
 			entry->SendMessage ({ .Body_ = GetAccountProperty (acc, "QuestFailureReply").toString (), .Hidden_ = true });
-			proxy->CancelDefault ();
 		}
+		cancel ();
 	}
 }
 }

@@ -82,6 +82,7 @@
 #include "notificationsmanager.h"
 #include "avatarsmanager.h"
 #include "historysyncer.h"
+#include "hooksinstance.h"
 #include "roles.h"
 
 namespace LC::Azoth
@@ -580,10 +581,8 @@ namespace LC::Azoth
 		if (msg->GetQObject ()->property ("Azoth/HiddenMessage").toBool ())
 			return false;
 
-		auto proxy = std::make_shared<Util::DefaultHookProxy> ();
-		emit hookShouldCountUnread (proxy, msg->GetQObject ());
-		if (proxy->IsCancelled ())
-			return proxy->GetReturnValue ().toBool ();
+		if (HooksInstance::Instance ().Emit (&Hooks::consideringAsUnread, *msg).IsCancelled ())
+			return false;
 
 		return !ChatTabsManager_->IsActiveChat (entry) &&
 				msg->GetDirection () == IMessage::Direction::In &&
@@ -1557,13 +1556,10 @@ namespace LC::Azoth
 			return;
 		}
 
-		Util::DefaultHookProxy_ptr proxy (new Util::DefaultHookProxy);
-		emit hookGotMessage (proxy, msgObj);
-		if (proxy->IsCancelled ())
+		if (HooksInstance::Instance ().Emit (&Hooks::gotMessage, *msg).IsCancelled ())
 			return;
 
-		proxy.reset (new Util::DefaultHookProxy);
-		emit hookGotMessage2 (proxy, msgObj);
+		emit HooksInstance::Instance ().gotMessage2 (*msg);
 
 		if (msg->GetMessageType () != IMessage::Type::MUCMessage &&
 				msg->GetMessageType () != IMessage::Type::ChatMessage)

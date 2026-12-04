@@ -95,7 +95,7 @@ namespace OTRoid
 		~OtrHandler ();
 
 		void HandleMessageCreated (ICLEntry& other, OutgoingMessage& msg, Hooks::CancellationFlag& cancel);
-		void HandleGotMessage (const IHookProxy_ptr&, QObject*);
+		void HandleGotMessage (IMessage&, Hooks::CancellationFlag&);
 		void HandleEntryActionsRemoved (QObject*);
 		void HandleEntryActionsRequested (const IHookProxy_ptr&, QObject*);
 		void HandleEntryActionAreasRequested (const IHookProxy_ptr&, QObject*);

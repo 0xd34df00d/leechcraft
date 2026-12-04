@@ -16,6 +16,8 @@
 #include <interfaces/azoth/imessage.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/core/icoreproxy.h>
+#include <interfaces/azoth/iproxyobject.h>
+#include <util/azoth/hooks.h>
 
 namespace LC::Azoth::Depester
 {
@@ -95,6 +97,25 @@ namespace LC::Azoth::Depester
 		IgnoredNicks_ = settings.value ("IgnoredNicks").value<QSet<QString>> ();
 	}
 
+	void Plugin::initPlugin (QObject *proxy)
+	{
+		auto checkCancelMessage = [this] (const IMessage& msg, Hooks::CancellationFlag& cancel)
+		{
+			if (IsEntryIgnored (msg.OtherPart ()))
+				cancel ();
+		};
+
+		const auto& hooks = qobject_cast<IProxyObject*> (proxy)->GetHooks ();
+		connect (&hooks,
+				&Hooks::consideringAsUnread,
+				this,
+				checkCancelMessage);
+		connect (&hooks,
+				&Hooks::gotMessage,
+				this,
+				checkCancelMessage);
+	}
+
 	void Plugin::hookEntryActionAreasRequested (IHookProxy_ptr proxy,
 			QObject *action, QObject*)
 	{
@@ -141,23 +162,6 @@ namespace LC::Azoth::Depester
 				QObject *message)
 	{
 		HandleMsgOccurence (proxy, message);
-	}
-
-	void Plugin::hookGotMessage (LC::IHookProxy_ptr proxy,
-				QObject *message)
-	{
-		HandleMsgOccurence (proxy, message);
-	}
-
-	void Plugin::hookShouldCountUnread (IHookProxy_ptr proxy,
-				QObject *message)
-	{
-		IMessage *msg = qobject_cast<IMessage*> (message);
-		if (IsEntryIgnored (msg->OtherPart ()))
-		{
-			proxy->CancelDefault ();
-			proxy->SetReturnValue (false);
-		}
 	}
 
 	void Plugin::handleIgnoreEntry (bool ignore)

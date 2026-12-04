@@ -13,6 +13,8 @@
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/azoth/imessage.h>
+#include <interfaces/azoth/iproxyobject.h>
+#include <util/azoth/hooks.h>
 
 namespace LC
 {
@@ -69,23 +71,28 @@ namespace Isterique
 		return SettingsDialog_;
 	}
 
-	void Plugin::hookGotMessage (LC::IHookProxy_ptr, QObject *message)
+	void Plugin::initPlugin (QObject *proxy)
 	{
-		IMessage *msg = qobject_cast<IMessage*> (message);
-		if (!msg)
+		const auto& hooks = qobject_cast<IProxyObject*> (proxy)->GetHooks ();
+		connect (&hooks,
+				&Hooks::gotMessage,
+				this,
+				&Plugin::Decapsify);
+	}
+
+	void Plugin::Decapsify (IMessage& msg)
+	{
+		if (msg.GetMessageType () != IMessage::Type::ChatMessage &&
+				msg.GetMessageType () != IMessage::Type::MUCMessage)
 			return;
 
-		if (msg->GetMessageType () != IMessage::Type::ChatMessage &&
-				msg->GetMessageType () != IMessage::Type::MUCMessage)
-			return;
-
-		if ((msg->GetMessageType () == IMessage::Type::ChatMessage &&
+		if ((msg.GetMessageType () == IMessage::Type::ChatMessage &&
 				!XmlSettingsManager::Instance ().property ("EnableForChats").toBool ()) ||
-			(msg->GetMessageType () == IMessage::Type::MUCMessage &&
+			(msg.GetMessageType () == IMessage::Type::MUCMessage &&
 				!XmlSettingsManager::Instance ().property ("EnableForMUCs").toBool ()))
 			return;
 
-		QString str = msg->GetBody ();
+		QString str = msg.GetBody ();
 		if (str.length () < 3)
 			return;
 
@@ -110,7 +117,7 @@ namespace Isterique
 		for (int i = 0, size = str.length (); i < size; ++i)
 			str [i] = str.at (i).toLower ();
 
-		msg->SetBody (str);
+		msg.SetBody (str);
 	}
 }
 }

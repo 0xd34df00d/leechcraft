@@ -22,6 +22,7 @@
 #include <interfaces/azoth/azothcommon.h>
 #include <interfaces/azoth/imucentry.h>
 #include <interfaces/azoth/iproxyobject.h>
+#include <util/azoth/hooks.h>
 #include "chathistorywidget.h"
 #include "historymessage.h"
 #include "loggingstatekeeper.h"
@@ -199,6 +200,10 @@ namespace LC::Azoth::ChatHistory
 	void Plugin::initPlugin (QObject *proxy)
 	{
 		PluginProxy_ = qobject_cast<IProxyObject*> (proxy);
+		connect (&PluginProxy_->GetHooks (),
+				&Hooks::gotMessage2,
+				this,
+				&Plugin::HandleMessage);
 
 		LoggingStateKeeper_ = std::make_unique<LoggingStateKeeper> (PluginProxy_->GetEntriesManager ());
 	}
@@ -331,44 +336,37 @@ namespace LC::Azoth::ChatHistory
 		}
 	}
 
-	void Plugin::hookGotMessage2 (IHookProxy_ptr, QObject *msgObj)
+	void Plugin::HandleMessage (IMessage& msg)
 	{
-		if (msgObj->property ("Azoth/HiddenMessage").toBool ())
+		if (msg.GetQObject ()->property ("Azoth/HiddenMessage").toBool ())
 			return;
 
-		const auto msg = qobject_cast<IMessage*> (msgObj);
-		if (!msg)
-		{
-			qWarning () << msgObj << "doesn't implement IMessage" << sender ();
-			return;
-		}
-
-		if (msg->GetMessageType () != IMessage::Type::ChatMessage &&
-			msg->GetMessageType () != IMessage::Type::MUCMessage)
+		if (msg.GetMessageType () != IMessage::Type::ChatMessage &&
+			msg.GetMessageType () != IMessage::Type::MUCMessage)
 			return;
 
-		if (msg->GetBody ().isEmpty ())
+		if (msg.GetBody ().isEmpty ())
 			return;
 
-		if (msg->GetDirection () == IMessage::Direction::Out &&
-				msg->GetMessageType () == IMessage::Type::MUCMessage)
+		if (msg.GetDirection () == IMessage::Direction::Out &&
+				msg.GetMessageType () == IMessage::Type::MUCMessage)
 			return;
 
-		const double secsDiff = msg->GetDateTime ().secsTo (QDateTime::currentDateTime ());
-		if (msg->GetMessageType () == IMessage::Type::MUCMessage &&
+		if (const double secsDiff = msg.GetDateTime ().secsTo (QDateTime::currentDateTime ());
+			msg.GetMessageType () == IMessage::Type::MUCMessage &&
 				std::abs (secsDiff) >= 2)
 			return;
 
-		auto& entry = GetEntry (*msg);
+		auto& entry = GetEntry (msg);
 		if (!LoggingStateKeeper_->IsLoggingEnabled (&entry))
 			return;
 
 		const auto acc = entry.GetParentAccount ();
 
-		const auto irtm = qobject_cast<IRichTextMessage*> (msgObj);
+		const auto irtm = qobject_cast<IRichTextMessage*> (msg.GetQObject ());
 		const auto richBody = irtm ? irtm->GetRichBody () : QString {};
 
-		StorageThread_->Run (&Storage2::AddMessage, Util::Visit (GetDescription (entry, *msg),
+		StorageThread_->Run (&Storage2::AddMessage, Util::Visit (GetDescription (entry, msg),
 				[&]<History::EntryKind K> (const History::EntryDescrWithEndpoint<K>& descrWithEndpoint)
 				{
 					return History::SomeEntryWithMessages
@@ -386,8 +384,8 @@ namespace LC::Azoth::ChatHistory
 								History::NewMessage
 								{
 									.Endpoint_ = descrWithEndpoint.Endpoint_,
-									.TS_ = msg->GetDateTime (),
-									.Body_ = msg->GetBody (),
+									.TS_ = msg.GetDateTime (),
+									.Body_ = msg.GetBody (),
 									.RichBody_ = richBody.isEmpty () ? std::nullopt : std::optional { richBody },
 								}
 							}

@@ -72,8 +72,6 @@ namespace OTRoid
 				QObject *entry);
 		void hookEntryActionsRequested (LC::IHookProxy_ptr proxy,
 				QObject *entry);
-		void hookGotMessage (LC::IHookProxy_ptr proxy,
-				QObject *message);
 	};
 }
 }

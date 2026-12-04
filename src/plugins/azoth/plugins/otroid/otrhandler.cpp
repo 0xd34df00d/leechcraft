@@ -212,6 +212,16 @@ namespace OTRoid
 	, UserState_ { otrl_userstate_create () }
 	, FragmentsState_ { otrl_userstate_create () }
 	{
+		auto& hooks = azothProxy->GetHooks ();
+		connect (&hooks,
+				&Hooks::messageWillBeCreated,
+				this,
+				&OtrHandler::HandleMessageCreated);
+		connect (&hooks,
+				&Hooks::gotMessage,
+				this,
+				&OtrHandler::HandleGotMessage);
+
 		otrl_privkey_read (UserState_, GetOTRFilename ("privkey").constData ());
 		otrl_privkey_read_fingerprints (UserState_,
 				GetOTRFilename ("fingerprints").constData (), NULL, NULL);
@@ -409,17 +419,18 @@ namespace OTRoid
 		std::unreachable ();
 	}
 
-	void OtrHandler::HandleGotMessage (const IHookProxy_ptr& proxy, QObject *msgObj)
+	void OtrHandler::HandleGotMessage (IMessage& msg, Hooks::CancellationFlag& cancel)
 	{
-		auto& msg = qobject_ref_cast<IMessage> (msgObj);
+		auto hide = [&]
+		{
+			cancel ();
+			msg.GetQObject ()->setProperty ("Azoth/HiddenMessage", true);
+		};
 
 		if (msg.IsForwarded ())
 		{
 			if (msg.GetBody ().startsWith ("?OTR"))
-			{
-				proxy->CancelDefault ();
-				msgObj->setProperty ("Azoth/HiddenMessage", true);
-			}
+				hide ();
 			return;
 		}
 
@@ -440,8 +451,7 @@ namespace OTRoid
 		const auto isOtrMessage = Util::Visit (RunOtrReceiving (*entry, msg.GetBody ()),
 				[&] (const ReceivingIgnore&)
 				{
-					proxy->CancelDefault ();
-					msgObj->setProperty ("Azoth/HiddenMessage", true);
+					hide ();
 					return true;
 				},
 				[&] (const ReceivingNonOtr&) { return false; },
@@ -452,10 +462,7 @@ namespace OTRoid
 						msg.SetBody (*end.PlaintextMsg_);
 					}
 					else
-					{
-						proxy->CancelDefault ();
-						msgObj->setProperty ("Azoth/HiddenMessage", true);
-					}
+						hide ();
 					return false;
 				},
 				[&] (const ReceivingDecrypted& decrypted)

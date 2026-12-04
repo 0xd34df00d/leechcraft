@@ -14,6 +14,11 @@
 #include <interfaces/ihavesettings.h>
 #include <interfaces/core/ihookproxy.h>
 
+namespace LC::Azoth
+{
+	class IMessage;
+}
+
 namespace LC
 {
 namespace Azoth
@@ -43,9 +48,10 @@ namespace Isterique
 		QSet<QByteArray> GetPluginClasses () const;
 
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
+	private:
+		void Decapsify (IMessage& msg);
 	public slots:
-		void hookGotMessage (LC::IHookProxy_ptr proxy,
-				QObject *message);
+		void initPlugin (QObject *proxy);
 	};
 }
 }

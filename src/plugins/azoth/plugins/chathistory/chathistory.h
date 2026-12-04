@@ -98,6 +98,8 @@ namespace LC::Azoth::ChatHistory
 	private:
 		void HandleHistoryRequested ();
 		void HandleEntryHistoryRequested (ICLEntry*);
+
+		void HandleMessage (IMessage&);
 	public slots:
 		void initPlugin (QObject*);
 
@@ -108,8 +110,6 @@ namespace LC::Azoth::ChatHistory
 				QObject *entry);
 		void hookEntryActionsRequested (LC::IHookProxy_ptr proxy,
 				QObject *entryObj);
-		void hookGotMessage2 (LC::IHookProxy_ptr proxy,
-				QObject *msgObj);
 	signals:
 		void gotLastMessages (QObject*, const QList<QObject*>&) override;
 
