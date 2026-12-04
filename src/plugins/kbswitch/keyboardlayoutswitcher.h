@@ -46,7 +46,6 @@ namespace KBSwitch
 		void updateKBLayouts (QWidget *current, QWidget *prev);
 	private slots:
 		void setSwitchingPolicy ();
-		void handleRemoveWidget (QWidget *widget);
 	};
 }
 }

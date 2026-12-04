@@ -11,6 +11,8 @@
 #include <QWidget>
 #include <util/sll/unreachable.h>
 #include <util/x11/xwrapper.h>
+#include <interfaces/core/icoreproxy.h>
+#include <interfaces/core/irootwindowsmanager.h>
 #include <interfaces/ihavetabs.h>
 #include "xmlsettingsmanager.h"
 
@@ -27,6 +29,16 @@ namespace KBSwitch
 		XmlSettingsManager::Instance ().RegisterObject ("SwitchingPolicy",
 				this, "setSwitchingPolicy");
 		setSwitchingPolicy ();
+
+		connect (&GetProxyHolder ()->GetRootWindowsManager ()->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabIsRemoving,
+				this,
+				[this] (int, QWidget *tab)
+				{
+					Widget2KBLayoutIndex_.remove (qobject_cast<ITabWidget*> (tab));
+					if (LastCurrentWidget_ == tab)
+						LastCurrentWidget_ = nullptr;
+				});
 	}
 
 	bool KeyboardLayoutSwitcher::IsGlobalPolicy () const
@@ -85,12 +97,6 @@ namespace KBSwitch
 
 		if (const auto prevItw = qobject_cast<ITabWidget*> (prev))
 		{
-			connect (prevItw->ParentMultiTabs (),
-					SIGNAL (removeTab (QWidget*)),
-					this,
-					SLOT (removeWidget (QWidget*)),
-					Qt::UniqueConnection);
-
 			XkbStateRec xkbState;
 			XkbGetState (display, XkbUseCoreKbd, &xkbState);
 			UpdateSavedState (prevItw, xkbState.group);
@@ -121,11 +127,6 @@ namespace KBSwitch
 			qWarning () << Q_FUNC_INFO
 					<< "unknown property value"
 					<< propStr;
-	}
-
-	void KeyboardLayoutSwitcher::handleRemoveWidget (QWidget *widget)
-	{
-		Widget2KBLayoutIndex_.remove (qobject_cast<ITabWidget*> (widget));
 	}
 }
 }
