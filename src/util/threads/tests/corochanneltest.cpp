@@ -7,7 +7,9 @@
  **********************************************************************/
 
 #include "corochanneltest.h"
+#include <chrono>
 #include <memory>
+#include <thread>
 #include <QTest>
 #include <QtConcurrentRun>
 #include "coro.h"
