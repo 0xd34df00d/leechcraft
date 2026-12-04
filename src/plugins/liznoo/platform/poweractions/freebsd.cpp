@@ -17,7 +17,7 @@
 
 namespace LC::Liznoo::PowerActions
 {
-	Util::ContextTask<bool> FreeBSD::IsAvailable ()
+	Util::ContextTask<bool> FreeBSD::IsAvailable () const
 	{
 		// We don't have other backends for FreeBSD anyway.
 		co_return true;

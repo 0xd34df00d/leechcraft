@@ -45,7 +45,7 @@ namespace LC::Liznoo::Battery
 								.arg (arg.bif.model)
 								.arg (arg.bif.serial)
 								.arg (arg.bif.oeminfo);
-				info.Technology_ = arg.bif.type;
+				info.Technology_ = QString::fromUtf8 (arg.bif.type);
 				units = arg.bif.units;
 				capacity = arg.bif.lfcap;
 				designCapacity = arg.bif.dcap;
