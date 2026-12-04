@@ -18,6 +18,7 @@
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/azoth/core/iavatarsmanager.h>
+#include <interfaces/azoth/core/ientriesmanager.h>
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/iproxyobject.h>
 #include <interfaces/azoth/iaccount.h>
@@ -105,9 +106,10 @@ namespace BirthdayNotifier
 				Util::PlainTextString { tr ("%1 has birthday today!") }.Arg (name);
 		auto e = Util::MakeNotification (tr ("Birthday reminder"), notify, Priority::Info);
 
+		const auto stableEntryId = AzothProxy_->GetEntriesManager ().GetSessionStableId (*entry);
 		e.Additional_ ["org.LC.AdvNotifications.SenderID"] = GetUniqueID ();
 		e.Additional_ ["org.LC.AdvNotifications.EventCategory"] = AN::CatOrganizer;
-		e.Additional_ ["org.LC.AdvNotifications.EventID"] = "org.LC.Plugins.Azoth.BirthdayNotifier.Birthday/" + entry->GetEntryId ();
+		e.Additional_ ["org.LC.AdvNotifications.EventID"] = "org.LC.Plugins.Azoth.BirthdayNotifier.Birthday/" + QString::number (stableEntryId);
 		e.Additional_ ["org.LC.AdvNotifications.VisualPath"] = QStringList (entryName);
 
 		e.Additional_ ["org.LC.AdvNotifications.EventType"] = AN::TypeOrganizerEventDue;
