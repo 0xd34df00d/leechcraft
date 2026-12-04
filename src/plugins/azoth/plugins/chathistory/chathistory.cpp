@@ -46,7 +46,6 @@ namespace LC::Azoth::ChatHistory
 		XSD_ = std::make_shared<Util::XmlSettingsDialog> ();
 		XSD_->RegisterObject (&XmlSettingsManager::Instance (), "azothchathistorysettings.xml");
 
-		LoggingStateKeeper_ = std::make_unique<LoggingStateKeeper> ();
 		StorageThread_ = std::make_unique<StorageThread> ();
 
 		ActionHistory_ = new QAction (tr ("IM history"), this);
@@ -200,6 +199,8 @@ namespace LC::Azoth::ChatHistory
 	void Plugin::initPlugin (QObject *proxy)
 	{
 		PluginProxy_ = qobject_cast<IProxyObject*> (proxy);
+
+		LoggingStateKeeper_ = std::make_unique<LoggingStateKeeper> (PluginProxy_->GetEntriesManager ());
 	}
 
 	void Plugin::hookEntryActionAreasRequested (IHookProxy_ptr proxy,

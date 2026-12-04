@@ -8,24 +8,25 @@
 
 #pragma once
 
+#include <QObject>
 #include <QSet>
 #include <QString>
+#include <interfaces/azoth/azothcommon.h>
 
-class QObject;
+namespace LC::Azoth
+{
+	class ICLEntry;
 
-namespace LC
-{
-namespace Azoth
-{
-class ICLEntry;
+	class IEntriesManager;
+}
 
-namespace ChatHistory
+namespace LC::Azoth::ChatHistory
 {
-	class LoggingStateKeeper
+	class LoggingStateKeeper : public QObject
 	{
-		QSet<QString> DisabledIds_;
+		QSet<GlobalStrongestId> DisabledIds_;
 	public:
-		LoggingStateKeeper ();
+		explicit LoggingStateKeeper (const IEntriesManager&, QObject* = nullptr);
 
 		bool IsLoggingEnabled (ICLEntry*) const;
 		void SetLoggingEnabled (ICLEntry*, bool);
@@ -33,6 +34,4 @@ namespace ChatHistory
 		void LoadDisabled ();
 		void SaveDisabled ();
 	};
-}
-}
 }

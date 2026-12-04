@@ -11,28 +11,41 @@
 #include <QCoreApplication>
 #include <QStringList>
 #include <QtDebug>
-#include <util/sll/containerconversions.h>
+#include <util/sll/prelude.h>
 #include <interfaces/azoth/iclentry.h>
+#include <interfaces/azoth/core/ientriesmanager.h>
+#include <util/azoth/entryidops.h>
 
-namespace LC
+namespace LC::Azoth::ChatHistory
 {
-namespace Azoth
-{
-namespace ChatHistory
-{
-	LoggingStateKeeper::LoggingStateKeeper ()
+	LoggingStateKeeper::LoggingStateKeeper (const IEntriesManager& entries, QObject *parent)
+	: QObject { parent }
 	{
 		LoadDisabled ();
+
+		connect (&entries.GetEmitter (),
+				&Emitters::EntriesManager::strongestIdChanged,
+				this,
+				[this] (const GlobalConventionalId& oldId, const GlobalConventionalId& newId)
+				{
+					if (const auto pos = DisabledIds_.find (oldId);
+						pos != DisabledIds_.end ())
+					{
+						DisabledIds_.erase (pos);
+						DisabledIds_.insert (newId);
+						SaveDisabled ();
+					}
+				});
 	}
 
 	bool LoggingStateKeeper::IsLoggingEnabled (ICLEntry *entry) const
 	{
-		return !DisabledIds_.contains (entry->GetEntryId ());
+		return !DisabledIds_.contains (entry->GetGlobalStrongestId ());
 	}
 
 	void LoggingStateKeeper::SetLoggingEnabled (ICLEntry *entry, bool enable)
 	{
-		const auto& id = entry->GetEntryId ();
+		const auto& id = entry->GetGlobalStrongestId ();
 		if (enable)
 			DisabledIds_.remove (id);
 		else
@@ -45,15 +58,20 @@ namespace ChatHistory
 	{
 		QSettings settings (QCoreApplication::organizationName (),
 				QCoreApplication::applicationName () + "_Azoth_ChatHistory");
-		DisabledIds_ = Util::AsSet (settings.value ("DisabledIDs").toStringList ());
+		settings.remove ("DisabledIDs");		// drop the legacy IDs, TODO remove this Feb 2027
+
+		for (const auto& str : settings.value ("DisabledIDs2").toStringList ())
+			if (const auto id = Deserialize<GlobalStrongestId> (str))
+				DisabledIds_ << *id;
 	}
 
 	void LoggingStateKeeper::SaveDisabled ()
 	{
+		auto items = Util::MapAs<QList> (DisabledIds_, &SerializeString<GlobalStrongestId>);
+		items.sort ();
+
 		QSettings settings (QCoreApplication::organizationName (),
 				QCoreApplication::applicationName () + "_Azoth_ChatHistory");
-		settings.setValue ("DisabledIDs", QStringList (DisabledIds_.values ()));
+		settings.setValue ("DisabledIDs2", items);
 	}
-}
-}
 }

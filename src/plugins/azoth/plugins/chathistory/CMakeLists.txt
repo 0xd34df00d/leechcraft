@@ -14,5 +14,7 @@ LC_DEFINE_PLUGIN (
 		storage2.cpp
 	SETTINGS azothchathistorysettings.xml
 	QT_COMPONENTS Core Sql Widgets
+	LINK_LIBRARIES
+		leechcraft-azoth-util
 	INSTALL_SHARE
 	)
