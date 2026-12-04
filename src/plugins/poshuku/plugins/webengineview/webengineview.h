@@ -15,6 +15,8 @@
 #include <interfaces/poshuku/iwebviewprovider.h>
 #include <interfaces/poshuku/iinterceptablerequests.h>
 
+class QWebEngineProfile;
+
 namespace LC::Poshuku
 {
 class IProxyObject;
@@ -39,6 +41,8 @@ namespace WebEngineView
 
 		Q_PLUGIN_METADATA (IID "org.LeechCraft.Poshuku.WebEngineView" FILE "manifest.json")
 		DEFINE_PROXY
+
+		QWebEngineProfile *Profile_ = nullptr;
 
 		std::shared_ptr<RequestInterceptor> Interceptor_;
 

@@ -31,7 +31,7 @@ namespace WebEngineView
 		IProxyObject * const PoshukuProxy_;
 		const ILinkOpenModifier_ptr LinkOpenModifier_;
 	public:
-		CustomWebPage (IProxyObject*, CustomWebView*);
+		CustomWebPage (QWebEngineProfile&, IProxyObject*, CustomWebView*);
 	protected:
 		bool acceptNavigationRequest (const QUrl&, NavigationType, bool) override;
 		QWebEnginePage* createWindow (WebWindowType) override;

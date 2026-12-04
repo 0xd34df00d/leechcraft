@@ -14,8 +14,8 @@
 
 namespace LC::Poshuku::WebEngineView
 {
-	CustomWebPage::CustomWebPage (IProxyObject *poshukuProxy, CustomWebView *parent)
-	: QWebEnginePage { parent }
+	CustomWebPage::CustomWebPage (QWebEngineProfile& profile, IProxyObject *poshukuProxy, CustomWebView *parent)
+	: QWebEnginePage { &profile, parent }
 	, View_ { parent }
 	, PoshukuProxy_ { poshukuProxy }
 	, LinkOpenModifier_ { poshukuProxy->GetLinkOpenModifier () }
@@ -73,7 +73,7 @@ namespace LC::Poshuku::WebEngineView
 			{
 				using namespace NewWebViewBehavior;
 
-				auto view = std::make_shared<CustomWebView> (PoshukuProxy_);
+				auto view = std::make_shared<CustomWebView> (*profile (), PoshukuProxy_);
 				emit webViewCreated (view, suggestion.IsBackground_ ? Background : None);
 
 				view->Load (url, {});
@@ -89,7 +89,7 @@ namespace LC::Poshuku::WebEngineView
 	{
 		using namespace NewWebViewBehavior;
 
-		const auto view = std::make_shared<CustomWebView> (PoshukuProxy_);
+		const auto view = std::make_shared<CustomWebView> (*profile (), PoshukuProxy_);
 		emit webViewCreated (view,
 				type == QWebEnginePage::WebBrowserBackgroundTab ? Background : None);
 		return view->page ();

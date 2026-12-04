@@ -34,7 +34,7 @@ namespace WebEngineView
 		Util::FindNotificationWE *FindDialog_ = nullptr;
 		QString DeclaredMimeType_;
 	public:
-		explicit CustomWebView (IProxyObject*);
+		explicit CustomWebView (QWebEngineProfile&, IProxyObject*);
 
 		void SurroundingsInitialized () override;
 

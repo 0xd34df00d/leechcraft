@@ -7,11 +7,14 @@
  **********************************************************************/
 
 #include "webengineview.h"
+#include <QDir>
 #include <QIcon>
 #include <QNetworkAccessManager>
 #include <QWebEngineProfile>
+#include <QWebEngineProfileBuilder>
 #include <util/network/customcookiejar.h>
 #include <util/sll/qtutil.h>
+#include <util/sys/paths.h>
 #include <util/sys/sysinfo.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/poshuku/iproxyobject.h>
@@ -50,25 +53,31 @@ namespace LC::Poshuku::WebEngineView
 
 	void Plugin::Init (ICoreProxy_ptr)
 	{
-		const auto prof = QWebEngineProfile::defaultProfile ();
-		const auto& uaParts = prof->httpUserAgent ().split (' ');
+		const auto& dataDir = Util::CreateIfNotExists ("data/poshuku/webengineview/profile"_qs);
+		const auto& cacheDir = Util::GetUserDir (Util::UserDir::Cache, "poshuku/webengineview/profile"_qs);
+		Profile_ = QWebEngineProfileBuilder {}
+				.setPersistentStoragePath (dataDir.absolutePath ())
+				.setCachePath (cacheDir.absolutePath ())
+				.createProfile ("poshuku"_qs, this);
+
+		const auto& uaParts = Profile_->httpUserAgent ().split (' ');
 		auto getVer = [&uaParts] (const QString& marker)
 		{
 			return uaParts.filter (marker).value (0).section ('/', 1, 1);
 		};
 		const auto& wkVer = getVer ("AppleWebKit/"_qs);
 		const auto& chromeVer = getVer ("Chrome/"_qs);
-		prof->setHttpUserAgent (GetDefaultUserAgent (wkVer, chromeVer));
+		Profile_->setHttpUserAgent (GetDefaultUserAgent (wkVer, chromeVer));
 
 		Interceptor_ = std::make_shared<RequestInterceptor> ();
-		prof->setUrlRequestInterceptor (Interceptor_.get ());
+		Profile_->setUrlRequestInterceptor (Interceptor_.get ());
 
-		LcSchemeHandler::Register (*prof);
+		LcSchemeHandler::Register (*Profile_);
 
-		new DownloadItemHandler (prof);
+		new DownloadItemHandler (Profile_);
 
 		const auto cookieJar = GetProxyHolder ()->GetNetworkAccessManager ()->cookieJar ();
-		new CookiesSyncer { qobject_cast<Util::CustomCookieJar*> (cookieJar), prof->cookieStore () };
+		new CookiesSyncer { qobject_cast<Util::CustomCookieJar*> (cookieJar), Profile_->cookieStore () };
 
 		IconDB_ = std::make_shared<IconDatabase> ();
 	}
@@ -79,7 +88,7 @@ namespace LC::Poshuku::WebEngineView
 
 	void Plugin::Release ()
 	{
-		QWebEngineProfile::defaultProfile ()->setUrlRequestInterceptor (nullptr);
+		Profile_->setUrlRequestInterceptor (nullptr);
 		Interceptor_.reset ();
 	}
 
@@ -110,7 +119,7 @@ namespace LC::Poshuku::WebEngineView
 
 	IWebView_ptr Plugin::CreateWebView ()
 	{
-		auto view = std::make_shared<CustomWebView> (PoshukuProxy_);
+		auto view = std::make_shared<CustomWebView> (*Profile_, PoshukuProxy_);
 		HandleView (view.get ());
 		return view;
 	}

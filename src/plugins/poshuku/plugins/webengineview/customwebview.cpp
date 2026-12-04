@@ -52,9 +52,9 @@ namespace LC::Poshuku::WebEngineView
 		}
 	}
 
-	CustomWebView::CustomWebView (IProxyObject *poshukuProxy)
+	CustomWebView::CustomWebView (QWebEngineProfile& profile, IProxyObject *poshukuProxy)
 	{
-		const auto page = new CustomWebPage { poshukuProxy, this };
+		const auto page = new CustomWebPage { profile, poshukuProxy, this };
 		setPage (page);
 
 		connect (page,
