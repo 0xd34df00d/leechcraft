@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <concepts>
 #include <QObject>
 #include "azothutilconfig.h"
 
@@ -21,19 +22,27 @@ namespace LC::Azoth
 	{
 		Q_OBJECT
 	public:
-		class CancellationFlag
+		struct CancelTag {};
+		struct AssertTag {};
+
+		template<typename Tag>
+		class Flag
 		{
-			bool IsCancelled_ = false;
+			bool IsSet_ = false;
 
 			friend class HooksInstance;
 
-			CancellationFlag () = default;
-			CancellationFlag (const CancellationFlag&) = default;
-			CancellationFlag& operator= (const CancellationFlag&) = default;
+			Flag () = default;
+			Flag (const Flag&) = default;
+			Flag& operator= (const Flag&) = default;
 		public:
-			bool IsCancelled () const { return IsCancelled_; }
-			void operator() () { IsCancelled_ = true; }
+			bool IsCancelled () const requires std::same_as<Tag, CancelTag> { return IsSet_; }
+			bool IsAsserted () const requires std::same_as<Tag, AssertTag> { return IsSet_; }
+			void operator() () { IsSet_ = true; }
 		};
+
+		using CancellationFlag = Flag<CancelTag>;
+		using AssertionFlag = Flag<AssertTag>;
 	protected:
 		using QObject::QObject;
 	signals:

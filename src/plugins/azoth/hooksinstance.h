@@ -13,8 +13,17 @@
 
 namespace LC::Azoth
 {
+	namespace detail
+	{
+		template<typename>
+		constexpr bool IsHookFlag = false;
+
+		template<typename Tag>
+		constexpr bool IsHookFlag<Hooks::Flag<Tag>&> = true;
+	}
+
 	template<typename... Args>
-	concept CancellableHook = std::same_as<Args... [sizeof... (Args) - 1], Hooks::CancellationFlag&>;
+	concept FlagHook = detail::IsHookFlag<Args... [sizeof... (Args) - 1]>;
 
 	class HooksInstance : public Hooks
 	{
@@ -24,10 +33,11 @@ namespace LC::Azoth
 		static HooksInstance& Instance ();
 
 		template<typename... UArgs, typename... Args>
-			requires CancellableHook<UArgs...>
-		[[nodiscard]] CancellationFlag Emit (void (Hooks::*ptr) (UArgs...), Args&&... args)
+			requires FlagHook<UArgs...>
+		[[nodiscard]] auto Emit (void (Hooks::*ptr) (UArgs...), Args&&... args)
 		{
-			CancellationFlag flag;
+			using FlagType = std::decay_t<UArgs... [sizeof... (UArgs) - 1]>;
+			FlagType flag;
 			emit (this->*ptr) (std::forward<Args> (args)..., flag);
 			return flag;
 		}
