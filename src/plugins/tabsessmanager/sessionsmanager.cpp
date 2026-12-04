@@ -49,6 +49,14 @@ namespace LC::TabSessManager
 				&Util::Emitters::RootWindowsManager::windowAdded,
 				this,
 				&SessionsManager::HandleWindow);
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::windowRemoved,
+				this,
+				[this] (int index)
+				{
+					Tabs_.removeAt (index);
+					handleTabRecoverDataChanged ();
+				});
 	}
 
 	QStringList SessionsManager::GetCustomSessions () const
@@ -450,11 +458,5 @@ namespace LC::TabSessManager
 				SIGNAL (tabWasMoved (int, int)),
 				this,
 				SLOT (handleTabMoved (int, int)));
-	}
-
-	void SessionsManager::handleWindowRemoved (int index)
-	{
-		Tabs_.removeAt (index);
-		handleTabRecoverDataChanged ();
 	}
 }

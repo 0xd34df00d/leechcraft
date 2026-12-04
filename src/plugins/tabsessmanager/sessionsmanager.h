@@ -55,8 +55,6 @@ namespace LC::TabSessManager
 		void handleRemoveTab (QWidget*);
 	private slots:
 		void handleTabMoved (int, int);
-
-		void handleWindowRemoved (int);
 	signals:
 		void gotCustomSession (const QString&);
 	};
