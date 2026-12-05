@@ -18,7 +18,7 @@ namespace LC::Util::Emitters
 	 *
 	 * @sa ITagsManager::GetEmitter()
 	 */
-	class UTIL_TAGS_API TagsManager : public QObject
+	class UTIL_TAGS_API TagsManager final : public QObject
 	{
 		Q_OBJECT
 	public:
