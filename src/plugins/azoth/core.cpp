@@ -39,6 +39,7 @@
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>
 #include <interfaces/core/irootwindowsmanager.h>
+#include "interfaces/azoth/iazothsubplugin.h"
 #include "interfaces/azoth/iprotocolplugin.h"
 #include "interfaces/azoth/iprotocol.h"
 #include "interfaces/azoth/iaccount.h"
@@ -314,10 +315,8 @@ namespace LC::Azoth
 			return;
 		}
 
-		if (plugin->metaObject ()->indexOfMethod ("initPlugin(QObject*)") != -1)
-			QMetaObject::invokeMethod (plugin,
-					"initPlugin",
-					Q_ARG (QObject*, PluginProxyObject_.get ()));
+		if (const auto sub = qobject_cast<IAzothSubplugin*> (plugin))
+			sub->InitializeWith (*PluginProxyObject_);
 
 		PluginManager_->AddPlugin (plugin);
 

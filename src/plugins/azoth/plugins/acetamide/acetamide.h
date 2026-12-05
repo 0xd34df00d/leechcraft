@@ -11,6 +11,7 @@
 #include <interfaces/iinfo.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/azoth/iprotocolplugin.h>
 
 namespace LC::Azoth::Acetamide
@@ -18,15 +19,21 @@ namespace LC::Azoth::Acetamide
 	class IrcProtocol;
 	class NickServIdentifyManager;
 
-	class Plugin : public QObject
-					, public IInfo
-					, public IHaveSettings
-					, public IPlugin2
-					, public IProtocolPlugin
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IHaveSettings
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IProtocolPlugin
 	{
 		Q_OBJECT
-		Q_INTERFACES (IInfo IHaveSettings IPlugin2
-				LC::Azoth::IProtocolPlugin)
+		Q_INTERFACES (IInfo
+				IHaveSettings
+				IPlugin2
+				LC::Azoth::IAzothSubplugin
+				LC::Azoth::IProtocolPlugin
+				)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Acetamide")
 
@@ -45,11 +52,11 @@ namespace LC::Azoth::Acetamide
 
 		QSet<QByteArray> GetPluginClasses () const override;
 
+		void InitializeWith (IProxyObject&) override;
+
 		QObject* GetQObject () override;
 		QList<QObject*> GetProtocols () const override;
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const override;
-	public slots:
-		void initPlugin (QObject*);
 	signals:
 		void gotNewProtocols (const QList<QObject*>&) override;
 	};

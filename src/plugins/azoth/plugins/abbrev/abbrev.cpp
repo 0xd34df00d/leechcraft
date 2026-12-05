@@ -123,6 +123,30 @@ namespace LC::Azoth::Abbrev
 		return { "org.LeechCraft.Plugins.Azoth.Plugins.IGeneralPlugin" };
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		AzothProxy_ = &proxy;
+		connect (&AzothProxy_->GetHooks (),
+				&Hooks::messageWillBeCreated,
+				this,
+				[this] (ICLEntry& entry, OutgoingMessage& message)
+				{
+					try
+					{
+						const auto& newText = Manager_->Process (message.Body_);
+						if (message.Body_ != newText)
+						{
+							message.Body_ = newText;
+							message.RichTextBody_.reset ();
+						}
+					}
+					catch (const CommandException& e)
+					{
+						AzothProxy_->InjectMessage (entry, { .Body_ = e.GetError (), .Kind_ = InjectedMessage::Service {} });
+					}
+				});
+	}
+
 	QMap<QByteArray, ActionInfo> Plugin::GetActionInfo () const
 	{
 		return ShortcutsMgr_->GetActionInfo ();
@@ -172,30 +196,6 @@ namespace LC::Azoth::Abbrev
 					.arg ("<em>" + text + "</em>") };
 
 		Manager_->Remove (std::distance (list.begin (), pos));
-	}
-
-	void Plugin::initPlugin (QObject *proxyObj)
-	{
-		AzothProxy_ = qobject_cast<IProxyObject*> (proxyObj);
-		connect (&AzothProxy_->GetHooks (),
-				&Hooks::messageWillBeCreated,
-				this,
-				[this] (ICLEntry& entry, OutgoingMessage& message)
-				{
-					try
-					{
-						const auto& newText = Manager_->Process (message.Body_);
-						if (message.Body_ != newText)
-						{
-							message.Body_ = newText;
-							message.RichTextBody_.reset ();
-						}
-					}
-					catch (const CommandException& e)
-					{
-						AzothProxy_->InjectMessage (entry, { .Body_ = e.GetError (), .Kind_ = InjectedMessage::Service {} });
-					}
-				});
 	}
 
 	void Plugin::hookChatTabCreated (IHookProxy_ptr, QObject *chatTab, QObject*, QWebEngineView*)

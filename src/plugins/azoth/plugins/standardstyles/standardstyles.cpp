@@ -56,14 +56,14 @@ namespace LC::Azoth::StandardStyles
 		};
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		Source_ = new StandardStyleSource { &proxy };
+	}
+
 	QList<QObject*> Plugin::GetResourceSources () const
 	{
 		return { Source_ };
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		Source_ = new StandardStyleSource { qobject_cast<IProxyObject*> (proxy) };
 	}
 
 	void Plugin::hookThemeReloaded (const LC::IHookProxy_ptr&, QObject*, QWebEngineView *view, QObject*)

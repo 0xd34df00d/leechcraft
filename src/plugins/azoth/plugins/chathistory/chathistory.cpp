@@ -94,6 +94,17 @@ namespace LC::Azoth::ChatHistory
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		PluginProxy_ = &proxy;
+		connect (&PluginProxy_->GetHooks (),
+				&Hooks::gotMessage2,
+				this,
+				&Plugin::HandleMessage);
+
+		LoggingStateKeeper_ = std::make_unique<LoggingStateKeeper> (PluginProxy_->GetEntriesManager ());
+	}
+
 	QList<QAction*> Plugin::GetActions (ActionsEmbedPlace) const
 	{
 		return QList<QAction*> ();
@@ -195,17 +206,6 @@ namespace LC::Azoth::ChatHistory
 	void Plugin::AddMessages (const History::SomeEntryWithMessages& messages)
 	{
 		StorageThread_->Run (&Storage2::AddMessage, messages);
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		PluginProxy_ = qobject_cast<IProxyObject*> (proxy);
-		connect (&PluginProxy_->GetHooks (),
-				&Hooks::gotMessage2,
-				this,
-				&Plugin::HandleMessage);
-
-		LoggingStateKeeper_ = std::make_unique<LoggingStateKeeper> (PluginProxy_->GetEntriesManager ());
 	}
 
 	void Plugin::hookEntryActionAreasRequested (IHookProxy_ptr proxy,

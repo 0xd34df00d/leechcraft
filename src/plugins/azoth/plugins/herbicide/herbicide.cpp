@@ -135,6 +135,15 @@ namespace Herbicide
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		const auto& hooks = proxy.GetHooks ();
+		connect (&hooks,
+				&Hooks::gotMessage,
+				this,
+				&Plugin::CheckMessage);
+	}
+
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
 	{
 		return SettingsDialog_;
@@ -327,15 +336,6 @@ namespace Herbicide
 				SIGNAL (finished (int)),
 				xsd,
 				SLOT (deleteLater ()));
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		const auto& hooks = qobject_cast<IProxyObject*> (proxy)->GetHooks ();
-		connect (&hooks,
-				&Hooks::gotMessage,
-				this,
-				&Plugin::CheckMessage);
 	}
 
 	void Plugin::hookGotAuthRequest (IHookProxy_ptr proxy, QObject *entry, QString msg)

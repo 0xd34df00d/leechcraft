@@ -232,9 +232,9 @@ namespace LC::Azoth::Autopaste
 		}
 	}
 
-	void Plugin::initPlugin (QObject *obj)
+	void Plugin::InitializeWith (IProxyObject& proxy)
 	{
-		AzothProxy_ = qobject_cast<IProxyObject*> (obj);
+		AzothProxy_ = &proxy;
 		connect (&AzothProxy_->GetHooks (),
 				&Hooks::messageWillBeCreated,
 				this,

@@ -92,6 +92,11 @@ namespace SHX
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		AzothProxy_ = &proxy;
+	}
+
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
 	{
 		return XSD_;
@@ -133,11 +138,6 @@ namespace SHX
 			return;
 		}
 		proc->start (command, commandParts.mid (1) << text);
-	}
-
-	void Plugin::initPlugin (QObject *proxyObj)
-	{
-		AzothProxy_ = qobject_cast<IProxyObject*> (proxyObj);
 	}
 
 	void Plugin::handleFinished ()

@@ -66,6 +66,25 @@ namespace LC::Azoth::Depester
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		auto checkCancelMessage = [this] (const IMessage& msg, Hooks::CancellationFlag& cancel)
+		{
+			if (IsEntryIgnored (msg.OtherPart ()))
+				cancel ();
+		};
+
+		const auto& hooks = proxy.GetHooks ();
+		connect (&hooks,
+				&Hooks::consideringAsUnread,
+				this,
+				checkCancelMessage);
+		connect (&hooks,
+				&Hooks::gotMessage,
+				this,
+				checkCancelMessage);
+	}
+
 	bool Plugin::IsEntryIgnored (QObject *entryObj)
 	{
 		ICLEntry *entry = qobject_cast<ICLEntry*> (entryObj);
@@ -95,25 +114,6 @@ namespace LC::Azoth::Depester
 		QSettings settings (QCoreApplication::organizationName (),
 				QCoreApplication::applicationName () + "_Azoth_Depester");
 		IgnoredNicks_ = settings.value ("IgnoredNicks").value<QSet<QString>> ();
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		auto checkCancelMessage = [this] (const IMessage& msg, Hooks::CancellationFlag& cancel)
-		{
-			if (IsEntryIgnored (msg.OtherPart ()))
-				cancel ();
-		};
-
-		const auto& hooks = qobject_cast<IProxyObject*> (proxy)->GetHooks ();
-		connect (&hooks,
-				&Hooks::consideringAsUnread,
-				this,
-				checkCancelMessage);
-		connect (&hooks,
-				&Hooks::gotMessage,
-				this,
-				checkCancelMessage);
 	}
 
 	void Plugin::hookEntryActionAreasRequested (IHookProxy_ptr proxy,

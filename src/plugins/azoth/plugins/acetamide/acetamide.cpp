@@ -80,6 +80,11 @@ namespace LC::Azoth::Acetamide
 		return { "org.LeechCraft.Plugins.Azoth.Plugins.IProtocolPlugin" };
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		IrcProtocol_->SetProxyObject (&proxy);
+	}
+
 	QObject* Plugin::GetQObject ()
 	{
 		return this;
@@ -93,11 +98,6 @@ namespace LC::Azoth::Acetamide
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
 	{
 		return SettingsDialog_;
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		IrcProtocol_->SetProxyObject (qobject_cast<IProxyObject*> (proxy));
 	}
 }
 

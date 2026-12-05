@@ -11,6 +11,7 @@
 #include <QObject>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/ientityhandler.h>
 #include <interfaces/core/ihookproxy.h>
@@ -26,17 +27,20 @@ namespace Tracolor
 	class EntryEventsManager;
 	class IconsManager;
 
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveSettings
-				 , public IEntityHandler
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IHaveSettings
+		, public IEntityHandler
 	{
 		Q_OBJECT
 		Q_INTERFACES (IInfo
 				IPlugin2
 				IHaveSettings
-				IEntityHandler)
+				IEntityHandler
+				LC::Azoth::IAzothSubplugin)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Tracolor")
 
@@ -57,12 +61,13 @@ namespace Tracolor
 
 		QSet<QByteArray> GetPluginClasses () const override;
 
+		void InitializeWith (IProxyObject&) override;
+
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const override;
 
 		EntityTestHandleResult CouldHandle (const Entity&) const override;
 		void Handle (Entity) override;
 	public slots:
-		void initPlugin (QObject*);
 		void hookCollectContactIcons (LC::IHookProxy_ptr, QObject*, QList<QIcon>&) const;
 	private slots:
 		void handleEnableTracolorChanged ();

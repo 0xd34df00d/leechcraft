@@ -66,18 +66,18 @@ namespace Isterique
 		return result;
 	}
 
-	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
+	void Plugin::InitializeWith (IProxyObject& proxy)
 	{
-		return SettingsDialog_;
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		const auto& hooks = qobject_cast<IProxyObject*> (proxy)->GetHooks ();
+		const auto& hooks = proxy.GetHooks ();
 		connect (&hooks,
 				&Hooks::gotMessage,
 				this,
 				&Plugin::Decapsify);
+	}
+
+	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
+	{
+		return SettingsDialog_;
 	}
 
 	void Plugin::Decapsify (IMessage& msg)

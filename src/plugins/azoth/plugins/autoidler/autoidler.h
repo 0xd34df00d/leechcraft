@@ -13,6 +13,7 @@
 #include <QMap>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/ilastactivityprovider.h>
@@ -27,14 +28,21 @@ class IProxyObject;
 
 namespace Autoidler
 {
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveSettings
-				 , public ILastActivityProvider
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IHaveSettings
+		, public ILastActivityProvider
 	{
 		Q_OBJECT
-		Q_INTERFACES (IInfo IPlugin2 IHaveSettings LC::Azoth::ILastActivityProvider)
+		Q_INTERFACES (IInfo
+				IPlugin2
+				IHaveSettings
+				LC::Azoth::IAzothSubplugin
+				LC::Azoth::ILastActivityProvider
+				)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.AutoIdler")
 
@@ -58,11 +66,11 @@ namespace Autoidler
 
 		QSet<QByteArray> GetPluginClasses () const;
 
+		void InitializeWith (IProxyObject&);
+
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
 
 		int GetInactiveSeconds ();
-	public slots:
-		void initPlugin (QObject*);
 	private slots:
 		void handleIdle (int);
 	};

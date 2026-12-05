@@ -82,6 +82,11 @@ namespace Autoidler
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		AzothProxy_ = &proxy;
+	}
+
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
 	{
 		return XmlSettingsDialog_;
@@ -90,11 +95,6 @@ namespace Autoidler
 	int Plugin::GetInactiveSeconds ()
 	{
 		return IdleSeconds_;
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		AzothProxy_ = qobject_cast<IProxyObject*> (proxy);
 	}
 
 	void Plugin::handleIdle (int seconds)

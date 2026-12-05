@@ -239,6 +239,11 @@ namespace MuCommands
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		AzothProxy_ = &proxy;
+	}
+
 	StaticCommands_t Plugin::GetStaticCommands (ICLEntry *entry)
 	{
 		switch (entry->GetEntryType ())
@@ -263,11 +268,6 @@ namespace MuCommands
 				Invite_, Subst_, Presence_, ChatPresence_
 			};
 		}
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		AzothProxy_ = qobject_cast<IProxyObject*> (proxy);
 	}
 }
 }

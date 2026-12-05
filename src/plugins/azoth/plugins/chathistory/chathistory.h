@@ -13,6 +13,7 @@
 #include <QAction>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/iactionsexporter.h>
 #include <interfaces/ihavetabs.h>
 #include <interfaces/ihavesettings.h>
@@ -36,6 +37,7 @@ namespace LC::Azoth::ChatHistory
 		: public QObject
 		, public IInfo
 		, public IPlugin2
+		, public IAzothSubplugin
 		, public IActionsExporter
 		, public IHaveTabs
 		, public IHaveSettings
@@ -47,6 +49,7 @@ namespace LC::Azoth::ChatHistory
 				IActionsExporter
 				IHaveTabs
 				IHaveSettings
+				LC::Azoth::IAzothSubplugin
 				LC::Azoth::IHistoryPlugin)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.ChatHistory")
@@ -79,6 +82,9 @@ namespace LC::Azoth::ChatHistory
 		// IPlugin2
 		QSet<QByteArray> GetPluginClasses () const override;
 
+		// IAzothSubplugin
+		void InitializeWith (IProxyObject&) override;
+
 		// IActionsExporter
 		QList<QAction*> GetActions (ActionsEmbedPlace) const override;
 		QMap<QString, QList<QAction*>> GetMenuActions () const override;
@@ -101,8 +107,6 @@ namespace LC::Azoth::ChatHistory
 
 		void HandleMessage (IMessage&);
 	public slots:
-		void initPlugin (QObject*);
-
 		void hookEntryActionAreasRequested (LC::IHookProxy_ptr proxy,
 				QObject *action,
 				QObject *entry);

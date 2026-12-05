@@ -11,6 +11,7 @@
 #include <QObject>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/core/ihookproxy.h>
 #include <interfaces/azoth/azothcommon.h>
 
@@ -18,12 +19,17 @@ namespace LC::Azoth::LastSeen
 {
 	class OnDiskStorage;
 
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
 	{
 		Q_OBJECT
-		Q_INTERFACES (IInfo IPlugin2)
+		Q_INTERFACES (IInfo
+				IPlugin2
+				LC::Azoth::IAzothSubplugin
+				)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.LastSeen")
 
@@ -40,9 +46,9 @@ namespace LC::Azoth::LastSeen
 		QIcon GetIcon () const override;
 
 		QSet<QByteArray> GetPluginClasses () const override;
-	public slots:
-		void initPlugin (QObject*);
 
+		void InitializeWith (IProxyObject&) override;
+	public slots:
 		void hookEntryStatusChanged (LC::IHookProxy_ptr proxy,
 				QObject *entry,
 				QString variant);

@@ -11,6 +11,7 @@
 #include <QObject>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/core/ihookproxy.h>
 #include <interfaces/azoth/iaccountactionsprovider.h>
@@ -27,14 +28,21 @@ namespace Herbicide
 	class Logger;
 	class ListsHolder;
 
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveSettings
-				 , public IAccountActionsProvider
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IHaveSettings
+		, public IAccountActionsProvider
 	{
 		Q_OBJECT
-		Q_INTERFACES (IInfo IPlugin2 IHaveSettings LC::Azoth::IAccountActionsProvider)
+		Q_INTERFACES (IInfo
+				IPlugin2
+				IHaveSettings
+				LC::Azoth::IAzothSubplugin
+				LC::Azoth::IAccountActionsProvider
+				)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Herbicide")
 
@@ -59,6 +67,8 @@ namespace Herbicide
 
 		QSet<QByteArray> GetPluginClasses () const;
 
+		void InitializeWith (IProxyObject&);
+
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
 
 		QList<QAction*> CreateActions (IAccount*);
@@ -73,7 +83,6 @@ namespace Herbicide
 
 		void CheckMessage (const IMessage&, Hooks::CancellationFlag&);
 	public slots:
-		void initPlugin (QObject *proxy);
 		void hookGotAuthRequest (LC::IHookProxy_ptr proxy,
 				QObject *entry,
 				QString msg);

@@ -13,6 +13,7 @@
 #include <QPointer>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/core/ihookproxy.h>
 #include <interfaces/azoth/iprovidecommands.h>
@@ -27,16 +28,19 @@ class IProxyObject;
 
 namespace SHX
 {
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveSettings
-				 , public IProvideCommands
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IHaveSettings
+		, public IProvideCommands
 	{
 		Q_OBJECT
 		Q_INTERFACES (IInfo
 				IPlugin2
 				IHaveSettings
+				LC::Azoth::IAzothSubplugin
 				LC::Azoth::IProvideCommands)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.SHX")
@@ -58,13 +62,13 @@ namespace SHX
 
 		QSet<QByteArray> GetPluginClasses () const;
 
+		void InitializeWith (IProxyObject&);
+
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
 
 		StaticCommands_t GetStaticCommands (ICLEntry*);
 	private:
 		void ExecuteProcess (ICLEntry *entry, const QString& text);
-	public slots:
-		void initPlugin (QObject*);
 	private slots:
 		void handleFinished ();
 	};

@@ -90,6 +90,11 @@ namespace BirthdayNotifier
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		AzothProxy_ = &proxy;
+	}
+
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
 	{
 		return XSD_;
@@ -119,11 +124,6 @@ namespace BirthdayNotifier
 		const auto avatarGetter = [=] { return avatarsMgr->GetAvatarImage (entryId, IAvatarsManager::NotificationSize); };
 		e.Additional_ ["NotificationPixmap"] = QVariant::fromValue<Util::LazyNotificationPixmap_t> (avatarGetter);
 		Proxy_->GetEntityManager ()->HandleEntity (e);
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		AzothProxy_ = qobject_cast<IProxyObject*> (proxy);
 	}
 
 	void Plugin::checkDates ()

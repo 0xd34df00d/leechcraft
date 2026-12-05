@@ -12,6 +12,7 @@
 #include <QObject>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/azoth/iprovidecommands.h>
 
@@ -23,14 +24,17 @@ class IProxyObject;
 
 namespace MuCommands
 {
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IProvideCommands
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IProvideCommands
 	{
 		Q_OBJECT
 		Q_INTERFACES (IInfo
 				IPlugin2
+				LC::Azoth::IAzothSubplugin
 				LC::Azoth::IProvideCommands)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.MuCommands")
@@ -74,9 +78,9 @@ namespace MuCommands
 
 		QSet<QByteArray> GetPluginClasses () const;
 
+		void InitializeWith (IProxyObject&);
+
 		StaticCommands_t GetStaticCommands (ICLEntry*);
-	public slots:
-		void initPlugin (QObject*);
 	};
 }
 }

@@ -12,6 +12,7 @@
 #include <QObject>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/azoth/iprotocolplugin.h>
 
@@ -28,14 +29,21 @@ namespace Xoox
 	class GlooxProtocol;
 	class VCardStorage;
 
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveSettings
-				 , public IProtocolPlugin
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IHaveSettings
+		, public IProtocolPlugin
 	{
 		Q_OBJECT
-		Q_INTERFACES (IInfo IPlugin2 IHaveSettings LC::Azoth::IProtocolPlugin)
+		Q_INTERFACES (IInfo
+				IPlugin2
+				IHaveSettings
+				LC::Azoth::IAzothSubplugin
+				LC::Azoth::IProtocolPlugin
+				)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Xoox")
 
@@ -57,12 +65,12 @@ namespace Xoox
 
 		QSet<QByteArray> GetPluginClasses () const;
 
+		void InitializeWith (IProxyObject&);
+
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
 
 		QObject* GetQObject ();
 		QList<QObject*> GetProtocols () const;
-	public slots:
-		void initPlugin (QObject*);
 	signals:
 		void gotNewProtocols (const QList<QObject*>&);
 	};

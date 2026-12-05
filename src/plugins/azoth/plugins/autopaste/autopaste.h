@@ -11,6 +11,7 @@
 #include <QObject>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/core/ihookproxy.h>
 
@@ -23,13 +24,19 @@ namespace Autopaste
 {
 	class ActionsStorage;
 
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveSettings
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IHaveSettings
 	{
 		Q_OBJECT
-		Q_INTERFACES (IInfo IPlugin2 IHaveSettings)
+		Q_INTERFACES (IInfo
+				IPlugin2
+				IHaveSettings
+				LC::Azoth::IAzothSubplugin
+				)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Autopaste")
 
@@ -49,10 +56,10 @@ namespace Autopaste
 
 		QSet<QByteArray> GetPluginClasses () const;
 
+		void InitializeWith (IProxyObject&);
+
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
 	public slots:
-		void initPlugin (QObject*);
-
 		void hookEntryActionAreasRequested (LC::IHookProxy_ptr proxy,
 				QObject *action,
 				QObject *entry);

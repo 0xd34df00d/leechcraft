@@ -9,7 +9,6 @@
 #include "lastseen.h"
 #include <QIcon>
 #include <QTimer>
-#include <util/sll/qobjectrefcast.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/azoth/iclentry.h>
@@ -59,9 +58,9 @@ namespace LC::Azoth::LastSeen
 		return { "org.LeechCraft.Plugins.Azoth.Plugins.IGeneralPlugin" };
 	}
 
-	void Plugin::initPlugin (QObject *obj)
+	void Plugin::InitializeWith (IProxyObject& proxy)
 	{
-		auto& entriesEmitter = qobject_ref_cast<IProxyObject> (obj).GetEntriesManager ().GetEmitter ();
+		auto& entriesEmitter = proxy.GetEntriesManager ().GetEmitter ();
 		connect (&entriesEmitter,
 				&Emitters::EntriesManager::strongestIdChanged,
 				this,

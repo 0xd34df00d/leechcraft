@@ -11,6 +11,7 @@
 #include <QObject>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/azoth/iprovidecommands.h>
 
@@ -28,16 +29,19 @@ namespace Xtazy
 {
 	class TuneSourceBase;
 
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveSettings
-				 , public IProvideCommands
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IHaveSettings
+		, public IProvideCommands
 	{
 		Q_OBJECT
 		Q_INTERFACES (IInfo
 				IPlugin2
 				IHaveSettings
+				LC::Azoth::IAzothSubplugin
 				LC::Azoth::IProvideCommands)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Xtazy")
@@ -64,6 +68,8 @@ namespace Xtazy
 
 		QSet<QByteArray> GetPluginClasses () const override;
 
+		void InitializeWith (IProxyObject&) override;
+
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const override;
 
 		StaticCommands_t GetStaticCommands (ICLEntry*) override;
@@ -72,8 +78,6 @@ namespace Xtazy
 		bool HandleShare (ICLEntry*, QString&);
 
 		void SendAudioInfo (const Media::AudioInfo&);
-	public slots:
-		void initPlugin (QObject*);
 	private slots:
 		void publish (const Media::AudioInfo&);
 		void handleFileUploaded (const QString&, const QUrl&);

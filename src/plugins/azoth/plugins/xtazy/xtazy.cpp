@@ -101,6 +101,11 @@ namespace Xtazy
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		AzothProxy_ = &proxy;
+	}
+
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
 	{
 		return XSD_;
@@ -216,11 +221,6 @@ namespace Xtazy
 			if (auto tune = qobject_cast<ISupportTune*> (accObj))
 				tune->PublishTune (map);
 		}
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		AzothProxy_ = qobject_cast<IProxyObject*> (proxy);
 	}
 
 	void Plugin::publish (const Media::AudioInfo& info)

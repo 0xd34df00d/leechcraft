@@ -14,6 +14,7 @@
 #include <QIcon>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/core/ihookproxy.h>
 
 class QAction;
@@ -25,12 +26,17 @@ namespace LC::Azoth
 
 namespace LC::Azoth::Depester
 {
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
 	{
 		Q_OBJECT
-		Q_INTERFACES (IInfo IPlugin2)
+		Q_INTERFACES (IInfo
+				IPlugin2
+				LC::Azoth::IAzothSubplugin
+				)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Depester")
 
@@ -49,14 +55,14 @@ namespace LC::Azoth::Depester
 		QIcon GetIcon () const override;
 
 		QSet<QByteArray> GetPluginClasses () const override;
+
+		void InitializeWith (IProxyObject&) override;
 	private:
 		bool IsEntryIgnored (QObject*);
 		void HandleMsgOccurence (IHookProxy_ptr, QObject*);
 		void SaveIgnores () const;
 		void LoadIgnores ();
 	public slots:
-		void initPlugin (QObject *proxy);
-
 		void hookEntryActionAreasRequested (LC::IHookProxy_ptr proxy,
 				QObject *action,
 				QObject *entry);

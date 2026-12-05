@@ -78,6 +78,11 @@ namespace Xoox
 		return classes;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		PluginProxy_ = &proxy;
+	}
+
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
 	{
 		return XSD_;
@@ -91,11 +96,6 @@ namespace Xoox
 	QList<QObject*> Plugin::GetProtocols () const
 	{
 		return { GlooxProtocol_.get () };
-	}
-
-	void Plugin::initPlugin (QObject *proxy)
-	{
-		PluginProxy_ = qobject_cast<IProxyObject*> (proxy);
 	}
 }
 }

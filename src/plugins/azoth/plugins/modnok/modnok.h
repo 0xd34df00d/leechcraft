@@ -13,6 +13,7 @@
 #include <QImage>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/core/ihookproxy.h>
 
@@ -27,13 +28,19 @@ struct OutgoingMessage;
 
 namespace Modnok
 {
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveSettings
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IHaveSettings
 	{
 		Q_OBJECT
-		Q_INTERFACES (IInfo IPlugin2 IHaveSettings)
+		Q_INTERFACES (IInfo
+				IPlugin2
+				IHaveSettings
+				LC::Azoth::IAzothSubplugin
+				)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Modnok")
 
@@ -52,6 +59,8 @@ namespace Modnok
 
 		QSet<QByteArray> GetPluginClasses () const;
 
+		void InitializeWith (IProxyObject&);
+
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
 	private:
 		QImage GetRenderedImage (const QString&);
@@ -60,8 +69,6 @@ namespace Modnok
 
 		void ProcessOutgoingMessage (ICLEntry&, OutgoingMessage&);
 	public slots:
-		void initPlugin (QObject*);
-
 		void hookFormatBodyEnd (LC::IHookProxy_ptr proxy,
 				QObject *message);
 		void hookGonnaHandleSmiles (LC::IHookProxy_ptr proxy,

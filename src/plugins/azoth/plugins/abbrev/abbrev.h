@@ -11,6 +11,7 @@
 #include <QObject>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihaveshortcuts.h>
 #include <interfaces/core/ihookproxy.h>
 #include <interfaces/azoth/iprovidecommands.h>
@@ -26,16 +27,19 @@ namespace Abbrev
 	class AbbrevsManager;
 	class ShortcutsManager;
 
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveShortcuts
-				 , public IProvideCommands
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IAzothSubplugin
+		, public IHaveShortcuts
+		, public IProvideCommands
 	{
 		Q_OBJECT
 		Q_INTERFACES (IInfo
 				IPlugin2
 				IHaveShortcuts
+				LC::Azoth::IAzothSubplugin
 				LC::Azoth::IProvideCommands)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Abbrev")
@@ -58,6 +62,8 @@ namespace Abbrev
 
 		QSet<QByteArray> GetPluginClasses () const override;
 
+		void InitializeWith (IProxyObject&) override;
+
 		QMap<QByteArray, ActionInfo> GetActionInfo () const override;
 		void SetShortcut (const QByteArray&, const QKeySequences_t&) override;
 
@@ -66,8 +72,6 @@ namespace Abbrev
 		void ListAbbrevs (ICLEntry*);
 		void RemoveAbbrev (const QString&);
 	public slots:
-		void initPlugin (QObject*);
-
 		void hookChatTabCreated (LC::IHookProxy_ptr,
 				QObject*, QObject*, QWebEngineView*);
 	};

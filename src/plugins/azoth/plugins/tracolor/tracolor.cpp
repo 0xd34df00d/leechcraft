@@ -87,6 +87,11 @@ namespace Tracolor
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		AzothProxy_ = &proxy;
+	}
+
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
 	{
 		return XSD_;
@@ -116,11 +121,6 @@ namespace Tracolor
 		if (const auto roomIdVar = e.Additional_.value (Fields::Internal::RoomGlobalStrongestId);
 			const auto roomIdPtr = get_if<GlobalStrongestId> (&roomIdVar))
 			EventsManager_->HandleEvent (*roomIdPtr, eventId.toUtf8 ());
-	}
-
-	void Plugin::initPlugin (QObject *proxyObj)
-	{
-		AzothProxy_ = qobject_cast<IProxyObject*> (proxyObj);
 	}
 
 	void Plugin::hookCollectContactIcons (IHookProxy_ptr, QObject *entryObj, QList<QIcon>& icons) const

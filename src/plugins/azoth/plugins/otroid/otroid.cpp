@@ -83,19 +83,9 @@ namespace OTRoid
 		return result;
 	}
 
-	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
+	void Plugin::InitializeWith (IProxyObject& proxy)
 	{
-		return XSD_;
-	}
-
-	FPManager* Plugin::GetFPManager () const
-	{
-		return FPManager_;
-	}
-
-	void Plugin::initPlugin (QObject *obj)
-	{
-		AzothProxy_ = qobject_cast<IProxyObject*> (obj);
+		AzothProxy_ = &proxy;
 
 		OtrHandler_ = new OtrHandler (CoreProxy_, AzothProxy_);
 
@@ -120,6 +110,16 @@ namespace OTRoid
 				PKManager_,
 				&PrivKeyManager::HandleKeysChanged);
 		XSD_->SetDataSource ("PrivKeys", PKManager_->GetModel ());
+	}
+
+	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
+	{
+		return XSD_;
+	}
+
+	FPManager* Plugin::GetFPManager () const
+	{
+		return FPManager_;
 	}
 
 	void Plugin::hookEntryActionAreasRequested (IHookProxy_ptr proxy,

@@ -106,6 +106,15 @@ namespace Modnok
 		return result;
 	}
 
+	void Plugin::InitializeWith (IProxyObject& proxy)
+	{
+		auto& hooks = proxy.GetHooks ();
+		connect (&hooks,
+				&Hooks::messageWillBeCreated,
+				this,
+				&Plugin::ProcessOutgoingMessage);
+	}
+
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
 	{
 		return SettingsDialog_;
@@ -228,16 +237,6 @@ namespace Modnok
 			msg.Body_ += ' ' + tr ("this message contains inline formulas, enable rich messages (like XHTML-IM) to view them");
 
 		msg.RichTextBody_ = newBody;
-	}
-
-	void Plugin::initPlugin (QObject *obj)
-	{
-		const auto proxy = qobject_cast<IProxyObject*> (obj);
-		auto& hooks = proxy->GetHooks ();
-		connect (&hooks,
-				&Hooks::messageWillBeCreated,
-				this,
-				&Plugin::ProcessOutgoingMessage);
 	}
 
 	void Plugin::hookFormatBodyEnd (IHookProxy_ptr proxy, QObject*)
