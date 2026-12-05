@@ -135,12 +135,14 @@ namespace LackMan
 				0,
 				upgradableCount);
 
+		const auto& cancel = Util::MakeANCancel (entity);
+
 		auto nah = new Util::NotificationActionHandler (entity, this);
 		nah->AddFunction (tr ("Open LackMan"),
-				[this, entity, em] () -> void
+				[this, cancel, em]
 				{
 					emit openLackmanRequested ();
-					em->HandleEntity (Util::MakeANCancel (entity));
+					em->HandleEntity (cancel);
 				});
 
 		em->HandleEntity (entity);
