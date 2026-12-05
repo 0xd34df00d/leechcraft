@@ -8,8 +8,10 @@
 
 #pragma once
 
+#include <optional>
 #include <QWidget>
 #include <interfaces/ihavetabs.h>
+#include <interfaces/structures.h>
 #include <interfaces/core/icoreproxy.h>
 
 class QTermWidget;
@@ -38,6 +40,8 @@ namespace LC::Eleeminator
 
 		QString TabName_;
 		TitleUpdater& TitleUpdater_;
+
+		std::optional<Entity> PendingBellCancel_;
 	public:
 		TermTab (Util::ShortcutManager*, const ColorSchemesManager&, QObject*);
 
@@ -49,11 +53,16 @@ namespace LC::Eleeminator
 		void Remove () override;
 
 		void SetTabName (const QString&);
+	protected:
+		bool event (QEvent*) override;
 	private:
 		void SetupToolbar (Util::ShortcutManager*, const ColorSchemesManager&);
 		void SetupShortcuts (Util::ShortcutManager*);
 
+		bool IsActive () const;
+
 		void HandleBell ();
+		void WithdrawBell ();
 
 		void RemoveTab ();
 	signals:

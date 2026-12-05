@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "termtab.h"
+#include <utility>
 #include <QVBoxLayout>
 #include <QToolBar>
 #include <QMenu>
@@ -256,6 +257,17 @@ namespace LC::Eleeminator
 		emit changeTabName (name);
 	}
 
+	bool TermTab::event (QEvent *event)
+	{
+		const auto result = QWidget::event (event);
+
+		const auto type = event->type ();
+		if ((type == QEvent::Show || type == QEvent::WindowActivate) && IsActive ())
+			WithdrawBell ();
+
+		return result;
+	}
+
 	void TermTab::SetupToolbar (Util::ShortcutManager *manager, const ColorSchemesManager& colorSchemes)
 	{
 		Toolbar_->addWidget (MakeColorChooser (Term_, colorSchemes).release ());
@@ -287,6 +299,11 @@ namespace LC::Eleeminator
 		manager->RegisterShortcut ("org.LeechCraft.Eleeminator.Search", {}, searchSc);
 	}
 
+	bool TermTab::IsActive () const
+	{
+		return isVisible () && isActiveWindow ();
+	}
+
 	void TermTab::HandleBell ()
 	{
 		TitleUpdater_.UpdateTitle ();
@@ -300,12 +317,22 @@ namespace LC::Eleeminator
 				"BellEvent/"_qs + QString::number (Term_.getShellPID ()),
 				{ "Eleeminator", tr ("Bell") });
 		e.Mime_ += "+advanced";
-		e.Additional_ [AN::Field::TerminalActive] = isVisible () && isActiveWindow ();
+		e.Additional_ [AN::Field::TerminalActive] = IsActive ();
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+
+		PendingBellCancel_ = Util::MakeANCancel (e);
+	}
+
+	void TermTab::WithdrawBell ()
+	{
+		if (const auto cancel = std::exchange (PendingBellCancel_, {}))
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (*cancel);
 	}
 
 	void TermTab::RemoveTab ()
 	{
+		WithdrawBell ();
+
 		emit removeTab ();
 		deleteLater ();
 	}
