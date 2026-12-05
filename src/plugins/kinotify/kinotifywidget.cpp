@@ -17,6 +17,12 @@
 #include <QFinalState>
 #include <QMainWindow>
 #include <QPushButton>
+#include <QAbstractTextDocumentLayout>
+#include <QTextBlock>
+#include <QTextCursor>
+#include <QTextDocument>
+#include <QTextLayout>
+#include <QTextOption>
 #include <util/gui/geometry.h>
 #include <util/sll/qtutil.h>
 #include <util/xpc/util.h>
@@ -161,6 +167,59 @@ namespace LC::Kinotify
 			const auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
 			return rootWM->GetPreferredWindow ()->screen ()->availableGeometry ();
 		}
+
+		int FindEndOfLastFittingLine (const QTextDocument& doc, int maxHeight)
+		{
+			int end = 0;
+			for (auto block = doc.begin (); block.isValid (); block = block.next ())
+			{
+				const auto blockTop = doc.documentLayout ()->blockBoundingRect (block).top ();
+				const auto layout = block.layout ();
+				for (int i = 0; i < layout->lineCount (); ++i)
+				{
+					const auto line = layout->lineAt (i);
+					if (blockTop + line.y () + line.height () > maxHeight)
+						return end;
+					end = block.position () + line.textStart () + line.textLength ();
+				}
+			}
+			return end;
+		}
+
+		void DropTrailingSpaces (QTextCursor& cursor)
+		{
+			while (cursor.position () > 0 && cursor.document ()->characterAt (cursor.position () - 1).isSpace ())
+				cursor.deletePreviousChar ();
+		}
+
+		QString ElideToHeight (const QString& html, const QFont& font, int width, int maxHeight)
+		{
+			QTextDocument doc;
+			doc.setDefaultFont (font);
+			doc.setDocumentMargin (0);
+			auto option = doc.defaultTextOption ();
+			option.setWrapMode (QTextOption::WordWrap);
+			doc.setDefaultTextOption (option);
+			doc.setHtml (html);
+			doc.setTextWidth (width);
+
+			QTextCursor cursor { &doc };
+			cursor.setPosition (FindEndOfLastFittingLine (doc, maxHeight));
+			cursor.movePosition (QTextCursor::End, QTextCursor::KeepAnchor);
+			cursor.removeSelectedText ();
+
+			const auto& ellipsis = u"…"_qs;
+			DropTrailingSpaces (cursor);
+			cursor.insertText (ellipsis);
+			while (doc.size ().height () > maxHeight && cursor.position () > 1)
+			{
+				cursor.deletePreviousChar ();
+				cursor.deletePreviousChar ();
+				DropTrailingSpaces (cursor);
+				cursor.insertText (ellipsis);
+			}
+			return doc.toHtml ();
+		}
 	}
 
 	void KinotifyWidget::SetData ()
@@ -186,14 +245,26 @@ namespace LC::Kinotify
 					});
 		}
 
-		const auto maxWidth = PreferredGeometry ().width () / 3;
+		const auto& geometry = PreferredGeometry ();
+		const auto maxWidth = geometry.width () / 3;
+		const auto maxHeight = geometry.height () / 3;
 		auto twoLineWidth = Ui_.Body_->fontMetrics ().horizontalAdvance (Util::ToPlainText (Body_)) / 2;
 
 		const auto& theseMargins = layout ()->contentsMargins ();
 		const auto layoutPixels = Ui_.TopDisplayLayout_->spacing () + theseMargins.left () + theseMargins.right ();
 		auto targetWidth = std::max (twoLineWidth + Ui_.Image_->width () + layoutPixels, width ());
 		const auto popupWidth = std::min (targetWidth, maxWidth);
-		setFixedSize (popupWidth, heightForWidth (popupWidth));
+
+		auto popupHeight = heightForWidth (popupWidth);
+		if (popupHeight > maxHeight)
+		{
+			const auto bodyWidth = popupWidth - Ui_.Image_->width () - layoutPixels;
+			const auto bodyHeight = Ui_.Body_->heightForWidth (bodyWidth) - (popupHeight - maxHeight);
+			Ui_.Body_->setText (ElideToHeight (Body_.ToHtml (), Ui_.Body_->font (), bodyWidth, bodyHeight));
+			layout ()->activate ();
+			popupHeight = heightForWidth (popupWidth);
+		}
+		setFixedSize (popupWidth, popupHeight);
 	}
 
 	void KinotifyWidget::SetWidgetPlace ()
