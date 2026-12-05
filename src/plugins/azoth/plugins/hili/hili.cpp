@@ -33,8 +33,17 @@ namespace HiLi
 				"azothhilisettings.xml");
 
 		XmlSettingsManager::Instance ().RegisterObject ("HighlightRegexps",
-				this, "handleRegexpsChanged");
-		handleRegexpsChanged ();
+				this,
+				[this] (QStringList strings)
+				{
+					RegexpsCache_.clear ();
+					for (auto&& string : strings)
+					{
+						string = std::move (string).trimmed ();
+						if (!string.isEmpty ())
+							RegexpsCache_ << QRegularExpression { string, QRegularExpression::CaseInsensitiveOption };
+					}
+				});
 	}
 
 	void Plugin::SecondInit ()
@@ -99,18 +108,6 @@ namespace HiLi
 					if (std::ranges::any_of (RegexpsCache_, [&body] (const QRegularExpression& rx) { return body.contains (rx); }))
 						highlight ();
 				});
-	}
-
-	void Plugin::handleRegexpsChanged ()
-	{
-		RegexpsCache_.clear ();
-		auto strings = XmlSettingsManager::Instance ().property ("HighlightRegexps").toStringList ();
-		for (auto&& string : strings)
-		{
-			string = std::move (string).trimmed ();
-			if (!string.isEmpty ())
-				RegexpsCache_ << QRegularExpression { string, QRegularExpression::CaseInsensitiveOption };
-		}
 	}
 }
 }

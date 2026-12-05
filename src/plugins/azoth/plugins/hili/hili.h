@@ -53,8 +53,6 @@ namespace HiLi
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
 
 		void InitializeWith (IProxyObject&);
-	private slots:
-		void handleRegexpsChanged ();
 	};
 }
 }
