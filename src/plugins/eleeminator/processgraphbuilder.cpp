@@ -16,30 +16,30 @@
 
 namespace LC::Eleeminator
 {
-	std::optional<int> GetParentPid (const QString& pidStr)
-	{
-		QFile file { "/proc/" + pidStr + "/status" };
-		if (!file.open (QIODevice::ReadOnly))
-			return {};
-
-		static const QByteArray marker { "PPid:" };
-
-		for (auto line = file.readLine (); !line.isEmpty (); line = file.readLine ())
-		{
-			if (!line.startsWith (marker))
-				continue;
-
-			const auto& parentPidStr = line.mid (marker.size ()).trimmed ();
-			bool ok = false;
-			const auto parentPid = parentPidStr.toInt (&ok);
-			return ok ? parentPid : std::optional<int> {};
-		}
-
-		return {};
-	}
-
 	namespace
 	{
+		std::optional<int> GetParentPid (const QString& pidStr)
+		{
+			QFile file { "/proc/" + pidStr + "/status" };
+			if (!file.open (QIODevice::ReadOnly))
+				return {};
+
+			static const QByteArray marker { "PPid:" };
+
+			for (auto line = file.readLine (); !line.isEmpty (); line = file.readLine ())
+			{
+				if (!line.startsWith (marker))
+					continue;
+
+				const auto& parentPidStr = line.mid (marker.size ()).trimmed ();
+				bool ok = false;
+				const auto parentPid = parentPidStr.toInt (&ok);
+				return ok ? parentPid : std::optional<int> {};
+			}
+
+			return {};
+		}
+
 		using RawProcessGraph_t = QMap<int, QList<int>>;
 
 		RawProcessGraph_t BuildRawProcessGraph ()
