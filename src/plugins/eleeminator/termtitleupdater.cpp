@@ -7,13 +7,30 @@
  **********************************************************************/
 
 #include "termtitleupdater.h"
+#include <optional>
+#include <QFile>
 #include <QTimer>
 #include <qtermwidget.h>
-#include "processgraphbuilder.h"
 #include "termtab.h"
 
 namespace LC::Eleeminator
 {
+	namespace
+	{
+		std::optional<QString> GetForegroundCommand (QTermWidget& term)
+		{
+			const auto pid = term.getForegroundProcessId ();
+			if (pid == term.getShellPID ())
+				return {};
+
+			QFile commFile { "/proc/" + QString::number (pid) + "/comm" };
+			if (!commFile.open (QIODevice::ReadOnly))
+				return {};
+
+			return QString::fromUtf8 (commFile.readAll ().trimmed ());
+		}
+	}
+
 	TitleUpdater::TitleUpdater (QTermWidget& term, TermTab& tab)
 	: QObject { &tab }
 	, Term_ { term }
@@ -32,35 +49,14 @@ namespace LC::Eleeminator
 		while (cwd.endsWith ('/'))
 			cwd.chop (1);
 
-		RefreshCachedChild ();
-
-		const auto& cmd = CachedChild_ ?
-				CachedChild_->Command_ :
+		const auto& command = GetForegroundCommand (Term_);
+		const auto& cmd = command ?
+				*command :
 				Tab_.GetTabClassInfo ().VisibleName_;
 		const auto& title = cwd.isEmpty () ?
 				cmd :
 				(cwd.section ('/', -1, -1) + " : " + cmd);
 
 		Tab_.SetTabName (title);
-	}
-
-	void TitleUpdater::RefreshCachedChild ()
-	{
-		if (CachedChild_)
-		{
-			const auto& cachedChildParent = GetParentPid (QString::number (CachedChild_->Pid_));
-			if (cachedChildParent && *cachedChildParent == Term_.getShellPID ())
-				return;
-		}
-
-		const auto& tree = ProcessGraphBuilder { Term_.getShellPID () }.GetProcessTree ();
-		if (tree.Children_.isEmpty ())
-		{
-			CachedChild_.reset ();
-			return;
-		}
-
-		const auto& child = tree.Children_.value (0);
-		CachedChild_ = ChildProcessInfo { child.Pid_, child.Command_ };
 	}
 }

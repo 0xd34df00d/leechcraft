@@ -8,7 +8,6 @@
 
 #pragma once
 
-#include <optional>
 #include <QObject>
 #include <QTimer>
 
@@ -24,19 +23,9 @@ namespace LC::Eleeminator
 		TermTab& Tab_;
 
 		QTimer Timer_;
-
-		struct ChildProcessInfo
-		{
-			int Pid_;
-			QString Command_;
-		};
-
-		std::optional<ChildProcessInfo> CachedChild_;
 	public:
 		TitleUpdater (QTermWidget& term, TermTab& tab);
 
 		void UpdateTitle ();
-	private:
-		void RefreshCachedChild ();
 	};
 }
