@@ -55,24 +55,24 @@ namespace Xoox
 
 		std::shared_ptr<GlooxProtocol> GlooxProtocol_;
 	public:
-		void Init (ICoreProxy_ptr);
-		void SecondInit ();
-		void Release ();
-		QByteArray GetUniqueID () const;
-		QString GetName () const;
-		QString GetInfo () const;
-		QIcon GetIcon () const;
+		void Init (ICoreProxy_ptr) override;
+		void SecondInit () override;
+		void Release () override;
+		QByteArray GetUniqueID () const override;
+		QString GetName () const override;
+		QString GetInfo () const override;
+		QIcon GetIcon () const override;
 
-		QSet<QByteArray> GetPluginClasses () const;
+		QSet<QByteArray> GetPluginClasses () const override;
 
-		void InitializeWith (IProxyObject&);
+		void InitializeWith (IProxyObject&) override;
 
-		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
+		Util::XmlSettingsDialog_ptr GetSettingsDialog () const override;
 
-		QObject* GetQObject ();
-		QList<QObject*> GetProtocols () const;
+		QObject* GetQObject () override;
+		QList<QObject*> GetProtocols () const override;
 	signals:
-		void gotNewProtocols (const QList<QObject*>&);
+		void gotNewProtocols (const QList<QObject*>&) override;
 	};
 }
 }
