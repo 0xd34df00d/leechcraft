@@ -135,8 +135,6 @@ namespace Azoth
 
 		void hookFormatBodyEnd (LC::IHookProxy_ptr proxy,
 				QObject *message);
-		void hookIsHighlightMessage (LC::IHookProxy_ptr proxy,
-				QObject *message);
 		void hookThemeReloaded (LC::IHookProxy_ptr proxy,
 				QObject *chatTab,
 				QWebEngineView *view,

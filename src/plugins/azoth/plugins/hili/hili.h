@@ -13,7 +13,7 @@
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
 #include <interfaces/ihavesettings.h>
-#include <interfaces/core/ihookproxy.h>
+#include <interfaces/azoth/iazothsubplugin.h>
 
 namespace LC
 {
@@ -21,13 +21,19 @@ namespace Azoth
 {
 namespace HiLi
 {
-	class Plugin : public QObject
-				 , public IInfo
-				 , public IPlugin2
-				 , public IHaveSettings
+	class Plugin
+		: public QObject
+		, public IInfo
+		, public IPlugin2
+		, public IHaveSettings
+		, public IAzothSubplugin
 	{
 		Q_OBJECT
-		Q_INTERFACES (IInfo IPlugin2 IHaveSettings)
+		Q_INTERFACES (IInfo
+				IPlugin2
+				IHaveSettings
+				LC::Azoth::IAzothSubplugin
+			)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.HiLi")
 
@@ -45,9 +51,8 @@ namespace HiLi
 		QSet<QByteArray> GetPluginClasses () const;
 
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
-	public slots:
-		void hookIsHighlightMessage (LC::IHookProxy_ptr,
-				QObject*);
+
+		void InitializeWith (IProxyObject&);
 	private slots:
 		void handleRegexpsChanged ();
 	};

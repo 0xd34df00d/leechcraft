@@ -7,5 +7,6 @@ LC_DEFINE_PLUGIN (
 		hili.cpp
 	SETTINGS azothhilisettings.xml
 	QT_COMPONENTS Core Widgets
+	LINK_LIBRARIES leechcraft-azoth-util
 	INSTALL_SHARE
 	)

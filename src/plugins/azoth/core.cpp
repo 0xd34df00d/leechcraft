@@ -591,17 +591,11 @@ namespace LC::Azoth
 
 	bool Core::IsHighlightMessage (IMessage *msg)
 	{
-		Util::DefaultHookProxy_ptr proxy (new Util::DefaultHookProxy);
-		emit hookIsHighlightMessage (proxy, msg->GetQObject ());
-		if (proxy->IsCancelled ())
-			return proxy->GetReturnValue ().toBool ();
+		if (HooksInstance::Instance ().Emit (&Hooks::checkingHighlight, *msg).IsAsserted ())
+			return true;
 
-		IMUCEntry *mucEntry =
-				qobject_cast<IMUCEntry*> (msg->ParentCLEntry ());
-		if (!mucEntry)
-			return false;
-
-		return msg->GetBody ().contains (mucEntry->GetNick (), Qt::CaseInsensitive);
+		const auto mucEntry = qobject_cast<IMUCEntry*> (msg->ParentCLEntry ());
+		return mucEntry && msg->GetBody ().contains (mucEntry->GetNick (), Qt::CaseInsensitive);
 	}
 
 	void Core::AddProtocolPlugin (QObject *plugin)

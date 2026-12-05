@@ -59,5 +59,12 @@ namespace LC::Azoth
 		 * Cancellation flag means the message is considered as _read_.
 		 */
 		void consideringAsUnread (const IMessage& message, CancellationFlag& cancel);
+
+		/** @brief Whether the message is considered as a room highlight (aka mention).
+		 *
+		 * @param message The message to check.
+		 * @param highlight Flag the message as a room highlight.
+		 */
+		void checkingHighlight (const IMessage& message, AssertionFlag& highlight);
 	};
 }

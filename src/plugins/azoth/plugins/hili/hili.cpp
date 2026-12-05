@@ -15,6 +15,8 @@
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/azoth/imessage.h>
+#include <interfaces/azoth/iproxyobject.h>
+#include <util/azoth/hooks.h>
 
 namespace LC
 {
@@ -75,29 +77,28 @@ namespace HiLi
 		return XmlSettingsDialog_;
 	}
 
-	void Plugin::hookIsHighlightMessage (IHookProxy_ptr proxy, QObject *msgObj)
+	void Plugin::InitializeWith (IProxyObject& proxy)
 	{
-		if (RegexpsCache_.isEmpty ())
-			return;
+		connect (&proxy.GetHooks (),
+				&Hooks::checkingHighlight,
+				this,
+				[this] (const IMessage& msg, Hooks::AssertionFlag& highlight)
+				{
+					if (RegexpsCache_.isEmpty ())
+						return;
+					if (msg.GetMessageType () != IMessage::Type::MUCMessage)
+						return;
 
-		IMessage *msg = qobject_cast<IMessage*> (msgObj);
-		if (msg->GetMessageType () != IMessage::Type::MUCMessage)
-			return;
+					const auto& body = msg.GetBody ();
+					if (body.size () > 1024)
+					{
+						qWarning () << "too big string to handle:" << body.size ();
+						return;
+					}
 
-		const auto& body = msg->GetBody ();
-		if (body.size () > 1024)
-		{
-			qWarning () << Q_FUNC_INFO
-					<< "too big string to handle:"
-					<< body.size ();
-			return;
-		}
-
-		if (std::ranges::any_of (RegexpsCache_, [&body] (const QRegularExpression& rx) { return body.contains (rx); }))
-		{
-			proxy->CancelDefault ();
-			proxy->SetReturnValue (true);
-		}
+					if (std::ranges::any_of (RegexpsCache_, [&body] (const QRegularExpression& rx) { return body.contains (rx); }))
+						highlight ();
+				});
 	}
 
 	void Plugin::handleRegexpsChanged ()
