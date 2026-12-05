@@ -33,7 +33,7 @@ namespace LC::AdvancedNotifications
 	{
 		const int maxCount = 1000;
 		while (Model_->rowCount () >= maxCount)
-			Model_->removeRow (0);
+			Model_->removeRow (Model_->rowCount () - 1);
 
 		const auto& category = e.Additional_ [AN::EF::EventCategory].toString ();
 		const auto& type = e.Additional_ [AN::EF::EventType].toString ();
