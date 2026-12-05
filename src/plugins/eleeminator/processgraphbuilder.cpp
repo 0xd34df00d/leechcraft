@@ -64,44 +64,45 @@ namespace LC::Eleeminator
 			return processGraph;
 		}
 
-		void FillProcessInfo (ProcessInfo& info)
+		std::optional<ProcessInfo> ReadProcessInfo (int pid)
 		{
-			const QDir processDir { "/proc/" + QString::number (info.Pid_) };
-			if (!processDir.isReadable ())
-				return;
+			const QDir processDir { "/proc/" + QString::number (pid) };
 
 			QFile commFile { processDir.filePath ("comm"_qs) };
-			if (commFile.open (QIODevice::ReadOnly))
-				info.Command_ = QString::fromUtf8 (commFile.readAll ().trimmed ());
-
 			QFile cmdLineFile { processDir.filePath ("cmdline"_qs) };
-			if (cmdLineFile.open (QIODevice::ReadOnly))
+			if (!commFile.open (QIODevice::ReadOnly) || !cmdLineFile.open (QIODevice::ReadOnly))
+				return {};
+
+			auto cmdLine = cmdLineFile.readAll ().trimmed ();
+			cmdLine.replace ('\0', ' ');
+			cmdLine.append ('\0');
+			return ProcessInfo
 			{
-				auto cmdLine = cmdLineFile.readAll ().trimmed ();
-				cmdLine.replace ('\0', ' ');
-				cmdLine.append ('\0');
-				info.CommandLine_ = QString::fromUtf8 (cmdLine).trimmed ();
-			}
+				pid,
+				QString::fromUtf8 (commFile.readAll ().trimmed ()),
+				QString::fromUtf8 (cmdLine).trimmed (),
+				{}
+			};
 		}
 
-		ProcessInfo Convert2Info (const RawProcessGraph_t& rawProcessGraph, int pid)
+		std::optional<ProcessInfo> Convert2Info (const RawProcessGraph_t& rawProcessGraph, int pid)
 		{
-			const QString unknown = "(UNKNOWN)"_qs;
-			ProcessInfo result { pid, unknown, unknown, {} };
-
-			FillProcessInfo (result);
+			auto result = ReadProcessInfo (pid);
+			if (!result)
+				return {};
 
 			auto childPids = rawProcessGraph.value (pid);
 			std::sort (childPids.begin (), childPids.end ());
 			for (const auto childPid : childPids)
-				result.Children_ << Convert2Info (rawProcessGraph, childPid);
+				if (const auto& child = Convert2Info (rawProcessGraph, childPid))
+					result->Children_ << *child;
 
 			return result;
 		}
 	}
 
 	ProcessGraphBuilder::ProcessGraphBuilder (int rootPid)
-	: Root_ (Convert2Info (BuildRawProcessGraph (), rootPid))
+	: Root_ (Convert2Info (BuildRawProcessGraph (), rootPid).value_or (ProcessInfo { rootPid, {}, {}, {} }))
 	{
 	}
 
