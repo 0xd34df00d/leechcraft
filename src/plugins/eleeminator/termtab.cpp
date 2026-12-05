@@ -130,6 +130,7 @@ namespace LC::Eleeminator
 	: ParentPlugin_ { plugin }
 	, Toolbar_ { new QToolBar { tr ("Terminal toolbar") } }
 	, Term_ { *new QTermWidget { false, this } }
+	, TabName_ { GetStaticTabClassInfo ().VisibleName_ }
 	{
 		new ShortcutPasser { *scMgr, *this };
 
@@ -249,6 +250,12 @@ namespace LC::Eleeminator
 		RemoveTab ();
 	}
 
+	void TermTab::SetTabName (const QString& name)
+	{
+		TabName_ = name;
+		emit changeTabName (name);
+	}
+
 	void TermTab::SetupToolbar (Util::ShortcutManager *manager, const ColorSchemesManager& colorSchemes)
 	{
 		Toolbar_->addWidget (MakeColorChooser (Term_, colorSchemes).release ());
@@ -283,7 +290,7 @@ namespace LC::Eleeminator
 	void TermTab::HandleBell () const
 	{
 		auto e = Util::MakeAN ("Eleeminator"_qs,
-				Util::PlainTextString { tr ("Bell in terminal.") },
+				Util::PlainTextString { tr ("Bell in terminal %1.") }.Arg (Util::Name (TabName_)),
 				Priority::Info,
 				"org.LeechCraft.Eleeminator",
 				AN::CatTerminal,

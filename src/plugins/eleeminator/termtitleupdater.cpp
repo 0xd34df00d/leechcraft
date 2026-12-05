@@ -62,7 +62,7 @@ namespace LC::Eleeminator
 				cmd :
 				(cwd.section ('/', -1, -1) + " : " + cmd);
 
-		emit Tab_.changeTabName (title);
+		Tab_.SetTabName (title);
 	}
 
 	void TitleUpdater::RefreshCachedChild ()

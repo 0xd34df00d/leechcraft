@@ -34,6 +34,8 @@ namespace LC::Eleeminator
 		QToolBar * const Toolbar_;
 
 		QTermWidget& Term_;
+
+		QString TabName_;
 	public:
 		TermTab (Util::ShortcutManager*, const ColorSchemesManager&, QObject*);
 
@@ -43,6 +45,8 @@ namespace LC::Eleeminator
 		QObject* ParentMultiTabs () override;
 		QToolBar* GetToolBar () const override;
 		void Remove () override;
+
+		void SetTabName (const QString&);
 	private:
 		void SetupToolbar (Util::ShortcutManager*, const ColorSchemesManager&);
 		void SetupShortcuts (Util::ShortcutManager*);

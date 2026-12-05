@@ -112,8 +112,8 @@
     </message>
     <message>
         <location filename="termtab.cpp" line="319"/>
-        <source>Bell in terminal.</source>
-        <translation>Сигнал в терминале.</translation>
+        <source>Bell in terminal %1.</source>
+        <translation>Сигнал в терминале %1.</translation>
     </message>
     <message>
         <location filename="termtab.cpp" line="322"/>
