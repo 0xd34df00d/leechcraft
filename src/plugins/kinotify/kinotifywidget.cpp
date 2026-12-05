@@ -187,7 +187,7 @@ namespace LC::Kinotify
 		}
 
 		const auto maxWidth = PreferredGeometry ().width () / 3;
-		auto twoLineWidth = Ui_.Body_->fontMetrics ().horizontalAdvance (Body_.ToHtml ()) / 2;
+		auto twoLineWidth = Ui_.Body_->fontMetrics ().horizontalAdvance (Util::ToPlainText (Body_)) / 2;
 
 		const auto& theseMargins = layout ()->contentsMargins ();
 		const auto layoutPixels = Ui_.TopDisplayLayout_->spacing () + theseMargins.left () + theseMargins.right ();
