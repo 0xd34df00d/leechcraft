@@ -719,13 +719,6 @@ namespace LC::Azoth
 
 	QString Core::FormatNickname (QString nick, IMessage *msg, const QString& color)
 	{
-		Util::DefaultHookProxy_ptr proxy (new Util::DefaultHookProxy);
-		emit hookFormatNickname (proxy, this, nick, msg->GetQObject ());
-		if (proxy->IsCancelled ())
-			return proxy->GetReturnValue ().toString ();
-
-		proxy->FillValue ("nick", nick);
-
 		QString string;
 
 		if (msg->GetMessageType () == IMessage::Type::MUCMessage)
@@ -933,14 +926,6 @@ namespace LC::Azoth
 		IRichTextMessage *rtMsg = qobject_cast<IRichTextMessage*> (msgObj);
 		const bool isRich = rtMsg && rtMsg->GetRichBody () == body;
 
-		Util::DefaultHookProxy_ptr proxy (new Util::DefaultHookProxy);
-		proxy->SetValue ("body", body);
-		emit hookFormatBodyBegin (proxy, msgObj);
-		if (proxy->IsCancelled ())
-			return proxy->GetReturnValue ().toString ();
-
-		proxy->FillValue ("body", body);
-
 		if (!isRich)
 		{
 			PluginProxyObject_->GetFormatterProxy ().FormatLinks (body);
@@ -957,7 +942,7 @@ namespace LC::Azoth
 		if (isRich)
 			PostprocRichBody (body);
 
-		proxy.reset (new Util::DefaultHookProxy);
+		const auto proxy = std::make_shared<Util::DefaultHookProxy> ();
 		proxy->SetValue ("body", body);
 		emit hookFormatBodyEnd (proxy, msgObj);
 		proxy->FillValue ("body", body);
@@ -1087,11 +1072,6 @@ namespace LC::Azoth
 	{
 		const auto entryObj = entry->GetQObject ();
 
-		auto proxy = std::make_shared<Util::DefaultHookProxy> ();
-		emit hookAddingCLEntryBegin (proxy, entryObj);
-		if (proxy->IsCancelled ())
-			return;
-
 		ResourcesManager::Instance ().HandleEntry (entry);
 
 		auto& emitter = entry->GetCLEntryEmitter ();
@@ -1202,9 +1182,6 @@ namespace LC::Azoth
 		HandleStatusChanged (entry, entry->GetStatus (), {});
 
 		TooltipManager_->AddEntry (entry);
-
-		proxy = std::make_shared<Util::DefaultHookProxy> ();
-		emit hookAddingCLEntryEnd (proxy, entryObj);
 	}
 
 	QList<QStandardItem*> Core::GetCategoriesItems (QStringList cats, QStandardItem *account)

@@ -27,10 +27,6 @@ namespace Azoth
 	public:
 		PluginManager (QObject* = 0);
 	signals:
-		void hookAddingCLEntryBegin (LC::IHookProxy_ptr proxy,
-				QObject *entry);
-		void hookAddingCLEntryEnd (LC::IHookProxy_ptr proxy,
-				QObject *entry);
 		void hookChatTabCreated (LC::IHookProxy_ptr proxy,
 				QObject *chatTab,
 				QObject *entry,
@@ -137,12 +133,6 @@ namespace Azoth
 				QObject *entry,
 				QString msg);
 
-		void hookFormatNickname (LC::IHookProxy_ptr proxy,
-				QObject *chatTab,
-				QString nick,
-				QObject *message);
-		void hookFormatBodyBegin (LC::IHookProxy_ptr proxy,
-				QObject *message);
 		void hookFormatBodyEnd (LC::IHookProxy_ptr proxy,
 				QObject *message);
 		void hookIsHighlightMessage (LC::IHookProxy_ptr proxy,

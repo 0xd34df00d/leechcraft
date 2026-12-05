@@ -292,19 +292,9 @@ namespace LC::Azoth
 		void handleRIEXItemsSuggested (QList<LC::Azoth::RIEXItem>, QObject*, QString);
 	signals:
 		// Plugin API
-		void hookAddingCLEntryBegin (LC::IHookProxy_ptr proxy,
-				QObject *entry);
-		void hookAddingCLEntryEnd (LC::IHookProxy_ptr proxy,
-				QObject *entry);
 		void hookEntryStatusChanged (LC::IHookProxy_ptr proxy,
 				QObject *entry,
 				QString variant);
-		void hookFormatNickname (LC::IHookProxy_ptr proxy,
-				QObject *chatTab,
-				QString nick,
-				QObject *message);
-		void hookFormatBodyBegin (LC::IHookProxy_ptr proxy,
-				QObject *message);
 		void hookFormatBodyEnd (LC::IHookProxy_ptr proxy,
 				QObject *message);
 		void hookGonnaHandleSmiles (LC::IHookProxy_ptr proxy,
