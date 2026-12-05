@@ -192,7 +192,8 @@ namespace LC::Kinotify
 		const auto& theseMargins = layout ()->contentsMargins ();
 		const auto layoutPixels = Ui_.TopDisplayLayout_->spacing () + theseMargins.left () + theseMargins.right ();
 		auto targetWidth = std::max (twoLineWidth + Ui_.Image_->width () + layoutPixels, width ());
-		setFixedWidth (std::min (targetWidth, maxWidth));
+		const auto popupWidth = std::min (targetWidth, maxWidth);
+		setFixedSize (popupWidth, heightForWidth (popupWidth));
 	}
 
 	void KinotifyWidget::SetWidgetPlace ()
