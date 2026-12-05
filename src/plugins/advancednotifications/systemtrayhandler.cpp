@@ -442,10 +442,14 @@ namespace LC::AdvancedNotifications
 			return;
 		}
 
-		QMetaObject::invokeMethod (Events_ [event].HandlingObject_.get (),
-				"notificationActionTriggered",
-				Qt::QueuedConnection,
-				Q_ARG (int, index));
+		QMetaObject::invokeMethod (this,
+				[handler = Events_ [event].HandlingObject_, index]
+				{
+					QMetaObject::invokeMethod (handler.get (),
+							"notificationActionTriggered",
+							Q_ARG (int, index));
+				},
+				Qt::QueuedConnection);
 	}
 
 	void SystemTrayHandler::DismissNotification (const EventKey& key)
