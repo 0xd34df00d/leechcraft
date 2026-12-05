@@ -21,6 +21,18 @@
 
 namespace LC::AdvancedNotifications
 {
+	namespace
+	{
+		EventKey GetEventKey (const Entity& e)
+		{
+			return
+			{
+				e.Additional_ [AN::EF::SenderID].toByteArray (),
+				e.Additional_ [AN::EF::EventID].toString ()
+			};
+		}
+	}
+
 	UnhandledNotificationsKeeper::UnhandledNotificationsKeeper (QObject *parent)
 	: QObject { parent }
 	, Model_ { new QStandardItemModel { this } }
@@ -31,9 +43,17 @@ namespace LC::AdvancedNotifications
 
 	void UnhandledNotificationsKeeper::AddUnhandled (const Entity& e)
 	{
+		const auto& key = GetEventKey (e);
+		if (const auto previous = EventRows_.take (key))
+			Model_->removeRow (previous->row ());
+
 		const int maxCount = 1000;
 		while (Model_->rowCount () >= maxCount)
-			Model_->removeRow (Model_->rowCount () - 1);
+		{
+			const auto oldestRow = Model_->rowCount () - 1;
+			EventRows_.remove (GetEventKey (Model_->item (oldestRow)->data ().value<Entity> ()));
+			Model_->removeRow (oldestRow);
+		}
 
 		const auto& category = e.Additional_ [AN::EF::EventCategory].toString ();
 		const auto& type = e.Additional_ [AN::EF::EventType].toString ();
@@ -74,6 +94,7 @@ namespace LC::AdvancedNotifications
 			}
 
 		Model_->insertRow (0, row);
+		EventRows_ [key] = row [0];
 	}
 
 	QAbstractItemModel* UnhandledNotificationsKeeper::GetUnhandledModel () const

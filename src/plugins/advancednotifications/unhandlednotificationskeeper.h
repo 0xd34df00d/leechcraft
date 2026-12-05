@@ -10,9 +10,12 @@
 
 #include <QObject>
 #include <QCoreApplication>
+#include <QMap>
+#include "eventdata.h"
 
 class QAbstractItemModel;
 class QStandardItemModel;
+class QStandardItem;
 class QModelIndex;
 
 namespace LC
@@ -28,6 +31,7 @@ namespace AdvancedNotifications
 		Q_DECLARE_TR_FUNCTIONS (LC::AdvancedNotifications::UnhandledNotificationsKeeper)
 
 		QStandardItemModel * const Model_;
+		QMap<EventKey, QStandardItem*> EventRows_;
 	public:
 		explicit UnhandledNotificationsKeeper (QObject* = nullptr);
 
