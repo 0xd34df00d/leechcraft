@@ -18,11 +18,7 @@
 #include <interfaces/azoth/iproxyobject.h>
 #include <util/azoth/hooks.h>
 
-namespace LC
-{
-namespace Azoth
-{
-namespace HiLi
+namespace LC::Azoth::HiLi
 {
 	using XmlSettingsManager = Util::SingletonSettingsManager<"Azoth_HiLi">;
 
@@ -76,9 +72,7 @@ namespace HiLi
 
 	QSet<QByteArray> Plugin::GetPluginClasses () const
 	{
-		QSet<QByteArray> result;
-		result << "org.LeechCraft.Plugins.Azoth.Plugins.IGeneralPlugin";
-		return result;
+		return { "org.LeechCraft.Plugins.Azoth.Plugins.IGeneralPlugin" };
 	}
 
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const
@@ -109,8 +103,6 @@ namespace HiLi
 						highlight ();
 				});
 	}
-}
-}
 }
 
 LC_EXPORT_PLUGIN (leechcraft_azoth_hili, LC::Azoth::HiLi::Plugin);

@@ -6,8 +6,8 @@
  * (See accompanying file LICENSE or copy at https://www.boost.org/LICENSE_1_0.txt)
  **********************************************************************/
 
-#ifndef PLUGINS_AZOTH_PLUGINS_HILI_HILI_H
-#define PLUGINS_AZOTH_PLUGINS_HILI_HILI_H
+#pragma once
+
 #include <QObject>
 #include <QRegularExpression>
 #include <interfaces/iinfo.h>
@@ -15,11 +15,7 @@
 #include <interfaces/ihavesettings.h>
 #include <interfaces/azoth/iazothsubplugin.h>
 
-namespace LC
-{
-namespace Azoth
-{
-namespace HiLi
+namespace LC::Azoth::HiLi
 {
 	class Plugin
 		: public QObject
@@ -40,22 +36,18 @@ namespace HiLi
 		Util::XmlSettingsDialog_ptr XmlSettingsDialog_;
 		QList<QRegularExpression> RegexpsCache_;
 	public:
-		void Init (ICoreProxy_ptr);
-		void SecondInit ();
-		QByteArray GetUniqueID () const;
-		void Release ();
-		QString GetName () const;
-		QString GetInfo () const;
-		QIcon GetIcon () const;
+		void Init (ICoreProxy_ptr) override;
+		void SecondInit () override;
+		QByteArray GetUniqueID () const override;
+		void Release () override;
+		QString GetName () const override;
+		QString GetInfo () const override;
+		QIcon GetIcon () const override;
 
-		QSet<QByteArray> GetPluginClasses () const;
+		QSet<QByteArray> GetPluginClasses () const override;
 
-		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
+		Util::XmlSettingsDialog_ptr GetSettingsDialog () const override;
 
-		void InitializeWith (IProxyObject&);
+		void InitializeWith (IProxyObject&) override;
 	};
 }
-}
-}
-
-#endif
