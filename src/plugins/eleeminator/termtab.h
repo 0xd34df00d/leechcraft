@@ -22,6 +22,7 @@ namespace LC::Util
 namespace LC::Eleeminator
 {
 	class ColorSchemesManager;
+	class TitleUpdater;
 
 	class TermTab : public QWidget
 				  , public ITabWidget
@@ -36,6 +37,7 @@ namespace LC::Eleeminator
 		QTermWidget& Term_;
 
 		QString TabName_;
+		TitleUpdater& TitleUpdater_;
 	public:
 		TermTab (Util::ShortcutManager*, const ColorSchemesManager&, QObject*);
 
@@ -51,7 +53,7 @@ namespace LC::Eleeminator
 		void SetupToolbar (Util::ShortcutManager*, const ColorSchemesManager&);
 		void SetupShortcuts (Util::ShortcutManager*);
 
-		void HandleBell () const;
+		void HandleBell ();
 
 		void RemoveTab ();
 	signals:

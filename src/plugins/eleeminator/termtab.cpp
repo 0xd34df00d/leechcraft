@@ -131,6 +131,7 @@ namespace LC::Eleeminator
 	, Toolbar_ { new QToolBar { tr ("Terminal toolbar") } }
 	, Term_ { *new QTermWidget { false, this } }
 	, TabName_ { GetStaticTabClassInfo ().VisibleName_ }
+	, TitleUpdater_ { *new TitleUpdater { Term_, *this } }
 	{
 		new ShortcutPasser { *scMgr, *this };
 
@@ -178,7 +179,6 @@ namespace LC::Eleeminator
 		SetupToolbar (scMgr, colorSchemes);
 		SetupShortcuts (scMgr);
 		SetupContextMenu (Term_);
-		SetupTitleUpdater (Term_, *this);
 
 		connect (&Term_,
 				&QTermWidget::bell,
@@ -287,8 +287,10 @@ namespace LC::Eleeminator
 		manager->RegisterShortcut ("org.LeechCraft.Eleeminator.Search", {}, searchSc);
 	}
 
-	void TermTab::HandleBell () const
+	void TermTab::HandleBell ()
 	{
+		TitleUpdater_.UpdateTitle ();
+
 		auto e = Util::MakeAN ("Eleeminator"_qs,
 				Util::PlainTextString { tr ("Bell in terminal %1.") }.Arg (Util::Name (TabName_)),
 				Priority::Info,

@@ -14,27 +14,6 @@
 
 namespace LC::Eleeminator
 {
-	class TitleUpdater : public QObject
-	{
-		QTermWidget& Term_;
-		TermTab& Tab_;
-
-		QTimer Timer_;
-
-		struct ChildProcessInfo
-		{
-			int Pid_;
-			QString Command_;
-		};
-
-		std::optional<ChildProcessInfo> CachedChild_;
-	public:
-		TitleUpdater (QTermWidget& term, TermTab& tab);
-	private:
-		void UpdateTitle ();
-		void RefreshCachedChild ();
-	};
-
 	TitleUpdater::TitleUpdater (QTermWidget& term, TermTab& tab)
 	: QObject { &tab }
 	, Term_ { term }
@@ -83,10 +62,5 @@ namespace LC::Eleeminator
 
 		const auto& child = tree.Children_.value (0);
 		CachedChild_ = ChildProcessInfo { child.Pid_, child.Command_ };
-	}
-
-	void SetupTitleUpdater (QTermWidget& term, TermTab& tab)
-	{
-		new TitleUpdater { term, tab };
 	}
 }
