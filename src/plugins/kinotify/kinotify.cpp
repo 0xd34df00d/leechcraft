@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "kinotify.h"
+#include <algorithm>
 #include <utility>
 #include <QIcon>
 #include <util/xpc/util.h>
@@ -72,8 +73,9 @@ namespace LC::Kinotify
 
 	EntityTestHandleResult Plugin::CouldHandle (const Entity& e) const
 	{
-		const bool could = e.Mime_ == LC::Mimes::Notification &&
+		const bool isNotification = e.Mime_ == LC::Mimes::Notification &&
 				!Util::GetNotificationText (e).IsEmpty ();
+		const bool could = isNotification || e.Mime_ == LC::Mimes::NotificationClose;
 		return could ?
 				EntityTestHandleResult (EntityTestHandleResult::PHigh) :
 				EntityTestHandleResult ();
@@ -125,6 +127,12 @@ namespace LC::Kinotify
 
 	void Plugin::Handle (Entity e)
 	{
+		if (e.Mime_ == LC::Mimes::NotificationClose)
+		{
+			Close (e.Entity_.toString ());
+			return;
+		}
+
 		if (XmlSettingsManager::Instance ().property ("RespectFullscreen").toBool () &&
 				IsCurrentWindowFullScreen ())
 			return;
@@ -196,6 +204,25 @@ namespace LC::Kinotify
 			*sameIdPos = notificationWidget;
 			if (sameIdPos == ActiveNotifications_.begin ())
 				notificationWidget->PrepareNotification ();
+		}
+	}
+
+	void Plugin::Close (const QString& notifyId)
+	{
+		if (notifyId.isEmpty ())
+			return;
+
+		const auto pos = std::ranges::find (ActiveNotifications_, notifyId, &KinotifyWidget::GetID);
+		if (pos == ActiveNotifications_.end ())
+			return;
+
+		const auto popup = *pos;
+		if (pos == ActiveNotifications_.begin ())
+			popup->Dismiss ();
+		else
+		{
+			ActiveNotifications_.erase (pos);
+			popup->deleteLater ();
 		}
 	}
 

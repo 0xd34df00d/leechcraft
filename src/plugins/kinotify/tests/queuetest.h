@@ -29,6 +29,11 @@ namespace LC::Kinotify
 		void testRepeatingTheDisplayedOneUnchangedRestartsItsTimeout ();
 		void testRepeatingAClosingOneUnchangedShowsItAnew_data ();
 		void testRepeatingAClosingOneUnchangedShowsItAnew ();
+		void testClosingTheDisplayedOneShowsTheNextOne ();
+		void testClosingAJustShownOneDropsIt ();
+		void testClosingAQueuedOneKeepsTheDisplayedOne ();
+		void testRepeatingAClosedOneShowsItAnew ();
+		void testClosingWithoutAnIdKeepsTheOnesWithoutAnId ();
 		void testReleaseDropsAllNotifications ();
 	};
 }

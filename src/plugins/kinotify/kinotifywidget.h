@@ -51,6 +51,7 @@ namespace LC::Kinotify
 
 		void PrepareNotification ();
 		bool BumpAliveness ();
+		void Dismiss ();
 	protected:
 		void showEvent (QShowEvent*) override;
 		void mouseReleaseEvent (QMouseEvent*) override;

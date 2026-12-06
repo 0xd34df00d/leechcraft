@@ -170,6 +170,19 @@ namespace LC::Kinotify
 		return true;
 	}
 
+	void KinotifyWidget::Dismiss ()
+	{
+		// a machine that has not started yet takes no signals
+		if (!Machine_.isRunning ())
+		{
+			IsClosing_ = true;
+			deleteLater ();
+			return;
+		}
+
+		emit initiateCloseNotification ();
+	}
+
 	void KinotifyWidget::SetActions (const QStringList& actions, QObject_ptr object)
 	{
 		ActionsNames_ = actions;

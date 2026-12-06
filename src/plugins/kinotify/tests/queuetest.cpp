@@ -47,14 +47,31 @@ namespace LC::Kinotify
 		const auto B = "B"_qs;
 		const auto B2 = "B2"_qs;
 
+		QString MakeTestId (const QString& id)
+		{
+			return "org.LeechCraft.Kinotify.Test/"_qs + id;
+		}
+
 		Entity MakeTestNotification (const QString& id, const QString& body)
 		{
 			auto e = Util::MakeNotification ("Kinotify"_qs, Util::PlainTextString { body }, Priority::Info);
-			e.Additional_ [EF::NotificationId] = "org.LeechCraft.Kinotify.Test/"_qs + id;
+			e.Additional_ [EF::NotificationId] = MakeTestId (id);
 			e.Additional_ [EF::NotificationTimeout] = 50;
 			// avoid depending on the icon theme manager and (transitively) the core proxy
 			e.Additional_ [EF::NotificationPixmap] = QVariant::fromValue (QPixmap { 1, 1 });
 			return e;
+		}
+
+		Entity MakeLastingNotification (const QString& id, const QString& body)
+		{
+			auto e = MakeTestNotification (id, body);
+			e.Additional_ [EF::NotificationTimeout] = 60'000;
+			return e;
+		}
+
+		Entity MakeTestClose (const QString& id)
+		{
+			return Util::MakeNotificationClose (MakeTestId (id));
 		}
 
 		void AddRepeatedNotifications ()
@@ -226,6 +243,72 @@ namespace LC::Kinotify
 		QCOMPARE (Shown (), QStringList { A });
 
 		QTRY_VERIFY (Alive ().isEmpty ());
+	}
+
+	void QueueTest::testClosingTheDisplayedOneShowsTheNextOne ()
+	{
+		Plugin plugin;
+		plugin.Handle (MakeLastingNotification ("a"_qs, A));
+		plugin.Handle (MakeTestNotification ("b"_qs, B));
+		QCoreApplication::processEvents ();
+
+		plugin.Handle (MakeTestClose ("a"_qs));
+		QTRY_COMPARE (Alive (), QStringList { B });
+		QCOMPARE (Shown (), QStringList { B });
+
+		QTRY_VERIFY (Alive ().isEmpty ());
+	}
+
+	void QueueTest::testClosingAJustShownOneDropsIt ()
+	{
+		Plugin plugin;
+		plugin.Handle (MakeLastingNotification ("a"_qs, A));
+		plugin.Handle (MakeTestClose ("a"_qs));
+
+		QTRY_VERIFY (Alive ().isEmpty ());
+	}
+
+	void QueueTest::testClosingAQueuedOneKeepsTheDisplayedOne ()
+	{
+		Plugin plugin;
+		plugin.Handle (MakeTestNotification ("a"_qs, A));
+		plugin.Handle (MakeTestNotification ("b"_qs, B));
+		plugin.Handle (MakeTestClose ("b"_qs));
+
+		QTRY_COMPARE (Alive (), QStringList { A });
+		QCOMPARE (Shown (), QStringList { A });
+
+		QTRY_VERIFY (Alive ().isEmpty ());
+	}
+
+	void QueueTest::testRepeatingAClosedOneShowsItAnew ()
+	{
+		Plugin plugin;
+		plugin.Handle (MakeLastingNotification ("a"_qs, A));
+		const QPointer closed { Notifications ().value (0) };
+		plugin.Handle (MakeTestClose ("a"_qs));
+		plugin.Handle (MakeTestNotification ("a"_qs, A));
+
+		QTRY_VERIFY (!closed);
+		QCOMPARE (Shown (), QStringList { A });
+
+		QTRY_VERIFY (Alive ().isEmpty ());
+	}
+
+	void QueueTest::testClosingWithoutAnIdKeepsTheOnesWithoutAnId ()
+	{
+		auto withoutId = MakeLastingNotification ("a"_qs, A);
+		withoutId.Additional_.remove (EF::NotificationId);
+
+		Plugin plugin;
+		plugin.Handle (withoutId);
+		QCoreApplication::processEvents ();
+		QSignalSpy closeRequested { Notifications ().value (0), &KinotifyWidget::initiateCloseNotification };
+
+		plugin.Handle (Util::MakeNotificationClose ({}));
+		QCoreApplication::processEvents ();
+		QVERIFY (closeRequested.isEmpty ());
+		QCOMPARE (Shown (), QStringList { A });
 	}
 
 	void QueueTest::testReleaseDropsAllNotifications ()

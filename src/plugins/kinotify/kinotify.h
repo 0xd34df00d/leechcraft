@@ -44,6 +44,7 @@ namespace LC::Kinotify
 
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const override;
 	private:
+		void Close (const QString& notifyId);
 		void TestNotification ();
 	};
 }
