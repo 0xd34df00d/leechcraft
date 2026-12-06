@@ -142,13 +142,15 @@ namespace LC::Kinotify
 		const auto& text = Util::GetNotificationText (e);
 		const auto hasSameData = [&header, &text] (const KinotifyWidget *w)
 				{ return w->GetTitle () == header && w->GetBody () == text; };
-		const auto sameDataPos =
-				std::find_if (ActiveNotifications_.begin (), ActiveNotifications_.end (), hasSameData);
-		if (sameDataPos != ActiveNotifications_.end () && sameIdPos == ActiveNotifications_.end ())
-			return;
-
-		if (sameIdPos != ActiveNotifications_.end () && hasSameData (*sameIdPos) && (*sameIdPos)->BumpAliveness ())
-			return;
+		if (sameIdPos != ActiveNotifications_.end ())
+		{
+			if (hasSameData (*sameIdPos) && (*sameIdPos)->BumpAliveness ())
+				return;
+		}
+		else
+			for (const auto popup : std::as_const (ActiveNotifications_))
+				if (hasSameData (popup) && popup->BumpAliveness ())
+					return;
 
 		const auto defaultTimeout = XmlSettingsManager::Instance ().property ("MessageTimeout").toInt () * 1000;
 		const auto timeout = e.Additional_.value (LC::EF::NotificationTimeout, defaultTimeout).toInt ();

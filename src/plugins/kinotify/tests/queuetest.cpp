@@ -57,6 +57,18 @@ namespace LC::Kinotify
 			return e;
 		}
 
+		void AddRepeatedNotifications ()
+		{
+			QTest::addColumn<Entity> ("notification");
+
+			const auto& withId = MakeTestNotification ("a"_qs, A);
+			QTest::newRow ("with an ID") << withId;
+
+			auto withoutId = withId;
+			withoutId.Additional_.remove (EF::NotificationId);
+			QTest::newRow ("without an ID") << withoutId;
+		}
+
 		QList<KinotifyWidget*> Notifications ()
 		{
 			QList<KinotifyWidget*> result;
@@ -162,10 +174,15 @@ namespace LC::Kinotify
 		QTRY_VERIFY (Alive ().isEmpty ());
 	}
 
+	void QueueTest::testRepeatingTheDisplayedOneUnchangedRestartsItsTimeout_data ()
+	{
+		AddRepeatedNotifications ();
+	}
+
 	void QueueTest::testRepeatingTheDisplayedOneUnchangedRestartsItsTimeout ()
 	{
 		const auto timeout = 1000;
-		auto notification = MakeTestNotification ("a"_qs, A);
+		QFETCH (Entity, notification);
 		notification.Additional_ [EF::NotificationTimeout] = timeout;
 
 		Plugin plugin;
@@ -186,15 +203,25 @@ namespace LC::Kinotify
 		QTRY_VERIFY (Alive ().isEmpty ());
 	}
 
+	void QueueTest::testRepeatingAClosingOneUnchangedShowsItAnew_data ()
+	{
+		AddRepeatedNotifications ();
+	}
+
 	void QueueTest::testRepeatingAClosingOneUnchangedShowsItAnew ()
 	{
+		QFETCH (const Entity, notification);
+
 		Plugin plugin;
-		plugin.Handle (MakeTestNotification ("a"_qs, A));
+		plugin.Handle (notification);
 		const QPointer closing { Notifications ().value (0) };
 		QSignalSpy closeRequested { closing, &KinotifyWidget::initiateCloseNotification };
 		QVERIFY (closeRequested.wait ());
 
-		plugin.Handle (MakeTestNotification ("a"_qs, A));
+		plugin.Handle (notification);
+		plugin.Handle (notification);
+		QCOMPARE (Notifications ().size (), 2);
+
 		QTRY_VERIFY (!closing);
 		QCOMPARE (Shown (), QStringList { A });
 
