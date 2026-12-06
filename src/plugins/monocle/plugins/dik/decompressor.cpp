@@ -66,9 +66,7 @@ namespace Dik
 	{
 		QByteArray result;
 
-		const int maxIndex = data.size () - 1;
-
-		for (int i = 0; i < data.size (); )
+		for (qsizetype i = 0; i < data.size (); )
 		{
 			bool end = false;
 			const uchar token = data.at (i++);
@@ -78,7 +76,7 @@ namespace Dik
 				result.append (token);
 				break;
 			case 1:
-				if (i + token > maxIndex)
+				if (token > data.size () - i)
 				{
 					end = true;
 					break;
@@ -92,7 +90,7 @@ namespace Dik
 				break;
 			case 3:
 			{
-				if (i + 1 > maxIndex)
+				if (i == data.size ())
 				{
 					end = true;
 					break;
@@ -104,13 +102,13 @@ namespace Dik
 
 				const uint16_t copyLength = (n & 7) + 3;
 				const uint16_t shift = (n & 0x3fff) / 8;
-				const auto shifted = result.size () - shift;
-				if (shifted > result.size () - 1)
+				if (!shift || shift > result.size ())
 				{
 					end = true;
 					break;
 				}
 
+				const auto shifted = result.size () - shift;
 				for (uint16_t j = 0; j < copyLength; ++j)
 					result.append (result.at (shifted + j));
 			}

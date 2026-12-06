@@ -11,4 +11,13 @@ LC_DEFINE_PLUGIN (
 		document.cpp
 	QT_COMPONENTS Gui Xml
 	LINK_LIBRARIES leechcraft-monocle-util
+	HAS_TESTS
+	)
+
+AddMonocleDikTest (decompressor
+	SRCS
+		tests/decompressortest.cpp
+		decompressor.cpp
+		mobiparser.cpp
+		util.cpp
 	)
