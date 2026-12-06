@@ -10,6 +10,7 @@
 #include <QIcon>
 #include <interfaces/entitytesthandleresult.h>
 #include <util/threads/coro/context.h>
+#include <util/xpc/entityconstants.h>
 #include "notificationmanager.h"
 
 namespace LC
@@ -52,14 +53,18 @@ namespace Sysnotify
 
 	EntityTestHandleResult Plugin::CouldHandle (const Entity& e) const
 	{
-		return EntityTestHandleResult { Manager_.get () && Manager_->CouldNotify (e) ?
+		const bool could = Manager_ && (e.Mime_ == Mimes::NotificationClose || Manager_->CouldNotify (e));
+		return EntityTestHandleResult { could ?
 					EntityTestHandleResult::PHigh :
 					EntityTestHandleResult::PNone };
 	}
 
 	void Plugin::Handle (Entity e)
 	{
-		Manager_->HandleNotification (e);
+		if (e.Mime_ == Mimes::NotificationClose)
+			Manager_->CloseNotification (e.Entity_.toString ());
+		else
+			Manager_->HandleNotification (e);
 	}
 }
 }

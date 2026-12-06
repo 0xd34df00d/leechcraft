@@ -221,6 +221,23 @@ namespace Sysnotify
 		} ();
 	}
 
+	Util::ContextTask<void> NotificationManager::CloseNotification (const QString notificationId)
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		const auto showing = co_await Showing_.Lock ();
+
+		const auto id = ServerIds_.value (notificationId);
+		if (!id)
+			co_return;
+
+		HandleNotificationClosed (id);
+
+		const auto eitherVoid = co_await Server_.Call<> ("CloseNotification"_qs, id);
+		co_await Util::WithHandler (eitherVoid,
+				[] (const QDBusError& err) { qWarning () << "unable to close the notification:" << err; });
+	}
+
 	void NotificationManager::HandleServerChanged (const QString& server)
 	{
 		CallID2AD_.clear ();

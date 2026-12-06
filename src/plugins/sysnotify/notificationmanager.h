@@ -48,6 +48,7 @@ namespace Sysnotify
 
 		bool CouldNotify (const Entity&) const;
 		Util::ContextTask<void> HandleNotification (Entity);
+		Util::ContextTask<void> CloseNotification (QString notificationId);
 	private:
 		void HandleServerChanged (const QString&);
 		Util::ContextTask<void> CheckServer (QString);
