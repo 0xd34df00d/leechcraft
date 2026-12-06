@@ -31,12 +31,12 @@ namespace LC::Azoth::Sarin
 
 	IMessage::Type BaseMessage::GetMessageType () const
 	{
-		return Type::ChatMessage;
+		return Type_;
 	}
 
 	IMessage::SubType BaseMessage::GetMessageSubType () const
 	{
-		return SubType::Other;
+		return SubType_;
 	}
 
 	QString BaseMessage::GetBody () const
