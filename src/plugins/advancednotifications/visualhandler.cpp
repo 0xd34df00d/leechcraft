@@ -10,6 +10,7 @@
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>
 #include <util/xpc/util.h>
+#include <util/xpc/entityconstants.h>
 #include <util/xpc/an/constants.h>
 #include <util/xpc/an/entityfields.h>
 #include <util/sll/qtutil.h>
@@ -53,6 +54,8 @@ namespace LC::AdvancedNotifications
 		static const auto advSuffix = "+advanced"_ql;
 		if (e.Mime_.endsWith (advSuffix))
 			e.Mime_.remove (advSuffix);
+
+		e.Additional_ [EF::NotificationId] = orig.Additional_ [AN::EF::SenderID].toString () + '/' + evId;
 
 		ActiveEvents_ << evId;
 
