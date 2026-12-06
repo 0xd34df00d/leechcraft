@@ -122,6 +122,8 @@ namespace Azoth
 		 */
 		virtual QObject* GetQObject () = 0;
 
+		QObject* GetQObject () const { return const_cast<IMessage*> (this)->GetQObject (); }
+
 		/** @brief Stores the message.
 		 *
 		 * After calling this function this message should be present in
