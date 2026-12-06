@@ -22,10 +22,24 @@ namespace LC::AdvancedNotifications
 		return NMVisual;
 	}
 
+	namespace
+	{
+		QString GetNotificationId (const Entity& event)
+		{
+			const auto& senderId = event.Additional_ [AN::EF::SenderID].toString ();
+			const auto& eventId = event.Additional_ [AN::EF::EventID].toString ();
+			return senderId + '/' + eventId;
+		}
+	}
+
 	void VisualHandler::Handle (const Entity& orig, const QList<const NotificationRule*>&)
 	{
 		if (orig.Additional_ [AN::EF::EventCategory].toString () == AN::CatEventCancel)
+		{
+			const auto& close = Util::MakeNotificationClose (GetNotificationId (orig));
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (close);
 			return;
+		}
 
 		Entity e = orig;
 
@@ -51,9 +65,7 @@ namespace LC::AdvancedNotifications
 		if (e.Mime_.endsWith (advSuffix))
 			e.Mime_.remove (advSuffix);
 
-		const auto& senderId = orig.Additional_ [AN::EF::SenderID].toString ();
-		const auto& eventId = orig.Additional_ [AN::EF::EventID].toString ();
-		e.Additional_ [EF::NotificationId] = senderId + '/' + eventId;
+		e.Additional_ [EF::NotificationId] = GetNotificationId (orig);
 
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}
