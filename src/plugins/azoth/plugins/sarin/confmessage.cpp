@@ -27,6 +27,11 @@ namespace LC::Azoth::Sarin
 		return &Participant_;
 	}
 
+	QObject* ConfMessage::ParentCLEntry () const
+	{
+		return Participant_.GetParentCLEntry ();
+	}
+
 	QString ConfMessage::GetOtherVariant () const
 	{
 		return Participant_.GetEntryName ();

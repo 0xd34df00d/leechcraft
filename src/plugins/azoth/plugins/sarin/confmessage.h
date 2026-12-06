@@ -24,6 +24,7 @@ namespace LC::Azoth::Sarin
 
 		void Store () override;
 		QObject* OtherPart () const override;
+		QObject* ParentCLEntry () const override;
 		QString GetOtherVariant () const override;
 	};
 }
