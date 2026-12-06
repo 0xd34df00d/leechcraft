@@ -21,6 +21,19 @@ namespace LC::EF
 	UTIL_XPC_API extern const QString NotificationActions;
 	UTIL_XPC_API extern const QString NotificationPixmap;
 	UTIL_XPC_API extern const QString NotificationTimeout;
+
+	/** @brief The identity of a notification.
+	 *
+	 * A `QString` naming what the notification is about. Notifications
+	 * with equal IDs are about the same thing: a later one replaces an
+	 * earlier one that is still shown or waiting to be shown. A
+	 * notification without an ID replaces nothing.
+	 *
+	 * The IDs of all plugins share one namespace, so an ID starts with
+	 * the ID of the plugin the notification originates from.
+	 */
+	UTIL_XPC_API extern const QString NotificationId;
+
 	UTIL_XPC_API extern const QString HandlingObject;
 	UTIL_XPC_API extern const QString UserVisibleName;
 	UTIL_XPC_API extern const QString Text;
