@@ -17,7 +17,6 @@ namespace LC::AdvancedNotifications
 {
 	class VisualHandler : public ConcreteHandlerBase
 	{
-		QSet<QString> ActiveEvents_;
 	public:
 		NotificationMethod GetHandlerMethod () const override;
 		void Handle (const Entity&, const QList<const NotificationRule*>&) override;

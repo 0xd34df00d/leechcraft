@@ -27,10 +27,6 @@ namespace LC::AdvancedNotifications
 		if (orig.Additional_ [AN::EF::EventCategory].toString () == AN::CatEventCancel)
 			return;
 
-		const QString& evId = orig.Additional_ [AN::EF::EventID].toString ();
-		if (ActiveEvents_.contains (evId))
-			return;
-
 		Entity e = orig;
 
 		if (Util::GetNotificationText (e).IsEmpty ())
@@ -55,17 +51,9 @@ namespace LC::AdvancedNotifications
 		if (e.Mime_.endsWith (advSuffix))
 			e.Mime_.remove (advSuffix);
 
-		e.Additional_ [EF::NotificationId] = orig.Additional_ [AN::EF::SenderID].toString () + '/' + evId;
-
-		ActiveEvents_ << evId;
-
-		auto probe = std::make_shared<QObject> ();
-		probe->setProperty ("EventID", evId);
-		connect (probe.get (),
-				&QObject::destroyed,
-				this,
-				[this, evId] { ActiveEvents_.remove (evId); });
-		e.Additional_ [QStringLiteral ("AN/RemovalProbe")] = QVariant::fromValue<QObject_ptr> (probe);
+		const auto& senderId = orig.Additional_ [AN::EF::SenderID].toString ();
+		const auto& eventId = orig.Additional_ [AN::EF::EventID].toString ();
+		e.Additional_ [EF::NotificationId] = senderId + '/' + eventId;
 
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}
