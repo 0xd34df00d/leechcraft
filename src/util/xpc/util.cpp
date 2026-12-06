@@ -129,6 +129,11 @@ namespace LC::Util
 		return result;
 	}
 
+	Entity MakeNotificationClose (const QString& notificationId)
+	{
+		return MakeEntity (notificationId, {}, AutoAccept | OnlyHandle, Mimes::NotificationClose);
+	}
+
 	RichTextString GetNotificationText (const Entity& notification)
 	{
 		return RichTextString { notification.Additional_ [EF::Text].toString () };

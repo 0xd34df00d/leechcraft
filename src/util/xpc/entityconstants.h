@@ -67,6 +67,18 @@ namespace LC::EF
 namespace LC::Mimes
 {
 	UTIL_XPC_API extern const QString Notification;
+
+	/** @brief A request to close a notification.
+	 *
+	 * `Entity_` is the ID of the notification, the `QString` it carries
+	 * under `LC::EF::NotificationId`. A notification with that ID that
+	 * is shown or waiting to be shown is closed. If there is none,
+	 * nothing happens.
+	 *
+	 * @sa LC::Util::MakeNotificationClose()
+	 */
+	UTIL_XPC_API extern const QString NotificationClose;
+
 	UTIL_XPC_API extern const QString NotificationRuleCreate;
 
 	/** @brief Registration of a global system-wide action.

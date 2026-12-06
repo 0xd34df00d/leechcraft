@@ -168,6 +168,15 @@ namespace LC::Util
 			const RichTextString& text,
 			Priority priority);
 
+	/** @brief Makes a request to close a notification.
+	 *
+	 * @param notificationId The `LC::EF::NotificationId` of the
+	 * notification to close.
+	 *
+	 * @sa LC::Mimes::NotificationClose
+	 */
+	UTIL_XPC_API Entity MakeNotificationClose (const QString& notificationId);
+
 	/** @brief Returns the text of a notification.
 	 *
 	 * @param notification An `Entity` made by `MakeNotification()` or

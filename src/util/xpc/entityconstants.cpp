@@ -40,6 +40,7 @@ namespace LC::Mimes
 {
 #define MIME_NOTIFICATION "x-leechcraft/notification"
 	const QString Notification { QStringLiteral (MIME_NOTIFICATION) };
+	const QString NotificationClose { QStringLiteral (MIME_NOTIFICATION "-close") };
 	const QString NotificationRuleCreate { QStringLiteral (MIME_NOTIFICATION "-rule-create") };
 
 	const QString GlobalActionRegister { QStringLiteral ("x-leechcraft/global-action-register") };
