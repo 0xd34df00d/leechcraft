@@ -163,7 +163,8 @@ namespace Sysnotify
 		if (UsableServer_ != server)
 			co_return;
 
-		const auto notify = [&] (uint replacesId, const QImage& shownImage)
+		const auto& icon = GetIconName (e.Additional_ [EF::Priority].value<Priority> ());
+		const auto notify = [=, this] (uint replacesId, const QImage& shownImage)
 		{
 			QVariantMap hints;
 			if (!shownImage.isNull ())
@@ -175,7 +176,7 @@ namespace Sysnotify
 			return Server_.Call<uint> ("Notify"_qs,
 					"LeechCraft"_qs,
 					replacesId,
-					GetIconName (e.Additional_ [EF::Priority].value<Priority> ()),
+					icon,
 					header,
 					body,
 					fmtActions,
@@ -204,13 +205,19 @@ namespace Sysnotify
 		if (imageInTime)
 			co_return;
 
-		const auto& lateImage = co_await *lazyImage;
-		if (UsableServer_ != server || ShownRevisions_.value (id) != revision || lateImage.isNull ())
-			co_return;
+		[=, this] (this auto) -> Util::ContextTask<void>
+		{
+			co_await Util::AddContext { CoroContext_ };
 
-		const auto eitherSameId = co_await notify (id, lateImage);
-		co_await Util::WithHandler (eitherSameId,
-				[] (const QDBusError& err) { qWarning () << "unable to add the image to the notification:" << err; });
+			const auto& lateImage = co_await *lazyImage;
+			if (ShownRevisions_.value (id) != revision || lateImage.isNull ())
+				co_return;
+
+			const auto eitherSameId = co_await notify (id, lateImage);
+			co_await Util::WithHandler (eitherSameId,
+					[] (const QDBusError& err)
+						{ qWarning () << "unable to add the image to the notification:" << err; });
+		} ();
 	}
 
 	void NotificationManager::HandleServerChanged (const QString& server)
