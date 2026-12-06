@@ -15,7 +15,6 @@
 #include <util/sll/qtutil.h>
 #include <util/threads/coro.h>
 #include <util/xpc/entityconstants.h>
-#include <util/xpc/an/entityfields.h>
 #include <interfaces/entitytesthandleresult.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
@@ -132,9 +131,7 @@ namespace LC::Kinotify
 
 		auto prio = e.Additional_ [LC::EF::Priority].value<Priority> ();
 
-		const auto& sender = e.Additional_ [LC::AN::EF::SenderID].toString ();
-		const auto& event = e.Additional_ [LC::AN::EF::EventID].toString ();
-		const auto& notifyId = sender + event;
+		const auto& notifyId = e.Additional_ [LC::EF::NotificationId].toString ();
 
 		auto sameIdPos = notifyId.isEmpty () ?
 				ActiveNotifications_.end () :

@@ -14,7 +14,6 @@
 #include <util/sll/qtutil.h>
 #include <util/xpc/util.h>
 #include <util/xpc/entityconstants.h>
-#include <util/xpc/an/entityfields.h>
 #include "../kinotify.h"
 #include "../kinotifywidget.h"
 #include "../xmlsettingsmanager.h"
@@ -45,11 +44,10 @@ namespace LC::Kinotify
 		const auto B = "B"_qs;
 		const auto B2 = "B2"_qs;
 
-		Entity MakeTestNotification (const QString& eventId, const QString& body)
+		Entity MakeTestNotification (const QString& id, const QString& body)
 		{
 			auto e = Util::MakeNotification ("Kinotify"_qs, Util::PlainTextString { body }, Priority::Info);
-			e.Additional_ [AN::EF::SenderID] = "org.LeechCraft.Kinotify.Test"_qs;
-			e.Additional_ [AN::EF::EventID] = eventId;
+			e.Additional_ [EF::NotificationId] = "org.LeechCraft.Kinotify.Test/"_qs + id;
 			e.Additional_ [EF::NotificationTimeout] = 50;
 			// avoid depending on the icon theme manager and (transitively) the core proxy
 			e.Additional_ [EF::NotificationPixmap] = QVariant::fromValue (QPixmap { 1, 1 });
