@@ -10,7 +10,7 @@
 
 #include <optional>
 #include <QObject>
-#include <QSet>
+#include <QHash>
 #include <QStringList>
 #include <interfaces/structures.h>
 #include <util/dbus/async.h>
@@ -36,7 +36,10 @@ namespace Sysnotify
 		};
 		QMap<uint, ActionData> CallID2AD_;
 
-		QSet<uint> AwaitingImage_;
+		QHash<QString, uint> ServerIds_;
+
+		quint64 LastRevision_ = 0;
+		QHash<uint, quint64> ShownRevisions_;
 	public:
 		NotificationManager (QObject* = 0);
 

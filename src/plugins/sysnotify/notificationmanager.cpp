@@ -183,21 +183,29 @@ namespace Sysnotify
 					timeout);
 		};
 
-		const auto eitherId = co_await notify (0, imageInTime.value_or ({}));
+		const auto& notificationId = e.Additional_ [EF::NotificationId].toString ();
+		const auto eitherId = co_await notify (ServerIds_.value (notificationId), imageInTime.value_or ({}));
 		const auto id = co_await Util::WithHandler (eitherId,
 				[] (const QDBusError& err) { qWarning () << "unable to show the notification:" << err; });
 		if (UsableServer_ != server)
 			co_return;
 
-		if (!actions.isEmpty ())
+		if (!notificationId.isEmpty ())
+			ServerIds_ [notificationId] = id;
+
+		const auto revision = ++LastRevision_;
+		ShownRevisions_ [id] = revision;
+
+		if (actions.isEmpty ())
+			CallID2AD_.remove (id);
+		else
 			CallID2AD_ [id] = { e.Additional_ ["HandlingObject"].value<QObject_ptr> (), actions };
 
 		if (imageInTime)
 			co_return;
 
-		AwaitingImage_ << id;
 		const auto& lateImage = co_await *lazyImage;
-		if (UsableServer_ != server || !AwaitingImage_.remove (id) || lateImage.isNull ())
+		if (UsableServer_ != server || ShownRevisions_.value (id) != revision || lateImage.isNull ())
 			co_return;
 
 		const auto eitherSameId = co_await notify (id, lateImage);
@@ -208,7 +216,8 @@ namespace Sysnotify
 	void NotificationManager::HandleServerChanged (const QString& server)
 	{
 		CallID2AD_.clear ();
-		AwaitingImage_.clear ();
+		ServerIds_.clear ();
+		ShownRevisions_.clear ();
 		UsableServer_ = server;
 		Capabilities_.reset ();
 		if (!server.isEmpty ())
@@ -270,7 +279,8 @@ namespace Sysnotify
 	void NotificationManager::HandleNotificationClosed (uint id)
 	{
 		CallID2AD_.remove (id);
-		AwaitingImage_.remove (id);
+		ServerIds_.removeIf ([id] (const auto& item) { return item.value () == id; });
+		ShownRevisions_.remove (id);
 	}
 }
 }
