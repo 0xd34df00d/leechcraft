@@ -340,7 +340,7 @@ namespace LC::Azoth
 		Core::Instance ().UpdateItem (entryObj);
 	}
 
-	QObject* ProxyObject::GetFirstUnreadMessage (QObject* entryObj) const
+	const QObject* ProxyObject::GetFirstUnreadMessage (QObject* entryObj) const
 	{
 		return Core::Instance ().GetUnreadQueueManager ()->GetFirstUnreadMessage (entryObj);
 	}

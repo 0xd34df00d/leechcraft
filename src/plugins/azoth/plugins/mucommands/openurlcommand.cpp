@@ -29,7 +29,7 @@ namespace MuCommands
 {
 	namespace
 	{
-		QStringList GetAllUrls (IProxyObject *azothProxy, ICLEntry *entry, QObject *since = nullptr)
+		QStringList GetAllUrls (IProxyObject *azothProxy, ICLEntry *entry, const QObject *since = nullptr)
 		{
 			QStringList urls;
 

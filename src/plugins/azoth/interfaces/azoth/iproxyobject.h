@@ -279,7 +279,7 @@ namespace Azoth
 
 		virtual void RedrawItem (ICLEntry*) const = 0;
 
-		virtual QObject* GetFirstUnreadMessage (QObject *entryObj) const = 0;
+		virtual const QObject* GetFirstUnreadMessage (QObject *entryObj) const = 0;
 
 		virtual QImage GetDefaultAvatar (int size = -1) const = 0;
 

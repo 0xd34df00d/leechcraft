@@ -79,7 +79,7 @@ namespace Azoth
 
 		void RedrawItem (ICLEntry*) const override;
 
-		QObject* GetFirstUnreadMessage (QObject *entryObj) const override;
+		const QObject* GetFirstUnreadMessage (QObject *entryObj) const override;
 
 		IFormatterProxyObject& GetFormatterProxy () override;
 		IAvatarsManager* GetAvatarsManager () override;
