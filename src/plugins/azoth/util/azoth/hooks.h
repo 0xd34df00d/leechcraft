@@ -44,6 +44,21 @@ namespace LC::Azoth
 
 		using CancellationFlag = Flag<CancelTag>;
 		using AssertionFlag = Flag<AssertTag>;
+
+		template<typename R>
+		class ResultList
+		{
+			QList<R> Results_;
+
+			friend class HooksInstance;
+
+			ResultList () = default;
+			ResultList (const ResultList&) = default;
+			ResultList& operator= (const ResultList&) = default;
+		public:
+			template<typename... Args>
+			void Append (Args&&... args) { Results_.emplace_back (std::forward<Args> (args)...); }
+		};
 	protected:
 		using QObject::QObject;
 	signals:
