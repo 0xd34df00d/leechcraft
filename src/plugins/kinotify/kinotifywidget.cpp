@@ -35,7 +35,6 @@ namespace LC::Kinotify
 {
 	KinotifyWidget::KinotifyWidget (int timeout, QWidget *widget)
 	: QWidget (widget)
-	, Timeout_ (timeout)
 	{
 		Ui_.setupUi (this);
 
@@ -93,10 +92,20 @@ namespace LC::Kinotify
 				this,
 				&QObject::deleteLater);
 
+		CloseTimer_.setSingleShot (true);
+		CloseTimer_.setInterval (timeout);
+		connect (&CloseTimer_,
+				&QTimer::timeout,
+				this,
+				&KinotifyWidget::initiateCloseNotification);
 		connect (showFinishState,
 				&QState::entered,
+				&CloseTimer_,
+				qOverload<> (&QTimer::start));
+		connect (closeStartState,
+				&QState::entered,
 				this,
-				[this] { QTimer::singleShot (Timeout_, this, &KinotifyWidget::initiateCloseNotification); });
+				[this] { IsClosing_ = true; });
 	}
 
 	QString KinotifyWidget::GetTitle () const
@@ -149,6 +158,16 @@ namespace LC::Kinotify
 
 		show ();
 		Machine_.start ();
+	}
+
+	bool KinotifyWidget::BumpAliveness ()
+	{
+		if (IsClosing_)
+			return false;
+
+		if (CloseTimer_.isActive ())
+			CloseTimer_.start ();
+		return true;
 	}
 
 	void KinotifyWidget::SetActions (const QStringList& actions, QObject_ptr object)

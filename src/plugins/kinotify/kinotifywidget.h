@@ -10,6 +10,7 @@
 #pragma once
 
 #include <QStateMachine>
+#include <QTimer>
 #include <util/sll/richtextstring.h>
 #include "ui_kinotifywidget.h"
 
@@ -31,7 +32,8 @@ namespace LC::Kinotify
 		QPixmap Pixmap_;
 		QStringList ActionsNames_;
 
-		int Timeout_;
+		QTimer CloseTimer_;
+		bool IsClosing_ = false;
 		QStateMachine Machine_;
 		QObject_ptr ActionHandler_;
 	public:
@@ -48,6 +50,7 @@ namespace LC::Kinotify
 		void SetActions (const QStringList&, QObject_ptr);
 
 		void PrepareNotification ();
+		bool BumpAliveness ();
 	protected:
 		void showEvent (QShowEvent*) override;
 		void mouseReleaseEvent (QMouseEvent*) override;

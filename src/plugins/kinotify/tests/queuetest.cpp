@@ -8,7 +8,10 @@
 
 #include "queuetest.h"
 #include <QApplication>
+#include <QElapsedTimer>
 #include <QPixmap>
+#include <QPointer>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
 #include <util/sll/qtutil.h>
@@ -155,6 +158,45 @@ namespace LC::Kinotify
 
 		QTRY_COMPARE (Alive (), QStringList { B2 });
 		QCOMPARE (Shown (), QStringList { B2 });
+
+		QTRY_VERIFY (Alive ().isEmpty ());
+	}
+
+	void QueueTest::testRepeatingTheDisplayedOneUnchangedRestartsItsTimeout ()
+	{
+		const auto timeout = 1000;
+		auto notification = MakeTestNotification ("a"_qs, A);
+		notification.Additional_ [EF::NotificationTimeout] = timeout;
+
+		Plugin plugin;
+		plugin.Handle (notification);
+		const auto displayed = Notifications ();
+		QSignalSpy closeRequested { displayed.value (0), &KinotifyWidget::initiateCloseNotification };
+		QTest::qWait (timeout / 2);
+
+		plugin.Handle (notification);
+		QElapsedTimer sinceRepeat;
+		sinceRepeat.start ();
+		QCOMPARE (Notifications (), displayed);
+
+		QVERIFY (closeRequested.wait ());
+		// coarse timers fire up to 5% early
+		QVERIFY (sinceRepeat.elapsed () >= timeout * 9 / 10);
+
+		QTRY_VERIFY (Alive ().isEmpty ());
+	}
+
+	void QueueTest::testRepeatingAClosingOneUnchangedShowsItAnew ()
+	{
+		Plugin plugin;
+		plugin.Handle (MakeTestNotification ("a"_qs, A));
+		const QPointer closing { Notifications ().value (0) };
+		QSignalSpy closeRequested { closing, &KinotifyWidget::initiateCloseNotification };
+		QVERIFY (closeRequested.wait ());
+
+		plugin.Handle (MakeTestNotification ("a"_qs, A));
+		QTRY_VERIFY (!closing);
+		QCOMPARE (Shown (), QStringList { A });
 
 		QTRY_VERIFY (Alive ().isEmpty ());
 	}

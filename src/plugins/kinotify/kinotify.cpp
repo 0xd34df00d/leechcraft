@@ -140,11 +140,14 @@ namespace LC::Kinotify
 
 		const auto& header = e.Entity_.toString ();
 		const auto& text = Util::GetNotificationText (e);
+		const auto hasSameData = [&header, &text] (const KinotifyWidget *w)
+				{ return w->GetTitle () == header && w->GetBody () == text; };
 		const auto sameDataPos =
-				std::find_if (ActiveNotifications_.begin (), ActiveNotifications_.end (),
-						[&header, &text] (KinotifyWidget *w)
-							{ return w->GetTitle () == header && w->GetBody () == text; });
+				std::find_if (ActiveNotifications_.begin (), ActiveNotifications_.end (), hasSameData);
 		if (sameDataPos != ActiveNotifications_.end () && sameIdPos == ActiveNotifications_.end ())
+			return;
+
+		if (sameIdPos != ActiveNotifications_.end () && hasSameData (*sameIdPos) && (*sameIdPos)->BumpAliveness ())
 			return;
 
 		const auto defaultTimeout = XmlSettingsManager::Instance ().property ("MessageTimeout").toInt () * 1000;

@@ -25,6 +25,8 @@ namespace LC::Kinotify
 		void testReplacingTheDisplayedOneShowsTheReplacement ();
 		void testReplacingTheDisplayedOneTwiceKeepsOnlyTheLatest ();
 		void testReplacingAQueuedOneKeepsTheDisplayedOne ();
+		void testRepeatingTheDisplayedOneUnchangedRestartsItsTimeout ();
+		void testRepeatingAClosingOneUnchangedShowsItAnew ();
 		void testReleaseDropsAllNotifications ();
 	};
 }
