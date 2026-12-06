@@ -16,6 +16,7 @@
 #include <util/dbus/async.h>
 #include <util/threads/coro/taskfwd.h>
 #include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/coromutex.h>
 
 namespace LC
 {
@@ -35,6 +36,8 @@ namespace Sysnotify
 			QStringList Actions_;
 		};
 		QMap<uint, ActionData> CallID2AD_;
+
+		Util::CoroMutex Showing_;
 
 		QHash<QString, uint> ServerIds_;
 

@@ -119,6 +119,8 @@ namespace Sysnotify
 	{
 		co_await Util::AddContext { CoroContext_ };
 
+		const auto showing = co_await Showing_.Lock ();
+
 		const auto server = UsableServer_;
 		if (server.isEmpty ())
 			co_return;
