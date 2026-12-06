@@ -99,6 +99,8 @@ namespace Sysnotify
 
 		constexpr std::chrono::milliseconds LazyImageWaitLimit { 100 };
 
+		constexpr int DefaultTimeoutMs = 5000;
+
 		QString GetIconName (Priority priority)
 		{
 			switch (priority)
@@ -146,15 +148,12 @@ namespace Sysnotify
 		const auto& body = caps.contains ("body-markup") ?
 				ToBodyMarkup (text, caps.contains ("body-hyperlinks")) :
 				Util::ToPlainText (text);
-		bool uus = e.Additional_ ["UntilUserSees"].toBool ();
 
 		QStringList fmtActions;
 		for (int i = 0; i < actions.size (); ++i)
 			fmtActions << QString::number (i) << actions.at (i);
 
-		int timeout = 0;
-		if (!uus)
-			timeout = 5000;
+		const auto timeout = e.Additional_.value (EF::NotificationTimeout, DefaultTimeoutMs).toInt ();
 
 		const auto& pixmapVar = e.Additional_ ["NotificationPixmap"];
 		const auto lazyPixmap = pixmapVar.value<Util::LazyNotificationPixmap_t> ();
