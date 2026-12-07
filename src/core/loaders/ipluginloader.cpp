@@ -24,8 +24,10 @@ namespace Loaders
 			return static_cast<quint64> (-1);
 
 		typedef quint64 (*APIVersion_t) ();
-		auto getter = reinterpret_cast<APIVersion_t> (library.resolve ("GetAPILevels"));
-		return getter ? getter () : static_cast<quint64> (-1);
+		const auto getter = reinterpret_cast<APIVersion_t> (library.resolve ("GetAPILevels"));
+		const auto level = getter ? getter () : static_cast<quint64> (-1);;
+		library.unload ();
+		return level;
 	}
 }
 }
