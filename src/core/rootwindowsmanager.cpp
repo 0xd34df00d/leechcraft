@@ -193,8 +193,7 @@ namespace LC
 
 	int RootWindowsManager::GetWindowIndex (QMainWindow *w) const
 	{
-		auto pos = std::find_if (Windows_.begin (), Windows_.end (),
-				[w] (const auto& item) { return item.Window_ == w; });
+		const auto pos = std::ranges::find (Windows_, w, &WinData::Window_);
 		return pos == Windows_.end () ? -1 : std::distance (Windows_.begin (), pos);
 	}
 
