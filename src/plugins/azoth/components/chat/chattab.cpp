@@ -345,8 +345,7 @@ namespace Azoth
 
 	void ChatTab::Remove ()
 	{
-		if (IsCurrent_)
-			TabLostCurrent ();
+		TabLostCurrent ();
 		emit needToClose ();
 	}
 
@@ -354,8 +353,6 @@ namespace Azoth
 	{
 		Core::Instance ().GetChatTabsManager ()->ChatMadeCurrent (this);
 		Core::Instance ().FrameFocused (GetEntry<QObject> (), Ui_.View_->page ());
-
-		IsCurrent_ = true;
 
 		if (const auto entry = GetEntry<ICLEntry> ())
 		{
@@ -374,7 +371,6 @@ namespace Azoth
 	void ChatTab::TabLostCurrent ()
 	{
 		emit tabLostCurrent ();
-		IsCurrent_ = false;
 	}
 
 	bool ChatTab::IsActiveChat () const

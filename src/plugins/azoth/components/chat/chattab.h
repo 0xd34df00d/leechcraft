@@ -100,7 +100,6 @@ namespace Azoth
 		int ScrollbackPos_ = 0;
 		bool HadHighlight_ = false;
 		bool IsMUC_ = false;
-		bool IsCurrent_ = false;
 	public:
 		static void SetParentMultiTabs (QObject*);
 		static void SetChatTabClassInfo (const TabClassInfo&);
