@@ -44,10 +44,9 @@ namespace LC
 				SLOT (handleAccepted ()),
 				Qt::QueuedConnection);
 		connect (this,
-				SIGNAL (accepted ()),
+				&QDialog::rejected,
 				this,
-				SLOT (handleRejected ()),
-				Qt::QueuedConnection);
+				&QObject::deleteLater);
 
 		bool hadAdvanced = false;
 		bool hadBasic = false;
@@ -143,11 +142,6 @@ namespace LC
 		if (property ("NeedsRestart").toBool () == true)
 			qobject_cast<Application*> (qApp)->InitiateRestart ();
 
-		deleteLater ();
-	}
-
-	void StartupWizard::handleRejected ()
-	{
 		deleteLater ();
 	}
 }

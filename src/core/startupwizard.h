@@ -38,7 +38,6 @@ namespace LC
 		void handleTypeChanged (StartupWizard::Type);
 
 		void handleAccepted ();
-		void handleRejected ();
 	};
 };
 
