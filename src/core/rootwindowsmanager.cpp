@@ -369,14 +369,6 @@ namespace LC
 
 		int winIdx = GetPreferredWindowIndex (itw);
 
-		const int oldWinIdx = GetWindowForTab (itw);
-		if (oldWinIdx >= 0 && oldWinIdx != winIdx)
-		{
-			const auto& oldData = Windows_ [oldWinIdx];
-			emit Emitter_.tabIsRemoving (winIdx, w);
-			oldData.TM_->remove (w);
-		}
-
 		if (winIdx == -1)
 		{
 			MakeMainWindow ();
