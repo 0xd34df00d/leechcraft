@@ -25,7 +25,7 @@ namespace Devmon
 		Q_OBJECT
 		Q_INTERFACES (IInfo IRemovableDevManager)
 
-		LC_PLUGIN_METADATA ("org.LeechCraft.DeadLyrics")
+		LC_PLUGIN_METADATA ("org.LeechCraft.Devmon")
 
 		UDevBackend *Backend_;
 	public:
