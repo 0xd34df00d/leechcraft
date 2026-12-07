@@ -9,12 +9,4 @@
         <translation>Desktop Notifications server.</translation>
     </message>
 </context>
-<context>
-    <name>LC::Laughty::ServerObject</name>
-    <message>
-        <location filename="serverobject.cpp" line="166"/>
-        <source>Dismiss</source>
-        <translation>Dismiss</translation>
-    </message>
-</context>
 </TS>

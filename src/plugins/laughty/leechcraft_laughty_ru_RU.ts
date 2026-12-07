@@ -9,12 +9,4 @@
         <translation>Сервер системных уведомлений.</translation>
     </message>
 </context>
-<context>
-    <name>LC::Laughty::ServerObject</name>
-    <message>
-        <location filename="serverobject.cpp" line="166"/>
-        <source>Dismiss</source>
-        <translation>Пропустить</translation>
-    </message>
-</context>
 </TS>

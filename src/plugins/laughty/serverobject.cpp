@@ -156,10 +156,6 @@ namespace Laughty
 						}
 					});
 		}
-
-		if (resident)
-			nah->AddFunction (tr ("Dismiss"),
-					[this, id] { emit NotificationClosed (id, 2); });
 	}
 
 	namespace
