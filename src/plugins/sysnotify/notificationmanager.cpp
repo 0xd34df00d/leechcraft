@@ -8,6 +8,7 @@
 
 #include "notificationmanager.h"
 #include <chrono>
+#include <utility>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusServiceWatcher>
@@ -31,6 +32,24 @@ namespace LC
 {
 namespace Sysnotify
 {
+	namespace
+	{
+		Util::NotificationCloseReason ToCloseReason (uint serverReason)
+		{
+			switch (serverReason)
+			{
+			case 1:
+				return Util::NotificationCloseReason::Expired;
+			case 2:
+				return Util::NotificationCloseReason::Dismissed;
+			case 3:
+				return Util::NotificationCloseReason::Cancelled;
+			default:
+				return Util::NotificationCloseReason::NotShown;
+			}
+		}
+	}
+
 	NotificationManager::NotificationManager (QObject *parent)
 	: QObject { parent }
 	, Server_
@@ -61,7 +80,8 @@ namespace Sysnotify
 		HandleServerChanged (Server_.Conn.interface ()->serviceOwner (Server_.Service).value ());
 
 		Server_.Connect ("ActionInvoked"_qs, this, &NotificationManager::HandleActionInvoked);
-		Server_.Connect ("NotificationClosed"_qs, this, &NotificationManager::HandleNotificationClosed);
+		Server_.Connect ("NotificationClosed"_qs,
+				[this] (uint id, uint reason) { HandleNotificationClosed (id, ToCloseReason (reason)); });
 	}
 
 	bool NotificationManager::CouldNotify (const Entity& e) const
@@ -120,6 +140,8 @@ namespace Sysnotify
 	Util::ContextTask<void> NotificationManager::HandleNotification (const Entity e)
 	{
 		co_await Util::AddContext { CoroContext_ };
+
+		const Util::NotificationHold hold { e };
 
 		const auto showing = co_await Showing_.Lock ();
 
@@ -195,6 +217,8 @@ namespace Sysnotify
 		if (!notificationId.isEmpty ())
 			ServerIds_ [notificationId] = id;
 
+		std::exchange (Holds_ [id], hold).Release (Util::NotificationCloseReason::Replaced);
+
 		const auto revision = ++LastRevision_;
 		ShownRevisions_ [id] = revision;
 
@@ -231,7 +255,7 @@ namespace Sysnotify
 		if (!id)
 			co_return;
 
-		HandleNotificationClosed (id);
+		HandleNotificationClosed (id, Util::NotificationCloseReason::Cancelled);
 
 		const auto eitherVoid = co_await Server_.Call<> ("CloseNotification"_qs, id);
 		co_await Util::WithHandler (eitherVoid,
@@ -243,6 +267,7 @@ namespace Sysnotify
 		CallID2AD_.clear ();
 		ServerIds_.clear ();
 		ShownRevisions_.clear ();
+		Holds_.clear ();
 		UsableServer_ = server;
 		Capabilities_.reset ();
 		if (!server.isEmpty ())
@@ -301,11 +326,12 @@ namespace Sysnotify
 		CallID2AD_.erase (pos);
 	}
 
-	void NotificationManager::HandleNotificationClosed (uint id)
+	void NotificationManager::HandleNotificationClosed (uint id, Util::NotificationCloseReason reason)
 	{
 		CallID2AD_.remove (id);
 		ServerIds_.removeIf ([id] (const auto& item) { return item.value () == id; });
 		ShownRevisions_.remove (id);
+		Holds_.take (id).Release (reason);
 	}
 }
 }

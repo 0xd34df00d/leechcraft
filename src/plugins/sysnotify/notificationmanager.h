@@ -17,6 +17,7 @@
 #include <util/threads/coro/taskfwd.h>
 #include <util/threads/coro/corocontext.h>
 #include <util/threads/coro/coromutex.h>
+#include <util/xpc/notificationclose.h>
 
 namespace LC
 {
@@ -43,6 +44,8 @@ namespace Sysnotify
 
 		quint64 LastRevision_ = 0;
 		QHash<uint, quint64> ShownRevisions_;
+
+		QHash<uint, Util::NotificationHold> Holds_;
 	public:
 		NotificationManager (QObject* = 0);
 
@@ -53,7 +56,7 @@ namespace Sysnotify
 		void HandleServerChanged (const QString&);
 		Util::ContextTask<void> CheckServer (QString);
 		void HandleActionInvoked (uint, const QString&);
-		void HandleNotificationClosed (uint);
+		void HandleNotificationClosed (uint, Util::NotificationCloseReason);
 
 		LC_CORO_CONTEXT
 	};
