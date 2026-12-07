@@ -12,6 +12,7 @@
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ipluginsmanager.h>
 #include <util/xpc/an/entityfields.h>
+#include <util/xpc/entityconstants.h>
 #include <util/xpc/util.h>
 #include <interfaces/an/ianemitter.h>
 #include <util/xpc/anutil.h>
@@ -68,7 +69,9 @@ namespace LC::AdvancedNotifications
 		for (const auto item : row)
 			item->setEditable (false);
 
-		row [0]->setData (QVariant::fromValue (e));
+		auto stored = e;
+		stored.Additional_.remove (EF::NotificationCloseWatch);
+		row [0]->setData (QVariant::fromValue (stored));
 
 		auto possibleFields = Util::GetStdANFields (category) + Util::GetStdANFields (type);
 		const auto& sender = e.Additional_ [AN::EF::SenderID].toByteArray ();
