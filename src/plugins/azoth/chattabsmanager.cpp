@@ -170,8 +170,10 @@ namespace LC::Azoth
 				[this, tab]
 				{
 					if (CurrentTab_ == tab)
+					{
 						CurrentTab_ = nullptr;
-					emit tabLostCurrent ();
+						emit tabLostCurrent ();
+					}
 				});
 
 		IRootWindowsManager::AddTabFlags flags {};
