@@ -36,8 +36,6 @@ namespace LC
 		void AddPages ();
 	private slots:
 		void handleTypeChanged (StartupWizard::Type);
-
-		void handleAccepted ();
 	};
 };
 

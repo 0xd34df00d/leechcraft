@@ -10,7 +10,6 @@
 #include <QMessageBox>
 #include "interfaces/istartupwizard.h"
 #include "core.h"
-#include "application.h"
 #include "wizardtypechoicepage.h"
 
 namespace LC
@@ -22,6 +21,7 @@ namespace LC
 	{
 		setWindowTitle (tr ("Startup wizard"));
 		setWizardStyle (QWizard::ModernStyle);
+		setAttribute (Qt::WA_DeleteOnClose);
 		handleTypeChanged (Type_);
 
 		QList<IStartupWizard*> wizards = Core::Instance ()
@@ -35,18 +35,6 @@ namespace LC
 			deleteLater ();
 			return;
 		}
-
-		// Do a queued connection to let all the pages-subscribers to
-		// perform the required changes and set up wizard's state.
-		connect (this,
-				SIGNAL (accepted ()),
-				this,
-				SLOT (handleAccepted ()),
-				Qt::QueuedConnection);
-		connect (this,
-				&QDialog::rejected,
-				this,
-				&QObject::deleteLater);
 
 		bool hadAdvanced = false;
 		bool hadBasic = false;
@@ -135,13 +123,5 @@ namespace LC
 	{
 		setProperty ("WizardType", type);
 		Type_ = type;
-	}
-
-	void StartupWizard::handleAccepted ()
-	{
-		if (property ("NeedsRestart").toBool () == true)
-			qobject_cast<Application*> (qApp)->InitiateRestart ();
-
-		deleteLater ();
 	}
 }
