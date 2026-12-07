@@ -21,7 +21,10 @@ namespace Loaders
 
 		QLibrary library (file);
 		if (!library.load ())
+		{
+			qWarning () << "unable to load" << file << library.errorString ();
 			return static_cast<quint64> (-1);
+		}
 
 		typedef quint64 (*APIVersion_t) ();
 		const auto getter = reinterpret_cast<APIVersion_t> (library.resolve ("GetAPILevels"));
