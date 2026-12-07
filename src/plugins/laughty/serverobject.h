@@ -35,6 +35,8 @@ namespace Laughty
 
 		void CloseNotification (uint id);
 	private:
+		void Withdraw (uint id);
+
 		void HandleActions (Entity&, int, const QStringList&, const QVariantMap&);
 
 		void HandleImages (Entity&, const QString&, const QVariantMap&);

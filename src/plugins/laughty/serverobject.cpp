@@ -122,10 +122,15 @@ namespace Laughty
 
 	void ServerObject::CloseNotification (uint id)
 	{
-		const auto& e = Util::MakeANCancel (LaughtyID, QString::number (id));
-		Proxy_->GetEntityManager ()->HandleEntity (e);
+		Withdraw (id);
 
 		emit NotificationClosed (id, 3);
+	}
+
+	void ServerObject::Withdraw (uint id)
+	{
+		const auto& e = Util::MakeANCancel (LaughtyID, QString::number (id));
+		Proxy_->GetEntityManager ()->HandleEntity (e);
 	}
 
 	void ServerObject::HandleActions (Entity& e, int id, const QStringList& actions, const QVariantMap& hints)
@@ -141,11 +146,14 @@ namespace Laughty
 		{
 			auto key = actions.at (i);
 			nah->AddFunction (actions.at (i + 1),
-					[this, key, id, resident] () -> void
+					[this, key, id, resident]
 					{
 						emit ActionInvoked (id, key);
 						if (!resident)
+						{
+							Withdraw (id);
 							emit NotificationClosed (id, 2);
+						}
 					});
 		}
 
