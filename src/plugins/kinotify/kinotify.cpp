@@ -12,6 +12,7 @@
 #include <QIcon>
 #include <util/xpc/util.h>
 #include <util/xpc/notificationactionhandler.h>
+#include <util/xpc/notificationclose.h>
 #include <util/sll/void.h>
 #include <util/sll/qtutil.h>
 #include <util/threads/coro.h>
@@ -140,6 +141,9 @@ namespace LC::Kinotify
 		auto prio = e.Additional_ [LC::EF::Priority].value<Priority> ();
 
 		const auto& notifyId = e.Additional_ [LC::EF::NotificationId].toString ();
+		const Util::NotificationHold hold { e };
+		for (const auto popup : std::as_const (ActiveNotifications_))
+			popup->ReleaseReplaced (notifyId);
 
 		auto sameIdPos = notifyId.isEmpty () ?
 				ActiveNotifications_.end () :
@@ -153,18 +157,25 @@ namespace LC::Kinotify
 		if (sameIdPos != ActiveNotifications_.end ())
 		{
 			if (hasSameData (*sameIdPos) && (*sameIdPos)->BumpAliveness ())
+			{
+				(*sameIdPos)->Hold (notifyId, hold);
 				return;
+			}
 		}
 		else
 			for (const auto popup : std::as_const (ActiveNotifications_))
 				if (hasSameData (popup) && popup->BumpAliveness ())
+				{
+					popup->Hold (notifyId, hold);
 					return;
+				}
 
 		const auto defaultTimeout = XmlSettingsManager::Instance ().property ("MessageTimeout").toInt () * 1000;
 		const auto timeout = e.Additional_.value (LC::EF::NotificationTimeout, defaultTimeout).toInt ();
 
 		auto notificationWidget = new KinotifyWidget (timeout);
 		notificationWidget->SetID (notifyId);
+		notificationWidget->Hold (notifyId, hold);
 
 		auto actionsNames = e.Additional_ [LC::EF::NotificationActions].toStringList ();
 		if (!actionsNames.isEmpty ())
@@ -217,13 +228,9 @@ namespace LC::Kinotify
 			return;
 
 		const auto popup = *pos;
-		if (pos == ActiveNotifications_.begin ())
-			popup->Dismiss ();
-		else
-		{
+		if (pos != ActiveNotifications_.begin ())
 			ActiveNotifications_.erase (pos);
-			popup->deleteLater ();
-		}
+		popup->Dismiss ();
 	}
 
 	Util::XmlSettingsDialog_ptr Plugin::GetSettingsDialog () const

@@ -7,16 +7,20 @@
  **********************************************************************/
 
 #include "queuetest.h"
+#include <optional>
 #include <QApplication>
 #include <QElapsedTimer>
 #include <QPixmap>
 #include <QPointer>
+#include <QPushButton>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
 #include <util/sll/qtutil.h>
 #include <util/xpc/util.h>
 #include <util/xpc/entityconstants.h>
+#include <util/xpc/notificationactionhandler.h>
+#include <util/xpc/notificationclose.h>
 #include "../kinotify.h"
 #include "../kinotifywidget.h"
 #include "../xmlsettingsmanager.h"
@@ -73,6 +77,23 @@ namespace LC::Kinotify
 		{
 			return Util::MakeNotificationClose (MakeTestId (id));
 		}
+
+		using enum Util::NotificationCloseReason;
+
+		using Closes_t = QList<Util::NotificationCloseReason>;
+
+		struct CloseWatcher
+		{
+			QObject Context_;
+			Closes_t Closes_;
+
+			Entity Watch (Entity notification)
+			{
+				Util::WatchNotificationClose (notification, &Context_,
+						[this] (Util::NotificationCloseReason reason) { Closes_ << reason; });
+				return notification;
+			}
+		};
 
 		void AddRepeatedNotifications ()
 		{
@@ -309,6 +330,111 @@ namespace LC::Kinotify
 		QCoreApplication::processEvents ();
 		QVERIFY (closeRequested.isEmpty ());
 		QCOMPARE (Shown (), QStringList { A });
+	}
+
+	void QueueTest::testClickedOneClosesAsDismissed ()
+	{
+		CloseWatcher watcher;
+		Plugin plugin;
+		plugin.Handle (watcher.Watch (MakeLastingNotification ("a"_qs, A)));
+		QCoreApplication::processEvents ();
+
+		QTest::mouseClick (Notifications ().value (0), Qt::LeftButton);
+		QTRY_COMPARE (watcher.Closes_, Closes_t { Dismissed });
+	}
+
+	void QueueTest::testActionOfAFadingOneIsTriggeredBeforeItCloses ()
+	{
+		CloseWatcher watcher;
+		std::optional<Closes_t> closesSeenByTheAction;
+		auto notification = MakeTestNotification ("a"_qs, A);
+		const auto actions = new Util::NotificationActionHandler { notification };
+		actions->AddFunction ("An action"_qs, [&] { closesSeenByTheAction = watcher.Closes_; });
+
+		Plugin plugin;
+		plugin.Handle (watcher.Watch (notification));
+		const auto fading = Notifications ().value (0);
+		QSignalSpy closeRequested { fading, &KinotifyWidget::initiateCloseNotification };
+		QVERIFY (closeRequested.wait ());
+
+		QTest::mouseClick (fading->findChild<QPushButton*> (), Qt::LeftButton);
+		QTRY_COMPARE (watcher.Closes_, Closes_t { Dismissed });
+		QCOMPARE (closesSeenByTheAction, std::optional { Closes_t {} });
+	}
+
+	void QueueTest::testOneClosedOnRequestClosesAsCancelled_data ()
+	{
+		QTest::addColumn<bool> ("isQueued");
+
+		QTest::newRow ("displayed") << false;
+		QTest::newRow ("queued") << true;
+	}
+
+	void QueueTest::testOneClosedOnRequestClosesAsCancelled ()
+	{
+		QFETCH (const bool, isQueued);
+
+		CloseWatcher watcher;
+		Plugin plugin;
+		if (isQueued)
+			plugin.Handle (MakeLastingNotification ("b"_qs, B));
+		plugin.Handle (watcher.Watch (MakeLastingNotification ("a"_qs, A)));
+		QCoreApplication::processEvents ();
+
+		plugin.Handle (MakeTestClose ("a"_qs));
+		QTRY_COMPARE (watcher.Closes_, Closes_t { Cancelled });
+	}
+
+	void QueueTest::testReplacedOneClosesAsReplaced_data ()
+	{
+		QTest::addColumn<QString> ("newBody");
+
+		QTest::newRow ("by one with another text") << A2;
+		QTest::newRow ("by an unchanged one") << A;
+	}
+
+	void QueueTest::testReplacedOneClosesAsReplaced ()
+	{
+		QFETCH (const QString, newBody);
+
+		CloseWatcher old;
+		CloseWatcher replacement;
+		Plugin plugin;
+		plugin.Handle (old.Watch (MakeLastingNotification ("a"_qs, A)));
+		plugin.Handle (replacement.Watch (MakeLastingNotification ("a"_qs, newBody)));
+
+		QTRY_COMPARE (old.Closes_, Closes_t { Replaced });
+		QVERIFY (replacement.Closes_.isEmpty ());
+	}
+
+	void QueueTest::testOnesMergedIntoOnePopupCloseWithIt ()
+	{
+		auto withoutId = MakeTestNotification ("a"_qs, A);
+		withoutId.Additional_.remove (EF::NotificationId);
+
+		CloseWatcher first;
+		CloseWatcher second;
+		Plugin plugin;
+		plugin.Handle (first.Watch (withoutId));
+		plugin.Handle (second.Watch (withoutId));
+		QCOMPARE (Notifications ().size (), 1);
+
+		QTRY_COMPARE (first.Closes_, Closes_t { Expired });
+		QTRY_COMPARE (second.Closes_, Closes_t { Expired });
+	}
+
+	void QueueTest::testReplacingOneKeepsAnotherInTheSamePopupOpen ()
+	{
+		CloseWatcher old;
+		CloseWatcher other;
+		Plugin plugin;
+		plugin.Handle (old.Watch (MakeLastingNotification ("a"_qs, A)));
+		plugin.Handle (other.Watch (MakeLastingNotification ("b"_qs, A)));
+		plugin.Handle (MakeLastingNotification ("a"_qs, A));
+		QCOMPARE (Notifications ().size (), 1);
+
+		QTRY_COMPARE (old.Closes_, Closes_t { Replaced });
+		QVERIFY (other.Closes_.isEmpty ());
 	}
 
 	void QueueTest::testReleaseDropsAllNotifications ()

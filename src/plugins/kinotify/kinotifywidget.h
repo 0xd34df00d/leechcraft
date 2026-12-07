@@ -9,9 +9,11 @@
 
 #pragma once
 
+#include <QMultiHash>
 #include <QStateMachine>
 #include <QTimer>
 #include <util/sll/richtextstring.h>
+#include <util/xpc/notificationclose.h>
 #include "ui_kinotifywidget.h"
 
 using QObject_ptr = std::shared_ptr<QObject>;
@@ -36,8 +38,12 @@ namespace LC::Kinotify
 		bool IsClosing_ = false;
 		QStateMachine Machine_;
 		QObject_ptr ActionHandler_;
+
+		QMultiHash<QString, Util::NotificationHold> Holds_;
+		Util::NotificationCloseReason CloseReason_ = Util::NotificationCloseReason::NotShown;
 	public:
 		explicit KinotifyWidget (int timeout, QWidget *widget = nullptr);
+		~KinotifyWidget () override;
 
 		QString GetTitle () const;
 		Util::RichTextString GetBody () const;
@@ -48,6 +54,9 @@ namespace LC::Kinotify
 		void SetContent (const QString&, const Util::RichTextString&);
 		void SetPixmap (QPixmap);
 		void SetActions (const QStringList&, QObject_ptr);
+
+		void Hold (const QString& notificationId, Util::NotificationHold);
+		void ReleaseReplaced (const QString& notificationId);
 
 		void PrepareNotification ();
 		bool BumpAliveness ();
@@ -60,6 +69,8 @@ namespace LC::Kinotify
 		void SetWidgetPlace ();
 
 		void SetOpacity (qreal);
+
+		void StartClosing (Util::NotificationCloseReason);
 	signals:
 		void initiateCloseNotification ();
 	};

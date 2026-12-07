@@ -97,7 +97,7 @@ namespace LC::Kinotify
 		connect (&CloseTimer_,
 				&QTimer::timeout,
 				this,
-				&KinotifyWidget::initiateCloseNotification);
+				[this] { StartClosing (Util::NotificationCloseReason::Expired); });
 		connect (showFinishState,
 				&QState::entered,
 				&CloseTimer_,
@@ -106,6 +106,12 @@ namespace LC::Kinotify
 				&QState::entered,
 				this,
 				[this] { IsClosing_ = true; });
+	}
+
+	KinotifyWidget::~KinotifyWidget ()
+	{
+		for (auto& hold : Holds_)
+			hold.Release (CloseReason_);
 	}
 
 	QString KinotifyWidget::GetTitle () const
@@ -149,7 +155,7 @@ namespace LC::Kinotify
 	{
 		QWidget::mouseReleaseEvent (event);
 		if (!event->isAccepted ())
-			emit initiateCloseNotification ();
+			StartClosing (Util::NotificationCloseReason::Dismissed);
 	}
 
 	void KinotifyWidget::PrepareNotification ()
@@ -172,21 +178,31 @@ namespace LC::Kinotify
 
 	void KinotifyWidget::Dismiss ()
 	{
+		StartClosing (Util::NotificationCloseReason::Cancelled);
+
 		// a machine that has not started yet takes no signals
 		if (!Machine_.isRunning ())
 		{
 			IsClosing_ = true;
 			deleteLater ();
-			return;
 		}
-
-		emit initiateCloseNotification ();
 	}
 
 	void KinotifyWidget::SetActions (const QStringList& actions, QObject_ptr object)
 	{
 		ActionsNames_ = actions;
 		ActionHandler_ = std::move (object);
+	}
+
+	void KinotifyWidget::Hold (const QString& notificationId, Util::NotificationHold hold)
+	{
+		Holds_.insert (notificationId, std::move (hold));
+	}
+
+	void KinotifyWidget::ReleaseReplaced (const QString& notificationId)
+	{
+		if (!notificationId.isEmpty ())
+			Holds_.take (notificationId).Release (Util::NotificationCloseReason::Replaced);
 	}
 
 	namespace
@@ -269,7 +285,7 @@ namespace LC::Kinotify
 					this,
 					[this, i]
 					{
-						emit initiateCloseNotification ();
+						StartClosing (Util::NotificationCloseReason::Dismissed);
 						QMetaObject::invokeMethod (ActionHandler_.get (),
 								"notificationActionTriggered",
 								Qt::QueuedConnection,
@@ -329,5 +345,11 @@ namespace LC::Kinotify
 	{
 		setWindowOpacity (value);
 		update ();
+	}
+
+	void KinotifyWidget::StartClosing (Util::NotificationCloseReason reason)
+	{
+		CloseReason_ = std::max (CloseReason_, reason);
+		emit initiateCloseNotification ();
 	}
 }

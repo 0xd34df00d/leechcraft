@@ -34,6 +34,14 @@ namespace LC::Kinotify
 		void testClosingAQueuedOneKeepsTheDisplayedOne ();
 		void testRepeatingAClosedOneShowsItAnew ();
 		void testClosingWithoutAnIdKeepsTheOnesWithoutAnId ();
+		void testClickedOneClosesAsDismissed ();
+		void testActionOfAFadingOneIsTriggeredBeforeItCloses ();
+		void testOneClosedOnRequestClosesAsCancelled_data ();
+		void testOneClosedOnRequestClosesAsCancelled ();
+		void testReplacedOneClosesAsReplaced_data ();
+		void testReplacedOneClosesAsReplaced ();
+		void testOnesMergedIntoOnePopupCloseWithIt ();
+		void testReplacingOneKeepsAnotherInTheSamePopupOpen ();
 		void testReleaseDropsAllNotifications ();
 	};
 }
