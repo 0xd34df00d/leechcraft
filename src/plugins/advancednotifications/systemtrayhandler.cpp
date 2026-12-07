@@ -53,8 +53,13 @@ namespace LC::AdvancedNotifications
 
 		if (cat == AN::CatEventCancel)
 		{
-			if (Events_.remove ({ senderId, eventId }))
+			if (const auto pos = Events_.find ({ senderId, eventId });
+				pos != Events_.end ())
+			{
+				pos->Hold_.Release (Util::NotificationCloseReason::Cancelled);
+				Events_.erase (pos);
 				RebuildState ();
+			}
 			return;
 		}
 
@@ -63,8 +68,8 @@ namespace LC::AdvancedNotifications
 		PrepareSysTrayIcon (cat);
 		PrepareLCTrayAction (cat);
 
-		const auto prevPos = Events_.constFind (key);
-		const auto prevCount = prevPos == Events_.cend () ? 0 : prevPos->Count_;
+		auto prev = Events_.take (key);
+		prev.Hold_.Release (Util::NotificationCloseReason::Replaced);
 		const int delta = e.Additional_.value (AN::EF::DeltaCount, 0).toInt ();
 
 		auto& eventData = *Events_.insert (key,
@@ -72,7 +77,7 @@ namespace LC::AdvancedNotifications
 					.SenderId_ = senderId,
 					.EventId_ = eventId,
 					.Count_ = delta ?
-							prevCount + delta :
+							prev.Count_ + delta :
 							e.Additional_.value (AN::EF::Count, 1).toInt (),
 					.Category_ = cat,
 					.VisualPath_ = e.Additional_ [AN::EF::VisualPath].toStringList (),
@@ -82,6 +87,7 @@ namespace LC::AdvancedNotifications
 					.HandlingObject_ = e.Additional_ [EF::HandlingObject].value<QObject_ptr> (),
 					.Actions_ = e.Additional_ [EF::NotificationActions].toStringList (),
 					.Canceller_ = Util::MakeANCancel (e),
+					.Hold_ = Util::NotificationHold { e },
 				});
 		ExtractPixmap (eventData, e);
 
@@ -454,10 +460,11 @@ namespace LC::AdvancedNotifications
 
 	void SystemTrayHandler::DismissNotification (const EventKey& key)
 	{
-		if (!Events_.contains (key))
+		const auto pos = Events_.find (key);
+		if (pos == Events_.end ())
 			return;
 
-		const auto canceller = Events_.value (key).Canceller_;
-		GetProxyHolder ()->GetEntityManager ()->HandleEntity (canceller);
+		pos->Hold_.Release (Util::NotificationCloseReason::Dismissed);
+		GetProxyHolder ()->GetEntityManager ()->HandleEntity (pos->Canceller_);
 	}
 }

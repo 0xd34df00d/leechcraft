@@ -12,6 +12,7 @@
 #include <QPixmap>
 #include <interfaces/structures.h>
 #include <util/sll/richtextstring.h>
+#include <util/xpc/notificationclose.h>
 
 namespace LC::AdvancedNotifications
 {
@@ -30,6 +31,7 @@ namespace LC::AdvancedNotifications
 		QStringList Actions_;
 
 		Entity Canceller_;
+		Util::NotificationHold Hold_;
 	};
 
 	struct EventKey
