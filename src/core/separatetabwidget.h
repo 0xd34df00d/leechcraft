@@ -161,8 +161,5 @@ namespace LC
 		void hookTabSetText (LC::IHookProxy_ptr proxy,
 				int index,
 				int windowId);
-		void hookTabIsRemoving (LC::IHookProxy_ptr proxy,
-				int index,
-				int windowId);
 	};
 }

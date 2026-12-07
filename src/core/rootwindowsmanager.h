@@ -84,6 +84,7 @@ namespace LC
 		void bringToFront ();
 	signals:
 		void hookTabAdding (LC::IHookProxy_ptr, QWidget*);
+		void hookTabIsRemoving (LC::IHookProxy_ptr, int index, int windowId);
 		void hookGetPreferredWindowIndex (LC::IHookProxy_ptr, const QWidget*) const;
 		void hookGetPreferredWindowIndex (LC::IHookProxy_ptr, const QByteArray&) const;
 		void hookGetPreferredWindowIndex (LC::IHookProxy_ptr) const;

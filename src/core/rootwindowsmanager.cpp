@@ -424,6 +424,11 @@ namespace LC
 	{
 		PerformWithSender ([this] (TabManager *tm, QWidget *w, int winIdx)
 			{
+				const auto& hookProxy = std::make_shared<Util::DefaultHookProxy> ();
+				emit hookTabIsRemoving (hookProxy, tm->FindTabForWidget (w), winIdx);
+				if (hookProxy->IsCancelled ())
+					return;
+
 				emit Emitter_.tabIsRemoving (winIdx, w);
 				tm->remove (w);
 			});

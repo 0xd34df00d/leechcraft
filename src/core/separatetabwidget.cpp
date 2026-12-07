@@ -463,12 +463,6 @@ namespace LC
 			return;
 		}
 
-		Util::DefaultHookProxy_ptr proxy (new Util::DefaultHookProxy);
-		const auto winId = Core::Instance ().GetRootWindowsManager ()->GetWindowIndex (Window_);
-		emit hookTabIsRemoving (proxy, index, winId);
-		if (proxy->IsCancelled ())
-			return;
-
 		const auto widget = Widget (index);
 
 		if (widget == PreviousWidget_)
