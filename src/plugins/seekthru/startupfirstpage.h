@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <QCoreApplication>
 #include <QWizardPage>
 #include "ui_startupfirstpage.h"
 
@@ -25,7 +26,7 @@ namespace LC::SeekThru
 
 	class StartupFirstPage : public QWizardPage
 	{
-		Q_OBJECT
+		Q_DECLARE_TR_FUNCTIONS (LC::SeekThru::StartupFirstPage)
 
 		Ui::SeekThruStartupFirstPageWidget Ui_;
 		QMap<QString, EngineInfos_t> Sets_;
@@ -41,7 +42,6 @@ namespace LC::SeekThru
 	private:
 		void Populate (const QString&);
 		void HandleCurrentIndexChanged (const QString&);
-	private slots:
-		void handleAccepted ();
+		void HandleAccepted ();
 	};
 }

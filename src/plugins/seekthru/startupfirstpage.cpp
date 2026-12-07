@@ -67,9 +67,10 @@ namespace LC::SeekThru
 	void StartupFirstPage::initializePage ()
 	{
 		connect (wizard (),
-				SIGNAL (accepted ()),
+				&QWizard::accepted,
 				this,
-				SLOT (handleAccepted ()));
+				&StartupFirstPage::HandleAccepted,
+				Qt::UniqueConnection);
 	}
 
 	void StartupFirstPage::Populate (const QString& title)
@@ -92,7 +93,7 @@ namespace LC::SeekThru
 			hdr->setSectionResizeMode (0, QHeaderView::ResizeToContents);
 	}
 
-	void StartupFirstPage::handleAccepted ()
+	void StartupFirstPage::HandleAccepted ()
 	{
 		for (int i = 0; i < Ui_.Tree_->topLevelItemCount (); ++i)
 		{
