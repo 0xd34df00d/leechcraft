@@ -39,27 +39,27 @@ namespace Poshuku
 		Ui_.FavoritesView_->addAction (Ui_.ActionEditBookmark_);
 		Ui_.FavoritesView_->addAction (Ui_.ActionDeleteBookmark_);
 		connect (Ui_.FavoritesView_,
-				SIGNAL (deleteSelected (const QModelIndex&)),
+				&FavoritesTreeView::deleteSelected,
 				this,
-				SLOT (translateRemoveFavoritesItem (const QModelIndex&)));
+				&BookmarksWidget::TranslateRemoveFavoritesItem);
 
 		const auto filterTags = new Util::TagsEditorAddon { *Ui_.FavoritesFilterLine_, *itm };
 		connect (filterTags,
 				&Util::TagsEditorAddon::tagPicked,
 				this,
-				&BookmarksWidget::selectTagsMode);
+				&BookmarksWidget::SelectTagsMode);
 		connect (Ui_.FavoritesFilterLine_,
-				SIGNAL (textChanged (const QString&)),
+				&QLineEdit::textChanged,
 				this,
-				SLOT (updateFavoritesFilter ()));
+				&BookmarksWidget::UpdateFavoritesFilter);
 		connect (Ui_.FavoritesFilterType_,
-				SIGNAL (currentIndexChanged (int)),
+				&QComboBox::currentIndexChanged,
 				this,
-				SLOT (updateFavoritesFilter ()));
+				&BookmarksWidget::UpdateFavoritesFilter);
 		connect (Ui_.FavoritesFilterCaseSensitivity_,
 				&QCheckBox::toggled,
 				this,
-				&BookmarksWidget::updateFavoritesFilter);
+				&BookmarksWidget::UpdateFavoritesFilter);
 
 		const auto itemsHeader = Ui_.FavoritesView_->header ();
 		const auto& fm = fontMetrics ();
@@ -90,10 +90,10 @@ namespace Poshuku
 		if (!current.isValid ())
 			return;
 
-		translateRemoveFavoritesItem (current);
+		TranslateRemoveFavoritesItem (current);
 	}
 
-	void BookmarksWidget::translateRemoveFavoritesItem (const QModelIndex& sourceIndex)
+	void BookmarksWidget::TranslateRemoveFavoritesItem (const QModelIndex& sourceIndex)
 	{
 		QModelIndex index = sourceIndex;
 		if (FlatToFolders_->GetSourceModel ())
@@ -121,7 +121,7 @@ namespace Poshuku
 		Core::Instance ().GetFavoritesModel ()->removeItem (index);
 	}
 
-	void BookmarksWidget::updateFavoritesFilter ()
+	void BookmarksWidget::UpdateFavoritesFilter ()
 	{
 		int section = Ui_.FavoritesFilterType_->currentIndex ();
 		const auto& text = Ui_.FavoritesFilterLine_->text ();
@@ -172,10 +172,10 @@ namespace Poshuku
 			Core::Instance ().NewURL (FavoritesFilterModel_->index (i, FavoritesModel::ColumnURL).data ().toString ());
 	}
 
-	void BookmarksWidget::selectTagsMode ()
+	void BookmarksWidget::SelectTagsMode ()
 	{
 		Ui_.FavoritesFilterType_->setCurrentIndex (3);
-		updateFavoritesFilter ();
+		UpdateFavoritesFilter ();
 	}
 
 	void BookmarksWidget::handleGroupBookmarks ()

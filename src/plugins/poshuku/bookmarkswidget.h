@@ -31,14 +31,15 @@ namespace Poshuku
 		std::unique_ptr<FilterModel> FavoritesFilterModel_;
 	public:
 		BookmarksWidget (QWidget* = 0);
+	private:
+		void TranslateRemoveFavoritesItem (const QModelIndex&);
+		void UpdateFavoritesFilter ();
+		void SelectTagsMode ();
 	private slots:
 		void on_ActionEditBookmark__triggered ();
 		void on_ActionDeleteBookmark__triggered ();
-		void translateRemoveFavoritesItem (const QModelIndex&);
-		void updateFavoritesFilter ();
 		void on_FavoritesView__activated (const QModelIndex&);
 		void on_OpenInTabs__released ();
-		void selectTagsMode ();
 		void handleGroupBookmarks ();
 	};
 }
