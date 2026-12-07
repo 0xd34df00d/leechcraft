@@ -3,6 +3,7 @@ add_util_library (util-xpc
 		basehookinterconnector.cpp
 		defaulthookproxy.cpp
 		notificationactionhandler.cpp
+		notificationclose.cpp
 		passutils.cpp
 		stdanfields.cpp
 		stddatafiltermenucreator.cpp
@@ -23,3 +24,8 @@ add_util_library (util-xpc
 		leechcraft-util-sys
 	USES Widgets
 	)
+
+if (ENABLE_UTIL_TESTS)
+	include_directories (${CMAKE_CURRENT_BINARY_DIR}/tests ${CMAKE_CURRENT_SOURCE_DIR})
+	AddUtilTest (xpc_notificationclose tests/notificationclosetest.cpp UtilXpcNotificationCloseTest leechcraft-util-xpc)
+endif ()

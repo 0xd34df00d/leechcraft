@@ -34,6 +34,17 @@ namespace LC::EF
 	 */
 	UTIL_XPC_API extern const QString NotificationId;
 
+	/** @brief The close watch of a notification.
+	 *
+	 * Set by `LC::Util::WatchNotificationClose()` and read by
+	 * `LC::Util::NotificationHold`.
+	 *
+	 * A notification that is never held closes only when its last copy
+	 * is destroyed, so whatever stores a notification without showing
+	 * it removes this field from its copy.
+	 */
+	UTIL_XPC_API extern const QString NotificationCloseWatch;
+
 	UTIL_XPC_API extern const QString HandlingObject;
 	UTIL_XPC_API extern const QString UserVisibleName;
 	UTIL_XPC_API extern const QString Text;

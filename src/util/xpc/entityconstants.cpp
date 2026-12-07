@@ -16,6 +16,7 @@ namespace LC::EF
 	const QString NotificationPixmap { QStringLiteral ("NotificationPixmap") };
 	const QString NotificationTimeout { QStringLiteral ("NotificationTimeout") };
 	const QString NotificationId { QStringLiteral ("NotificationId") };
+	const QString NotificationCloseWatch { QStringLiteral ("NotificationCloseWatch") };
 	const QString HandlingObject { QStringLiteral ("HandlingObject") };
 	const QString UserVisibleName { QStringLiteral ("UserVisibleName") };
 	const QString Text { QStringLiteral ("Text") };
