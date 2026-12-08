@@ -45,8 +45,8 @@ namespace CleanWeb
 		qint8 cs;
 		in >> cs;
 		opt.Case_ = cs ?
-			Qt::CaseInsensitive :
-			Qt::CaseSensitive;
+			Qt::CaseSensitive :
+			Qt::CaseInsensitive;
 		qint8 mt;
 		in >> mt;
 		opt.MatchType_ = static_cast<FilterOption::MatchType> (mt);
