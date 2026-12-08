@@ -131,21 +131,22 @@ namespace Laughty
 		return id;
 	}
 
-	void ServerObject::CloseNotification (uint id)
+	bool ServerObject::CloseNotification (uint id)
 	{
-		Withdraw (id, Util::NotificationCloseReason::Cancelled);
+		return Withdraw (id, Util::NotificationCloseReason::Cancelled);
 	}
 
-	void ServerObject::Withdraw (uint id, Util::NotificationCloseReason reason)
+	bool ServerObject::Withdraw (uint id, Util::NotificationCloseReason reason)
 	{
 		const auto pos = Open_.find (id);
 		if (pos == Open_.end ())
-			return;
+			return false;
 
 		pos->OwnReason_ = std::max (pos->OwnReason_, reason);
 
 		const auto& e = Util::MakeANCancel (LaughtyID, QString::number (id));
 		Proxy_->GetEntityManager ()->HandleEntity (e);
+		return true;
 	}
 
 	namespace

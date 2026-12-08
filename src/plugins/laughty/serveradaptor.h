@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QDBusAbstractAdaptor>
+#include <QDBusMessage>
 #include <interfaces/core/icoreproxy.h>
 
 namespace LC
@@ -31,7 +32,7 @@ namespace Laughty
 		uint Notify (const QString& app_name, uint replaces_id, const QString& app_icon,
 				const QString& summary, const QString& body, const QStringList& actions,
 				const QVariantMap& hints, int expire_timeout);
-		void CloseNotification (uint id);
+		void CloseNotification (uint id, const QDBusMessage& message);
 		void GetServerInformation (QString& name, QString& vendor,
 				QString& version, QString& spec_version) const;
 	signals:

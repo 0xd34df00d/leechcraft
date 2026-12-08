@@ -146,6 +146,11 @@ namespace LC::Laughty
 			return "cancel of %1"_qs.arg (id);
 		}
 
+		QString DescribeCloseRequest (uint id, bool wasOpen)
+		{
+			return "CloseNotification (%1) returned %2"_qs.arg (id).arg (wasOpen);
+		}
+
 		struct WalkCounts
 		{
 			int StaleReports_ = 0;
@@ -336,12 +341,14 @@ namespace LC::Laughty
 			void Close (Util::Choices& choices)
 			{
 				const auto id = static_cast<uint> (choices.Draw (static_cast<int> (LastId_) + 2));
-				if (Open_.contains (id))
+				const auto isOpen = Open_.contains (id);
+				if (isOpen)
 					ExpectWithdrawal (id, Cancelled);
 				else
 					++Counts.ClosesOfClosed_;
+				Expected_ << DescribeCloseRequest (id, isOpen);
 
-				Server_.CloseNotification (id);
+				Events_ << DescribeCloseRequest (id, Server_.CloseNotification (id));
 			}
 
 			void ProcessEvents (Util::Choices&)

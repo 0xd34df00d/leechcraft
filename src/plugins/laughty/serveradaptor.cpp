@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "serveradaptor.h"
+#include <QDBusConnection>
 #include <QStringList>
 #include "serverobject.h"
 
@@ -42,9 +43,13 @@ namespace Laughty
 				summary, body, actions, hints, expire_timeout);
 	}
 
-	void ServerAdaptor::CloseNotification (uint id)
+	void ServerAdaptor::CloseNotification (uint id, const QDBusMessage& message)
 	{
-		Server_->CloseNotification (id);
+		if (Server_->CloseNotification (id))
+			return;
+
+		message.setDelayedReply (true);
+		QDBusConnection::sessionBus ().send (message.createErrorReply (QDBusError::InvalidArgs, {}));
 	}
 
 	void ServerAdaptor::GetServerInformation (QString& name,

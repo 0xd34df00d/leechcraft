@@ -43,9 +43,9 @@ namespace Laughty
 				QString summary, QString body, const QStringList& actions,
 				const QVariantMap& hints, int expire_timeout);
 
-		void CloseNotification (uint id);
+		bool CloseNotification (uint id);
 	private:
-		void Withdraw (uint id, Util::NotificationCloseReason reason);
+		bool Withdraw (uint id, Util::NotificationCloseReason reason);
 		void HandleClosed (uint id, quint64 generation, Util::NotificationCloseReason reason);
 
 		void HandleActions (Entity&, uint, const QStringList&, const QVariantMap&);
