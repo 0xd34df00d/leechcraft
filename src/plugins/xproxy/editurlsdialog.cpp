@@ -21,7 +21,7 @@ namespace XProxy
 		{
 			QList<QStandardItem*> row
 			{
-				new QStandardItem { item.Host_.GetPattern () },
+				new QStandardItem { item.Host_.pattern () },
 				new QStandardItem { item.Port_ > 0 ? QString::number (item.Port_) : "any" },
 				new QStandardItem { item.Protocols_.isEmpty () ? "any" : item.Protocols_.join (" ") }
 			};

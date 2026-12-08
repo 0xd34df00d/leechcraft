@@ -95,10 +95,20 @@ namespace XProxy
 		return in;
 	}
 
+	namespace
+	{
+		constexpr quint8 HostFormatVersion = 1;
+	}
+
 	QDataStream& operator<< (QDataStream& out, const ReqTarget& t)
 	{
+		const auto hostCase = t.Host_.patternOptions ().testFlag (QRegularExpression::CaseInsensitiveOption) ?
+				Qt::CaseInsensitive :
+				Qt::CaseSensitive;
 		out << static_cast<quint8> (2);
-		out << t.Host_
+		out << HostFormatVersion
+			<< t.Host_.pattern ()
+			<< static_cast<quint8> (hostCase)
 			<< t.Port_
 			<< t.Protocols_;
 		return out;
@@ -113,9 +123,25 @@ namespace XProxy
 			qWarning () << "unknown version" << ver;
 			return in;
 		}
-		in >> t.Host_
+
+		quint8 hostVer = 0;
+		in >> hostVer;
+		if (hostVer != HostFormatVersion)
+		{
+			qWarning () << "unknown host format version" << hostVer;
+			return in;
+		}
+
+		QString hostPattern;
+		quint8 hostCase = 0;
+		in >> hostPattern
+			>> hostCase
 			>> t.Port_
 			>> t.Protocols_;
+		const auto hostOptions = hostCase == Qt::CaseInsensitive ?
+				QRegularExpression::CaseInsensitiveOption :
+				QRegularExpression::NoPatternOption;
+		t.Host_ = QRegularExpression { hostPattern, hostOptions };
 		return in;
 	}
 }

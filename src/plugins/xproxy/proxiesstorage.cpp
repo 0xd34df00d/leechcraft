@@ -59,7 +59,7 @@ namespace XProxy
 						if (!target.Protocols_.isEmpty () && !target.Protocols_.contains (proto))
 							return false;
 
-						if (!target.Host_.Matches (reqHost))
+						if (!target.Host_.match (reqHost).hasMatch ())
 							return false;
 
 						return true;

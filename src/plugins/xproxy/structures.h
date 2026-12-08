@@ -10,7 +10,7 @@
 
 #include <QStringList>
 #include <QNetworkProxy>
-#include <util/sll/regexp.h>
+#include <QRegularExpression>
 
 class QDataStream;
 
@@ -20,7 +20,7 @@ namespace XProxy
 {
 	struct ReqTarget
 	{
-		Util::RegExp Host_;
+		QRegularExpression Host_;
 		int Port_;
 		QStringList Protocols_;
 	};

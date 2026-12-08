@@ -28,7 +28,7 @@ namespace XProxy
 			rxPat.append (".*");
 		}
 
-		const Util::RegExp rx { rxPat, Qt::CaseInsensitive };
+		const QRegularExpression rx { rxPat, QRegularExpression::CaseInsensitiveOption };
 		return
 		{
 			rx,
@@ -39,7 +39,7 @@ namespace XProxy
 
 	void EditUrlDialog::SetReqTarget (const ReqTarget& target)
 	{
-		Ui_.TargetHost_->setText (target.Host_.GetPattern ());
+		Ui_.TargetHost_->setText (target.Host_.pattern ());
 		Ui_.TargetPort_->setValue (target.Port_);
 		Ui_.TargetProto_->setText (target.Protocols_.join (" "));
 	}
