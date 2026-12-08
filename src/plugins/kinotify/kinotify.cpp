@@ -134,13 +134,19 @@ namespace LC::Kinotify
 			return;
 		}
 
+		const auto& notifyId = e.Additional_ [LC::EF::NotificationId].toString ();
+
 		if (XmlSettingsManager::Instance ().property ("RespectFullscreen").toBool () &&
 				IsCurrentWindowFullScreen ())
+		{
+			for (const auto popup : std::as_const (ActiveNotifications_))
+				popup->ReleaseReplaced (notifyId);
+			Close (notifyId);
 			return;
+		}
 
 		auto prio = e.Additional_ [LC::EF::Priority].value<Priority> ();
 
-		const auto& notifyId = e.Additional_ [LC::EF::NotificationId].toString ();
 		const Util::NotificationHold hold { e };
 		for (const auto popup : std::as_const (ActiveNotifications_))
 			popup->ReleaseReplaced (notifyId);

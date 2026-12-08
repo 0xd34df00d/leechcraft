@@ -29,10 +29,15 @@ QTEST_MAIN (LC::Kinotify::QueueTest)
 
 namespace LC::Kinotify
 {
+	namespace
+	{
+		bool IsFullScreen = false;
+	}
+
 	// platform mock
 	bool IsCurrentWindowFullScreen ()
 	{
-		return false;
+		return IsFullScreen;
 	}
 
 	namespace
@@ -149,10 +154,12 @@ namespace LC::Kinotify
 		PrevHandler = qInstallMessageHandler (DropOffscreenUnsupportedNoise);
 		// avoid depending on the root windows manager
 		XmlSettingsManager::Instance ().setProperty ("FollowMouse", true);
+		XmlSettingsManager::Instance ().setProperty ("RespectFullscreen", true);
 	}
 
 	void QueueTest::cleanup ()
 	{
+		IsFullScreen = false;
 		qDeleteAll (Notifications ());
 	}
 
@@ -435,6 +442,47 @@ namespace LC::Kinotify
 
 		QTRY_COMPARE (old.Closes_, Closes_t { Replaced });
 		QVERIFY (other.Closes_.isEmpty ());
+	}
+
+	void QueueTest::testOneNotShownClosesTheOneItReplaces_data ()
+	{
+		QTest::addColumn<QString> ("newBody");
+
+		QTest::newRow ("with another text") << A2;
+		QTest::newRow ("unchanged") << A;
+	}
+
+	void QueueTest::testOneNotShownClosesTheOneItReplaces ()
+	{
+		QFETCH (const QString, newBody);
+
+		CloseWatcher old;
+		CloseWatcher replacement;
+		Plugin plugin;
+		plugin.Handle (old.Watch (MakeLastingNotification ("a"_qs, A)));
+		QCoreApplication::processEvents ();
+
+		IsFullScreen = true;
+		plugin.Handle (replacement.Watch (MakeLastingNotification ("a"_qs, newBody)));
+
+		QTRY_VERIFY (Alive ().isEmpty ());
+		QCOMPARE (old.Closes_, Closes_t { Replaced });
+		QCOMPARE (replacement.Closes_, Closes_t { NotShown });
+	}
+
+	void QueueTest::testOneNotShownIsNotHeld ()
+	{
+		CloseWatcher watcher;
+		const auto& notification = watcher.Watch (MakeLastingNotification ("a"_qs, A));
+
+		IsFullScreen = true;
+		Plugin plugin;
+		plugin.Handle (notification);
+		const Util::NotificationHold shownElsewhere { notification };
+		QCoreApplication::processEvents ();
+
+		QVERIFY (Alive ().isEmpty ());
+		QVERIFY (watcher.Closes_.isEmpty ());
 	}
 
 	void QueueTest::testReleaseDropsAllNotifications ()
