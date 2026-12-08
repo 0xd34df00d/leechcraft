@@ -24,6 +24,7 @@
 #include <util/xpc/an/constants.h>
 #include <util/xpc/an/entityfields.h>
 #include <util/xpc/entityconstants.h>
+#include <util/xpc/notificationactionhandler.h>
 #include <util/xpc/notificationclose.h>
 #include "../serverobject.h"
 
@@ -127,9 +128,15 @@ namespace LC::Laughty
 			Util::Unreachable ();
 		}
 
-		QString DescribeSent (uint id, bool isEvent)
+		QString DescribeSent (uint id, bool isEvent, const QList<Util::NotificationActionHandler::Action>& actions)
 		{
-			return (isEvent ? "event %1 sent"_qs : "notification %1 sent"_qs).arg (id);
+			auto description = (isEvent ? "event %1 sent"_qs : "notification %1 sent"_qs).arg (id);
+			for (const auto& action : actions)
+			{
+				const auto isKeeping = action.Afterwards_ == Util::NotificationActionHandler::Afterwards::Keep;
+				description += (isKeeping ? ", %1 keeps it"_qs : ", %1 closes it"_qs).arg (action.Name_);
+			}
+			return description;
 		}
 
 		QString DescribeNotify (uint id)
@@ -237,7 +244,7 @@ namespace LC::Laughty
 
 				if (e.Additional_.value (AN::EF::EventCategory).toString () != AN::CatEventCancel)
 				{
-					Events_ << DescribeSent (id, isEvent);
+					Events_ << DescribeSent (id, isEvent, Util::NotificationActionHandler::GetActions (e));
 					Sent_ = std::move (e);
 					return true;
 				}
@@ -332,7 +339,13 @@ namespace LC::Laughty
 					++Counts.PersistenceChanges_;
 					ExpectWithdrawal (expectedId, Replaced);
 				}
-				Expected_ << DescribeSent (expectedId, isPersistent) << DescribeNotify (expectedId);
+
+				QList<Util::NotificationActionHandler::Action> expectedActions;
+				if (actions == Action)
+					expectedActions.push_back ({ "Act"_qs, Util::NotificationActionHandler::Afterwards::Close });
+				if (actions == ResidentAction)
+					expectedActions.push_back ({ "Act"_qs, Util::NotificationActionHandler::Afterwards::Keep });
+				Expected_ << DescribeSent (expectedId, isPersistent, expectedActions) << DescribeNotify (expectedId);
 
 				QVariantMap hints;
 				if (actions == ResidentAction)
