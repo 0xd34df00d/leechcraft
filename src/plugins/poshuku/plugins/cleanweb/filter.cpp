@@ -118,10 +118,18 @@ namespace CleanWeb
 		return dbg;
 	}
 
+	QRegularExpression MakeRegexp (const QString& pattern, Qt::CaseSensitivity cs)
+	{
+		const auto options = cs == Qt::CaseInsensitive ?
+				QRegularExpression::CaseInsensitiveOption :
+				QRegularExpression::NoPatternOption;
+		return QRegularExpression { pattern, options };
+	}
+
 	QDebug operator<< (QDebug dbg, const FilterItem& item)
 	{
 		dbg << "FilterItem {"
-				<< "RX:" << item.RegExp_.GetPattern () << "; "
+				<< "RX:" << item.RegExp_.pattern () << "; "
 				<< "Plain: " << item.PlainMatcher_ << ": "
 				<< "Opts: " << item.Option_
 				<< "}";
@@ -130,10 +138,13 @@ namespace CleanWeb
 
 	QDataStream& operator<< (QDataStream& out, const FilterItem& item)
 	{
+		const auto regexpCase = item.RegExp_.patternOptions ().testFlag (QRegularExpression::CaseInsensitiveOption) ?
+				Qt::CaseInsensitive :
+				Qt::CaseSensitive;
 		out << static_cast<quint8> (2)
 			<< QString::fromUtf8 (item.PlainMatcher_)
-			<< item.RegExp_.GetPattern ()
-			<< static_cast<quint8> (item.RegExp_.GetCaseSensitivity ())
+			<< item.RegExp_.pattern ()
+			<< static_cast<quint8> (regexpCase)
 			<< item.Option_;
 		return out;
 	}
@@ -156,7 +167,7 @@ namespace CleanWeb
 			QString str;
 			quint8 cs;
 			in >> str >> cs;
-			item.RegExp_ = Util::RegExp (str, static_cast<Qt::CaseSensitivity> (cs));
+			item.RegExp_ = MakeRegexp (str, static_cast<Qt::CaseSensitivity> (cs));
 		}
 		in >> item.Option_;
 		return in;

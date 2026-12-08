@@ -15,7 +15,7 @@
 #include <QHash>
 #include <QUrl>
 #include <QByteArrayMatcher>
-#include <util/sll/regexp.h>
+#include <QRegularExpression>
 
 namespace LC
 {
@@ -91,10 +91,12 @@ namespace CleanWeb
 
 	struct FilterItem
 	{
-		Util::RegExp RegExp_;
+		QRegularExpression RegExp_;
 		QByteArray PlainMatcher_;
 		FilterOption Option_;
 	};
+
+	QRegularExpression MakeRegexp (const QString& pattern, Qt::CaseSensitivity);
 
 	QDebug operator<< (QDebug, const FilterItem&);
 

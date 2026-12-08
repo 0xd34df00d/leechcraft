@@ -175,8 +175,8 @@ namespace CleanWeb
 	bool UserFiltersModel::Add (const RuleOptionDialog& dia)
 	{
 		const auto& itemRx = dia.GetType () == FilterOption::MatchType::Regexp ?
-				Util::RegExp (dia.GetString (), dia.GetCase ()) :
-				Util::RegExp ();
+				MakeRegexp (dia.GetString (), dia.GetCase ()) :
+				QRegularExpression {};
 		FilterOption fo;
 		fo.Case_ = dia.GetCase ();
 		fo.MatchType_ = dia.GetType ();

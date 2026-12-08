@@ -83,7 +83,7 @@ namespace CleanWeb
 			{
 				actualLine = actualLine.mid (1, actualLine.size () - 2);
 				f.MatchType_ = FilterOption::MatchType::Regexp;
-				items << std::make_shared<FilterItem> (FilterItem { Util::RegExp (actualLine, f.Case_), {}, f });
+				items << std::make_shared<FilterItem> (FilterItem { MakeRegexp (actualLine, f.Case_), {}, f });
 				return;
 			}
 
@@ -152,9 +152,6 @@ namespace CleanWeb
 
 			if (f.MatchType_ != FilterOption::MatchType::Regexp && actualLine.contains ('^'))
 			{
-				if (!Util::RegExp::IsFast ())
-					return;
-
 				actualLine.replace (".", "\\.");
 				actualLine.replace ('*', ".*");
 				if (f.MatchType_ != FilterOption::MatchType::Wildcard)
@@ -183,8 +180,8 @@ namespace CleanWeb
 					actualLine :
 					actualLine.toLower ()).toUtf8 ();
 			const auto& itemRx = f.MatchType_ == FilterOption::MatchType::Regexp ?
-					Util::RegExp (actualLine, f.Case_) :
-					Util::RegExp ();
+					MakeRegexp (actualLine, f.Case_) :
+					QRegularExpression {};
 			items << std::make_shared<FilterItem> (FilterItem { itemRx, casedOrigStr, f });
 		}
 	}

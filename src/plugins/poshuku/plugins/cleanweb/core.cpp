@@ -252,7 +252,7 @@ namespace CleanWeb
 			switch (opt.MatchType_)
 			{
 			case FilterOption::MatchType::Regexp:
-				return item->RegExp_.Matches (urlUtf8);
+				return item->RegExp_.match (QString::fromUtf8 (urlUtf8)).hasMatch ();
 			case FilterOption::MatchType::Wildcard:
 				return WildcardMatches (item->PlainMatcher_.constData (), urlUtf8.constData ());
 			case FilterOption::MatchType::Plain:
