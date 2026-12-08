@@ -179,18 +179,20 @@ void TabManager::remove (QWidget *contents)
 	if (tabNumber == -1)
 		return;
 
+	const auto itw = qobject_cast<ITabWidget*> (contents);
+	if (itw && contents == TabWidget_->CurrentWidget ())
+		itw->TabLostCurrent ();
+
 	TabWidget_->RemoveTab (tabNumber);
 	OriginalTabNames_.removeAt (tabNumber);
 	InvalidateName ();
 
-	ITabWidget *itw = qobject_cast<ITabWidget*> (contents);
 	if (!itw)
 	{
-		qWarning () << Q_FUNC_INFO
-				<< contents
-				<< "doesn't implement ITabWidget";
+		qWarning () << contents << "doesn't implement ITabWidget";
 		return;
 	}
+
 	const auto& features = itw->GetTabClassInfo ().Features_;
 	if (features & TFSingle)
 		Core::Instance ().GetNewTabMenuManager ()->SingleRemoved (itw);
