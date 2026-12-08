@@ -247,7 +247,10 @@ public:
 	{
 	}
 
-	/** @brief This method is called when another tab becomes current.
+	/** @brief This method is called when the tab is no longer current.
+	 *
+	 * It may be called if another tab becomes current, or if the
+	 * current tab is being removed.
 	 *
 	 * This method is called only if this tab was current before that.
 	 */
