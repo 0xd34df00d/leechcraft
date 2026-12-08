@@ -30,6 +30,7 @@ namespace Laughty
 		struct OpenNotification
 		{
 			quint64 Generation_;
+			bool IsPersistent_;
 			Util::NotificationCloseReason OwnReason_ = Util::NotificationCloseReason::NotShown;
 		};
 		QHash<uint, OpenNotification> Open_;

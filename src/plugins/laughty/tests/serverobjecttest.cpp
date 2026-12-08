@@ -127,6 +127,11 @@ namespace LC::Laughty
 			Util::Unreachable ();
 		}
 
+		QString DescribeSent (uint id, bool isEvent)
+		{
+			return (isEvent ? "event %1 sent"_qs : "notification %1 sent"_qs).arg (id);
+		}
+
 		QString DescribeNotify (uint id)
 		{
 			return "Notify returned %1"_qs.arg (id);
@@ -162,6 +167,7 @@ namespace LC::Laughty
 			int ReplacedUnopened_ = 0;
 			int IdsPastNamedOnes_ = 0;
 			int SkippedIds_ = 0;
+			int PersistenceChanges_ = 0;
 		} Counts;
 
 		struct ServerWalk : IEntityManager
@@ -195,6 +201,7 @@ namespace LC::Laughty
 			struct Open
 			{
 				int Generation_;
+				bool IsPersistent_;
 				Util::NotificationCloseReason OwnReason_ = NotShown;
 			};
 			QHash<uint, Open> Open_;
@@ -222,13 +229,19 @@ namespace LC::Laughty
 
 			bool HandleEntity (Entity e, QObject*) override
 			{
+				const auto isEvent = e.Additional_.contains (AN::EF::EventID);
+				const auto& idString = isEvent ?
+						e.Additional_ [AN::EF::EventID].toString () :
+						e.Additional_ [EF::NotificationId].toString ().section ('/', 1);
+				const auto id = idString.toUInt ();
+
 				if (e.Additional_.value (AN::EF::EventCategory).toString () != AN::CatEventCancel)
 				{
+					Events_ << DescribeSent (id, isEvent);
 					Sent_ = std::move (e);
 					return true;
 				}
 
-				const auto id = e.Additional_.value (AN::EF::EventID).toString ().toUInt ();
 				Events_ << DescribeCancel (id);
 				for (auto pos = Shown_.begin (); pos != Shown_.end (); )
 					if (pos->Id_ == id && pos->HonoursCancels_)
@@ -306,22 +319,35 @@ namespace LC::Laughty
 				const auto presentation = choices.Draw (PresentationsCount);
 				const auto actions = choices.Draw (ActionsCount);
 				const auto expireTimeout = choices.Draw (2) * 1000;
+				const auto isTransient = choices.Draw (2) == 1;
 
 				const auto generation = ++LastGeneration_;
+				const auto isPersistent = !expireTimeout && !isTransient;
+				const auto expectedId = TakeExpectedId (replacesId);
+				if (!Used_.contains (expectedId))
+					Used_ << expectedId;
+				if (const auto pos = Open_.constFind (expectedId);
+					pos != Open_.cend () && pos->IsPersistent_ != isPersistent)
+				{
+					++Counts.PersistenceChanges_;
+					ExpectWithdrawal (expectedId, Replaced);
+				}
+				Expected_ << DescribeSent (expectedId, isPersistent) << DescribeNotify (expectedId);
+
+				QVariantMap hints;
+				if (actions == ResidentAction)
+					hints ["resident"_qs] = true;
+				if (isTransient)
+					hints ["transient"_qs] = true;
 				const auto id = Server_.Notify ("app"_qs,
 						replacesId,
 						{},
 						"summary"_qs,
 						"body"_qs,
 						actions == NoAction ? QStringList {} : QStringList { QString::number (generation), "Act"_qs },
-						actions == ResidentAction ? QVariantMap { { "resident"_qs, true } } : QVariantMap {},
+						hints,
 						expireTimeout);
 				Events_ << DescribeNotify (id);
-
-				const auto expectedId = TakeExpectedId (replacesId);
-				Expected_ << DescribeNotify (expectedId);
-				if (!Used_.contains (expectedId))
-					Used_ << expectedId;
 
 				const auto isLatest = [&] (const Report& report)
 				{
@@ -329,13 +355,10 @@ namespace LC::Laughty
 				};
 				if (Open_.contains (expectedId) && std::ranges::any_of (Reports_, isLatest))
 					++Counts.ReplacedBeforeItsReport_;
-				Open_ [expectedId] = { .Generation_ = generation };
+				Open_ [expectedId] = { .Generation_ = generation, .IsPersistent_ = isPersistent };
 
 				if (!Sent_)
-				{
-					Events_ << "no notification sent"_qs;
 					return;
-				}
 
 				const auto notification = *std::exchange (Sent_, {});
 				if (presentation == DoesNotShow)
@@ -476,5 +499,6 @@ namespace LC::Laughty
 		QCOMPARE_GT (Counts.ReplacedUnopened_, 0);
 		QCOMPARE_GT (Counts.IdsPastNamedOnes_, 0);
 		QCOMPARE_GT (Counts.SkippedIds_, 0);
+		QCOMPARE_GT (Counts.PersistenceChanges_, 0);
 	}
 }

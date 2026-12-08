@@ -90,16 +90,10 @@ namespace Laughty
 				Util::PlainTextString { summary } :
 				Util::RichTextString { hasSummary ? summary.simplified ().toHtmlEscaped () + "<br/>" + body : body };
 
-		Entity e;
-		if (hints.value ("transient", false).toBool () || expire_timeout)
-		{
-			e = Util::MakeNotification (app_name, text, prio);
-			e.Additional_ [EF::NotificationId] = QString::fromLatin1 (LaughtyID) + '/' + QString::number (id);
+		const auto isPersistent = !hints.value ("transient", false).toBool () && !expire_timeout;
 
-			if (expire_timeout > 0)
-				e.Additional_ ["NotificationTimeout"] = expire_timeout;
-		}
-		else
+		Entity e;
+		if (isPersistent)
 		{
 			const auto& catTypePair = GetCatTypePair (hints);
 			e = Util::MakeAN (app_name,
@@ -112,13 +106,25 @@ namespace Laughty
 					0,
 					1);
 		}
+		else
+		{
+			e = Util::MakeNotification (app_name, text, prio);
+			e.Additional_ [EF::NotificationId] = QString::fromLatin1 (LaughtyID) + '/' + QString::number (id);
+
+			if (expire_timeout > 0)
+				e.Additional_ ["NotificationTimeout"] = expire_timeout;
+		}
 
 		HandleActions (e, id, actions, hints);
 		HandleSounds (hints);
 		HandleImages (e, app_icon, hints);
 
+		if (const auto pos = Open_.constFind (id);
+			pos != Open_.cend () && pos->IsPersistent_ != isPersistent)
+			Withdraw (id, Util::NotificationCloseReason::Replaced);
+
 		const auto generation = ++LastGeneration_;
-		Open_ [id] = { .Generation_ = generation };
+		Open_ [id] = { .Generation_ = generation, .IsPersistent_ = isPersistent };
 		Util::WatchNotificationClose (e,
 				this,
 				[this, id, generation] (Util::NotificationCloseReason reason)
