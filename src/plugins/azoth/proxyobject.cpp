@@ -8,6 +8,8 @@
 
 #include "proxyobject.h"
 #include <algorithm>
+#include <concepts>
+#include <variant>
 #include <QInputDialog>
 #include <QtDebug>
 #include <util/xpc/util.h>
@@ -16,7 +18,6 @@
 #include <util/sll/qobjectrefcast.h>
 #include <util/sll/qtutil.h>
 #include <util/sll/prelude.h>
-#include <util/sll/regexp.h>
 #include <util/sll/visitor.h>
 #include <util/sll/unreachable.h>
 #include "util/azoth/util.h"
@@ -87,6 +88,40 @@ namespace LC::Azoth
 		{
 			return pos > 0 && std::ranges::contains (R"("=\)", body.at (pos - 1));
 		}
+
+		struct StopReplace {};
+
+		struct ReplaceAdvance
+		{
+			qsizetype Shift_;
+
+			explicit ReplaceAdvance (qsizetype shift)
+			: Shift_ { std::max<qsizetype> (shift, 1) }
+			{
+			}
+		};
+
+		using ReplacerResult = std::variant<StopReplace, ReplaceAdvance>;
+
+		template<typename R>
+		void ReplaceByRegexp (QString& body,
+				const QRegularExpression& rx,
+				R&& replacer)
+			requires requires { { replacer (body, QRegularExpressionMatch {}) } -> std::convertible_to<ReplacerResult>; }
+		{
+			int pos = 0;
+			bool keepGoing = true;
+			while (keepGoing)
+			{
+				const auto& match = rx.match (body, pos);
+				if (!match.hasMatch ())
+					return;
+
+				Util::Visit (ReplacerResult { replacer (body, match) },
+						[&] (StopReplace) { keepGoing = false; },
+						[&] (ReplaceAdvance adv) { pos = match.capturedStart (0) + adv.Shift_; });
+			}
+		}
 	}
 
 	void FormatterProxyObject::FormatLinks (QString& body)
@@ -94,14 +129,14 @@ namespace LC::Azoth
 		if (body.size () > MaxBodySize4Links)
 			return;
 
-		Util::ReplaceByRegexp (body, LinkRegexp_,
+		ReplaceByRegexp (body, LinkRegexp_,
 				[] (QString& body, const QRegularExpressionMatch& match)
 				{
 					const auto& link = match.captured (1);
 
 					const auto pos = match.capturedStart (1);
 					if (IsLinkEscaped (body, pos))
-						return Util::ReplaceAdvance { link.size () };
+						return ReplaceAdvance { link.size () };
 
 					auto trimmed = link.trimmed ();
 					if (trimmed.startsWith ("www."_ql))
@@ -114,7 +149,7 @@ namespace LC::Azoth
 
 					const auto& str = "<a href=\"" + trimmed + "\" title=\"" + trimmed + "\">" + shortened + "</a>";
 					body.replace (pos, link.length (), str);
-					return Util::ReplaceAdvance { str.size () };
+					return ReplaceAdvance { str.size () };
 				});
 	}
 
