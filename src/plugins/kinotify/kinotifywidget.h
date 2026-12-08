@@ -13,6 +13,7 @@
 #include <QStateMachine>
 #include <QTimer>
 #include <util/sll/richtextstring.h>
+#include <util/xpc/notificationactionhandler.h>
 #include <util/xpc/notificationclose.h>
 #include "ui_kinotifywidget.h"
 
@@ -32,7 +33,7 @@ namespace LC::Kinotify
 		QString Title_;
 		Util::RichTextString Body_;
 		QPixmap Pixmap_;
-		QStringList ActionsNames_;
+		QList<Util::NotificationActionHandler::Action> Actions_;
 
 		QTimer CloseTimer_;
 		bool IsClosing_ = false;
@@ -53,7 +54,7 @@ namespace LC::Kinotify
 
 		void SetContent (const QString&, const Util::RichTextString&);
 		void SetPixmap (QPixmap);
-		void SetActions (const QStringList&, QObject_ptr);
+		void SetActions (const QList<Util::NotificationActionHandler::Action>&, QObject_ptr);
 
 		void Hold (const QString& notificationId, Util::NotificationHold);
 		void ReleaseReplaced (const QString& notificationId);

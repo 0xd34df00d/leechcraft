@@ -183,17 +183,9 @@ namespace LC::Kinotify
 		notificationWidget->SetID (notifyId);
 		notificationWidget->Hold (notifyId, hold);
 
-		auto actionsNames = e.Additional_ [LC::EF::NotificationActions].toStringList ();
-		if (!actionsNames.isEmpty ())
-		{
-			const auto& handlingObjectVar = e.Additional_ [LC::EF::HandlingObject];
-			if (!handlingObjectVar.canConvert<QObject_ptr> ())
-				qWarning () << Q_FUNC_INFO
-						<< "value is not QObject_ptr"
-						<< handlingObjectVar;
-			else
-				notificationWidget->SetActions (actionsNames, handlingObjectVar.value<QObject_ptr> ());
-		}
+		if (const auto& actions = Util::NotificationActionHandler::GetActions (e);
+			!actions.isEmpty ())
+			notificationWidget->SetActions (actions, e.Additional_ [LC::EF::HandlingObject].value<QObject_ptr> ());
 
 		connect (notificationWidget,
 				&QObject::destroyed,

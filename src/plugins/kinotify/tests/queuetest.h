@@ -36,6 +36,7 @@ namespace LC::Kinotify
 		void testClosingWithoutAnIdKeepsTheOnesWithoutAnId ();
 		void testClickedOneClosesAsDismissed ();
 		void testActionOfAFadingOneIsTriggeredBeforeItCloses ();
+		void testActionClosesItUnlessItKeepsIt ();
 		void testOneClosedOnRequestClosesAsCancelled_data ();
 		void testOneClosedOnRequestClosesAsCancelled ();
 		void testReplacedOneClosesAsReplaced_data ();

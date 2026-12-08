@@ -188,9 +188,10 @@ namespace LC::Kinotify
 		}
 	}
 
-	void KinotifyWidget::SetActions (const QStringList& actions, QObject_ptr object)
+	void KinotifyWidget::SetActions (const QList<Util::NotificationActionHandler::Action>& actions,
+			QObject_ptr object)
 	{
-		ActionsNames_ = actions;
+		Actions_ = actions;
 		ActionHandler_ = std::move (object);
 	}
 
@@ -276,16 +277,17 @@ namespace LC::Kinotify
 		Ui_.Body_->setText (Body_.ToHtml ());
 		Ui_.Image_->setPixmap (Pixmap_);
 
-		for (int i = 0; i < ActionsNames_.size (); ++i)
+		for (int i = 0; i < Actions_.size (); ++i)
 		{
-			auto button = new QPushButton { ActionsNames_ [i] };
+			auto button = new QPushButton { Actions_ [i].Name_ };
 			Ui_.ButtonsLayout_->addWidget (button);
 			connect (button,
 					&QPushButton::released,
 					this,
 					[this, i]
 					{
-						StartClosing (Util::NotificationCloseReason::Dismissed);
+						if (Actions_ [i].Afterwards_ == Util::NotificationActionHandler::Afterwards::Close)
+							StartClosing (Util::NotificationCloseReason::Dismissed);
 						QMetaObject::invokeMethod (ActionHandler_.get (),
 								"notificationActionTriggered",
 								Qt::QueuedConnection,

@@ -369,6 +369,33 @@ namespace LC::Kinotify
 		QCOMPARE (closesSeenByTheAction, std::optional { Closes_t {} });
 	}
 
+	void QueueTest::testActionClosesItUnlessItKeepsIt ()
+	{
+		CloseWatcher watcher;
+		QStringList invoked;
+		auto notification = MakeLastingNotification ("a"_qs, A);
+		const auto actions = new Util::NotificationActionHandler { notification };
+		actions->AddFunction ("Keeping"_qs,
+				[&] { invoked << "Keeping"_qs; },
+				Util::NotificationActionHandler::Afterwards::Keep);
+		actions->AddFunction ("Closing"_qs, [&] { invoked << "Closing"_qs; });
+
+		Plugin plugin;
+		plugin.Handle (watcher.Watch (notification));
+		QCoreApplication::processEvents ();
+		const auto popup = Notifications ().value (0);
+		const auto& buttons = popup->findChildren<QPushButton*> ();
+		QSignalSpy closeRequested { popup, &KinotifyWidget::initiateCloseNotification };
+
+		QTest::mouseClick (buttons.value (0), Qt::LeftButton);
+		QTRY_COMPARE (invoked, QStringList { "Keeping"_qs });
+		QVERIFY (closeRequested.isEmpty ());
+
+		QTest::mouseClick (buttons.value (1), Qt::LeftButton);
+		QTRY_COMPARE (watcher.Closes_, Closes_t { Dismissed });
+		QCOMPARE (invoked, (QStringList { "Keeping"_qs, "Closing"_qs }));
+	}
+
 	void QueueTest::testOneClosedOnRequestClosesAsCancelled_data ()
 	{
 		QTest::addColumn<bool> ("isQueued");
