@@ -33,11 +33,16 @@ namespace LC::AdvancedNotifications
 {
 	SystemTrayHandler::~SystemTrayHandler ()
 	{
-		for (auto icon : Category2Icon_)
+		for (const auto icon : std::as_const (Category2Icon_))
 		{
+			const auto menu = icon->contextMenu ();
 			icon->hide ();
 			delete icon;
+			delete menu;
 		}
+
+		qDeleteAll (Icon2NotificationView_);
+		qDeleteAll (Action2NotificationView_);
 	}
 
 	NotificationMethod SystemTrayHandler::GetHandlerMethod () const
