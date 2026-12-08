@@ -345,7 +345,6 @@ namespace Azoth
 
 	void ChatTab::Remove ()
 	{
-		TabLostCurrent ();
 		emit needToClose ();
 	}
 
