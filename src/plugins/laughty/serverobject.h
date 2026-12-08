@@ -45,6 +45,8 @@ namespace Laughty
 
 		bool CloseNotification (uint id);
 	private:
+		uint TakeId (uint replacesId);
+
 		bool Withdraw (uint id, Util::NotificationCloseReason reason);
 		void HandleClosed (uint id, quint64 generation, Util::NotificationCloseReason reason);
 

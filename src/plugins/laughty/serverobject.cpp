@@ -77,7 +77,7 @@ namespace Laughty
 			const QString& app_icon, QString summary, QString body,
 			const QStringList& actions, const QVariantMap& hints, int expire_timeout)
 	{
-		const auto id = replaces_id ? replaces_id : ++LastID_;
+		const auto id = TakeId (replaces_id);
 
 		const auto prio = GetPriority (hints);
 
@@ -134,6 +134,20 @@ namespace Laughty
 	bool ServerObject::CloseNotification (uint id)
 	{
 		return Withdraw (id, Util::NotificationCloseReason::Cancelled);
+	}
+
+	uint ServerObject::TakeId (uint replacesId)
+	{
+		if (replacesId)
+		{
+			LastID_ = std::max (LastID_, replacesId);
+			return replacesId;
+		}
+
+		do
+			++LastID_;
+		while (!LastID_ || Open_.contains (LastID_));
+		return LastID_;
 	}
 
 	bool ServerObject::Withdraw (uint id, Util::NotificationCloseReason reason)

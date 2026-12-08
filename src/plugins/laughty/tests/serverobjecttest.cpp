@@ -8,6 +8,7 @@
 
 #include "serverobjecttest.h"
 #include <algorithm>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -158,6 +159,9 @@ namespace LC::Laughty
 			int ReplacedBeforeItsReport_ = 0;
 			int ActionsOfClosed_ = 0;
 			int ClosesOfClosed_ = 0;
+			int ReplacedUnopened_ = 0;
+			int IdsPastNamedOnes_ = 0;
+			int SkippedIds_ = 0;
 		} Counts;
 
 		struct ServerWalk : IEntityManager
@@ -194,7 +198,9 @@ namespace LC::Laughty
 				Util::NotificationCloseReason OwnReason_ = NotShown;
 			};
 			QHash<uint, Open> Open_;
+			QList<uint> Used_;
 			uint LastId_ = 0;
+			bool IsLastIdNamed_ = false;
 			int LastGeneration_ = 0;
 
 			ServerWalk ()
@@ -246,12 +252,57 @@ namespace LC::Laughty
 				return {};
 			}
 
+			uint DrawId (Util::Choices& choices) const
+			{
+				enum Choice { NoId, NextId, MaxId, UsedIds };
+
+				const auto choice = choices.Draw (UsedIds + static_cast<int> (Used_.size ()));
+				switch (choice)
+				{
+				case NoId:
+					return 0;
+				case NextId:
+					return LastId_ + 1;
+				case MaxId:
+					return std::numeric_limits<uint>::max ();
+				default:
+					return Used_ [choice - UsedIds];
+				}
+			}
+
+			uint TakeExpectedId (uint replacesId)
+			{
+				if (replacesId)
+				{
+					if (!Open_.contains (replacesId))
+						++Counts.ReplacedUnopened_;
+					if (replacesId > LastId_)
+					{
+						LastId_ = replacesId;
+						IsLastIdNamed_ = true;
+					}
+					return replacesId;
+				}
+
+				if (std::exchange (IsLastIdNamed_, false))
+					++Counts.IdsPastNamedOnes_;
+				for (uint step = 1; ; ++step)
+					if (const auto id = LastId_ + step;
+						id && !Open_.contains (id))
+					{
+						if (step > 1)
+							++Counts.SkippedIds_;
+						LastId_ = id;
+						return id;
+					}
+			}
+
 			void Notify (Util::Choices& choices)
 			{
 				enum Presentation { Shows, ShowsIgnoringCancels, DoesNotShow, PresentationsCount };
 				enum Actions { NoAction, Action, ResidentAction, ActionsCount };
 
-				const auto replacesId = static_cast<uint> (choices.Draw (static_cast<int> (LastId_) + 2));
+				const auto replacesId = DrawId (choices);
 				const auto presentation = choices.Draw (PresentationsCount);
 				const auto actions = choices.Draw (ActionsCount);
 				const auto expireTimeout = choices.Draw (2) * 1000;
@@ -267,8 +318,10 @@ namespace LC::Laughty
 						expireTimeout);
 				Events_ << DescribeNotify (id);
 
-				const auto expectedId = replacesId ? replacesId : ++LastId_;
+				const auto expectedId = TakeExpectedId (replacesId);
 				Expected_ << DescribeNotify (expectedId);
+				if (!Used_.contains (expectedId))
+					Used_ << expectedId;
 
 				const auto isLatest = [&] (const Report& report)
 				{
@@ -340,7 +393,7 @@ namespace LC::Laughty
 
 			void Close (Util::Choices& choices)
 			{
-				const auto id = static_cast<uint> (choices.Draw (static_cast<int> (LastId_) + 2));
+				const auto id = DrawId (choices);
 				const auto isOpen = Open_.contains (id);
 				if (isOpen)
 					ExpectWithdrawal (id, Cancelled);
@@ -420,5 +473,8 @@ namespace LC::Laughty
 		QCOMPARE_GT (Counts.ReplacedBeforeItsReport_, 0);
 		QCOMPARE_GT (Counts.ActionsOfClosed_, 0);
 		QCOMPARE_GT (Counts.ClosesOfClosed_, 0);
+		QCOMPARE_GT (Counts.ReplacedUnopened_, 0);
+		QCOMPARE_GT (Counts.IdsPastNamedOnes_, 0);
+		QCOMPARE_GT (Counts.SkippedIds_, 0);
 	}
 }
