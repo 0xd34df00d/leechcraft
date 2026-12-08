@@ -41,7 +41,7 @@ namespace CleanWeb
 		QModelIndex parent (const QModelIndex&) const;
 		int rowCount (const QModelIndex& = QModelIndex ()) const;
 
-		const Filter& GetFilter () const;
+		Filter GetFilter () const;
 		bool InitiateAdd (const QString& = QString ());
 		void Modify (int);
 		void Remove (int);

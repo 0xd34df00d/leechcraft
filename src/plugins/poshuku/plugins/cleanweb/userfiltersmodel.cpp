@@ -42,6 +42,19 @@ namespace CleanWeb
 				UserFiltersModel::tr ("Domains")
 			};
 		}
+
+		FilterItem_ptr PrepareForMatching (const FilterItem_ptr& item)
+		{
+			const auto& opt = item->Option_;
+			const auto comparedWithLowercasedUrl = opt.Case_ == Qt::CaseInsensitive &&
+					opt.MatchType_ != FilterOption::MatchType::Regexp;
+			if (!comparedWithLowercasedUrl)
+				return item;
+
+			auto prepared = std::make_shared<FilterItem> (*item);
+			prepared->PlainMatcher_ = QString::fromUtf8 (item->PlainMatcher_).toLower ().toUtf8 ();
+			return prepared;
+		}
 	}
 
 	UserFiltersModel::UserFiltersModel (const ICoreProxy_ptr& proxy, QObject *parent)
@@ -138,9 +151,12 @@ namespace CleanWeb
 			Filter_.Exceptions_.size () + Filter_.Filters_.size ();
 	}
 
-	const Filter& UserFiltersModel::GetFilter () const
+	Filter UserFiltersModel::GetFilter () const
 	{
-		return Filter_;
+		auto result = Filter_;
+		result.Filters_ = Util::Map (Filter_.Filters_, &PrepareForMatching);
+		result.Exceptions_ = Util::Map (Filter_.Exceptions_, &PrepareForMatching);
+		return result;
 	}
 
 	bool UserFiltersModel::InitiateAdd (const QString& suggested)
