@@ -8,9 +8,11 @@
 
 #pragma once
 
+#include <QHash>
 #include <QObject>
 #include <QVariantMap>
 #include <interfaces/core/icoreproxy.h>
+#include <util/xpc/notificationclose.h>
 
 namespace LC
 {
@@ -24,6 +26,14 @@ namespace Laughty
 
 		ICoreProxy_ptr Proxy_;
 		uint32_t LastID_;
+
+		struct OpenNotification
+		{
+			quint64 Generation_;
+			Util::NotificationCloseReason OwnReason_ = Util::NotificationCloseReason::NotShown;
+		};
+		QHash<uint, OpenNotification> Open_;
+		quint64 LastGeneration_ = 0;
 	public:
 		ServerObject (ICoreProxy_ptr);
 
@@ -35,9 +45,10 @@ namespace Laughty
 
 		void CloseNotification (uint id);
 	private:
-		void Withdraw (uint id);
+		void Withdraw (uint id, Util::NotificationCloseReason reason);
+		void HandleClosed (uint id, quint64 generation, Util::NotificationCloseReason reason);
 
-		void HandleActions (Entity&, int, const QStringList&, const QVariantMap&);
+		void HandleActions (Entity&, uint, const QStringList&, const QVariantMap&);
 
 		void HandleImages (Entity&, const QString&, const QVariantMap&);
 		bool HandleImageData (Entity&, const QVariantMap&);

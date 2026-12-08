@@ -8,4 +8,14 @@ LC_DEFINE_PLUGIN (
 		serverobject.cpp
 		serveradaptor.cpp
 	QT_COMPONENTS DBus Gui
+	HAS_TESTS
+	)
+
+AddLaughtyTest (serverobject
+	SRCS
+		tests/serverobjecttest.cpp
+		serverobject.cpp
+	QT_COMPONENTS
+		DBus
+		Gui
 	)

@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "serverobject.h"
+#include <algorithm>
 #include <cstring>
 #include <QUrl>
 #include <QFile>
@@ -14,6 +15,7 @@
 #include <QImage>
 #include <QPixmap>
 #include <QDBusArgument>
+#include <util/sll/unreachable.h>
 #include <util/xpc/util.h>
 #include <util/xpc/entityconstants.h>
 #include <util/xpc/notificationactionhandler.h>
@@ -115,6 +117,15 @@ namespace Laughty
 		HandleSounds (hints);
 		HandleImages (e, app_icon, hints);
 
+		const auto generation = ++LastGeneration_;
+		Open_ [id] = { .Generation_ = generation };
+		Util::WatchNotificationClose (e,
+				this,
+				[this, id, generation] (Util::NotificationCloseReason reason)
+				{
+					HandleClosed (id, generation, reason);
+				});
+
 		Proxy_->GetEntityManager ()->HandleEntity (e);
 
 		return id;
@@ -122,18 +133,54 @@ namespace Laughty
 
 	void ServerObject::CloseNotification (uint id)
 	{
-		Withdraw (id);
-
-		emit NotificationClosed (id, 3);
+		Withdraw (id, Util::NotificationCloseReason::Cancelled);
 	}
 
-	void ServerObject::Withdraw (uint id)
+	void ServerObject::Withdraw (uint id, Util::NotificationCloseReason reason)
 	{
+		const auto pos = Open_.find (id);
+		if (pos == Open_.end ())
+			return;
+
+		pos->OwnReason_ = std::max (pos->OwnReason_, reason);
+
 		const auto& e = Util::MakeANCancel (LaughtyID, QString::number (id));
 		Proxy_->GetEntityManager ()->HandleEntity (e);
 	}
 
-	void ServerObject::HandleActions (Entity& e, int id, const QStringList& actions, const QVariantMap& hints)
+	namespace
+	{
+		uint ToServerReason (Util::NotificationCloseReason reason)
+		{
+			switch (reason)
+			{
+			case Util::NotificationCloseReason::Expired:
+				return 1;
+			case Util::NotificationCloseReason::Dismissed:
+				return 2;
+			case Util::NotificationCloseReason::Cancelled:
+				return 3;
+			case Util::NotificationCloseReason::NotShown:
+			case Util::NotificationCloseReason::Replaced:
+				return 4;
+			}
+
+			Util::Unreachable ();
+		}
+	}
+
+	void ServerObject::HandleClosed (uint id, quint64 generation, Util::NotificationCloseReason reason)
+	{
+		const auto pos = Open_.find (id);
+		if (pos == Open_.end () || pos->Generation_ != generation)
+			return;
+
+		const auto serverReason = ToServerReason (std::max (pos->OwnReason_, reason));
+		Open_.erase (pos);
+		emit NotificationClosed (id, serverReason);
+	}
+
+	void ServerObject::HandleActions (Entity& e, uint id, const QStringList& actions, const QVariantMap& hints)
 	{
 		if (actions.isEmpty () || actions.size () % 2)
 			return;
@@ -148,12 +195,12 @@ namespace Laughty
 			nah->AddFunction (actions.at (i + 1),
 					[this, key, id, resident]
 					{
+						if (!Open_.contains (id))
+							return;
+
 						emit ActionInvoked (id, key);
 						if (!resident)
-						{
-							Withdraw (id);
-							emit NotificationClosed (id, 2);
-						}
+							Withdraw (id, Util::NotificationCloseReason::Dismissed);
 					});
 		}
 	}
