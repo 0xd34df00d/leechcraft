@@ -5,7 +5,6 @@ add_util_library (util-sll
 		debugprinters.cpp
 		domchildrenrange.cpp
 		queuemanager.cpp
-		regexp.cpp
 		slotclosure.cpp
 		urloperator.cpp
 		qtutil.cpp
