@@ -57,8 +57,24 @@ namespace LC::Util
 		/** @brief Type of functions used as actions in the handler.
 		 */
 		using Callback_t = std::function<void ()>;
+
+		/** @brief What becomes of a notification once one of its actions is triggered.
+		 */
+		enum class Afterwards
+		{
+			Close,
+			Keep,
+		};
+
+		/** @brief Describes an action to whatever shows the notification.
+		 */
+		struct Action
+		{
+			QString Name_;
+			Afterwards Afterwards_;
+		};
 	private:
-		QList<std::pair<QString, Callback_t>> ActionName2Callback_;
+		QList<std::pair<Action, Callback_t>> Actions_;
 
 		QList<QPointer<QObject>> DependentObjects_;
 	public:
@@ -79,14 +95,24 @@ namespace LC::Util
 		 * @param[in] name The human-readable name of the action.
 		 * @param[in] action The functor to invoke when the user selects
 		 * the action.
+		 * @param[in] afterwards What becomes of the notification once the action
+		 * is triggered.
 		 */
-		UTIL_XPC_API void AddFunction (const QString& name, Callback_t action);
+		UTIL_XPC_API void AddFunction (const QString& name, Callback_t action,
+				Afterwards afterwards = Afterwards::Close);
 
 		/** @brief Adds an object as a dependent object.
 		 *
 		 * @param[in] object The object actions in this handler depend upon.
 		 */
 		UTIL_XPC_API void AddDependentObject (QObject *object);
+
+		/** @brief Returns the actions added to `notification` through a handler.
+		 *
+		 * The position of an action in the list is the index it is
+		 * triggered with.
+		 */
+		UTIL_XPC_API static QList<Action> GetActions (const Entity& notification);
 	public slots:
 		void notificationActionTriggered (int);
 	};

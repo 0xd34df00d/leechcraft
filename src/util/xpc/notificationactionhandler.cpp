@@ -7,7 +7,9 @@
  **********************************************************************/
 
 #include "notificationactionhandler.h"
+#include <utility>
 #include <QStringList>
+#include "entityconstants.h"
 
 namespace LC::Util
 {
@@ -17,9 +19,9 @@ namespace LC::Util
 		Entity_.Additional_ [QStringLiteral ("HandlingObject")] = QVariant::fromValue (QObject_ptr (this));
 	}
 
-	void NotificationActionHandler::AddFunction (const QString& name, Callback_t callback)
+	void NotificationActionHandler::AddFunction (const QString& name, Callback_t callback, Afterwards afterwards)
 	{
-		ActionName2Callback_ << std::make_pair (name, callback);
+		Actions_.push_back ({ { name, afterwards }, std::move (callback) });
 		static const auto notificationAction = QStringLiteral ("NotificationActions");
 		const QStringList& sl = Entity_.Additional_ [notificationAction].toStringList ();
 		Entity_.Additional_ [notificationAction] = sl + QStringList (name);
@@ -36,6 +38,20 @@ namespace LC::Util
 				[] (const auto& obj) { return obj.isNull (); }))
 			return;
 
-		ActionName2Callback_.at (idx).second ();
+		Actions_.at (idx).second ();
+	}
+
+	QList<NotificationActionHandler::Action> NotificationActionHandler::GetActions (const Entity& notification)
+	{
+		const auto& handlingObject = notification.Additional_ [EF::HandlingObject].value<QObject_ptr> ();
+		const auto handler = qobject_cast<const NotificationActionHandler*> (handlingObject.get ());
+		if (!handler)
+			return {};
+
+		QList<Action> actions;
+		actions.reserve (handler->Actions_.size ());
+		for (const auto& item : handler->Actions_)
+			actions.push_back (item.first);
+		return actions;
 	}
 }
