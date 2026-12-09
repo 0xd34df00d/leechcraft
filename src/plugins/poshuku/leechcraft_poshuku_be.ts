@@ -269,11 +269,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="browserwidget.cpp" line="223"/>
-        <source>Print with preview...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="browserwidget.cpp" line="228"/>
         <source>Take page&apos;s screenshot...</source>
         <translation type="unfinished"></translation>

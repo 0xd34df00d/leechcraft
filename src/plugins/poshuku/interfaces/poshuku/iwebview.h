@@ -178,7 +178,7 @@ namespace Poshuku
 				Util::BitFlags<EvaluateJSFlag> = {}) = 0;
 		virtual void AddJavaScriptObject (const QString& id, QObject *object) = 0;
 
-		virtual void Print (bool withPreview) = 0;
+		virtual void Print () = 0;
 		virtual QPixmap MakeFullPageSnapshot () = 0;
 
 		virtual QPoint GetScrollPosition () const = 0;

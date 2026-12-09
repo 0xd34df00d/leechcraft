@@ -230,11 +230,6 @@
         <translation>Imprimir...</translation>
     </message>
     <message>
-        <location filename="browserwidget.cpp" line="225"/>
-        <source>Print with preview...</source>
-        <translation>Imprimir con vista previa...</translation>
-    </message>
-    <message>
         <location filename="browserwidget.cpp" line="230"/>
         <source>Take page&apos;s screenshot...</source>
         <translation>Tomar instantánea de la página...</translation>

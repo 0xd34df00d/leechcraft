@@ -41,7 +41,7 @@ namespace Poshuku
 		void ToHtml (const std::function<void (QString)>&) const override;
 		void EvaluateJS (const QString&, const std::function<void (QVariant)>&, Util::BitFlags<EvaluateJSFlag>) override;
 		void AddJavaScriptObject (const QString&, QObject*) override;
-		void Print (bool) override;
+		void Print () override;
 		QPixmap MakeFullPageSnapshot () override;
 		QPoint GetScrollPosition () const override;
 		void SetScrollPosition (const QPoint&) override;

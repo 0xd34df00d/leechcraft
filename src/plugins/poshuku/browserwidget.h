@@ -65,7 +65,6 @@ namespace Poshuku
 		QAction *Add2Favorites_;
 		QAction *Find_;
 		QAction *Print_;
-		QAction *PrintPreview_;
 		QAction *ScreenSave_;
 		QAction *ViewSources_;
 		QAction *SavePage_;

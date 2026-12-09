@@ -161,9 +161,6 @@ namespace Poshuku
 		Print_ = new QAction (this);
 		Print_->setEnabled (false);
 
-		PrintPreview_ = new QAction (this);
-		PrintPreview_->setEnabled (false);
-
 		ScreenSave_ = new QAction (this);
 		ScreenSave_->setEnabled (false);
 
@@ -222,7 +219,6 @@ namespace Poshuku
 			WindowMenus_ [tools] << NotifyWhenFinished_;
 			WindowMenus_ [tools] << Util::CreateSeparator (this);
 			WindowMenus_ [tools] << Print_;
-			WindowMenus_ [tools] << PrintPreview_;
 			WindowMenus_ [tools] << ScreenSave_;
 			WindowMenus_ [tools] << Util::CreateSeparator (this);
 			WindowMenus_ [tools] << ViewSources_;
@@ -271,17 +267,10 @@ namespace Poshuku
 				SLOT (handleAdd2Favorites ()));
 		new Util::SlotClosure<Util::NoDeletePolicy>
 		{
-			[this] { WebView_->Print (false); },
+			[this] { WebView_->Print (); },
 			Print_,
 			SIGNAL (triggered ()),
 			Print_
-		};
-		new Util::SlotClosure<Util::NoDeletePolicy>
-		{
-			[this] { WebView_->Print (true); },
-			PrintPreview_,
-			SIGNAL (triggered ()),
-			PrintPreview_
 		};
 		connect (Find_,
 				SIGNAL (triggered ()),
@@ -457,7 +446,6 @@ namespace Poshuku
 		menu->addAction (Add2Favorites_);
 		menu->addSeparator ();
 		menu->addAction (Print_);
-		menu->addAction (PrintPreview_);
 		menu->addSeparator ();
 		menu->addAction (ViewSources_);
 		menu->addAction (SavePage_);
@@ -893,7 +881,6 @@ namespace Poshuku
 		Add2Favorites_->setEnabled (true);
 		Find_->setEnabled (true);
 		Print_->setEnabled (true);
-		PrintPreview_->setEnabled (true);
 		ScreenSave_->setEnabled (true);
 		ViewSources_->setEnabled (true);
 		SavePage_->setEnabled (true);
@@ -1440,7 +1427,6 @@ namespace Poshuku
 		REG (Stop_);
 		REG (Add2Favorites_);
 		REG (Print_);
-		REG (PrintPreview_);
 		REG (ScreenSave_);
 		REG (ViewSources_);
 		REG (ZoomIn_);

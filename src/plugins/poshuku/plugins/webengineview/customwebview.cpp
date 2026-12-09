@@ -66,7 +66,7 @@ namespace LC::Poshuku::WebEngineView
 		connect (this,
 				&QWebEngineView::printRequested,
 				this,
-				[this] { Print (false); });
+				&CustomWebView::Print);
 
 		connect (page,
 				&CustomWebPage::loadFinished,
@@ -289,11 +289,8 @@ namespace LC::Poshuku::WebEngineView
 				{});
 	}
 
-	void CustomWebView::Print (bool preview)
+	void CustomWebView::Print ()
 	{
-		if (preview)
-			qWarning () << "printing with preview is not supported yet";
-
 		[this] (this auto) -> Util::ContextTask<void>
 		{
 			co_await Util::AddContext { CoroContext_ };

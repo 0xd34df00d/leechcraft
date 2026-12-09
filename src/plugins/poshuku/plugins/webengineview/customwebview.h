@@ -65,7 +65,7 @@ namespace WebEngineView
 				Util::BitFlags<EvaluateJSFlag>) override;
 		void AddJavaScriptObject (const QString& id, QObject* object) override;
 
-		void Print (bool withPreview) override;
+		void Print () override;
 		QPixmap MakeFullPageSnapshot () override;
 
 		QPoint GetScrollPosition () const override;

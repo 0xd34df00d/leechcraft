@@ -87,7 +87,7 @@ namespace Poshuku
 	{
 	}
 
-	void DummyWebView::Print (bool)
+	void DummyWebView::Print ()
 	{
 	}
 
