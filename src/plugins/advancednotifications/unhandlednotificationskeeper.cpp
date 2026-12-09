@@ -173,6 +173,7 @@ namespace LC::AdvancedNotifications
 					entity.Additional_.remove (fieldId);
 			}
 
+			entity.Entity_ = Util::AN::GetTypeName (entity.Additional_ [AN::EF::EventType].toString ());
 			result << entity;
 		}
 
