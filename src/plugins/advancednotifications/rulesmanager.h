@@ -44,7 +44,7 @@ namespace AdvancedNotifications
 		void SuggestRuleConfiguration (const Entity&);
 		QList<Entity> GetAllRules (const QString&) const;
 
-		void PrependRule (const NotificationRule& = {});
+		QModelIndex PrependRule (const NotificationRule& = {});
 	private:
 		void LoadDefaultRules (int = -1);
 		void LoadSettings ();

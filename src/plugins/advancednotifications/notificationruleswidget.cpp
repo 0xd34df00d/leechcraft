@@ -68,7 +68,7 @@ namespace LC::AdvancedNotifications
 		connect (Ui_.AddRule_,
 				&QPushButton::released,
 				this,
-				[this] { RM_->PrependRule (); });
+				[this] { Ui_.RulesTree_->setCurrentIndex (RM_->PrependRule ()); });
 		connect (Ui_.AddFromMissed_,
 				&QPushButton::released,
 				this,
@@ -462,7 +462,7 @@ namespace LC::AdvancedNotifications
 			const auto& idxs = dia->GetSelectedRows ();
 			for (const auto& entity : UnhandledKeeper_->GetRulesEntities (idxs))
 				if (const auto rule = RM_->CreateRuleFromEntity (entity))
-					RM_->PrependRule (*rule);
+					Ui_.RulesTree_->setCurrentIndex (RM_->PrependRule (*rule));
 		};
 		connect (dia, &QDialog::accepted, this, handleAccepted);
 	}

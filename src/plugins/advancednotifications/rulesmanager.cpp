@@ -297,12 +297,14 @@ namespace LC::AdvancedNotifications
 		return result;
 	}
 
-	void RulesManager::PrependRule (const NotificationRule& rule)
+	QModelIndex RulesManager::PrependRule (const NotificationRule& rule)
 	{
 		Rules_.prepend (rule);
 		RulesModel_->insertRow (0, RuleToRow (rule));
 
 		SaveSettings ();
+
+		return RulesModel_->index (0, 0);
 	}
 
 	void RulesManager::LoadDefaultRules (int version)
