@@ -13,7 +13,6 @@
 #include <interfaces/structures.h>
 #include <interfaces/iinfo.h>
 #include <interfaces/ifinder.h>
-#include <interfaces/isyncable.h>
 #include "description.h"
 #include "searchhandler.h"
 

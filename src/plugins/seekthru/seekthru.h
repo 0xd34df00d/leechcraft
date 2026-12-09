@@ -16,7 +16,6 @@
 #include <interfaces/ientityhandler.h>
 #include <interfaces/idatafilter.h>
 #include <interfaces/istartupwizard.h>
-#include <interfaces/isyncable.h>
 #include <interfaces/structures.h>
 
 namespace LC::SeekThru
@@ -28,7 +27,6 @@ namespace LC::SeekThru
 					, public IEntityHandler
 					, public IDataFilter
 					, public IStartupWizard
-					, public ISyncable
 	{
 		Q_OBJECT
 		Q_INTERFACES (IInfo
@@ -36,8 +34,7 @@ namespace LC::SeekThru
 				IHaveSettings
 				IEntityHandler
 				IDataFilter
-				IStartupWizard
-				ISyncable)
+				IStartupWizard)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.SeekThru")
 
@@ -68,8 +65,6 @@ namespace LC::SeekThru
 		QList<FilterVariant> GetFilterVariants (const QVariant&) const override;
 
 		QList<QWizardPage*> GetWizardPages () const override;
-
-		ISyncProxy* GetSyncProxy () override;
 	signals:
 		void categoriesChanged (const QStringList&, const QStringList&) override;
 	};

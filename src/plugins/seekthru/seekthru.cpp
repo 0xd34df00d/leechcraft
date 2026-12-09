@@ -140,12 +140,6 @@ namespace LC::SeekThru
 	{
 		return WizardGenerator {}.GetPages ();
 	}
-
-	ISyncProxy* SeekThru::GetSyncProxy ()
-	{
-		// TODO ISyncProxy
-		return nullptr;
-	}
 }
 
 LC_EXPORT_PLUGIN (leechcraft_seekthru, LC::SeekThru::SeekThru);
