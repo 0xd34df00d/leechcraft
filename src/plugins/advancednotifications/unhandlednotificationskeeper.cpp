@@ -142,12 +142,9 @@ namespace LC::AdvancedNotifications
 			QHash<QStandardItem*, QList<QStandardItem*>> result;
 			for (const auto& item : allItems)
 				if (const auto& parent = item->parent ())
-				{
-					if (allItems.contains (parent))
-						result [parent] << item;
-				}
+					result [parent] << item;
 				else
-					result.insert (item, {});
+					result.try_emplace (item);
 			return result;
 		}
 	}
