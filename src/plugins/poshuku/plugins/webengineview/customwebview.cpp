@@ -313,6 +313,9 @@ namespace LC::Poshuku::WebEngineView
 			if (co_await Util::Dialogs::Exec (dialog) != QDialog::Accepted)
 				co_return;
 
+			if (printer->outputFormat () == QPrinter::PdfFormat)
+				co_return co_await WritePdf (printer->outputFileName (), printer->pageLayout (), printer->pageRanges ());
+
 			// Qt keeps painting on the printer after the view dies, and then never reports when it's done.
 			auto leakOnViewDeath = Util::MakeScopeGuard ([&printer] { std::ignore = printer.release (); });
 			print (printer.get ());
@@ -324,6 +327,23 @@ namespace LC::Poshuku::WebEngineView
 						Util::PlainTextString { tr ("Unable to print %1.") }.Arg (Util::Name (title ())),
 						Priority::Critical));
 		} ();
+	}
+
+	Util::ContextTask<void> CustomWebView::WritePdf (QString path, QPageLayout layout, QPageRanges ranges)
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		printToPdf (path, layout, ranges);
+		const auto success = co_await Util::Signal
+		{
+			*this,
+			&QWebEngineView::pdfPrintingFinished,
+			[] (const QString&, bool ok) { return ok; }
+		};
+		if (!success.value_or (false))
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Poshuku",
+					Util::PlainTextString { tr ("Unable to save %1 to %2.") }.Arg (Util::Name (title ()), Util::PlainTextString { path }),
+					Priority::Critical));
 	}
 
 	QPixmap CustomWebView::MakeFullPageSnapshot ()

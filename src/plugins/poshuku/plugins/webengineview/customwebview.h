@@ -13,6 +13,10 @@
 #include <interfaces/poshuku/iwebviewprovider.h>
 #include <interfaces/iwkfontssettable.h>
 #include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
+
+class QPageLayout;
+class QPageRanges;
 
 namespace LC::Util
 {
@@ -83,6 +87,8 @@ namespace WebEngineView
 		void SetFontFamily (FontFamily family, const QFont& font) override;
 		void SetFontSize (FontSize type, int size) override;
 		QObject* GetQObject () override;
+	private:
+		Util::ContextTask<void> WritePdf (QString path, QPageLayout layout, QPageRanges ranges);
 	protected:
 		void childEvent (QChildEvent*) override;
 		void contextMenuEvent (QContextMenuEvent*) override;
