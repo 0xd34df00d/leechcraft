@@ -11,11 +11,6 @@
 #include <QObject>
 #include <interfaces/iinfo.h>
 #include <interfaces/ihavetabs.h>
-
-#ifdef ENABLE_SYNC
-#include <interfaces/isyncable.h>
-#endif
-
 #include <interfaces/ientityhandler.h>
 #include <interfaces/ihavesettings.h>
 
@@ -23,32 +18,20 @@ namespace LC
 {
 namespace Otlozhu
 {
-	class SyncProxy;
-
 	class Plugin : public QObject
 					, public IInfo
 					, public IHaveTabs
 					, public IHaveSettings
 					, public IEntityHandler
-#ifdef ENABLE_SYNC
-					, public ISyncable
-#endif
 	{
 		Q_OBJECT
 		Q_INTERFACES (IInfo IHaveTabs IEntityHandler IHaveSettings)
-#ifdef ENABLE_SYNC
-		Q_INTERFACES (ISyncable)
-#endif
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.Otlozhu")
 
 		TabClassInfo TCTodo_;
 
 		Util::XmlSettingsDialog_ptr XSD_;
-
-#ifdef ENABLE_SYNC
-		SyncProxy *SyncProxy_ = nullptr;
-#endif
 	public:
 		void Init (ICoreProxy_ptr);
 		void SecondInit ();
@@ -65,10 +48,6 @@ namespace Otlozhu
 		void Handle (Entity);
 
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const;
-
-#ifdef ENABLE_SYNC
-		ISyncProxy* GetSyncProxy ();
-#endif
 	};
 }
 }

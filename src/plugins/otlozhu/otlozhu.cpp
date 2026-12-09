@@ -14,11 +14,6 @@
 #include <interfaces/core/irootwindowsmanager.h>
 #include <interfaces/core/itagsmanager.h>
 #include <xmlsettingsdialog/xmlsettingsdialog.h>
-
-#ifdef ENABLE_SYNC
-#include "syncproxy.h"
-#endif
-
 #include "todotab.h"
 #include "core.h"
 #include "todomanager.h"
@@ -45,10 +40,6 @@ namespace Otlozhu
 			20,
 			TFOpenableByRequest | TFSingle | TFSuggestOpening
 		};
-
-#ifdef ENABLE_SYNC
-		SyncProxy_ = new SyncProxy;
-#endif
 	}
 
 	void Plugin::SecondInit ()
@@ -122,13 +113,6 @@ namespace Otlozhu
 	{
 		return XSD_;
 	}
-
-#ifdef ENABLE_SYNC
-	ISyncProxy* Plugin::GetSyncProxy ()
-	{
-		return SyncProxy_;
-	}
-#endif
 }
 }
 

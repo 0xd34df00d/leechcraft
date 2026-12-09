@@ -13,14 +13,6 @@
 
 namespace LC
 {
-namespace Util
-{
-namespace Sync
-{
-	class Stager;
-}
-}
-
 struct Entity;
 
 namespace Otlozhu
@@ -33,7 +25,6 @@ namespace Otlozhu
 
 		ICoreProxy_ptr Proxy_;
 		TodoManager *TodoManager_;
-		Util::Sync::Stager *Stager_;
 
 		Core ();
 	public:
@@ -43,9 +34,6 @@ namespace Otlozhu
 		ICoreProxy_ptr GetProxy () const;
 
 		TodoManager* GetTodoManager () const;
-#ifdef ENABLE_SYNC
-		Util::Sync::Stager* GetStager () const;
-#endif
 	};
 }
 }
