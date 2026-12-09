@@ -274,7 +274,6 @@
         "ENABLE_SCROBLIBRE": "True",
         "ENABLE_SECMAN": "True",
         "ENABLE_SNAILS": "False",
-        "ENABLE_SYNCER": "False",
         "ENABLE_TABSESSMANAGER": "True",
         "ENABLE_TABSLIST": "True",
         "ENABLE_BITTORRENT": "True",
