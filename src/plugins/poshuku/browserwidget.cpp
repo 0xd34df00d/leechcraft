@@ -841,7 +841,7 @@ namespace Poshuku
 
 	void BrowserWidget::handleScreenSave ()
 	{
-		ScreenShotSaveDialog dia (WebView_->MakeFullPageSnapshot (), this);
+		ScreenShotSaveDialog dia (WebView_->MakeVisibleAreaSnapshot (), this);
 		dia.exec ();
 	}
 

@@ -180,7 +180,7 @@ namespace Poshuku
 
 		virtual void Print () = 0;
 		virtual void PrintToPdf () = 0;
-		virtual QPixmap MakeFullPageSnapshot () = 0;
+		virtual QPixmap MakeVisibleAreaSnapshot () = 0;
 
 		virtual QPoint GetScrollPosition () const = 0;
 		virtual void SetScrollPosition (const QPoint&) = 0;

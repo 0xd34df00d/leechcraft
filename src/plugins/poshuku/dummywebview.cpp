@@ -95,7 +95,7 @@ namespace Poshuku
 	{
 	}
 
-	QPixmap DummyWebView::MakeFullPageSnapshot ()
+	QPixmap DummyWebView::MakeVisibleAreaSnapshot ()
 	{
 		return {};
 	}

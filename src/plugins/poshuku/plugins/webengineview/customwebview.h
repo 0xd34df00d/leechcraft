@@ -67,7 +67,7 @@ namespace WebEngineView
 
 		void Print () override;
 		void PrintToPdf () override;
-		QPixmap MakeFullPageSnapshot () override;
+		QPixmap MakeVisibleAreaSnapshot () override;
 
 		QPoint GetScrollPosition () const override;
 		void SetScrollPosition (const QPoint& point) override;

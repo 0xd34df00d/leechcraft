@@ -43,7 +43,7 @@ namespace Poshuku
 		void AddJavaScriptObject (const QString&, QObject*) override;
 		void Print () override;
 		void PrintToPdf () override;
-		QPixmap MakeFullPageSnapshot () override;
+		QPixmap MakeVisibleAreaSnapshot () override;
 		QPoint GetScrollPosition () const override;
 		void SetScrollPosition (const QPoint&) override;
 		double GetZoomFactor () const override;

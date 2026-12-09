@@ -369,10 +369,9 @@ namespace LC::Poshuku::WebEngineView
 					Priority::Critical));
 	}
 
-	QPixmap CustomWebView::MakeFullPageSnapshot ()
+	QPixmap CustomWebView::MakeVisibleAreaSnapshot ()
 	{
-		// TODO
-		return {};
+		return grab ();
 	}
 
 	QPoint CustomWebView::GetScrollPosition () const
