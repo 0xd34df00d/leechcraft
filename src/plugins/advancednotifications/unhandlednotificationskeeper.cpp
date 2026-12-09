@@ -108,7 +108,7 @@ namespace LC::AdvancedNotifications
 				QList<QStandardItem*> subrow
 				{
 					new QStandardItem { fieldData.Name_ },
-					new QStandardItem { value.toString () },
+					new QStandardItem { Util::AN::GetFieldValueName (fieldData, value.toString ()) },
 					new QStandardItem { fieldData.Description_ }
 				};
 
