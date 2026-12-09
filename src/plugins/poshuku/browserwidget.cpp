@@ -841,8 +841,9 @@ namespace Poshuku
 
 	void BrowserWidget::handleScreenSave ()
 	{
-		ScreenShotSaveDialog dia (WebView_->MakeVisibleAreaSnapshot (), this);
-		dia.exec ();
+		const auto dia = new ScreenShotSaveDialog { WebView_->MakeVisibleAreaSnapshot (), this };
+		dia->setAttribute (Qt::WA_DeleteOnClose);
+		dia->open ();
 	}
 
 	void BrowserWidget::handleViewSources ()

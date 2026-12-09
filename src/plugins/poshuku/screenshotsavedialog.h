@@ -10,6 +10,8 @@
 
 #include <QDialog>
 #include <QPixmap>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include "ui_screenshotsavedialog.h"
 
 namespace LC
@@ -39,7 +41,7 @@ namespace Poshuku
 
 		void accept () override;
 	private:
-		void Save ();
+		Util::ContextTask<void> Save ();
 
 		void ScheduleRender ();
 
@@ -48,6 +50,8 @@ namespace Poshuku
 		void render ();
 		void on_QualitySlider__valueChanged ();
 		void on_FormatCombobox__currentIndexChanged ();
+
+		LC_CORO_CONTEXT
 	};
 }
 }

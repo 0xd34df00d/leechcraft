@@ -11,12 +11,13 @@
 #include <QImageWriter>
 #include <QBuffer>
 #include <QTimer>
-#include <QFileDialog>
+#include <QFile>
 #include <QStandardPaths>
-#include <QMessageBox>
 #include <QtDebug>
 #include <util/util.h>
 #include <util/xpc/util.h>
+#include <util/gui/asyncdialogs.h>
+#include <util/threads/coro.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/idatafilter.h>
@@ -54,7 +55,12 @@ namespace Poshuku
 	{
 		const auto idx = Ui_.ActionBox_->currentIndex ();
 		if (idx >= Filters_.size ())
-			Save ();
+			[this] (this auto) -> Util::ContextTask<void>
+			{
+				co_await Util::AddContext { CoroContext_ };
+				co_await Save ();
+				QDialog::accept ();
+			} ();
 		else
 		{
 			const auto& filter = Filters_.value (idx);
@@ -70,38 +76,41 @@ namespace Poshuku
 
 			auto ieh = qobject_cast<IEntityHandler*> (filter.Object_);
 			ieh->Handle (e);
-		}
 
-		QDialog::accept ();
+			QDialog::accept ();
+		}
 	}
 
-	void ScreenShotSaveDialog::Save ()
+	Util::ContextTask<void> ScreenShotSaveDialog::Save ()
 	{
+		co_await Util::AddContext { CoroContext_ };
+
 		const auto& defLoc = QStandardPaths::writableLocation (QStandardPaths::DocumentsLocation);
-		const auto& filename = QFileDialog::getSaveFileName (this,
-				tr ("Save screenshot"),
-				XmlSettingsManager::Instance ().Property ("ScreenshotsLocation",
-					defLoc).toString ());
+		const auto& filename = co_await Util::Dialogs::GetSaveFileName ({
+					.Parent_ = this,
+					.Caption_ = tr ("Save screenshot"),
+					.Dir_ = XmlSettingsManager::Instance ().Property ("ScreenshotsLocation", defLoc).toString (),
+				});
 		if (filename.isEmpty ())
-			return;
+			co_return;
 
 		XmlSettingsManager::Instance ().setProperty ("ScreenshotsLocation", filename);
 
 		QFile file (filename);
 		if (!file.open (QIODevice::WriteOnly | QIODevice::Truncate))
 		{
-			QMessageBox::critical (this,
+			co_await Util::Dialogs::Critical (this,
 					"LeechCraft",
 					tr ("Could not open %1 for write")
 						.arg (filename));
-			return;
+			co_return;
 		}
 
 		const auto& format = Ui_.FormatCombobox_->currentText ();
 		int quality = Ui_.QualitySlider_->value ();
 
 		if (!Rendered_.save (&file, qPrintable (format), quality))
-			QMessageBox::critical (this,
+			co_await Util::Dialogs::Critical (this,
 					"LeechCraft",
 					tr ("Could not write screenshot to %1")
 						.arg (filename));
