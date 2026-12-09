@@ -248,20 +248,6 @@ namespace LC::AdvancedNotifications
 	{
 		using SVM = AN::StringValueMatcher;
 
-		QString GetTranslation (const AN::FieldData& field, const QString& label)
-		{
-			if (field.AllowedValues_.isEmpty ())
-				return label;
-
-			if (const auto pos = std::ranges::find (field.AllowedValues_, label, &AN::FieldData::AllowedValue::Id_);
-				pos != field.AllowedValues_.end ())
-				return pos->Name_;
-
-			qWarning () << "cannot find" << label << "in" << field.ID_
-					<< Util::Map (field.AllowedValues_, &AN::FieldData::AllowedValue::Id_);
-			return label;
-		}
-
 		struct Descriptions
 		{
 			Q_DECLARE_TR_FUNCTIONS (LC::AdvancedNotifications::Descriptions)
@@ -317,7 +303,7 @@ namespace LC::AdvancedNotifications
 							const auto& msg = contains ?
 									tr ("is exactly `%1`") :
 									tr ("isn't exactly `%1`");
-							return msg.arg (GetTranslation (field, em.Pattern_));
+							return msg.arg (Util::AN::GetFieldValueName (field, em.Pattern_));
 						});
 			}
 
@@ -351,7 +337,7 @@ namespace LC::AdvancedNotifications
 							const auto& msg = contains ?
 									tr ("contains the exact string `%1`") :
 									tr ("doesn't contain the exact string `%1`");
-							return msg.arg (GetTranslation (field, em.Pattern_));
+							return msg.arg (Util::AN::GetFieldValueName (field, em.Pattern_));
 						});
 			}
 		};

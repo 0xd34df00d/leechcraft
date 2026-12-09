@@ -56,6 +56,14 @@ namespace LC::Util::AN
 	 */
 	UTIL_XPC_API QString GetTypeName (const QString& type);
 
+	/** @brief Returns the human-readable name of a value of the `field`.
+	 *
+	 * For a field with `AllowedValues_`, this is the name of the allowed
+	 * value whose ID is `value`. Otherwise, or if no allowed value has
+	 * this ID, this is `value` itself.
+	 */
+	UTIL_XPC_API QString GetFieldValueName (const LC::AN::FieldData& field, const QString& value);
+
 	UTIL_XPC_API QVariant ToVariant (const LC::AN::StringValueMatcher::Pattern& matcher);
 	UTIL_XPC_API std::optional<LC::AN::StringValueMatcher::Pattern> StringPatternFromVariant (const QVariant& variant);
 

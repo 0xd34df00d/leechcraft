@@ -13,6 +13,7 @@
 #include <QUrl>
 #include <interfaces/an/ianemitter.h>
 #include <util/xpc/an/constants.h>
+#include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
 #include <util/sll/visitor.h>
 
@@ -158,6 +159,20 @@ namespace LC::Util::AN
 			{ LAN::TypeGeneric, QObject::tr ("Generic") }
 		};
 		return type2hr.value (type, type);
+	}
+
+	QString GetFieldValueName (const LAN::FieldData& field, const QString& value)
+	{
+		if (field.AllowedValues_.isEmpty ())
+			return value;
+
+		if (const auto pos = std::ranges::find (field.AllowedValues_, value, &LAN::FieldData::AllowedValue::Id_);
+			pos != field.AllowedValues_.end ())
+			return pos->Name_;
+
+		qWarning () << "cannot find" << value << "in" << field.ID_
+				<< Util::Map (field.AllowedValues_, &LAN::FieldData::AllowedValue::Id_);
+		return value;
 	}
 
 	using SVM = LC::AN::StringValueMatcher;
