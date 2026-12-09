@@ -7,7 +7,9 @@
  **********************************************************************/
 
 #include "unhandlednotificationskeeper.h"
+#include <optional>
 #include <QStandardItemModel>
+#include <QUrl>
 #include <interfaces/structures.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ipluginsmanager.h>
@@ -31,6 +33,27 @@ namespace LC::AdvancedNotifications
 				e.Additional_ [AN::EF::SenderID].toByteArray (),
 				e.Additional_ [AN::EF::EventID].toString ()
 			};
+		}
+
+		const int FieldMatcherRole = Qt::UserRole + 2;
+
+		std::optional<AN::ValueMatcher> ExactMatcher (const QVariant& value, QMetaType::Type type)
+		{
+			using SVM = AN::StringValueMatcher;
+
+			switch (type)
+			{
+			case QMetaType::Bool:
+				return AN::BoolValueMatcher { value.toBool () };
+			case QMetaType::Int:
+				return AN::IntValueMatcher { .Boundary_ = value.toInt (), .Ops_ = AN::IntValueMatcher::OEqual };
+			case QMetaType::QString:
+				return SVM { .Pattern_ = SVM::Exact { value.toString () } };
+			case QMetaType::QUrl:
+				return SVM { .Pattern_ = SVM::Exact { value.toUrl ().toString () } };
+			default:
+				return {};
+			}
 		}
 	}
 
@@ -81,17 +104,24 @@ namespace LC::AdvancedNotifications
 		for (const auto& fieldData : possibleFields)
 			if (e.Additional_.contains (fieldData.ID_))
 			{
+				const auto& value = e.Additional_ [fieldData.ID_];
 				QList<QStandardItem*> subrow
 				{
 					new QStandardItem { fieldData.Name_ },
-					new QStandardItem { e.Additional_ [fieldData.ID_].toString () },
+					new QStandardItem { value.toString () },
 					new QStandardItem { fieldData.Description_ }
 				};
 
+				const auto matcher = ExactMatcher (value, fieldData.Type_);
 				for (const auto item : subrow)
+				{
 					item->setEditable (false);
+					item->setEnabled (matcher.has_value ());
+				}
 
 				subrow [0]->setData (fieldData.ID_);
+				if (matcher)
+					subrow [0]->setData (QVariant::fromValue (*matcher), FieldMatcherRole);
 
 				row [0]->appendRow (subrow);
 			}
@@ -138,8 +168,12 @@ namespace LC::AdvancedNotifications
 			for (int i = 0; i < entityNode->rowCount (); ++i)
 			{
 				const auto& fieldNode = entityNode->child (i);
-				if (!fieldNodes.contains (fieldNode))
-					entity.Additional_.remove (fieldNode->data ().toString ());
+				const auto& fieldId = fieldNode->data ().toString ();
+				const auto& matcher = fieldNode->data (FieldMatcherRole);
+				if (fieldNodes.contains (fieldNode) && matcher.isValid ())
+					entity.Additional_ [fieldId] = matcher;
+				else
+					entity.Additional_.remove (fieldId);
 			}
 
 			result << entity;
