@@ -257,8 +257,6 @@ namespace LC::AdvancedNotifications
 
 		PrependRule (*rule);
 
-		SaveSettings ();
-
 		if (e.Additional_.value (AN::EF::OpenConfiguration).toBool ())
 			emit focusOnRule (RulesModel_->index (0, 0));
 	}
@@ -303,6 +301,8 @@ namespace LC::AdvancedNotifications
 	{
 		Rules_.prepend (rule);
 		RulesModel_->insertRow (0, RuleToRow (rule));
+
+		SaveSettings ();
 	}
 
 	void RulesManager::LoadDefaultRules (int version)
