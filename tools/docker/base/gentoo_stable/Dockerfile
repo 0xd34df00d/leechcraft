@@ -7,6 +7,9 @@ FROM gentoo/stage3:desktop
 # LeechCraft needs. Some combinations are multilib, and the 32-bit builds of their dependencies are not on the binhost,
 # so the multilib ones are masked by build id. qtwebengine comes from the binhost or not at all, so that a binhost
 # lagging behind a version bump fails the build, which keeps the previous image, rather than compiling Chromium.
+# It needs zlib[minizip] or minizip-ng[compat], and the binhost has no build of the latter. The stage3's zlib lacks
+# minizip, and portage would upgrade a zlib to satisfy that but never reinstalls the same version with other USE, so
+# zlib[minizip] is asked for next to qtwebengine.
 # The packages the binhost lacks are small: qxmpp, libtorrent-rasterbar, tox, libotr, djvu, liblastfm, qwt and mold.
 # The tree is mounted rather than copied, so that it stays out of the image.
 RUN --mount=type=bind,from=portage,source=/var/db/repos/gentoo,target=/var/db/repos/gentoo \
@@ -18,7 +21,7 @@ RUN --mount=type=bind,from=portage,source=/var/db/repos/gentoo,target=/var/db/re
     rm /tmp/Packages && \
     export MAKEOPTS="-j$(nproc)" \
         EMERGE_DEFAULT_OPTS="--getbinpkg --binpkg-respect-use=n --noreplace --jobs=8 --load-average=$(nproc)" && \
-    emerge --getbinpkgonly dev-qt/qtwebengine && \
+    emerge --getbinpkgonly dev-qt/qtwebengine 'sys-libs/zlib[minizip]' && \
     emerge --usepkg \
         dev-build/cmake dev-build/ninja dev-util/ccache sys-devel/mold dev-vcs/git \
         dev-qt/qtbase \
