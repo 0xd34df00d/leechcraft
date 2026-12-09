@@ -220,9 +220,13 @@ namespace LC::AdvancedNotifications
 		auto tryAddFieldMatch = [&e, &rule, sender] (const AN::FieldData& field, bool standard)
 		{
 			const auto& fieldValVar = e.Additional_ [field.ID_];
-			if (!fieldValVar.canConvert<AN::ValueMatcher> ())
+			if (!fieldValVar.isValid ())
 				return;
-			// TODO check which plugins emit value matcher as QVariant and not AN::ValueMatcher
+			if (!fieldValVar.canConvert<AN::ValueMatcher> ())
+			{
+				qWarning () << "field" << field.ID_ << "of" << sender << "carries a value instead of a matcher:" << fieldValVar;
+				return;
+			}
 
 			rule.AddFieldMatch ({
 						.PluginID_ = standard ? QByteArray {} : sender,
