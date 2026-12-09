@@ -161,6 +161,9 @@ namespace Poshuku
 		Print_ = new QAction (this);
 		Print_->setEnabled (false);
 
+		PrintToPdf_ = new QAction (this);
+		PrintToPdf_->setEnabled (false);
+
 		ScreenSave_ = new QAction (this);
 		ScreenSave_->setEnabled (false);
 
@@ -219,6 +222,7 @@ namespace Poshuku
 			WindowMenus_ [tools] << NotifyWhenFinished_;
 			WindowMenus_ [tools] << Util::CreateSeparator (this);
 			WindowMenus_ [tools] << Print_;
+			WindowMenus_ [tools] << PrintToPdf_;
 			WindowMenus_ [tools] << ScreenSave_;
 			WindowMenus_ [tools] << Util::CreateSeparator (this);
 			WindowMenus_ [tools] << ViewSources_;
@@ -272,6 +276,10 @@ namespace Poshuku
 			SIGNAL (triggered ()),
 			Print_
 		};
+		connect (PrintToPdf_,
+				&QAction::triggered,
+				this,
+				[this] { WebView_->PrintToPdf (); });
 		connect (Find_,
 				SIGNAL (triggered ()),
 				this,
@@ -446,6 +454,7 @@ namespace Poshuku
 		menu->addAction (Add2Favorites_);
 		menu->addSeparator ();
 		menu->addAction (Print_);
+		menu->addAction (PrintToPdf_);
 		menu->addSeparator ();
 		menu->addAction (ViewSources_);
 		menu->addAction (SavePage_);
@@ -881,6 +890,7 @@ namespace Poshuku
 		Add2Favorites_->setEnabled (true);
 		Find_->setEnabled (true);
 		Print_->setEnabled (true);
+		PrintToPdf_->setEnabled (true);
 		ScreenSave_->setEnabled (true);
 		ViewSources_->setEnabled (true);
 		SavePage_->setEnabled (true);
@@ -1427,6 +1437,7 @@ namespace Poshuku
 		REG (Stop_);
 		REG (Add2Favorites_);
 		REG (Print_);
+		REG (PrintToPdf_);
 		REG (ScreenSave_);
 		REG (ViewSources_);
 		REG (ZoomIn_);

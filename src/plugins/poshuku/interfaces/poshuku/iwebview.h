@@ -179,6 +179,7 @@ namespace Poshuku
 		virtual void AddJavaScriptObject (const QString& id, QObject *object) = 0;
 
 		virtual void Print () = 0;
+		virtual void PrintToPdf () = 0;
 		virtual QPixmap MakeFullPageSnapshot () = 0;
 
 		virtual QPoint GetScrollPosition () const = 0;

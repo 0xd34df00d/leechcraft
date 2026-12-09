@@ -66,6 +66,7 @@ namespace WebEngineView
 		void AddJavaScriptObject (const QString& id, QObject* object) override;
 
 		void Print () override;
+		void PrintToPdf () override;
 		QPixmap MakeFullPageSnapshot () override;
 
 		QPoint GetScrollPosition () const override;

@@ -91,6 +91,10 @@ namespace Poshuku
 	{
 	}
 
+	void DummyWebView::PrintToPdf ()
+	{
+	}
+
 	QPixmap DummyWebView::MakeFullPageSnapshot ()
 	{
 		return {};

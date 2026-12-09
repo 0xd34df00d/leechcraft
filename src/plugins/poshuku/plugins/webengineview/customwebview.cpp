@@ -326,6 +326,32 @@ namespace LC::Poshuku::WebEngineView
 		} ();
 	}
 
+	void CustomWebView::PrintToPdf ()
+	{
+		[this] (this auto) -> Util::ContextTask<void>
+		{
+			co_await Util::AddContext { CoroContext_ };
+
+			if (PrintInProgress_)
+			{
+				qWarning () << "another print request is in progress";
+				co_return;
+			}
+			PrintInProgress_ = true;
+			const auto progressGuard = Util::MakeScopeGuard ([this] { PrintInProgress_ = false; });
+
+			const auto& path = co_await Util::Dialogs::GetSaveFileName ({
+						.Parent_ = this,
+						.Caption_ = tr ("Print to PDF"),
+						.Filter_ = tr ("PDF files (*.pdf)"),
+					});
+			if (path.isEmpty ())
+				co_return;
+
+			co_await WritePdf (path, QPrinter {}.pageLayout (), {});
+		} ();
+	}
+
 	Util::ContextTask<void> CustomWebView::WritePdf (QString path, QPageLayout layout, QPageRanges ranges)
 	{
 		co_await Util::AddContext { CoroContext_ };
