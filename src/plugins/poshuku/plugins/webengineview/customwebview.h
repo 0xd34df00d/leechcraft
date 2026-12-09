@@ -12,6 +12,7 @@
 #include <interfaces/poshuku/iwebview.h>
 #include <interfaces/poshuku/iwebviewprovider.h>
 #include <interfaces/iwkfontssettable.h>
+#include <util/threads/coro/corocontext.h>
 
 namespace LC::Util
 {
@@ -33,6 +34,7 @@ namespace WebEngineView
 
 		Util::FindNotificationWE *FindDialog_ = nullptr;
 		QString DeclaredMimeType_;
+		bool PrintInProgress_ = false;
 	public:
 		explicit CustomWebView (QWebEngineProfile&, IProxyObject*);
 
@@ -100,6 +102,8 @@ namespace WebEngineView
 		void statusBarMessage (const QString&);
 
 		void webViewCreated (const std::shared_ptr<CustomWebView>&, NewWebViewBehavior::Enum);
+
+		LC_CORO_CONTEXT
 	};
 }
 }

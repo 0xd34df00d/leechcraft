@@ -22,6 +22,12 @@
 #include <util/gui/findnotificationwe.h>
 #include <util/sll/unreachable.h>
 #include <util/sll/qtutil.h>
+#include <util/gui/asyncdialogs.h>
+#include <util/sll/util.h>
+#include <util/threads/coro.h>
+#include <util/xpc/util.h>
+#include <interfaces/core/icoreproxy.h>
+#include <interfaces/core/ientitymanager.h>
 #include <interfaces/poshuku/iwebviewhistory.h>
 #include <interfaces/poshuku/iproxyobject.h>
 #include "customwebpage.h"
@@ -283,15 +289,36 @@ namespace LC::Poshuku::WebEngineView
 		if (preview)
 			qWarning () << "printing with preview is not supported yet";
 
-		auto printer = std::make_shared<QPrinter> ();
-		QPrintDialog dialog (printer.get (), this);
-		dialog.setWindowTitle (tr ("Print web page"));
+		[this] (this auto) -> Util::ContextTask<void>
+		{
+			co_await Util::AddContext { CoroContext_ };
 
-		if (dialog.exec () != QDialog::Accepted)
-			return;
+			if (PrintInProgress_)
+			{
+				qWarning () << "another print request is in progress";
+				co_return;
+			}
+			PrintInProgress_ = true;
+			const auto progressGuard = Util::MakeScopeGuard ([this] { PrintInProgress_ = false; });
 
-		// TODO port to Qt 6
-		// page ()->print (printer.get (), [printer] (bool) {});
+			auto printer = std::make_unique<QPrinter> ();
+			printer->setResolution (300);
+			QPrintDialog dialog { printer.get (), this };
+			dialog.setWindowTitle (tr ("Print web page"));
+			if (co_await Util::Dialogs::Exec (dialog) != QDialog::Accepted)
+				co_return;
+
+			// Qt keeps painting on the printer after the view dies, and then never reports when it's done.
+			auto leakOnViewDeath = Util::MakeScopeGuard ([&printer] { std::ignore = printer.release (); });
+			print (printer.get ());
+			const auto success = co_await Util::Signal { *this, &QWebEngineView::printFinished };
+			leakOnViewDeath.Dismiss ();
+
+			if (!success.value_or (false))
+				GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification ("Poshuku",
+						Util::PlainTextString { tr ("Unable to print %1.") }.Arg (Util::Name (title ())),
+						Priority::Critical));
+		} ();
 	}
 
 	QPixmap CustomWebView::MakeFullPageSnapshot ()
