@@ -63,6 +63,11 @@ namespace LC::Poshuku::WebEngineView
 		const auto page = new CustomWebPage { profile, poshukuProxy, this };
 		setPage (page);
 
+		connect (this,
+				&QWebEngineView::printRequested,
+				this,
+				[this] { Print (false); });
+
 		connect (page,
 				&CustomWebPage::loadFinished,
 				this,
