@@ -68,7 +68,7 @@ namespace Xoox
 
 	void FetchQueue::handleFetch ()
 	{
-		int num = std::min (PerShot_, Queue_.size ());
+		auto num = std::min (PerShot_, Queue_.size ());
 		while (num--)
 		{
 			const auto& str = Queue_.takeFirst ();

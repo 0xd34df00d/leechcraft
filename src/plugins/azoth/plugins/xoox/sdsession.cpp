@@ -311,7 +311,7 @@ namespace Xoox
 
 			constexpr auto batchSize = 300;
 
-			for (int end = std::min (start + batchSize, items.size ()); start < end; ++start)
+			for (const auto end = std::min (start + batchSize, items.size ()); start < end; ++start)
 			{
 				const auto& item = items.at (start);
 				ptr->Account_->GetClientConnection ()->GetDiscoManagerWrapper ()->RequestInfo (item.jid (),
