@@ -26,7 +26,6 @@
 #include <util/sll/qtutil.h>
 #include <interfaces/poshuku/iwebview.h>
 #include "greasemonkey.h"
-#include "xmlsettingsmanager.h"
 
 namespace LC
 {
@@ -218,13 +217,16 @@ namespace FatApe
 		const auto& nsHash = qHash (Namespace ());
 		const auto& name = Name ();
 
-		settings.remove (QString { "storage/%1/%2" }
-				.arg (nsHash)
-				.arg (name));
 		settings.remove (QString { "resources/%1/%2" }
 				.arg (nsHash)
 				.arg (name));
 		settings.remove (GetDisabledKey (*this));
+
+		QSettings storage { QCoreApplication::organizationName (),
+				QCoreApplication::applicationName () + "_Poshuku_FatApe_Storage" };
+		storage.remove (QString { "%1/%2" }
+				.arg (nsHash)
+				.arg (qHash (name)));
 
 		for (const auto& resource : Metadata_.values ("resource"))
 			QFile::remove (GetResourcePath (resource.mid (0, resource.indexOf (" "))));
@@ -301,8 +303,9 @@ namespace FatApe
 				}
 				resource.write (reply->readAll ());
 
-				XmlSettingsManager::Instance ().setProperty (propName.toUtf8 ().constData (),
-						reply->header (QNetworkRequest::ContentTypeHeader));
+				QSettings settings { QCoreApplication::organizationName (),
+						QCoreApplication::applicationName () + "_Poshuku_FatApe" };
+				settings.setValue (propName, reply->header (QNetworkRequest::ContentTypeHeader));
 			},
 			reply,
 			SIGNAL (finished ()),
