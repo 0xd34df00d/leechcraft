@@ -20,6 +20,7 @@ add_util_library (util-sll
 		logging.cpp
 		exceptions.cpp
 		richtextstring.cpp
+		reentrantcallqueue.cpp
 	USES Concurrent Xml
 	)
 
