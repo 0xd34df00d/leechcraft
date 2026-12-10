@@ -29,21 +29,24 @@ namespace LC::BitTorrent
 		connect (wizard (),
 				&QWizard::accepted,
 				this,
-				[this]
-				{
-					const QList<QVariant> ports
-					{
-						Ui_.LowerPort_->value (),
-						Ui_.UpperPort_->value ()
-					};
-					auto& xsm = XmlSettingsManager::Instance ();
-					xsm.setProperty ("TCPPortRange", ports);
-					xsm.setProperty ("MaxUploads", Ui_.UploadConnections_->value ());
-					xsm.setProperty ("MaxConnections", Ui_.TotalConnections_->value ());
+				&StartupFirstPage::HandleAccepted,
+				Qt::UniqueConnection);
+	}
 
-					const auto idx = Ui_.SettingsSet_->currentIndex ();
-					const auto preset = static_cast<SessionSettingsManager::Preset> (idx);
-					SSM_->SetPreset (preset);
-				});
+	void StartupFirstPage::HandleAccepted ()
+	{
+		const QList<QVariant> ports
+		{
+			Ui_.LowerPort_->value (),
+			Ui_.UpperPort_->value ()
+		};
+		auto& xsm = XmlSettingsManager::Instance ();
+		xsm.setProperty ("TCPPortRange", ports);
+		xsm.setProperty ("MaxUploads", Ui_.UploadConnections_->value ());
+		xsm.setProperty ("MaxConnections", Ui_.TotalConnections_->value ());
+
+		const auto idx = Ui_.SettingsSet_->currentIndex ();
+		const auto preset = static_cast<SessionSettingsManager::Preset> (idx);
+		SSM_->SetPreset (preset);
 	}
 }

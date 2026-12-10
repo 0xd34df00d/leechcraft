@@ -27,5 +27,7 @@ namespace LC::BitTorrent
 		explicit StartupFirstPage (SessionSettingsManager*, QWidget* = nullptr);
 
 		void initializePage () override;
+	private:
+		void HandleAccepted ();
 	};
 }
