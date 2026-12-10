@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "fileswatcher_inotify.h"
+#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <optional>
@@ -255,13 +256,22 @@ namespace NetStoreManager
 			if (!WatchedPathes2Descriptors_.left.count (path))
 				AddPath (path);
 
+		const auto isSynced = [&paths] (const QString& path)
+		{
+			return std::ranges::any_of (paths,
+					[&path] (const QString& root) { return path == root || path.startsWith (root + u'/'); });
+		};
+
 		for (auto it = WatchedPathes2Descriptors_.left.begin ();
 				it != WatchedPathes2Descriptors_.left.end (); )
 		{
-			if (!paths.contains (it->first))
-				it = WatchedPathes2Descriptors_.left.erase (it);
-			else
+			if (isSynced (it->first))
 				++it;
+			else
+			{
+				inotify_rm_watch (INotifyDescriptor_, it->second);
+				it = WatchedPathes2Descriptors_.left.erase (it);
+			}
 		}
 	}
 
