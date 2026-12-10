@@ -198,6 +198,15 @@ namespace LC::Util
 			.End_ = { to + 1 },
 		};
 	}
+
+	inline ModelRange AllModelColumns (const QAbstractItemModel& model, int row, const QModelIndex& parent = {})
+	{
+		return ModelRange
+		{
+			.Begin_ = { &model, row, 0, ModelIterator::Direction::Cols, parent },
+			.End_ = { model.columnCount (parent) },
+		};
+	}
 }
 
 template<>
