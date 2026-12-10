@@ -7,6 +7,8 @@
  **********************************************************************/
 
 #include "fileswatcher_inotify.h"
+#include <cerrno>
+#include <cstring>
 #include <stdexcept>
 #include <sys/inotify.h>
 #include <sys/poll.h>
@@ -43,6 +45,16 @@ namespace NetStoreManager
 	void FilesWatcherInotify::AddPath (const QString& path)
 	{
 		const int fd = inotify_add_watch (INotifyDescriptor_, path.toUtf8 ().constData (), WatchMask_);
+		if (fd < 0)
+		{
+			const auto error = errno;
+			qWarning () << Q_FUNC_INFO
+					<< "unable to watch"
+					<< path
+					<< std::strerror (error);
+			return;
+		}
+
 		WatchedPathes2Descriptors_.insert ({ path, fd });
 
 		if (!Timer_->isActive ())
