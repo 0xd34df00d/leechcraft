@@ -34,8 +34,7 @@ namespace LC
 		int nextId () const;
 	private:
 		void AddPages ();
-	private slots:
-		void handleTypeChanged (StartupWizard::Type);
+		void HandleTypeChanged (Type);
 	};
 };
 

@@ -24,8 +24,8 @@ namespace LC
 		virtual ~WizardTypeChoicePage ();
 
 		StartupWizard::Type GetChosenType () const;
-	private slots:
-		void handleButtonToggled ();
+	private:
+		void HandleButtonToggled ();
 	signals:
 		void chosenTypeChanged (StartupWizard::Type);
 	};

@@ -15,13 +15,13 @@ namespace LC
 	{
 		Ui_.setupUi (this);
 		connect (Ui_.BasicSetup_,
-				SIGNAL (toggled (bool)),
+				&QRadioButton::toggled,
 				this,
-				SLOT (handleButtonToggled ()));
+				&WizardTypeChoicePage::HandleButtonToggled);
 		connect (Ui_.AdvancedSetup_,
-				SIGNAL (toggled (bool)),
+				&QRadioButton::toggled,
 				this,
-				SLOT (handleButtonToggled ()));
+				&WizardTypeChoicePage::HandleButtonToggled);
 	}
 
 	WizardTypeChoicePage::~WizardTypeChoicePage ()
@@ -36,7 +36,7 @@ namespace LC
 			return StartupWizard::TAdvanced;
 	}
 
-	void WizardTypeChoicePage::handleButtonToggled ()
+	void WizardTypeChoicePage::HandleButtonToggled ()
 	{
 		emit chosenTypeChanged (GetChosenType ());
 	}

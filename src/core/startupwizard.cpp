@@ -22,7 +22,7 @@ namespace LC
 		setWindowTitle (tr ("Startup wizard"));
 		setWizardStyle (QWizard::ModernStyle);
 		setAttribute (Qt::WA_DeleteOnClose);
-		handleTypeChanged (Type_);
+		HandleTypeChanged (Type_);
 
 		QList<IStartupWizard*> wizards = Core::Instance ()
 			.GetPluginManager ()->GetAllCastableTo<IStartupWizard*> ();
@@ -57,9 +57,9 @@ namespace LC
 		{
 			WizardTypeChoicePage *wtpage = new WizardTypeChoicePage (this);
 			connect (wtpage,
-					SIGNAL (chosenTypeChanged (StartupWizard::Type)),
+					&WizardTypeChoicePage::chosenTypeChanged,
 					this,
-					SLOT (handleTypeChanged (StartupWizard::Type)));
+					&StartupWizard::HandleTypeChanged);
 			TypeChoseID_ = addPage (wtpage);
 			AddPages ();
 		}
@@ -119,7 +119,7 @@ namespace LC
 		}
 	}
 
-	void StartupWizard::handleTypeChanged (StartupWizard::Type type)
+	void StartupWizard::HandleTypeChanged (Type type)
 	{
 		setProperty ("WizardType", type);
 		Type_ = type;
