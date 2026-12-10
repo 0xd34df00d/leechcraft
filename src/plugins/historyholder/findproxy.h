@@ -9,7 +9,9 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <QObject>
+#include <QRegularExpression>
 #include <util/tags/tagsfiltermodel.h>
 #include <interfaces/ifinder.h>
 
@@ -27,12 +29,15 @@ namespace HistoryHolder
 
 		const QAbstractItemModel_ptr Src_;
 		const Request R_;
+		const std::optional<QRegularExpression> Regex_;
 	public:
 		FindProxy (const QAbstractItemModel_ptr&, const Request&, const ITagsManager&);
 
-		QAbstractItemModel* GetModel ();
-		QByteArray GetUniqueSearchID () const;
-		QStringList GetCategories () const;
+		QAbstractItemModel* GetModel () override;
+		QByteArray GetUniqueSearchID () const override;
+		QStringList GetCategories () const override;
+	protected:
+		bool filterAcceptsRow (int, const QModelIndex&) const override;
 	};
 }
 }
