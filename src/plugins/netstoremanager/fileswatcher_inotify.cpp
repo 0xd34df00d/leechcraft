@@ -9,6 +9,7 @@
 #include "fileswatcher_inotify.h"
 #include <cerrno>
 #include <cstring>
+#include <optional>
 #include <stdexcept>
 #include <sys/inotify.h>
 #include <sys/poll.h>
@@ -94,17 +95,28 @@ namespace NetStoreManager
 			return;
 		}
 
+		const auto findPath = [this] (int descriptor) -> std::optional<QString>
+		{
+			const auto pos = WatchedPathes2Descriptors_.right.find (descriptor);
+			if (pos == WatchedPathes2Descriptors_.right.end ())
+				return {};
+			return pos->second;
+		};
+
 		int i = 0;
 
 		QList<inotify_event*> eventsBuffer;
 		while (i < length)
 		{
 			struct inotify_event *event = reinterpret_cast<inotify_event*> (&buffer [i]);
-
-			const QString path = WatchedPathes2Descriptors_.right.at (event->wd);
-			const QString fullPath = path + "/" + QFile::decodeName (event->name);
-
 			i += EventSize_ + event->len;
+
+			const auto watchedPath = findPath (event->wd);
+			if (!watchedPath)
+				continue;
+
+			const auto& path = *watchedPath;
+			const QString fullPath = path + "/" + QFile::decodeName (event->name);
 
 // 			if (!(event->mask & IN_ISDIR) &&
 // 					IsInExceptionList (fullPath))
@@ -151,9 +163,9 @@ namespace NetStoreManager
 						}
 						else if ((*it)->cookie == event->cookie)
 						{
-							const QString oldPrePath = WatchedPathes2Descriptors_.right.at ((*it)->wd);
-							emit entryWasMoved (oldPrePath + "/" + QFile::decodeName ((*it)->name),
-									fullPath);
+							if (const auto oldPrePath = findPath ((*it)->wd))
+								emit entryWasMoved (*oldPrePath + "/" + QFile::decodeName ((*it)->name),
+										fullPath);
 							it = eventsBuffer.erase (it);
 							break;
 						}
@@ -168,13 +180,15 @@ namespace NetStoreManager
 
 		for (auto it = eventsBuffer.begin (); it < eventsBuffer.end (); )
 		{
-			const QString path = WatchedPathes2Descriptors_.right.at ((*it)->wd);
-			const QString fullPath = path + "/" + QFile::decodeName ((*it)->name);
+			if (const auto path = findPath ((*it)->wd))
+			{
+				const QString fullPath = *path + "/" + QFile::decodeName ((*it)->name);
 
-			if ((*it)->mask & IN_ISDIR)
-				emit dirWasRemoved (fullPath);
-			else
-				emit fileWasRemoved (fullPath);
+				if ((*it)->mask & IN_ISDIR)
+					emit dirWasRemoved (fullPath);
+				else
+					emit fileWasRemoved (fullPath);
+			}
 
 			it = eventsBuffer.erase (it);
 		}
