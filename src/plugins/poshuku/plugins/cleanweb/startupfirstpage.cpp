@@ -32,9 +32,10 @@ namespace CleanWeb
 	void StartupFirstPage::initializePage ()
 	{
 		connect (wizard (),
-				SIGNAL (accepted ()),
+				&QWizard::accepted,
 				this,
-				SLOT (handleAccepted ()));
+				&StartupFirstPage::HandleAccepted,
+				Qt::UniqueConnection);
 	}
 
 	namespace
@@ -53,7 +54,7 @@ namespace CleanWeb
 		}
 	};
 
-	void StartupFirstPage::handleAccepted ()
+	void StartupFirstPage::HandleAccepted ()
 	{
 		QList<QUrl> urlsToAdd;
 

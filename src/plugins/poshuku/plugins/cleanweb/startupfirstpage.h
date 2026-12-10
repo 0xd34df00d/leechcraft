@@ -22,8 +22,6 @@ namespace CleanWeb
 
 	class StartupFirstPage : public QWizardPage
 	{
-		Q_OBJECT
-
 		Ui::StartupFirstPageWidget Ui_;
 
 		Core * const Core_;
@@ -31,8 +29,8 @@ namespace CleanWeb
 		StartupFirstPage (Core *core, QWidget* = 0);
 
 		void initializePage ();
-	private slots:
-		void handleAccepted ();
+	private:
+		void HandleAccepted ();
 	};
 }
 }
