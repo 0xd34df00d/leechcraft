@@ -465,6 +465,8 @@ namespace LC
 
 		const auto widget = Widget (index);
 
+		emit tabAboutToBeRemoved (widget);
+
 		if (widget == PreviousWidget_)
 			PreviousWidget_ = 0;
 		else if (widget == CurrentWidget_)

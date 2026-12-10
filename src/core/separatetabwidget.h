@@ -146,6 +146,7 @@ namespace LC
 		void releaseMouseAfterMove (int index);
 	signals:
 		void tabInserted (int index);
+		void tabAboutToBeRemoved (QWidget *tab);
 		void tabWasRemoved (int index);
 		void tabCloseRequested (int index);
 		void newTabMenuRequested ();
