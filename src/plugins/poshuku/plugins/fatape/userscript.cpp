@@ -16,6 +16,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QNetworkAccessManager>
+#include <QSettings>
 #include <QTextStream>
 #include <QStandardPaths>
 #include <QDir>
@@ -36,13 +37,25 @@ namespace FatApe
 	const QString MetadataStart = "// ==UserScript==";
 	const QString MetadataEnd = "// ==/UserScript==";
 
+	namespace
+	{
+		QString GetDisabledKey (const UserScript& script)
+		{
+			return QString { "disabled/%1%2" }
+					.arg (qHash (script.Namespace ()))
+					.arg (qHash (script.Name ()));
+		}
+	}
+
 	UserScript::UserScript (const QString& scriptPath)
 	: ScriptPath_ { scriptPath }
 	, MetadataRX_ { "//\\s+@(\\S*)\\s+(.*)", QRegularExpression::CaseInsensitiveOption }
 	{
 		ParseMetadata ();
-		const auto& propName = "disabled/" + std::to_string (qHash (Namespace ())) + std::to_string (qHash (Name ()));
-		Enabled_ = !XmlSettingsManager::Instance ().Property (propName, false).toBool ();
+
+		const QSettings settings { QCoreApplication::organizationName (),
+				QCoreApplication::applicationName () + "_Poshuku_FatApe" };
+		Enabled_ = !settings.value (GetDisabledKey (*this), false).toBool ();
 	}
 
 	namespace
@@ -191,11 +204,9 @@ namespace FatApe
 
 	void UserScript::SetEnabled (bool value)
 	{
-		const auto& propName = QString { "disabled/%1%2" }
-				.arg (qHash (Namespace ()))
-				.arg (qHash (Name ()))
-				.toLatin1 ();
-		XmlSettingsManager::Instance ().setProperty (propName, !value);
+		QSettings settings { QCoreApplication::organizationName (),
+				QCoreApplication::applicationName () + "_Poshuku_FatApe" };
+		settings.setValue (GetDisabledKey (*this), !value);
 		Enabled_ = value;
 	}
 
@@ -213,9 +224,7 @@ namespace FatApe
 		settings.remove (QString { "resources/%1/%2" }
 				.arg (nsHash)
 				.arg (name));
-		settings.remove (QString { "disabled/%1%2" }
-				.arg (nsHash)
-				.arg (name));
+		settings.remove (GetDisabledKey (*this));
 
 		for (const auto& resource : Metadata_.values ("resource"))
 			QFile::remove (GetResourcePath (resource.mid (0, resource.indexOf (" "))));
