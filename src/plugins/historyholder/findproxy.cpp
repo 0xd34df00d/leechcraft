@@ -8,8 +8,8 @@
 
 #include "findproxy.h"
 #include <algorithm>
-#include <ranges>
 #include <interfaces/structures.h>
+#include <util/models/modeliterator.h>
 
 namespace LC
 {
@@ -79,13 +79,8 @@ namespace HistoryHolder
 		if (!Regex_->isValid ())
 			return false;
 
-		const auto model = sourceModel ();
-		return std::ranges::any_of (std::views::iota (0, model->columnCount (parent)),
-				[&] (int column)
-				{
-					const auto& text = model->index (row, column, parent).data ().toString ();
-					return Regex_->match (text).hasMatch ();
-				});
+		return std::ranges::any_of (Util::AllModelColumns (*sourceModel (), row, parent),
+				[this] (const QModelIndex& idx) { return Regex_->match (idx.data ().toString ()).hasMatch (); });
 	}
 }
 }

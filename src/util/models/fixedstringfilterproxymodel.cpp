@@ -7,8 +7,9 @@
  **********************************************************************/
 
 #include "fixedstringfilterproxymodel.h"
-#include <ranges>
+#include <algorithm>
 #include <QtDebug>
+#include "modeliterator.h"
 
 namespace LC::Util
 {
@@ -126,15 +127,15 @@ namespace LC::Util
 		if (!IsFilterSet ())
 			return true;
 
-		const auto checkColumn = [&, this] (int col)
+		const auto matches = [this] (const QModelIndex& idx)
 		{
-			const auto& idx = sourceModel ()->index (row, col, parent);
 			return std::ranges::any_of (Roles_,
 					[this, &idx] (int role) { return IsMatch (idx.data (role).toString ()); });
 		};
 
 		return Columns_.isEmpty () ?
-				std::ranges::any_of (std::views::iota (0, sourceModel ()->columnCount (parent)), checkColumn) :
-				std::ranges::any_of (Columns_, checkColumn);
+				std::ranges::any_of (AllModelColumns (*sourceModel (), row, parent), matches) :
+				std::ranges::any_of (Columns_,
+						[&] (int col) { return matches (sourceModel ()->index (row, col, parent)); });
 	}
 }
