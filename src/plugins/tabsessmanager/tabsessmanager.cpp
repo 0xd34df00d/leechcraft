@@ -123,7 +123,6 @@ namespace LC::TabSessManager
 		const auto widget = tabWidget->Widget (index);
 
 		Mgrs_->UncloseMgr_.HandleRemoveTab (widget);
-		Mgrs_->SessionsMgr_.handleRemoveTab (widget);
 	}
 
 	void Plugin::hookTabAdding (const IHookProxy_ptr&, QWidget *widget)

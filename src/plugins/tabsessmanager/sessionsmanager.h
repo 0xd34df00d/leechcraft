@@ -23,14 +23,10 @@ namespace LC::TabSessManager
 
 		bool IsScheduled_ = false;
 		bool IsRecovering_ = true;
-
-		QList<QList<QObject*>> Tabs_;
 	public:
 		explicit SessionsManager (TabsPropsManager*,  QObject* = nullptr);
 
 		QStringList GetCustomSessions () const;
-
-		bool HasTab (QObject*);
 
 		QHash<QObject*, QList<RecInfo>> GetTabsInSession (const QString&) const;
 
@@ -51,10 +47,6 @@ namespace LC::TabSessManager
 		void HandleWindow (int);
 	public slots:
 		void handleTabRecoverDataChanged ();
-
-		void handleRemoveTab (QWidget*);
-	private slots:
-		void handleTabMoved (int, int);
 	signals:
 		void gotCustomSession (const QString&);
 	};

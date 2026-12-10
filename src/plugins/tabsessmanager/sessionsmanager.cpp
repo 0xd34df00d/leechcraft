@@ -41,6 +41,14 @@ namespace LC::TabSessManager
 				this,
 				&SessionsManager::HandleNewTab,
 				Qt::QueuedConnection);
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabIsRemoving,
+				this,
+				&SessionsManager::handleTabRecoverDataChanged);
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabMoved,
+				this,
+				&SessionsManager::handleTabRecoverDataChanged);
 
 		for (int i = 0; i < rootWM->GetWindowsCount (); ++i)
 			HandleWindow (i);
@@ -52,11 +60,7 @@ namespace LC::TabSessManager
 		connect (&rootWM->GetEmitter (),
 				&Util::Emitters::RootWindowsManager::windowRemoved,
 				this,
-				[this] (int index)
-				{
-					Tabs_.removeAt (index);
-					handleTabRecoverDataChanged ();
-				});
+				&SessionsManager::handleTabRecoverDataChanged);
 	}
 
 	QStringList SessionsManager::GetCustomSessions () const
@@ -140,12 +144,6 @@ namespace LC::TabSessManager
 		return GetSession (name);
 	}
 
-	bool SessionsManager::HasTab (QObject *tab)
-	{
-		return std::any_of (Tabs_.begin (), Tabs_.end (),
-				[tab] (const QList<QObject*>& list) { return list.indexOf (tab) != -1; });
-	}
-
 	bool SessionsManager::eventFilter (QObject*, QEvent *e)
 	{
 		if (e->type () != QEvent::DynamicPropertyChange)
@@ -185,6 +183,23 @@ namespace LC::TabSessManager
 					<< Util::GetSessionProps (*tab)
 					<< windowIndex;
 		}
+
+		QList<QList<QWidget*>> GetTabsPerWindow ()
+		{
+			const auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
+
+			QList<QList<QWidget*>> result;
+			for (int i = 0; i < rootWM->GetWindowsCount (); ++i)
+			{
+				const auto tabWidget = rootWM->GetTabWidget (i);
+
+				auto& tabs = result.emplace_back ();
+				for (int j = 0; j < tabWidget->WidgetCount (); ++j)
+					tabs << tabWidget->Widget (j);
+			}
+
+			return result;
+		}
 	}
 
 	QByteArray SessionsManager::GetCurrentSession () const
@@ -193,7 +208,7 @@ namespace LC::TabSessManager
 		QDataStream str (&result, QIODevice::WriteOnly);
 
 		int windowIndex = 0;
-		for (const auto& list : Tabs_)
+		for (const auto& list : GetTabsPerWindow ())
 		{
 			for (auto tab : list)
 			{
@@ -326,7 +341,7 @@ namespace LC::TabSessManager
 		auto tabs = GetSession (name);
 
 		QHash<QObject*, QList<QByteArray>> plugin2recoveries;
-		for (const auto& window : Tabs_)
+		for (const auto& window : GetTabsPerWindow ())
 			for (const auto tab : window)
 			{
 				const auto tw = qobject_cast<ITabWidget*> (tab);
@@ -366,39 +381,21 @@ namespace LC::TabSessManager
 		settings.remove (name);
 	}
 
-	void SessionsManager::handleRemoveTab (QWidget *widget)
-	{
-		for (auto& list : Tabs_)
-			if (list.removeOne (widget))
-				break;
-
-		handleTabRecoverDataChanged ();
-	}
-
 	void SessionsManager::HandleNewTab (int, QWidget *widget)
 	{
 		const auto restoredPos = TabsPropsMgr_->TakeRestoredPosition (widget);
-
-		if (HasTab (widget))
-			return;
 
 		const auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
 		const auto itw = qobject_cast<ITabWidget*> (widget);
 		const auto windowIndex = rootWM->GetWindowForTab (itw);
 
-		if (windowIndex < 0 || windowIndex >= Tabs_.size ())
+		if (windowIndex < 0)
 		{
 			qWarning () << Q_FUNC_INFO
-					<< "unknown window index"
-					<< windowIndex
-					<< "of"
-					<< Tabs_.size ()
-					<< "for"
+					<< "no window for"
 					<< widget;
 			return;
 		}
-
-		Tabs_ [windowIndex] << widget;
 
 		const auto irt = qobject_cast<IRecoverableTab*> (widget);
 		if (!irt && !IsGoodSingleTC (itw->GetTabClassInfo ()))
@@ -424,39 +421,11 @@ namespace LC::TabSessManager
 		}
 	}
 
-	void SessionsManager::handleTabMoved (int from, int to)
-	{
-		const auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
-		const auto tabWidget = qobject_cast<ICoreTabWidget*> (sender ());
-		const auto pos = rootWM->GetTabWidgetIndex (tabWidget);
-
-		auto& tabs = Tabs_ [pos];
-
-		if (std::max (from, to) >= tabs.size () ||
-			std::min (from, to) < 0)
-		{
-			qWarning () << Q_FUNC_INFO
-					<< "invalid"
-					<< from
-					<< "->"
-					<< to
-					<< "; total tabs:"
-					<< Tabs_.size ();
-			return;
-		}
-
-		auto tab = tabs.takeAt (from);
-		tabs.insert (to, tab);
-
-		handleTabRecoverDataChanged ();
-	}
-
 	void SessionsManager::HandleWindow (int index)
 	{
-		Tabs_ << QList<QObject*> {};
 		connect (GetProxyHolder ()->GetRootWindowsManager ()->GetTabWidget (index)->GetQObject (),
 				SIGNAL (tabWasMoved (int, int)),
 				this,
-				SLOT (handleTabMoved (int, int)));
+				SLOT (handleTabRecoverDataChanged ()));
 	}
 }
