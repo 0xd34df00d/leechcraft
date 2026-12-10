@@ -820,8 +820,8 @@ namespace LC
 					.arg (libdir));
 			scan (QString { "/usr/%1/leechcraft/plugins" LC_LIBSUFFIX }
 					.arg (libdir));
+#endif
 		}
-	#endif
 #endif
 
 		return result;
