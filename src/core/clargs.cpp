@@ -136,8 +136,9 @@ namespace LC::CL
 					ve = ResolveLocalFile (entity, curDir);
 				else
 				{
-					if (QFile::exists (entity))
-						ve = QUrl::fromLocalFile (entity);
+					if (const auto& localFile = ResolveLocalFile (entity, curDir);
+						QFile::exists (localFile.toLocalFile ()))
+						ve = localFile;
 					else if (QUrl::fromEncoded (entity.toUtf8 ()).isValid ())
 						ve = QUrl::fromEncoded (entity.toUtf8 ());
 					else
