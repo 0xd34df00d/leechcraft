@@ -12,6 +12,7 @@
 #include <QtEndian>
 #include <QtDebug>
 #include <QEventLoop>
+#include <QUrl>
 #include <tox/tox.h>
 #include <util/sll/qtutil.h>
 #include <util/threads/coro/either.h>
@@ -404,7 +405,10 @@ namespace LC::Azoth::Sarin
 	{
 		emit Runner_.statusChanged ({ SConnecting, {} });
 
-		const auto& proxyHost = Config_.ProxyHost_.toLatin1 ();
+		const auto isIpv6Literal = Config_.ProxyHost_.contains (u':');
+		const auto& proxyHost = isIpv6Literal ?
+				Config_.ProxyHost_.toLatin1 () :
+				QUrl::toAce (Config_.ProxyHost_);
 		const Tox_Options opts
 		{
 			.ipv6_enabled = Config_.AllowIPv6_,
