@@ -56,6 +56,14 @@ namespace LC::Poshuku::WebEngineView
 				}
 			return {};
 		}
+
+		bool PrintToPdfSuffices (const QPrinter& printer)
+		{
+			return printer.outputFormat () == QPrinter::PdfFormat &&
+					printer.colorMode () == QPrinter::Color &&
+					printer.copyCount () == 1 &&
+					printer.pageOrder () == QPrinter::FirstPageFirst;
+		}
 	}
 
 	CustomWebView::CustomWebView (QWebEngineProfile& profile, IProxyObject *poshukuProxy)
@@ -310,7 +318,7 @@ namespace LC::Poshuku::WebEngineView
 			if (co_await Util::Dialogs::Exec (dialog) != QDialog::Accepted)
 				co_return;
 
-			if (printer->outputFormat () == QPrinter::PdfFormat)
+			if (PrintToPdfSuffices (*printer))
 				co_return co_await WritePdf (printer->outputFileName (), printer->pageLayout (), printer->pageRanges ());
 
 			// Qt keeps painting on the printer after the view dies, and then never reports when it's done.
