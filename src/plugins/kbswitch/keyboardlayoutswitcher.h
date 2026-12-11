@@ -11,6 +11,7 @@
 #include <optional>
 #include <QObject>
 #include <QHash>
+#include <QPointer>
 
 class ITabWidget;
 
@@ -31,14 +32,12 @@ namespace KBSwitch
 
 		SwitchingPolicy CurrentSwitchingPloicy_;
 
-		QHash<ITabWidget*, int> Widget2KBLayoutIndex_;
+		QHash<ITabWidget*, std::optional<int>> Widget2KBLayoutIndex_;
 		QHash<QByteArray, int> TabClass2KBLayoutIndex_;
 
-		QWidget *LastCurrentWidget_ = nullptr;
+		QPointer<QWidget> LastCurrentWidget_;
 	public:
 		KeyboardLayoutSwitcher (QObject *parent = nullptr);
-
-		bool IsGlobalPolicy () const;
 	private:
 		void UpdateSavedState (ITabWidget*, int);
 		std::optional<int> GetSavedState (ITabWidget*) const;

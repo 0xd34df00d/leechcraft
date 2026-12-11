@@ -116,7 +116,6 @@ namespace LC
 		void handleToolButtonStyleChanged ();
 		void handleShowTrayIconChanged ();
 		void handleNewTabMenuRequested ();
-		void handleCurrentTabChanged (int);
 		void handleRestoreActionAdded (QAction*);
 		void handleTrayIconActivated (QSystemTrayIcon::ActivationReason);
 		void doDelayedInit ();

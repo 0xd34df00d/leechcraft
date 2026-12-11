@@ -47,7 +47,7 @@ namespace LC
 		QVector<TabInfo> GetTabInfos () const;
 		void UpdateComputedWidths () const;
 	private slots:
-		void toggleCloseButtons () const;
+		void ToggleCloseButtons () const;
 	protected:
 		void tabLayoutChange ();
 		QSize tabSizeHint (int) const;

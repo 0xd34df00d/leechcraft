@@ -38,7 +38,7 @@ namespace LC
 		Q_OBJECT
 		Q_INTERFACES (ICoreTabWidget)
 
-		MainWindow *Window_ = 0;
+		MainWindow *Window_ = nullptr;
 
 		int LastContextMenuTab_ = -1;
 		QMenu *AddTabButtonContextMenu_;
@@ -53,14 +53,15 @@ namespace LC
 		QAction *DefaultTabAction_;
 		QList<QPointer<QAction>> TabBarActions_;
 
-		QWidget *CurrentWidget_ = 0;
-		int CurrentIndex_ = -1;
-		QWidget *PreviousWidget_ = 0;
-		QToolBar *CurrentToolBar_ = 0;
+		QWidget *CurrentWidget_ = nullptr;
+		QWidget *PreviousWidget_ = nullptr;
+		QToolBar *CurrentToolBar_ = nullptr;
 
 		QStringList TabNames_;
 
 		QHash<QWidget*, QPointer<QWidget>> SavedWidgetParents_;
+
+		bool CurrentTabChangeSignalBlocked_ = false;
 	public:
 		explicit SeparateTabWidget (QWidget *parent = 0);
 		void SetWindow (MainWindow*);
@@ -124,16 +125,16 @@ namespace LC
 		void MoveTab (int from, int to);
 
 		QWidget* GetPreviousWidget () const;
+
+		void SetCurrentTab (QWidget *tab);
 	protected:
 		void resizeEvent (QResizeEvent *event);
 		void mousePressEvent (QMouseEvent *event);
 	private:
 		void Init ();
 		void AddTabButtonInit ();
+		void DetachToolbar ();
 	public slots:
-		void setCurrentIndex (int index);
-		void setCurrentTab (int tabIndex);
-		void setCurrentWidget (QWidget *widget);
 		void handleNewTabShortcutActivated ();
 		void setPreviousTab ();
 	private slots:
@@ -150,7 +151,10 @@ namespace LC
 		void tabWasRemoved (int index);
 		void tabCloseRequested (int index);
 		void newTabMenuRequested ();
-		void currentChanged (int index);
+		// TabTracker uses this signal to deliver currentChanged() in selection order
+		// even when a tab callback selects another tab.
+		void currentChangeObservedImmediately (QWidget *to, QWidget *from);
+		void currentChanged (QWidget *to, QWidget *from);
 		void tabWasMoved (int from, int to);
 
 		// Hook

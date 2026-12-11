@@ -105,7 +105,7 @@ namespace LC::Glance
 
 	void GlanceView::selectItem (int idx)
 	{
-		Tabs_.setCurrentTab (idx);
+		Tabs_.SetCurrentTabByIndex (idx);
 		deleteLater ();
 	}
 

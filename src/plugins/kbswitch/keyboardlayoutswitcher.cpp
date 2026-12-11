@@ -12,6 +12,7 @@
 #include <util/sll/unreachable.h>
 #include <util/x11/xwrapper.h>
 #include <interfaces/core/icoreproxy.h>
+#include <interfaces/core/icoretabwidget.h>
 #include <interfaces/core/irootwindowsmanager.h>
 #include <interfaces/ihavetabs.h>
 #include "xmlsettingsmanager.h"
@@ -30,20 +31,29 @@ namespace KBSwitch
 				this, "setSwitchingPolicy");
 		setSwitchingPolicy ();
 
-		connect (&GetProxyHolder ()->GetRootWindowsManager ()->GetEmitter (),
+		const auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
+		const auto addTab = [this] (int, QWidget *tab)
+		{
+			if (const auto itw = qobject_cast<ITabWidget*> (tab))
+				Widget2KBLayoutIndex_.insert (itw, std::nullopt);
+		};
+		for (int i = 0; i < rootWM->GetWindowsCount (); ++i)
+		{
+			const auto tabs = rootWM->GetTabWidget (i);
+			for (int j = 0; j < tabs->WidgetCount (); ++j)
+				addTab (i, tabs->Widget (j));
+		}
+		connect (&rootWM->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabAdded,
+				this,
+				addTab);
+		connect (&rootWM->GetEmitter (),
 				&Util::Emitters::RootWindowsManager::tabIsRemoving,
 				this,
 				[this] (int, QWidget *tab)
 				{
 					Widget2KBLayoutIndex_.remove (qobject_cast<ITabWidget*> (tab));
-					if (LastCurrentWidget_ == tab)
-						LastCurrentWidget_ = nullptr;
 				});
-	}
-
-	bool KeyboardLayoutSwitcher::IsGlobalPolicy () const
-	{
-		return CurrentSwitchingPloicy_ == SwitchingPolicy::Global;
 	}
 
 	void KeyboardLayoutSwitcher::UpdateSavedState (ITabWidget *itw, int group)
@@ -53,7 +63,9 @@ namespace KBSwitch
 		case SwitchingPolicy::Global:
 			break;
 		case SwitchingPolicy::Tab:
-			Widget2KBLayoutIndex_ [itw] = group;
+			if (const auto pos = Widget2KBLayoutIndex_.find (itw);
+				pos != Widget2KBLayoutIndex_.end ())
+				*pos = group;
 			break;
 		case SwitchingPolicy::Plugin:
 			TabClass2KBLayoutIndex_ [itw->GetTabClassInfo ().TabClass_] = group;
@@ -70,9 +82,7 @@ namespace KBSwitch
 		case SwitchingPolicy::Global:
 			return {};
 		case SwitchingPolicy::Tab:
-			return Widget2KBLayoutIndex_.contains (itw) ?
-					Res_t { Widget2KBLayoutIndex_ [itw] } :
-					Res_t {};
+			return Widget2KBLayoutIndex_.value (itw);
 		case SwitchingPolicy::Plugin:
 		{
 			const auto& tc = itw->GetTabClassInfo ().TabClass_;
@@ -102,10 +112,9 @@ namespace KBSwitch
 			UpdateSavedState (prevItw, xkbState.group);
 		}
 
+		LastCurrentWidget_ = current;
 		if (const auto currentItw = qobject_cast<ITabWidget*> (current))
 		{
-			LastCurrentWidget_ = current;
-
 			const auto xkbGroup = GetSavedState (currentItw);
 			if (xkbGroup && !XkbLockGroup (display, XkbUseCoreKbd, *xkbGroup))
 				qWarning () << Q_FUNC_INFO

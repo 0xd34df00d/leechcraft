@@ -62,6 +62,7 @@ namespace LC
 		QSet<QDockWidget*> GetForcefullyClosed () const;
 
 		void HandleTabMove (const Util::Emitters::RootWindowsManager::TabMove&);
+		void HandleTabChanged (QWidget*, MainWindow&);
 	protected:
 		bool eventFilter (QObject*, QEvent*);
 	private:
@@ -71,7 +72,6 @@ namespace LC
 		void HandleWindow (int);
 	private slots:
 		void handleDockDestroyed ();
-		void handleTabChanged (QWidget*);
 	signals:
 		void hookDockWidgetActionVisToggled (LC::IHookProxy_ptr, QMainWindow*, QDockWidget*, bool);
 	};

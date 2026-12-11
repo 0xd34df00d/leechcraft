@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "launchercomponent.h"
+#include <optional>
 #include <QStandardItemModel>
 #include <QSettings>
 #include <QtDebug>
@@ -82,6 +83,13 @@ namespace LC::SB2
 	namespace
 	{
 		const QString ImageProviderID = QStringLiteral ("TabClassImage");
+
+		std::optional<QByteArray> GetTabClass (QWidget *widget)
+		{
+			if (const auto tab = qobject_cast<ITabWidget*> (widget))
+				return tab->GetTabClassInfo ().TabClass_;
+			return std::nullopt;
+		}
 	}
 
 	LauncherComponent::LauncherComponent (ICoreTabWidget *ictw, ViewManager *view, QObject *parent)
@@ -99,9 +107,9 @@ namespace LC::SB2
 		Component_->ImageProviders_.append ({ ImageProviderID, ImageProv_ });
 
 		connect (ICTW_->GetQObject (),
-				SIGNAL (currentChanged (int)),
+				SIGNAL (currentChanged (QWidget*, QWidget*)),
 				this,
-				SLOT (handleCurrentTabChanged (int)));
+				SLOT (handleCurrentTabChanged (QWidget*)));
 
 		LoadHiddenTCs ();
 	}
@@ -166,6 +174,7 @@ namespace LC::SB2
 	QStandardItem* LauncherComponent::CreateItem (const TabClassInfo& tc)
 	{
 		const auto& prefix = "image://" + ImageProviderID + '/';
+		const auto currentClass = GetTabClass (ICTW_->Widget (ICTW_->CurrentIndex ()));
 
 		ImageProv_->AddTabClass (tc);
 
@@ -174,7 +183,7 @@ namespace LC::SB2
 		item->setData (tc.TabClass_, LauncherModel::Roles::TabClassID);
 		item->setData (tc.VisibleName_, LauncherModel::Roles::TabClassName);
 		item->setData (0, LauncherModel::Roles::OpenedTabsCount);
-		item->setData (false, LauncherModel::Roles::IsCurrentTab);
+		item->setData (tc.TabClass_ == currentClass, LauncherModel::Roles::IsCurrentTab);
 		item->setData (false, LauncherModel::Roles::CanOpenTab);
 		Model_->appendRow (item);
 
@@ -389,19 +398,13 @@ namespace LC::SB2
 				item->setData (wList.size (), LauncherModel::Roles::OpenedTabsCount);
 	}
 
-	void LauncherComponent::handleCurrentTabChanged (int idx)
+	void LauncherComponent::handleCurrentTabChanged (QWidget *current)
 	{
-		auto widget = idx >= 0 ?
-				ICTW_->Widget (idx) :
-				nullptr;
-
-		const auto& tc = widget ?
-				qobject_cast<ITabWidget*> (widget)->GetTabClassInfo () :
-				TabClassInfo ();
+		const auto currentClass = GetTabClass (current);
 
 		for (const auto& [key, items] : std::as_const (TC2Items_).asKeyValueRange ())
 		{
-			const bool isSelectedTC = key == tc.TabClass_;
+			const bool isSelectedTC = key == currentClass;
 			for (auto item : items)
 				item->setData (isSelectedTC, LauncherModel::Roles::IsCurrentTab);
 		}

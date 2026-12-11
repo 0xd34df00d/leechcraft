@@ -64,10 +64,13 @@ namespace LC
 	{
 		Dock2Info_ [dock].Associated_ = tab;
 
-		auto rootWM = Core::Instance ().GetRootWindowsManager ();
-		const auto winIdx = rootWM->GetWindowForTab (qobject_cast<ITabWidget*> (tab));
-		if (winIdx >= 0)
-			handleTabChanged (rootWM->GetTabManager (winIdx)->GetCurrentWidget ());
+		const auto rootWM = Core::Instance ().GetRootWindowsManager ();
+		if (const auto winIdx = rootWM->GetWindowForTab (qobject_cast<ITabWidget*> (tab));
+			winIdx >= 0)
+		{
+			const auto win = rootWM->GetMainWindow (winIdx);
+			HandleTabChanged (rootWM->GetTabManager (winIdx)->GetCurrentWidget (), *win);
+		}
 		else
 			dock->setVisible (false);
 	}
@@ -228,28 +231,25 @@ namespace LC
 		ForcefullyClosed_.remove (dock);
 	}
 
-	void DockManager::handleTabChanged (QWidget *tabWidget)
+	void DockManager::HandleTabChanged (QWidget *tabWidget, MainWindow& window)
 	{
-		const auto thisWindowIdx = RootWM_->GetWindowForTab (qobject_cast<ITabWidget*> (tabWidget));
-		const auto thisWindow = RootWM_->GetMainWindow (thisWindowIdx);
-		const auto toolbarMgr = Window2DockToolbarMgr_ [thisWindow];
+		const auto toolbarMgr = Window2DockToolbarMgr_ [&window];
 
-		const auto addDock = [=] (QDockWidget *dock)
+		const auto addDock = [&] (QDockWidget *dock)
 		{
 			if (dock->isVisible ())
 				return;
 
 			dock->setVisible (true);
 			if (!dock->isFloating ())
-				toolbarMgr->AddDock (dock, thisWindow->dockWidgetArea (dock));
+				toolbarMgr->AddDock (dock, window.dockWidgetArea (dock));
 		};
 
 		QList<QDockWidget*> toShowFirst;
 		QList<QDockWidget*> toShowLast;
 		for (const auto& [dock, info] : std::as_const (Dock2Info_).asKeyValueRange ())
 		{
-			const auto otherWindow = RootWM_->GetWindowIndex (info.Window_);
-			if (otherWindow != thisWindowIdx)
+			if (info.Window_ != &window)
 				continue;
 
 			const auto otherWidget = info.Associated_;

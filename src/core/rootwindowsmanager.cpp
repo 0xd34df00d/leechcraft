@@ -216,16 +216,16 @@ namespace LC
 	{
 		const auto nextIdx = Windows_.size ();
 
-		auto win = new MainWindow (screen, primary, nextIdx);
-		auto proxy = new MWProxy (win);
-		auto tm = new TabManager (win->GetTabWidget (), win, win->GetTabWidget ());
+		const auto win = new MainWindow (screen, primary, nextIdx);
+		const auto tm = new TabManager (win->GetTabWidget (), win, win->GetTabWidget ());
+		const auto docks = Core::Instance ().GetDockManager ();
 
 		connect (tm,
-				SIGNAL (currentTabChanged (QWidget*)),
-				Core::Instance ().GetDockManager (),
-				SLOT (handleTabChanged (QWidget*)));
+				&TabManager::currentTabChanged,
+				docks,
+				[=] (QWidget *tab) { docks->HandleTabChanged (tab, *win); });
 
-		Windows_.push_back ({ win, proxy, tm });
+		Windows_.push_back ({ win, new MWProxy (win), tm });
 		win->Init ();
 
 		emit Emitter_.windowAdded (nextIdx);

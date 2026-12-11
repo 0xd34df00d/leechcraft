@@ -43,6 +43,7 @@ endif ()
 set (CMAKE_AUTORCC TRUE)
 
 set (SRCS
+	components/mainwindow/tabtracker.cpp
 	components/network/cookiesaver.cpp
 	components/network/networkaccessmanager.cpp
 	mainwindow.cpp

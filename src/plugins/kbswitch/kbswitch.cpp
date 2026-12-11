@@ -11,6 +11,7 @@
 #include <QIcon>
 #include <QStringListModel>
 #include <interfaces/core/icoreproxy.h>
+#include <interfaces/core/icoretabwidget.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/core/irootwindowsmanager.h>
 #include <util/x11/xwrapper.h>
@@ -108,17 +109,6 @@ namespace KBSwitch
 		return { Indicator_ };
 	}
 
-	void Plugin::handleCurrentChanged (int index)
-	{
-		if (KBLayoutSwitcher_->IsGlobalPolicy ())
-			return;
-
-		auto ictw = qobject_cast<ICoreTabWidget*> (sender ());
-		QWidget *currentWidget = ictw->Widget (index);
-		QWidget *prevWidget = ictw->GetPreviousWidget ();
-		KBLayoutSwitcher_->updateKBLayouts (currentWidget, prevWidget);
-	}
-
 	void Plugin::HandleCurrentWindowChanged (const Util::Emitters::RootWindowsManager::CurrentWindowChange& change)
 	{
 		auto rootWM = Proxy_->GetRootWindowsManager ();
@@ -140,9 +130,9 @@ namespace KBSwitch
 	{
 		auto tabWidget = Proxy_->GetRootWindowsManager ()->GetTabWidget (index);
 		connect (tabWidget->GetQObject (),
-				SIGNAL (currentChanged (int)),
-				this,
-				SLOT (handleCurrentChanged (int)));
+				SIGNAL (currentChanged (QWidget*, QWidget*)),
+				KBLayoutSwitcher_,
+				SLOT (updateKBLayouts (QWidget*, QWidget*)));
 	}
 }
 }

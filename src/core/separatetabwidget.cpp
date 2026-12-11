@@ -26,6 +26,7 @@
 #include "util/xpc/sessionprops.h"
 #include "util/sll/prelude.h"
 #include "util/sll/qobjectrefcast.h"
+#include "util/sll/util.h"
 #include "coreproxy.h"
 #include "separatetabbar.h"
 #include "xmlsettingsmanager.h"
@@ -47,8 +48,6 @@ namespace LC
 	, LeftToolBar_ (new QToolBar)
 	, RightToolBar_ (new QToolBar)
 	, DefaultTabAction_ (new QAction (QString (), this))
-	, PreviousWidget_ (0)
-	, CurrentToolBar_ (0)
 	{
 		XmlSettingsManager::Instance ()->RegisterObject ("SelectionBehavior",
 			this, "handleSelectionBehavior");
@@ -403,41 +402,29 @@ namespace LC
 		return AddTab (page, QIcon (), text);
 	}
 
-	int SeparateTabWidget::AddTab (QWidget *page,
-			const QIcon& icon, const QString& text)
+	int SeparateTabWidget::AddTab (QWidget *page, const QIcon& icon, const QString& text)
 	{
-		if (!page)
-		{
-			qWarning () << Q_FUNC_INFO
-					<< "There is no widget to add to SeaprateTabWidget"
-					<< page;
-			return -1;
-		}
-
 		if (MainStackedWidget_->indexOf (page) != -1)
 			return -1;
 
 		MainStackedWidget_->addWidget (page);
 		TabNames_ << text;
-		const auto newIndex = MainTabBar_->
-				insertTab (MainTabBar_->count () - 1, icon, text);
+		const auto newIndex = MainTabBar_->insertTab (MainTabBar_->count () - 1, icon, text);
 
 		MainTabBar_->setTabToolTip (newIndex, text);
 
 		if (MainTabBar_->currentIndex () >= WidgetCount ())
-			setCurrentTab (WidgetCount () - 1);
+			SetCurrentTab (page);
 
 		return newIndex;
 	}
 
-	int SeparateTabWidget::InsertTab (int index, QWidget *page,
-			const QString& text)
+	int SeparateTabWidget::InsertTab (int index, QWidget *page, const QString& text)
 	{
 		return InsertTab (index, page, QIcon (), text);
 	}
 
-	int SeparateTabWidget::InsertTab (int index, QWidget *page,
-			const QIcon& icon, const QString& text)
+	int SeparateTabWidget::InsertTab (int index, QWidget *page, const QIcon& icon, const QString& text)
 	{
 		const int newIndex = std::min (index, WidgetCount ());
 
@@ -448,7 +435,7 @@ namespace LC
 		TabNames_.insert (index, text);
 
 		if (MainTabBar_->currentIndex () >= WidgetCount ())
-			setCurrentTab (WidgetCount () - 1);
+			SetCurrentTab (page);
 
 		return idx;
 	}
@@ -467,45 +454,54 @@ namespace LC
 
 		emit tabAboutToBeRemoved (widget);
 
+		const auto isRemovingCurrent = widget == CurrentWidget_;
+		std::optional<QWidget*> oldCurrentWidget {};
+
 		if (widget == PreviousWidget_)
-			PreviousWidget_ = 0;
-		else if (widget == CurrentWidget_)
-			CurrentWidget_ = 0;
+			PreviousWidget_ = nullptr;
+		if (isRemovingCurrent)
+			oldCurrentWidget = std::exchange (CurrentWidget_, nullptr);
 
-		if (auto itw = qobject_cast<ITabWidget*> (widget))
-			if (auto bar = itw->GetToolBar ())
-				RemoveWidgetFromSeparateTabWidget (bar);
-
-		if (!CurrentWidget_)
+		CurrentTabChangeSignalBlocked_ = true;
 		{
-			int nextIdx = -1;
-			switch (MainTabBar_->selectionBehaviorOnRemove ())
+			const auto guard = Util::MakeScopeGuard ([this] { CurrentTabChangeSignalBlocked_ = false; });
+
+			if (isRemovingCurrent)
 			{
-			case QTabBar::SelectLeftTab:
-				nextIdx = index - 1;
-				if (nextIdx == -1 && WidgetCount () > 1)
-					nextIdx = 1;
-				break;
-			case QTabBar::SelectRightTab:
-				nextIdx = index == WidgetCount () - 1 ?
-						WidgetCount () - 2 :
-						index + 1;
-				break;
-			default:
-				nextIdx = IndexOf (PreviousWidget_);
-				break;
+				DetachToolbar ();
+
+				switch (MainTabBar_->selectionBehaviorOnRemove ())
+				{
+				case QTabBar::SelectLeftTab:
+					if (WidgetCount () > 1)
+					{
+						auto nextIdx = index - 1;
+						if (nextIdx == -1)
+							nextIdx = 1;
+						SetCurrentTabByIndex (nextIdx);
+					}
+					break;
+				case QTabBar::SelectRightTab:
+					SetCurrentTabByIndex (index == WidgetCount () - 1 ?
+							WidgetCount () - 2 :
+							index + 1);
+					break;
+				default:
+					SetCurrentTab (PreviousWidget_);
+					break;
+				}
 			}
 
-			if (nextIdx >= 0)
-				setCurrentTab (nextIdx);
+			MainStackedWidget_->removeWidget (widget);
+			MainTabBar_->removeTab (index);
+
+			TabNames_.removeAt (index);
+
+			widget->setParent (nullptr);
 		}
 
-		MainStackedWidget_->removeWidget (widget);
-		MainTabBar_->removeTab (index);
-
-		TabNames_.removeAt (index);
-
-		widget->setParent (0);
+		if (oldCurrentWidget)
+			emit currentChangeObservedImmediately (CurrentWidget (), *oldCurrentWidget);
 	}
 
 	void SeparateTabWidget::AddWidget2SeparateTabWidget (QWidget *widget)
@@ -587,9 +583,15 @@ namespace LC
 				this,
 				SLOT (handleTabMoved (int, int)));
 		connect (MainTabBar_,
-				SIGNAL (currentChanged (int)),
+				&SeparateTabBar::currentChanged,
 				this,
-				SLOT (setCurrentIndex (int)));
+				[this] (int index)
+				{
+					if (index && index == WidgetCount ())
+						MainTabBar_->setCurrentIndex (index - 1);
+					else
+						SetCurrentTabByIndex (index);
+				});
 		connect (MainTabBar_,
 				SIGNAL (customContextMenuRequested (const QPoint&)),
 				this,
@@ -622,52 +624,48 @@ namespace LC
 		MainTabBar_->SetAddTabButton (cont);
 	}
 
-	void SeparateTabWidget::setCurrentIndex (int index)
+	void SeparateTabWidget::DetachToolbar ()
 	{
-		if (index >= WidgetCount ())
-			index = WidgetCount () - 1;
+		if (const auto bar = std::exchange (CurrentToolBar_, nullptr))
+			RemoveWidgetFromSeparateTabWidget (bar);
+	}
 
-		auto rootWM = Core::Instance ().GetRootWindowsManager ();
-		auto tabManager = rootWM->GetTabManager (Window_);
+	void SeparateTabWidget::SetCurrentTab (QWidget *tab)
+	{
+		const auto index = IndexOf (tab);
+		if (index < 0)
+			return;
 
-		MainStackedWidget_->setCurrentIndex (-1);
-		if (CurrentToolBar_)
+		if (index != MainTabBar_->currentIndex ())
 		{
-			RemoveWidgetFromSeparateTabWidget (CurrentToolBar_);
-			CurrentToolBar_ = nullptr;
+			MainTabBar_->setCurrentIndex (index);
+			return;
 		}
 
-		MainTabBar_->setCurrentIndex (index);
+		if (CurrentWidget_ == tab)
+		{
+			if (CurrentWidget () != tab)
+				MainStackedWidget_->setCurrentWidget (tab);
+			return;
+		}
 
-		if (auto bar = tabManager->GetToolBar (index))
+		const auto rootWM = Core::Instance ().GetRootWindowsManager ();
+		const auto tabManager = rootWM->GetTabManager (Window_);
+
+		DetachToolbar ();
+		MainStackedWidget_->setCurrentWidget (tab);
+
+		if (const auto bar = tabManager->GetToolBar (index))
 		{
 			AddWidget2SeparateTabWidget (bar);
 			bar->show ();
 			CurrentToolBar_ = bar;
 		}
-		MainStackedWidget_->setCurrentIndex (index);
 
-		CurrentIndex_ = index;
-		if (CurrentWidget_ != Widget (index))
-		{
-			PreviousWidget_ = CurrentWidget_;
-			CurrentWidget_ = Widget (index);
-			emit currentChanged (index);
-		}
-	}
-
-	void SeparateTabWidget::setCurrentTab (int tabIndex)
-	{
-		MainTabBar_->setCurrentIndex (tabIndex);
-	}
-
-	void SeparateTabWidget::setCurrentWidget (QWidget *widget)
-	{
-		if (!widget)
-			return;
-
-		int index = MainStackedWidget_->indexOf (widget);
-		setCurrentTab (index);
+		PreviousWidget_ = CurrentWidget_;
+		CurrentWidget_ = tab;
+		if (!CurrentTabChangeSignalBlocked_)
+			emit currentChangeObservedImmediately (CurrentWidget_, PreviousWidget_);
 	}
 
 	void SeparateTabWidget::handleNewTabShortcutActivated ()
@@ -677,7 +675,7 @@ namespace LC
 
 	void SeparateTabWidget::setPreviousTab ()
 	{
-		setCurrentWidget (PreviousWidget_);
+		SetCurrentTab (PreviousWidget_);
 	}
 
 	void SeparateTabWidget::handleTabMoved (int from, int to)
@@ -697,7 +695,7 @@ namespace LC
 		MainStackedWidget_->insertWidget (to, MainStackedWidget_->widget (from));
 
 		MainTabBar_->SetInMove (true);
-		setCurrentIndex (to);
+		SetCurrentTabByIndex (to);
 		emit tabWasMoved (from, to);
 	}
 

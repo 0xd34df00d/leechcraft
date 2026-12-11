@@ -41,9 +41,9 @@ namespace LC
 		addTab (QString ());
 
 		connect (this,
-				SIGNAL (currentChanged (int)),
+				&SeparateTabBar::currentChanged,
 				this,
-				SLOT (toggleCloseButtons ()));
+				&SeparateTabBar::ToggleCloseButtons);
 	}
 
 	void SeparateTabBar::SetTabClosable (int index, bool closable, QWidget *closeButton)
@@ -149,7 +149,7 @@ namespace LC
 			ComputedWidths_ [info.Idx_] = uniform;
 	}
 
-	void SeparateTabBar::toggleCloseButtons () const
+	void SeparateTabBar::ToggleCloseButtons () const
 	{
 		const bool widthsEmpty = ComputedWidths_.isEmpty ();
 		if (widthsEmpty)
@@ -186,7 +186,7 @@ namespace LC
 		if (ComputedWidths_.isEmpty ())
 		{
 			UpdateComputedWidths ();
-			toggleCloseButtons ();
+			ToggleCloseButtons ();
 		}
 
 		result.setWidth (ComputedWidths_.value (index));
@@ -325,7 +325,7 @@ namespace LC
 		}
 
 		if (tabIdx >= 0 && !isAddTabButton)
-			TabWidget_->setCurrentIndex (tabIdx);
+			TabWidget_->SetCurrentTabByIndex (tabIdx);
 
 		if (CouldDropOnTab (GetDndTab (*TabWidget_, tabIdx), data) || CoreCouldHandleDrop_.value ())
 			Util::AcceptEventAsCopy (*event);

@@ -12,6 +12,8 @@
 #include <QStringList>
 #include <QMap>
 #include <QIcon>
+#include <QPointer>
+#include "components/mainwindow/tabtracker.h"
 
 class QAction;
 class QIcon;
@@ -34,6 +36,8 @@ namespace LC
 		QList<QKeyEvent*> Events_;
 		QMap<QWidget*, QObject*> EmbedTabs_;
 		QMenu *NewTabMenu_;
+
+		TabTracker Tracker_;
 	public:
 		TabManager (SeparateTabWidget*, MainWindow*, QObject* = 0);
 
@@ -66,7 +70,6 @@ namespace LC
 		void changeTabName (QWidget*, const QString&);
 		void changeTabIcon (QWidget*, const QIcon&);
 		void bringToFront (QWidget*) const;
-		void handleCurrentChanged (int);
 		void handleMoveHappened (int, int);
 		void handleCloseAllButCurrent ();
 	private:
@@ -75,9 +78,8 @@ namespace LC
 		QStringList GetOriginalNames () const;
 		void SetOriginalNames (const QStringList&);
 	signals:
-		void currentTabChanged (QWidget*);
+		void currentTabChanged (QWidget *current, QWidget *previous);
 	};
 };
 
 #endif
-

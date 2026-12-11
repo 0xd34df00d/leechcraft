@@ -12,7 +12,6 @@
 #include <interfaces/iinfo.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/iquarkcomponentprovider.h>
-#include <interfaces/core/icoretabwidget.h>
 #include <util/xpc/emitters/rootwindowsmanager.h>
 
 namespace LC
@@ -51,8 +50,6 @@ namespace KBSwitch
 	private:
 		void HandleCurrentWindowChanged (const Util::Emitters::RootWindowsManager::CurrentWindowChange&);
 		void HandleWindow (int);
-	private slots:
-		void handleCurrentChanged (int index);
 	};
 }
 }

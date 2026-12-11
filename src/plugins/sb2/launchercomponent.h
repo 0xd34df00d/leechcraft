@@ -75,7 +75,7 @@ namespace SB2
 		void tabListRequested (const QByteArray&, int, int);
 		void tabListUnhovered (const QByteArray&);
 	private slots:
-		void handleCurrentTabChanged (int);
+		void handleCurrentTabChanged (QWidget*);
 	};
 }
 }

@@ -243,10 +243,15 @@ void LC::MainWindow::InitializeInterface ()
 			SIGNAL (newTabMenuRequested ()),
 			this,
 			SLOT (handleNewTabMenuRequested ()));
-	connect (Ui_.MainTabWidget_,
-			SIGNAL (currentChanged (int)),
+	connect (Core::Instance ().GetRootWindowsManager ()->GetTabManager (this),
+			&TabManager::currentTabChanged,
 			this,
-			SLOT (handleCurrentTabChanged (int)));
+			[this] (QWidget *tab)
+			{
+				const auto isCustomClose = CloseTabShortcut_->key () != QString ("Ctrl+W");
+				const auto itw = qobject_cast<ITabWidget*> (tab);
+				CloseTabShortcut_->setEnabled (isCustomClose || !itw  || !(itw->GetTabClassInfo ().Features_ & TFOverridesTabClose));
+			});
 
 	XmlSettingsManager::Instance ()->RegisterObject ("ToolButtonStyle",
 			this, "handleToolButtonStyleChanged");
@@ -494,26 +499,6 @@ void LC::MainWindow::handleNewTabMenuRequested ()
 	ntmenu->popup (QCursor::pos ());
 }
 
-void MainWindow::handleCurrentTabChanged (int index)
-{
-	if (index == -1)
-		return;
-
-	if (CloseTabShortcut_->key () != QString ("Ctrl+W"))
-	{
-		CloseTabShortcut_->setEnabled (true);
-		return;
-	}
-
-	const auto widget = Ui_.MainTabWidget_->Widget (index);
-	const auto itw = qobject_cast<ITabWidget*> (widget);
-	const bool closeScEnabled = itw ?
-			!(itw->GetTabClassInfo ().Features_ & TabFeature::TFOverridesTabClose) :
-			true;
-
-	CloseTabShortcut_->setEnabled (closeScEnabled);
-}
-
 void MainWindow::handleRestoreActionAdded (QAction *act)
 {
 	Ui_.MainTabWidget_->InsertAction2TabBar (Ui_.ActionCloseTab_, act);
@@ -748,7 +733,7 @@ void LC::MainWindow::keyPressEvent (QKeyEvent *e)
 		index = 10;
 	--index;
 	if (index >= 0 && index < std::min (10, Ui_.MainTabWidget_->WidgetCount ()))
-		Ui_.MainTabWidget_->setCurrentTab (index);
+		Ui_.MainTabWidget_->SetCurrentTabByIndex (index);
 }
 
 void MainWindow::dragEnterEvent (QDragEnterEvent *event)

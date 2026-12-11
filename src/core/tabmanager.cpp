@@ -9,7 +9,6 @@
 #include "tabmanager.h"
 #include <QCoreApplication>
 #include <QKeyEvent>
-#include <QCursor>
 #include <QMenu>
 #include <QtDebug>
 #include <interfaces/ihavetabs.h>
@@ -19,7 +18,6 @@
 #include "separatetabwidget.h"
 #include "mainwindow.h"
 #include "newtabmenumanager.h"
-#include "separatetabbar.h"
 #include "mainwindowmenumanager.h"
 
 using namespace LC;
@@ -28,7 +26,21 @@ TabManager::TabManager (SeparateTabWidget *tabWidget, MainWindow *window, QObjec
 : QObject (parent)
 , TabWidget_ (tabWidget)
 , Window_ (window)
+, Tracker_ { *tabWidget, *window }
 {
+	connect (&Tracker_,
+			&TabTracker::currentChanged,
+			this,
+			[this] (QWidget *current, QWidget *previous)
+			{
+				InvalidateName ();
+				emit currentTabChanged (current, previous);
+			});
+	connect (&Tracker_,
+			&TabTracker::currentChanged,
+			tabWidget,
+			&SeparateTabWidget::currentChanged);
+
 	for (int i = 0; i < TabWidget_->WidgetCount (); ++i)
 		OriginalTabNames_ << TabWidget_->TabText (i);
 
@@ -36,10 +48,6 @@ TabManager::TabManager (SeparateTabWidget *tabWidget, MainWindow *window, QObjec
 			SIGNAL (tabCloseRequested (int)),
 			this,
 			SLOT (remove (int)));
-	connect (TabWidget_,
-			SIGNAL (currentChanged (int)),
-			this,
-			SLOT (handleCurrentChanged (int)));
 	connect (TabWidget_,
 			SIGNAL (tabWasMoved (int, int)),
 			this,
@@ -94,18 +102,18 @@ void TabManager::rotateLeft ()
 {
 	int index = TabWidget_->CurrentIndex ();
 	if (index)
-		TabWidget_->setCurrentTab (index - 1);
+		TabWidget_->SetCurrentTabByIndex (index - 1);
 	else
-		TabWidget_->setCurrentTab (TabWidget_->WidgetCount () - 1);
+		TabWidget_->SetCurrentTabByIndex (TabWidget_->WidgetCount () - 1);
 }
 
 void TabManager::rotateRight ()
 {
 	int index = TabWidget_->CurrentIndex ();
 	if (index < TabWidget_->WidgetCount () - 1)
-		TabWidget_->setCurrentTab (index + 1);
+		TabWidget_->SetCurrentTabByIndex (index + 1);
 	else
-		TabWidget_->setCurrentTab (0);
+		TabWidget_->SetCurrentTabByIndex (0);
 }
 
 void TabManager::navigateToTabNumber ()
@@ -114,7 +122,7 @@ void TabManager::navigateToTabNumber ()
 	if (n >= TabWidget_->WidgetCount ())
 		return;
 
-	TabWidget_->setCurrentTab (n);
+	TabWidget_->SetCurrentTabByIndex (n);
 }
 
 void TabManager::ForwardKeyboard (QKeyEvent *key)
@@ -179,14 +187,11 @@ void TabManager::remove (QWidget *contents)
 	if (tabNumber == -1)
 		return;
 
-	const auto itw = qobject_cast<ITabWidget*> (contents);
-	if (itw && contents == TabWidget_->CurrentWidget ())
-		itw->TabLostCurrent ();
-
-	TabWidget_->RemoveTab (tabNumber);
 	OriginalTabNames_.removeAt (tabNumber);
+	TabWidget_->RemoveTab (tabNumber);
 	InvalidateName ();
 
+	const auto itw = qobject_cast<ITabWidget*> (contents);
 	if (!itw)
 	{
 		qWarning () << contents << "doesn't implement ITabWidget";
@@ -257,35 +262,9 @@ void TabManager::bringToFront (QWidget *widget) const
 {
 	if (TabWidget_->IndexOf (widget) != -1)
 	{
-		TabWidget_->setCurrentWidget (widget);
+		TabWidget_->SetCurrentTab (widget);
 		Window_->showMain ();
 	}
-}
-
-void TabManager::handleCurrentChanged (int index)
-{
-	if (index >= TabWidget_->WidgetCount ())
-		return;
-
-	InvalidateName ();
-
-	if (auto prevTab = TabWidget_->GetPreviousWidget ())
-		if (auto imtw = qobject_cast<ITabWidget*> (prevTab))
-			imtw->TabLostCurrent ();
-
-	auto tab = TabWidget_->Widget (index);
-	auto imtw = qobject_cast<ITabWidget*> (tab);
-	if (!imtw)
-	{
-		qWarning () << Q_FUNC_INFO
-				<< TabWidget_->Widget (index)
-				<< "doesn't implement ITabWidget";
-		return;
-	}
-
-	emit currentTabChanged (tab);
-
-	imtw->TabMadeCurrent ();
 }
 
 void TabManager::handleMoveHappened (int from, int to)

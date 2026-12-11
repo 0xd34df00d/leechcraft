@@ -351,7 +351,7 @@ namespace TabsList
 	{
 		const int idx = sender ()->property ("TabIndex").toInt ();
 		const auto ictw = sender ()->property ("ICTW").value<ICoreTabWidget*> ();
-		ictw->setCurrentTab (idx);
+		ictw->SetCurrentTabByIndex (idx);
 	}
 }
 }

@@ -171,7 +171,7 @@ namespace LC::SB2
 		}
 
 		auto widgetObj = item->data (TabsListModel::Roles::TabWidgetObj).value<QObject*> ();
-		ICTW_->setCurrentWidget (static_cast<QWidget*> (widgetObj));
+		ICTW_->SetCurrentTab (static_cast<QWidget*> (widgetObj));
 		MW_->activateWindow ();
 		MW_->raise ();
 		deleteLater ();

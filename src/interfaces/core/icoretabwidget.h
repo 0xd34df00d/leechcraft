@@ -132,17 +132,16 @@ public:
 	 */
 	virtual void MoveTab (int from, int to) = 0;
 
-	/** @brief Sets the current tab index to specified index.
-	 *
-	 * @param[in] index new tab index.
+	/** @brief Selects the given page if it belongs to this tab widget.
 	 */
-	virtual void setCurrentTab (int index) = 0;
+	virtual void SetCurrentTab (QWidget *tab) = 0;
 
-	/** @brief Sets the current tab index to specified associated widget.
-	 *
-	 * @param[in] widget page.
+	/** @brief Selects the page at the given index if it exists.
 	 */
-	virtual void setCurrentWidget (QWidget *widget) = 0;
+	void SetCurrentTabByIndex (int index)
+	{
+		SetCurrentTab (Widget (index));
+	}
 
 	/** @brief Returns the previous active widget if it exists.
 	 *
@@ -159,13 +158,14 @@ protected:
 	virtual void tabInserted (int index) = 0;
 
 	/** @brief This signal is emitted when the tab widget's current tab changes.
-	 * The new current has the given index, or -1 if there isn't a new one.
 	 *
-	 * @param[out] index The index of current tab.
+	 * Changes are delivered in selection order, including changes made by a
+	 * tab callback. Either page can be null, for example when the first tab
+	 * opens or the last one closes.
 	 *
 	 * @sa GetQObject()
 	 */
-	virtual void currentChanged (int index) = 0;
+	virtual void currentChanged (QWidget *to, QWidget *from) = 0;
 
 	/** @brief This signal is emitted when tab at from moves to position to.
 	 *
