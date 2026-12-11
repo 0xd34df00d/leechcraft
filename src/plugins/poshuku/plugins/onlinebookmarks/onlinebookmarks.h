@@ -9,6 +9,7 @@
 #ifndef PLUGINS_POSHUKU_PLUGINS_ONLINEBOOKMARKS_ONLINEBOOKMARKS_H
 #define PLUGINS_POSHUKU_PLUGINS_ONLINEBOOKMARKS_ONLINEBOOKMARKS_H
 
+#include <memory>
 #include <QObject>
 #include <QMenu>
 #include <interfaces/iinfo.h>
@@ -35,6 +36,7 @@ namespace OnlineBookmarks
 		LC_PLUGIN_METADATA ("org.LeechCraft.Poshuku.OnlineBookmarks")
 
 		Util::XmlSettingsDialog_ptr SettingsDialog_;
+		std::unique_ptr<QMenu> SyncMenu_;
 	public:
 		// IInfo methods
 		void Init (ICoreProxy_ptr);
@@ -56,7 +58,7 @@ namespace OnlineBookmarks
 		void AddPlugin (QObject*);
 	public slots:
 		void initPlugin (QObject*);
-		void hookMoreMenuFillEnd (LC::IHookProxy_ptr, QMenu*, QObject*);
+		void hookTabBarContextMenuActions (LC::IHookProxy_ptr, const QObject*) const;
 	};
 }
 }

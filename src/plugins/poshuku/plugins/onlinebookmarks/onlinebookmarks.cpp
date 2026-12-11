@@ -30,7 +30,15 @@ namespace OnlineBookmarks
 		SettingsDialog_->RegisterObject (&XmlSettingsManager::Instance (),
 				"poshukuonlinebookmarkssettings.xml");
 
-		Core::Instance ().SetProxy (proxy);
+		auto& core = Core::Instance ();
+		core.SetProxy (proxy);
+
+		SyncMenu_ = std::make_unique<QMenu> (tr ("Sync bookmarks"));
+		SyncMenu_->addAction (tr ("Sync"), &core, &Core::syncBookmarks)->setProperty ("ActionIcon", "folder-sync");
+		SyncMenu_->addAction (tr ("Upload only"), &core, &Core::uploadBookmarks)->setProperty ("ActionIcon", "svn-commit");
+		SyncMenu_->addAction (tr ("Download only"), &core, &Core::downloadBookmarks)->setProperty ("ActionIcon", "svn-update");
+		SyncMenu_->addAction (tr ("Download all"), &core, &Core::downloadAllBookmarks)->setProperty ("ActionIcon", "download");
+		proxy->GetIconThemeManager ()->UpdateIconset (SyncMenu_->actions ());
 	}
 
 	void Plugin::SecondInit ()
@@ -97,41 +105,11 @@ namespace OnlineBookmarks
 		Core::Instance ().SetPluginProxy (proxy);
 	}
 
-	void Plugin::hookMoreMenuFillEnd (IHookProxy_ptr, QMenu *menu, QObject*)
+	void Plugin::hookTabBarContextMenuActions (IHookProxy_ptr proxy, const QObject*) const
 	{
-		QMenu *menuBookmarksSyn = menu->addMenu (tr ("Sync bookmarks"));
-
-		QAction *sync = menuBookmarksSyn->addAction (tr ("Sync"));
-		sync->setProperty ("ActionIcon", "folder-sync");
-
-		QAction *uploadOnly = menuBookmarksSyn->addAction (tr ("Upload only"));
-		uploadOnly->setProperty ("ActionIcon", "svn-commit");
-
-		QAction *downloadOnly = menuBookmarksSyn->addAction (tr ("Download only"));
-		downloadOnly->setProperty ("ActionIcon", "svn-update");
-
-		QAction *downloadAll = menuBookmarksSyn->addAction (tr ("Download all"));
-		downloadAll->setProperty ("ActionIcon", "download");
-
-		connect (sync,
-				SIGNAL (triggered ()),
-				&Core::Instance (),
-				SLOT (syncBookmarks ()));
-
-		connect (uploadOnly,
-				SIGNAL (triggered ()),
-				&Core::Instance (),
-				SLOT (uploadBookmarks ()));
-
-		connect (downloadOnly,
-				SIGNAL (triggered ()),
-				&Core::Instance (),
-				SLOT (downloadBookmarks()));
-
-		connect (downloadAll,
-				SIGNAL (triggered ()),
-				&Core::Instance (),
-				SLOT (downloadAllBookmarks ()));
+		auto actions = proxy->GetValue ("endActions").value<QObjectList> ();
+		actions << SyncMenu_->menuAction ();
+		proxy->SetValue ("endActions", QVariant::fromValue (actions));
 	}
 
 }

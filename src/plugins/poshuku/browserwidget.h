@@ -93,12 +93,13 @@ namespace Poshuku
 		PasswordRemember *RememberDialog_;
 		QTimer *ReloadTimer_;
 		bool HtmlMode_ = false;
-		QMap<QString, QList<QAction*>> WindowMenus_;
 
 		const IWebView_ptr WebView_;
 		const ICoreProxy_ptr Proxy_;
 
 		QLabel *LinkTextItem_;
+
+		QList<QAction*> TabBarActions_;
 
 		static QObject* S_MultiTabsParent_;
 	public:
@@ -134,7 +135,6 @@ namespace Poshuku
 		void Remove () override;
 		QToolBar* GetToolBar () const override;
 		QList<QAction*> GetTabBarContextMenuActions () const override;
-		QMap<QString, QList<QAction*>> GetWindowMenus () const override;
 		QObject* ParentMultiTabs () override;
 		TabClassInfo GetTabClassInfo () const override;
 

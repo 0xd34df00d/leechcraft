@@ -206,50 +206,38 @@ namespace Poshuku
 
 		ToolBar_->addAction (ReloadStop_);
 
-		auto proxy = std::make_shared<Util::DefaultHookProxy> ();
-		QMenu *moreMenu = new QMenu (this);
-		emit hookMoreMenuFillBegin (proxy, moreMenu, this);
-		if (!proxy->IsCancelled ())
-		{
-			const QString tools = "Poshuku";
-			WindowMenus_ [tools] << Find_;
-			WindowMenus_ [tools] << Util::CreateSeparator (this);
-			WindowMenus_ [tools] << Add2Favorites_;
-			WindowMenus_ [tools] << HistoryAction_;
-			WindowMenus_ [tools] << BookmarksAction_;
-			WindowMenus_ [tools] << Util::CreateSeparator (this);
-			WindowMenus_ [tools] << ReloadPeriodically_;
-			WindowMenus_ [tools] << NotifyWhenFinished_;
-			WindowMenus_ [tools] << Util::CreateSeparator (this);
-			WindowMenus_ [tools] << Print_;
-			WindowMenus_ [tools] << PrintToPdf_;
-			WindowMenus_ [tools] << ScreenSave_;
-			WindowMenus_ [tools] << Util::CreateSeparator (this);
-			WindowMenus_ [tools] << ViewSources_;
-			WindowMenus_ [tools] << SavePage_;
-			WindowMenus_ [tools] << Util::CreateSeparator (this);
-
-			const QString view = "view";
-			WindowMenus_ [view] << ZoomIn_;
-			WindowMenus_ [view] << ZoomOut_;
-			WindowMenus_ [view] << ZoomReset_;
-			WindowMenus_ [view] << Util::CreateSeparator (this);
-		}
-		proxy = std::make_shared<Util::DefaultHookProxy> ();
-		emit hookMoreMenuFillEnd (proxy, moreMenu, this);
-
-		if (moreMenu->actions ().size ())
-		{
-			const QString tools = "Poshuku";
-			WindowMenus_ [tools] << moreMenu->actions ();
-			WindowMenus_ [tools] << Util::CreateSeparator (this);
-		}
-
-		ChangeEncoding_ = moreMenu->addMenu (tr ("Change encoding"));
+		ChangeEncoding_ = new QMenu (tr ("Change encoding"), this);
 		connect (ChangeEncoding_,
 				SIGNAL (aboutToShow ()),
 				this,
 				SLOT (handleChangeEncodingAboutToShow ()));
+
+		const QList browserActions
+		{
+			ReloadPeriodically_,
+			NotifyWhenFinished_,
+			Util::CreateSeparator (this),
+			ZoomIn_,
+			ZoomOut_,
+			ZoomReset_,
+			Util::CreateSeparator (this),
+			Find_,
+			Util::CreateSeparator (this),
+			Add2Favorites_,
+			HistoryAction_,
+			BookmarksAction_,
+			Util::CreateSeparator (this),
+			Print_,
+			PrintToPdf_,
+			ScreenSave_,
+			SavePage_,
+			Util::CreateSeparator (this),
+			ChangeEncoding_->menuAction (),
+			ViewSources_,
+		};
+		if (Kind_ == Kind::Own)
+			addActions (browserActions);
+		TabBarActions_ = QList { Back_, Reload_ } + browserActions;
 
 		QWidgetAction *addressBar = new QWidgetAction (this);
 		addressBar->setDefaultWidget (Ui_.URLFrame_);
@@ -612,22 +600,13 @@ namespace Poshuku
 		Append (result, plugResult);
 
 		if (!proxy->IsCancelled ())
-			result << Reload_
-					<< NotifyWhenFinished_
-					<< Add2Favorites_
-					<< Print_
-					<< Back_;
+			result += TabBarActions_;
 
 		plugResult.clear ();
 		proxy->FillValue ("endActions", plugResult);
 		Append (result, plugResult);
 
 		return result;
-	}
-
-	QMap<QString, QList<QAction*>> BrowserWidget::GetWindowMenus () const
-	{
-		return WindowMenus_;
 	}
 
 	QObject* BrowserWidget::ParentMultiTabs ()
