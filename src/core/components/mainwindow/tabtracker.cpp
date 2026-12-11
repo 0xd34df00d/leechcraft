@@ -14,6 +14,12 @@
 
 namespace LC
 {
+	template<typename F, typename... Args>
+	auto TabTracker::WithSelf (F f, Args... args)
+	{
+		return [=, self = Util::TrackingPointer { this }] { return f (self, args...); };
+	}
+
 	TabTracker::TabTracker (SeparateTabWidget& tabs, MainWindow& window)
 	: Window_ { &window }
 	, Tabs_ { &tabs }
@@ -23,10 +29,7 @@ namespace LC
 				this,
 				[this] (const QPointer<QWidget>& tab, const QPointer<QWidget>& prevTab)
 				{
-					Changes_.Execute ([self = QPointer { this }, tabs = CurrentTabs_, prevTab, tab]
-							{
-								HandleCurrentChanged (tabs, self, prevTab, tab);
-							});
+					Changes_.Execute (WithSelf (&TabTracker::HandleCurrentChanged, CurrentTabs_, prevTab, tab));
 				});
 	}
 
@@ -50,7 +53,8 @@ namespace LC
 		}
 	}
 
-	void TabTracker::HandleCurrentChanged (const std::shared_ptr<TabsList_t>& currentTabs, const QPointer<TabTracker>& self,
+	void TabTracker::HandleCurrentChanged (const Util::TrackingPointer<TabTracker>& self,
+			const std::shared_ptr<TabsList_t>& currentTabs,
 			const QPointer<QWidget>& prevTab, const QPointer<QWidget>& tab)
 	{
 		if (currentTabs->removeOne (prevTab))

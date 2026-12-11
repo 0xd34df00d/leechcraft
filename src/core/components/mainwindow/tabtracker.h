@@ -32,7 +32,10 @@ namespace LC
 	public:
 		explicit TabTracker (SeparateTabWidget&, MainWindow&);
 	private:
-		static void HandleCurrentChanged (const std::shared_ptr<TabsList_t>& currentTabs, const QPointer<TabTracker>&,
+		template<typename F, typename... Args>
+		auto WithSelf (F f, Args... args);
+
+		static void HandleCurrentChanged (const Util::TrackingPointer<TabTracker>& self, const std::shared_ptr<TabsList_t>& currentTabs,
 				const QPointer<QWidget>& prevTab, const QPointer<QWidget>& tab);
 	signals:
 		void currentChanged (QWidget *current, QWidget *previous);
