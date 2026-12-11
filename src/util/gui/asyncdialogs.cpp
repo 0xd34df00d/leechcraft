@@ -99,7 +99,7 @@ namespace LC::Util::Dialogs
 	Task<int> Exec (QDialog& dia)
 	{
 		dia.setModal (true);
-		dia.show ();
+		QMetaObject::invokeMethod (&dia, &QDialog::show, Qt::QueuedConnection);
 		return AwaitResult (&dia);
 	}
 
