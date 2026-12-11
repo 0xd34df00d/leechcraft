@@ -25,6 +25,14 @@ namespace LC
 {
 namespace NetStoreManager
 {
+	namespace
+	{
+		bool IsInSubtree (const QString& path, const QString& root)
+		{
+			return path == root || path.startsWith (root + u'/');
+		}
+	}
+
 	FilesWatcherInotify::FilesWatcherInotify (QObject *parent)
 	: FilesWatcherBase (parent)
 	, INotifyDescriptor_ (inotify_init ())
@@ -63,27 +71,31 @@ namespace NetStoreManager
 			Timer_->start (1000);
 	}
 
-	void FilesWatcherInotify::RenamePath (const QString& oldPath, const QString& newPath)
+	void FilesWatcherInotify::MoveWatchedSubtree (const QString& from, const QString& to)
 	{
-		const auto leftMap = WatchedPathes2Descriptors_.left;
-		QStringList pathsToRemove;
-		QStringList pathsToAdd;
-		for (const auto& pair : leftMap)
-		{
-			QString path = pair.first;
-			if (path.startsWith (oldPath))
+		RemoveWatchedSubtree (to);
+
+		QStringList moved;
+		for (const auto& pair : WatchedPathes2Descriptors_.left)
+			if (IsInSubtree (pair.first, from))
+				moved << pair.first;
+
+		auto& paths = WatchedPathes2Descriptors_.left;
+		for (const auto& path : moved)
+			paths.replace_key (paths.find (path), to + path.mid (from.size ()));
+	}
+
+	void FilesWatcherInotify::RemoveWatchedSubtree (const QString& root)
+	{
+		auto& paths = WatchedPathes2Descriptors_.left;
+		for (auto it = paths.begin (); it != paths.end (); )
+			if (IsInSubtree (it->first, root))
 			{
-				pathsToRemove << path;
-				path.replace (oldPath, newPath);
-				pathsToAdd << path;
+				inotify_rm_watch (INotifyDescriptor_, it->second);
+				it = paths.erase (it);
 			}
-		}
-
-		for (const auto& path : pathsToRemove)
-			RemoveWatchingPath (path);
-
-		for (const auto& path : pathsToAdd)
-			AddPath (path);
+			else
+				++it;
 	}
 
 	void FilesWatcherInotify::HandleNotification (int descriptor)
@@ -155,8 +167,8 @@ namespace NetStoreManager
 								(*it)->wd == event->wd)
 						{
 							QString oldPath = path + "/" + QFile::decodeName ((*it)->name);
-							if (QFileInfo (fullPath).isDir ())
-								RenamePath (oldPath, fullPath);
+							if (event->mask & IN_ISDIR)
+								MoveWatchedSubtree (oldPath, fullPath);
 
 							emit entryWasRenamed (oldPath, fullPath);
 							it = eventsBuffer.erase (it);
@@ -165,8 +177,12 @@ namespace NetStoreManager
 						else if ((*it)->cookie == event->cookie)
 						{
 							if (const auto oldPrePath = findPath ((*it)->wd))
-								emit entryWasMoved (*oldPrePath + "/" + QFile::decodeName ((*it)->name),
-										fullPath);
+							{
+								const QString oldPath = *oldPrePath + "/" + QFile::decodeName ((*it)->name);
+								if (event->mask & IN_ISDIR)
+									MoveWatchedSubtree (oldPath, fullPath);
+								emit entryWasMoved (oldPath, fullPath);
+							}
 							it = eventsBuffer.erase (it);
 							break;
 						}
@@ -186,7 +202,10 @@ namespace NetStoreManager
 				const QString fullPath = *path + "/" + QFile::decodeName ((*it)->name);
 
 				if ((*it)->mask & IN_ISDIR)
+				{
+					RemoveWatchedSubtree (fullPath);
 					emit dirWasRemoved (fullPath);
+				}
 				else
 					emit fileWasRemoved (fullPath);
 			}
@@ -242,14 +261,6 @@ namespace NetStoreManager
 		WatchedPathes2Descriptors_.right.erase (descriptor);
 	}
 
-	void FilesWatcherInotify::RemoveWatchingPath (const QString& path)
-	{
-		if (!WatchedPathes2Descriptors_.left.count (path))
-			return;
-
-		RemoveWatchingPath (WatchedPathes2Descriptors_.left.at (path));
-	}
-
 	void FilesWatcherInotify::updatePaths (const QStringList& paths)
 	{
 		for (const auto& path : paths)
@@ -259,7 +270,7 @@ namespace NetStoreManager
 		const auto isSynced = [&paths] (const QString& path)
 		{
 			return std::ranges::any_of (paths,
-					[&path] (const QString& root) { return path == root || path.startsWith (root + u'/'); });
+					[&path] (const QString& root) { return IsInSubtree (path, root); });
 		};
 
 		for (auto it = WatchedPathes2Descriptors_.left.begin ();
