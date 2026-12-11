@@ -27,21 +27,24 @@ namespace LC::Util
 	namespace detail
 	{
 		template<typename T>
-		auto GetQObjectOf (T *ptr)
+		struct GetQObjectOf
 		{
-			if constexpr (std::is_base_of_v<QObject, T>)
+			constexpr auto operator() (T *ptr) const
 			{
-				if constexpr (std::is_const_v<T>)
-					return static_cast<const QObject*> (ptr);
+				if constexpr (std::is_base_of_v<QObject, T>)
+				{
+					if constexpr (std::is_const_v<T>)
+						return static_cast<const QObject*> (ptr);
+					else
+						return static_cast<QObject*> (ptr);
+				}
 				else
-					return static_cast<QObject*> (ptr);
+					return ptr->GetQObject ();
 			}
-			else
-				return ptr->GetQObject ();
-		}
+		};
 	}
 
-	template<typename T, auto QObjectGetter = &detail::GetQObjectOf<T>>
+	template<typename T, auto QObjectGetter = detail::GetQObjectOf<T> {}>
 	class TrackingPointer
 	{
 		T *Ptr_ = nullptr;
