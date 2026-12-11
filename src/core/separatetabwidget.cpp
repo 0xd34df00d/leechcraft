@@ -693,9 +693,9 @@ namespace LC
 		TabNames_.insert (to, str);
 
 		MainStackedWidget_->insertWidget (to, MainStackedWidget_->widget (from));
+		MainStackedWidget_->setCurrentWidget (CurrentWidget_);
 
 		MainTabBar_->SetInMove (true);
-		SetCurrentTabByIndex (to);
 		emit tabWasMoved (from, to);
 	}
 
