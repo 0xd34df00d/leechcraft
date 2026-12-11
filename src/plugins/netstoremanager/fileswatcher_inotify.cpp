@@ -158,35 +158,34 @@ namespace NetStoreManager
 			}
 			else if (event->mask & IN_MOVED_TO)
 			{
-				if (eventsBuffer.isEmpty ())
-					AddPathWithNotify (fullPath);
-				else
-					for (auto it = eventsBuffer.begin (); it < eventsBuffer.end (); ++it)
-					{
-						if ((*it)->cookie == event->cookie &&
-								(*it)->wd == event->wd)
-						{
-							QString oldPath = path + "/" + QFile::decodeName ((*it)->name);
-							if (event->mask & IN_ISDIR)
-								MoveWatchedSubtree (oldPath, fullPath);
+				const auto movedFrom = std::ranges::find (eventsBuffer, event->cookie, &inotify_event::cookie);
+				if (movedFrom == eventsBuffer.end ())
+				{
+					if (event->mask & IN_ISDIR)
+						AddPathWithNotify (fullPath);
+					else
+						emit fileWasCreated (fullPath);
+				}
+				else if ((*movedFrom)->wd == event->wd)
+				{
+					const QString oldPath = path + "/" + QFile::decodeName ((*movedFrom)->name);
+					if (event->mask & IN_ISDIR)
+						MoveWatchedSubtree (oldPath, fullPath);
 
-							emit entryWasRenamed (oldPath, fullPath);
-							it = eventsBuffer.erase (it);
-							break;
-						}
-						else if ((*it)->cookie == event->cookie)
-						{
-							if (const auto oldPrePath = findPath ((*it)->wd))
-							{
-								const QString oldPath = *oldPrePath + "/" + QFile::decodeName ((*it)->name);
-								if (event->mask & IN_ISDIR)
-									MoveWatchedSubtree (oldPath, fullPath);
-								emit entryWasMoved (oldPath, fullPath);
-							}
-							it = eventsBuffer.erase (it);
-							break;
-						}
+					emit entryWasRenamed (oldPath, fullPath);
+					eventsBuffer.erase (movedFrom);
+				}
+				else
+				{
+					if (const auto oldPrePath = findPath ((*movedFrom)->wd))
+					{
+						const QString oldPath = *oldPrePath + "/" + QFile::decodeName ((*movedFrom)->name);
+						if (event->mask & IN_ISDIR)
+							MoveWatchedSubtree (oldPath, fullPath);
+						emit entryWasMoved (oldPath, fullPath);
 					}
+					eventsBuffer.erase (movedFrom);
+				}
 			}
 			else if (event->mask & IN_DELETE_SELF)
 				emit dirWasRemoved (path);
