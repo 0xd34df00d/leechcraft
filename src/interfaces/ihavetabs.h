@@ -213,29 +213,6 @@ public:
 		return {};
 	}
 
-	/** @brief Returns the list of QActions to be inserted into global
-	 * menu.
-	 *
-	 * For each key in the map (except special values, which would be
-	 * defined later), the corresponding submenu would be created in
-	 * LeechCraft global menu, and the corresponding list of actions
-	 * would be inserted into that submenu. The submenus created would
-	 * only be visible when this tab is current.
-	 *
-	 * There are special values for the keys:
-	 * - "view" for the View menu.
-	 * - "tools" for the Tools menu.
-	 *
-	 * The default implementation returns an empty map.
-	 *
-	 * @return The map with keys identifying menus and values containing
-	 * lists of actions to be inserted into corresponding menus.
-	 */
-	virtual QMap<QString, QList<QAction*>> GetWindowMenus () const
-	{
-		return {};
-	}
-
 	/** @brief This method is called when this tab becomes current.
 	 *
 	 * A tab is current when it is the selected one in its tab widget,

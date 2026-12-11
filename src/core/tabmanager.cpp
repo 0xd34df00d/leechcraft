@@ -273,9 +273,6 @@ void TabManager::handleCurrentChanged (int index)
 		if (auto imtw = qobject_cast<ITabWidget*> (prevTab))
 			imtw->TabLostCurrent ();
 
-	if (TabWidget_->WidgetCount () != 1)
-		Window_->GetMenuManager ()->RemoveMenus (Menus_);
-
 	auto tab = TabWidget_->Widget (index);
 	auto imtw = qobject_cast<ITabWidget*> (tab);
 	if (!imtw)
@@ -285,10 +282,6 @@ void TabManager::handleCurrentChanged (int index)
 				<< "doesn't implement ITabWidget";
 		return;
 	}
-
-	const auto menus = imtw->GetWindowMenus ();
-	Window_->GetMenuManager ()->AddMenus (menus);
-	Menus_ = menus;
 
 	emit currentTabChanged (tab);
 
