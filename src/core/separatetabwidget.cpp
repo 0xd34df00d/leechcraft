@@ -530,6 +530,16 @@ namespace LC
 
 	void SeparateTabWidget::MoveTab (int from, int to)
 	{
+		const auto count = WidgetCount ();
+		if (from < 0 || from >= count || to < 0 || to >= count)
+		{
+			qWarning () << Q_FUNC_INFO
+					<< "invalid indices"
+					<< from
+					<< to;
+			return;
+		}
+
 		MainTabBar_->moveTab (from, to);
 	}
 
