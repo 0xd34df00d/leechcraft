@@ -122,8 +122,11 @@ namespace LC
 	bool DockManager::CanShowDock (QDockWidget *dock) const
 	{
 		const auto pos = Dock2Info_.constFind (dock);
-		return pos != Dock2Info_.cend () && !ForcefullyClosed_.contains (dock) &&
-				(!pos->Associated_ || pos->Window_->GetTabWidget ()->CurrentWidget () == pos->Associated_);
+		if (pos == Dock2Info_.cend ())
+			return false;
+		if (pos->IsForcefullyClosed_)
+			return false;
+		return !pos->Associated_ || pos->Window_->GetTabWidget ()->CurrentWidget () == pos->Associated_;
 	}
 
 	bool DockManager::eventFilter (QObject *obj, QEvent *event)
@@ -132,16 +135,18 @@ namespace LC
 		if (!dock)
 			return false;
 
+		auto& info = Dock2Info_ [dock];
+
 		switch (event->type ())
 		{
 		case QEvent::Close:
-			ForcefullyClosed_ << dock;
+			info.IsForcefullyClosed_ = true;
 			break;
 		case QEvent::Hide:
-			Dock2Info_ [dock].Width_ = dock->width ();
+			info.Width_ = dock->width ();
 			break;
 		case QEvent::Resize:
-			if (const auto ctx = Dock2Info_ [dock].SizeContext_)
+			if (const auto ctx = info.SizeContext_)
 			{
 				auto resizeEv = static_cast<QResizeEvent *> (event);
 				const auto width = resizeEv->size ().width ();
@@ -150,7 +155,7 @@ namespace LC
 			break;
 		case QEvent::Show:
 		{
-			const auto width = Dock2Info_ [dock].Width_;
+			const auto width = info.Width_;
 			if (width > 0)
 			{
 				const auto prevMin = dock->minimumWidth ();
@@ -197,16 +202,18 @@ namespace LC
 
 	void DockManager::HandleDockToggled (QDockWidget *dock, bool isVisible)
 	{
+		auto& info = Dock2Info_ [dock];
+
 		if (isVisible)
 		{
-			if (ForcefullyClosed_.remove (dock))
+			if (std::exchange (info.IsForcefullyClosed_, false))
 			{
-				auto win = Dock2Info_ [dock].Window_;
+				const auto win = info.Window_;
 				Window2DockToolbarMgr_ [win]->AddDock (dock, win->dockWidgetArea (dock));
 			}
 		}
 		else
-			ForcefullyClosed_ << dock;
+			info.IsForcefullyClosed_ = true;
 	}
 
 	void DockManager::HandleTabMove (const Util::Emitters::RootWindowsManager::TabMove& move)
@@ -230,7 +237,6 @@ namespace LC
 
 		Dock2Info_.remove (dock);
 		ToggleAct2Dock_.remove (toggleAct);
-		ForcefullyClosed_.remove (dock);
 	}
 
 	void DockManager::HandleTabChanged (QWidget *tabWidget, MainWindow& window)
@@ -261,7 +267,7 @@ namespace LC
 				toolbarMgr->RemoveDock (dock);
 				continue;
 			}
-			if (ForcefullyClosed_.contains (dock))
+			if (info.IsForcefullyClosed_)
 				continue;
 
 			// show unassociated docks first, since associated ones take precedence

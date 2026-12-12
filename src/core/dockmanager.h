@@ -37,13 +37,12 @@ namespace LC
 		{
 			QWidget *Associated_ = nullptr;
 			MainWindow *Window_ = nullptr;
-			int Width_ = -1;
-
 			std::optional<QByteArray> SizeContext_ = {};
+			int Width_ = -1;
+			bool IsForcefullyClosed_ = false;
 		};
 		QHash<QDockWidget*, DockInfo> Dock2Info_;
 		QHash<QAction*, QDockWidget*> ToggleAct2Dock_;
-		QSet<QDockWidget*> ForcefullyClosed_;
 
 		QHash<QMainWindow*, DockToolbarManager*> Window2DockToolbarMgr_;
 	public:
