@@ -59,7 +59,7 @@ namespace LC
 		QSet<QDockWidget*> GetWindowDocks (const MainWindow*) const;
 		void MoveDock (QDockWidget *dock, MainWindow *from, MainWindow *to);
 
-		QSet<QDockWidget*> GetForcefullyClosed () const;
+		bool CanShowDock (QDockWidget*) const;
 
 		void HandleTabMove (const Util::Emitters::RootWindowsManager::TabMove&);
 		void HandleTabChanged (QWidget*, MainWindow&);

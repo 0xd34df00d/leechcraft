@@ -7,6 +7,8 @@
  **********************************************************************/
 
 #include "docktoolbarmanager.h"
+#include <ranges>
+#include <utility>
 #include <QToolBar>
 #include <QDockWidget>
 #include <QActionGroup>
@@ -35,7 +37,7 @@ namespace LC
 			bar->setMovable (false);
 			bar->hide ();
 			bar->setToolButtonStyle (Qt::ToolButtonIconOnly);
-			Area2Info_ [area].Bar_ = bar;
+			Area2Info_ [area] = { area, bar, {} };
 		};
 		init (Qt::LeftDockWidgetArea);
 		init (Qt::RightDockWidgetArea);
@@ -45,7 +47,7 @@ namespace LC
 
 	void DockToolbarManager::AddDock (QDockWidget *dw, Qt::DockWidgetArea area)
 	{
-		const auto& areaInfo = Area2Info_ [area];
+		auto& areaInfo = Area2Info_ [area];
 
 		auto bar = areaInfo.Bar_;
 		if (!bar)
@@ -93,7 +95,7 @@ namespace LC
 		if (toggleAct->isChecked ())
 		{
 			UpdateActionGroup (toggleAct, true);
-			QTimer::singleShot (0, dw, SLOT (show ()));
+			ScheduleShow (areaInfo, dw);
 		}
 	}
 
@@ -118,7 +120,7 @@ namespace LC
 
 	/* Both dw and act can be already dead and gone here.
 	 */
-	void DockToolbarManager::HandleDockDestroyed (QDockWidget*, QAction *act)
+	void DockToolbarManager::HandleDockDestroyed (QDockWidget *deadDock, QAction *act)
 	{
 		IHookProxy_ptr proxy (new Util::DefaultHookProxy);
 		for (auto& info : Area2Info_)
@@ -129,27 +131,37 @@ namespace LC
 				info.Bar_->removeAction (act);
 			}
 
-			auto remaining = info.Bar_->actions ();
+			if (info.PendingShow_ == deadDock)
+				info.PendingShow_.clear ();
+
+			const auto remaining = info.Bar_->actions ();
 			if (remaining.size () < 2)
 				info.Bar_->hide ();
 
-			QList<QAction*> forceActions;
-			for (auto dock : DockManager_->GetForcefullyClosed ())
-				forceActions << dock->toggleViewAction ();
-
-			for (auto i = remaining.begin (); i != remaining.end (); )
-				if (forceActions.contains (*i))
-					i = remaining.erase (i);
-				else
-					++i;
-
-			if (!remaining.isEmpty ())
-				QTimer::singleShot (0,
-						Action2Widget_ [remaining.last ()],
-						SLOT (show ()));
+			for (const auto action : remaining | std::views::reverse)
+				if (const auto dock = Action2Widget_.value (action);
+					DockManager_->CanShowDock (dock))
+				{
+					ScheduleShow (info, dock);
+					break;
+				}
 		}
 
 		Action2Widget_.remove (act);
+	}
+
+	void DockToolbarManager::ScheduleShow (AreaInfo& info, QDockWidget *dock)
+	{
+		if (std::exchange (info.PendingShow_, dock))
+			return;
+
+		QTimer::singleShot (0, this,
+				[this, &info]
+				{
+					if (const auto finalDock = std::exchange (info.PendingShow_, nullptr);
+						DockManager_->CanShowDock (finalDock))
+						finalDock->show ();
+				});
 	}
 
 	void DockToolbarManager::UpdateActionGroup (const QAction *action, bool enabled)
@@ -164,6 +176,7 @@ namespace LC
 			if (!assocs.contains (info.Bar_))
 				continue;
 
+			info.PendingShow_.clear ();
 			for (auto otherAct : info.Bar_->actions ())
 				if (otherAct != action && otherAct->isChecked ())
 				{

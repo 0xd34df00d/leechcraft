@@ -10,6 +10,7 @@
 
 #include <QObject>
 #include <QMap>
+#include <QPointer>
 #include <interfaces/core/ihookproxy.h>
 
 class QToolBar;
@@ -33,6 +34,7 @@ namespace LC
 		{
 			Qt::DockWidgetArea Area_;
 			QToolBar *Bar_;
+			QPointer<QDockWidget> PendingShow_;
 		};
 		QMap<Qt::DockWidgetArea, AreaInfo> Area2Info_;
 		QMap<QAction*, QDockWidget*> Action2Widget_;
@@ -43,6 +45,7 @@ namespace LC
 		void RemoveDock (QDockWidget*);
 		void HandleDockDestroyed (QDockWidget*, QAction*);
 	private:
+		void ScheduleShow (AreaInfo&, QDockWidget*);
 		void UpdateActionGroup (const QAction*, bool);
 	private slots:
 		void updateDockLocation (Qt::DockWidgetArea);

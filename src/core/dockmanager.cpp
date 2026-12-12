@@ -119,9 +119,11 @@ namespace LC
 		Window2DockToolbarMgr_ [toWin]->AddDock (dw, area);
 	}
 
-	QSet<QDockWidget*> DockManager::GetForcefullyClosed () const
+	bool DockManager::CanShowDock (QDockWidget *dock) const
 	{
-		return ForcefullyClosed_;
+		const auto pos = Dock2Info_.constFind (dock);
+		return pos != Dock2Info_.cend () && !ForcefullyClosed_.contains (dock) &&
+				(!pos->Associated_ || pos->Window_->GetTabWidget ()->CurrentWidget () == pos->Associated_);
 	}
 
 	bool DockManager::eventFilter (QObject *obj, QEvent *event)
