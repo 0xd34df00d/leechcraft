@@ -62,6 +62,14 @@ namespace LC
 		ICoreTabWidget* GetTabWidget (int) const override;
 
 		void AddTab (const QString&, QWidget*, AddTabFlags) override;
+
+		struct TabMoveParams
+		{
+			QWidget *Tab_;
+			int ToWindowIndex_;
+		};
+
+		void MoveTab (const TabMoveParams&);
 	private:
 		void ConnectSignals (QWidget*);
 
@@ -70,7 +78,6 @@ namespace LC
 		template<typename F>
 		void PerformWithSender (F&&);
 
-		void MoveTab (int tab, int fromWin, int toWin);
 		void CloseWindowTabs (int index);
 
 		void HandleFocusWindowChanged (QWindow*);

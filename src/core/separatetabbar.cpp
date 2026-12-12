@@ -20,8 +20,10 @@
 #include <util/sll/prelude.h>
 #include <interfaces/ihavetabs.h>
 #include <interfaces/idndtab.h>
+#include "core.h"
 #include "coreproxy.h"
 #include "entitymanager.h"
+#include "rootwindowsmanager.h"
 #include "separatetabwidget.h"
 
 namespace LC
@@ -333,8 +335,9 @@ namespace LC
 		const auto& data = *event->mimeData ();
 		if (IsTabReordering (data))
 		{
+			const auto source = qobject_cast<SeparateTabBar*> (event->source ());
 			const auto isOverTab = tabIdx >= 0 && !isAddTabButton;
-			if (event->source () == this && isOverTab)
+			if (source && (source != this || isOverTab))
 				event->acceptProposedAction ();
 			return;
 		}
@@ -359,15 +362,31 @@ namespace LC
 		const auto& data = *event->mimeData ();
 		if (IsTabReordering (data))
 		{
-			if (event->source () != this)
+			const auto source = qobject_cast<SeparateTabBar*> (event->source ());
+			const auto tab = source ? source->DraggedTab_.data () : nullptr;
+			const auto isOverTab = to >= 0 && to != count () - 1;
+			if (!source || source->TabWidget_->IndexOf (tab) < 0 || (source == this && !isOverTab))
 				return;
 
-			const int from = TabWidget_->IndexOf (DraggedTab_);
-			if (from < 0 || to < 0 || from == to || to == count () - 1)
+			if (source != this)
+			{
+				const auto rootWM = Core::Instance ().GetRootWindowsManager ();
+				rootWM->MoveTab ({
+						.Tab_ = tab,
+						.ToWindowIndex_ = rootWM->GetTabWidgetIndex (TabWidget_),
+					});
+			}
+
+			const int from = TabWidget_->IndexOf (tab);
+			const int lastIdx = count () - 2;
+			const int target = isOverTab ? std::min (to, lastIdx) : lastIdx;
+			if (from < 0 || (source == this && from == target))
 				return;
 
-			moveTab (from, to);
-			emit releasedMouseAfterMove (to);
+			if (from != target)
+				moveTab (from, target);
+			emit releasedMouseAfterMove (target);
+			TabWidget_->SetCurrentTab (tab);
 			event->acceptProposedAction ();
 			return;
 		}

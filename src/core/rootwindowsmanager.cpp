@@ -254,23 +254,32 @@ namespace LC
 		f (Windows_ [idx].TM_, w, idx);
 	}
 
-	void RootWindowsManager::MoveTab (int tabIdx, int fromWin, int toWin)
+	void RootWindowsManager::MoveTab (const TabMoveParams& params)
 	{
-		auto widget = Windows_ [fromWin].TM_->GetWidget (tabIdx);
+		const auto widget = params.Tab_;
+		const auto fromWin = GetWindowForTab (qobject_cast<ITabWidget*> (widget));
+		if (fromWin < 0)
+		{
+			qWarning () << Q_FUNC_INFO
+					<< "no window for tab"
+					<< widget;
+			return;
+		}
 
 		const auto sourceTW = Windows_ [fromWin].Window_->GetTabWidget ();
+		const auto tabIdx = sourceTW->IndexOf (widget);
 		const auto& name = sourceTW->TabText (tabIdx);
 		const auto& icon = sourceTW->TabIcon (tabIdx);
 
 		const Util::Emitters::RootWindowsManager::TabMove move
 		{
 			.FromWindowIndex_ = fromWin,
-			.ToWindowIndex_ = toWin,
+			.ToWindowIndex_ = params.ToWindowIndex_,
 			.Tab_ = widget,
 		};
 		emit Emitter_.tabIsMoving (move);
 
-		auto targetMgr = Windows_ [toWin].TM_;
+		auto targetMgr = Windows_ [params.ToWindowIndex_].TM_;
 		Windows_ [fromWin].TM_->remove (widget);
 		targetMgr->add (name, widget);
 		targetMgr->changeTabIcon (widget, icon);
@@ -311,16 +320,20 @@ namespace LC
 	{
 		MakeMainWindow ();
 
-		MoveTab (sender ()->property ("TabIndex").toInt (),
-				sender ()->property ("FromWindowIndex").toInt (),
-				GetWindowsCount () - 1);
+		const auto fromWin = sender ()->property ("FromWindowIndex").toInt ();
+		MoveTab ({
+				.Tab_ = Windows_ [fromWin].TM_->GetWidget (sender ()->property ("TabIndex").toInt ()),
+				.ToWindowIndex_ = GetWindowsCount () - 1,
+			});
 	}
 
 	void RootWindowsManager::moveTabToExistingWindow ()
 	{
-		MoveTab (sender ()->property ("TabIndex").toInt (),
-				sender ()->property ("FromWindowIndex").toInt (),
-				sender ()->property ("ToWindowIndex").toInt ());
+		const auto fromWin = sender ()->property ("FromWindowIndex").toInt ();
+		MoveTab ({
+				.Tab_ = Windows_ [fromWin].TM_->GetWidget (sender ()->property ("TabIndex").toInt ()),
+				.ToWindowIndex_ = sender ()->property ("ToWindowIndex").toInt (),
+			});
 	}
 
 	namespace
