@@ -220,9 +220,7 @@ public:
 	 *
 	 * The default implementation does nothing.
 	 */
-	virtual void TabMadeCurrent ()
-	{
-	}
+	virtual void TabMadeCurrent () {}
 
 	/** @brief This method is called when the tab is no longer current.
 	 *
@@ -231,9 +229,11 @@ public:
 	 *
 	 * This method is called only if this tab was current before that.
 	 */
-	virtual void TabLostCurrent ()
-	{
-	}
+	virtual void TabLostCurrent () {}
+
+	virtual void TabMadeActive () {}
+
+	virtual void TabLostActive () {}
 
 	/** @brief This signal is emitted by a tab when it wants to remove
 	 * itself.
