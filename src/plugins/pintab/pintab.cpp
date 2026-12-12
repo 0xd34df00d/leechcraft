@@ -24,21 +24,24 @@ namespace LC::PinTab
 		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
 				&Util::Emitters::RootWindowsManager::tabAdded,
 				this,
-				[this] (int windowId, QWidget *tab)
+				&Plugin::HandleTabArrived);
+		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabMoved,
+				this,
+				[this] (const Util::Emitters::RootWindowsManager::TabMove& move)
 				{
-					if (tab->property ("SessionData/org.LeechCraft.PinTab.PinState").toBool ())
-						PinTab (tab, windowId);
+					HandleTabArrived (move.ToWindowIndex_, move.Tab_);
 				});
 		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
 				&Util::Emitters::RootWindowsManager::tabIsRemoving,
 				this,
-				[this] (int windowId, QWidget *tab)
+				&Plugin::HandleTabLeaving);
+		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabIsMoving,
+				this,
+				[this] (const Util::Emitters::RootWindowsManager::TabMove& move)
 				{
-					auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowId);
-					if (!window)
-						return;
-
-					Window2Widget2TabData_ [window].remove (tab);
+					HandleTabLeaving (move.FromWindowIndex_, move.Tab_);
 				});
 		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
 				&Util::Emitters::RootWindowsManager::windowRemoved,
@@ -86,6 +89,18 @@ namespace LC::PinTab
 	QSet<QByteArray> Plugin::GetPluginClasses () const
 	{
 		return { "org.LeechCraft.Core.Plugins/1.0" };
+	}
+
+	void Plugin::HandleTabArrived (int windowIndex, QWidget *tab)
+	{
+		if (tab->property ("SessionData/org.LeechCraft.PinTab.PinState").toBool ())
+			PinTab (tab, windowIndex);
+	}
+
+	void Plugin::HandleTabLeaving (int windowIndex, QWidget *tab)
+	{
+		if (const auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowIndex))
+			Window2Widget2TabData_ [window].remove (tab);
 	}
 
 	void Plugin::PinTab (QWidget *tab, int windowIndex)
