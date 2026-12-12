@@ -139,7 +139,7 @@ endif ()
 install (TARGETS leechcraft-core DESTINATION ${LC_BINDIR})
 install (FILES coresettings.xml DESTINATION ${LC_SETTINGS_DEST})
 
-FindQtLibs (leechcraft-core Gui Network Widgets Xml Quick Qml Concurrent Svg)
+FindQtLibs (leechcraft-core Gui Network Widgets Xml Quick Qml Concurrent)
 
 if (WITH_DBUS_LOADERS)
 	add_subdirectory (loaders/dbus)
