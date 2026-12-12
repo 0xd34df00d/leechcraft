@@ -428,11 +428,11 @@ namespace LC
 	{
 		const int newIndex = std::min (index, WidgetCount ());
 
-		MainStackedWidget_->insertWidget (index, page);
+		MainStackedWidget_->insertWidget (newIndex, page);
 		int idx = MainTabBar_->insertTab (newIndex, icon, text);
 		MainTabBar_->setTabToolTip (idx, text);
 
-		TabNames_.insert (index, text);
+		TabNames_.insert (newIndex, text);
 
 		if (MainTabBar_->currentIndex () >= WidgetCount ())
 			SetCurrentTab (page);

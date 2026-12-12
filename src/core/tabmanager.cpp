@@ -163,9 +163,10 @@ void TabManager::add (const QString& name, QWidget *contents,
 	if (XmlSettingsManager::Instance ()->
 			property ("OpenTabNext").toBool ())
 	{
-		const int current = TabWidget_->CurrentIndex ();
-		OriginalTabNames_.insert (current + 1, name);
-		TabWidget_->InsertTab (current + 1,
+		const auto current = TabWidget_->CurrentWidget ();
+		const int position = current ? TabWidget_->IndexOf (current) + 1 : TabWidget_->WidgetCount ();
+		OriginalTabNames_.insert (position, name);
+		TabWidget_->InsertTab (position,
 				contents,
 				icon,
 				name);
