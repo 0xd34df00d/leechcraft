@@ -649,13 +649,11 @@ namespace LC
 			return;
 		}
 
-		const auto rootWM = Core::Instance ().GetRootWindowsManager ();
-		const auto tabManager = rootWM->GetTabManager (Window_);
-
 		DetachToolbar ();
 		MainStackedWidget_->setCurrentWidget (tab);
 
-		if (const auto bar = tabManager->GetToolBar (index))
+		if (const auto itw = qobject_cast<ITabWidget*> (tab);
+			const auto bar = itw ? itw->GetToolBar () : nullptr)
 		{
 			AddWidget2SeparateTabWidget (bar);
 			bar->show ();

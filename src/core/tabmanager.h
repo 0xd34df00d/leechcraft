@@ -43,7 +43,6 @@ namespace LC
 
 		QWidget* GetCurrentWidget () const;
 		QWidget* GetWidget (int) const;
-		QToolBar* GetToolBar (int) const;
 		int GetWidgetCount () const;
 		void ForwardKeyboard (QKeyEvent*);
 

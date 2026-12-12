@@ -78,26 +78,6 @@ int TabManager::GetWidgetCount () const
 	return TabWidget_->WidgetCount ();
 }
 
-QToolBar* TabManager::GetToolBar (int position) const
-{
-	QWidget *widget = TabWidget_->Widget (position);
-	ITabWidget *itw = qobject_cast<ITabWidget*> (widget);
-	if (itw)
-	{
-		try
-		{
-			return itw->GetToolBar ();
-		}
-		catch (...)
-		{
-			qWarning () << "failed to get the toolbar of" << widget << Util::DescribeCurrentException ();
-			return nullptr;
-		}
-	}
-	else
-		return 0;
-}
-
 void TabManager::rotateLeft ()
 {
 	int index = TabWidget_->CurrentIndex ();
