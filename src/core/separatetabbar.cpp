@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "separatetabbar.h"
+#include <utility>
 #include <QMouseEvent>
 #include <QStyle>
 #include <QStylePainter>
@@ -195,10 +196,14 @@ namespace LC
 
 	void SeparateTabBar::mouseReleaseEvent (QMouseEvent *event)
 	{
+		const auto wasAddTabButtonPressed = event->button () == Qt::LeftButton &&
+				std::exchange (IsAddTabButtonPressed_, false);
 		if (tabAt (event->pos ()) == count () - 1)
 			switch (event->button ())
 			{
 			case Qt::LeftButton:
+				if (!wasAddTabButtonPressed)
+					break;
 				emit addDefaultTab ();
 				return;
 			case Qt::MiddleButton:
@@ -219,9 +224,12 @@ namespace LC
 
 	void SeparateTabBar::mousePressEvent (QMouseEvent *event)
 	{
-		if (event->button () == Qt::LeftButton &&
-				tabAt (event->pos ()) == count () - 1)
-			return;
+		if (event->button () == Qt::LeftButton)
+		{
+			IsAddTabButtonPressed_ = tabAt (event->pos ()) == count () - 1;
+			if (IsAddTabButtonPressed_)
+				return;
+		}
 
 		setMovable (QApplication::keyboardModifiers () == Qt::NoModifier);
 

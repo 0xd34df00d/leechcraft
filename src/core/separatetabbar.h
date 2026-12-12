@@ -23,6 +23,7 @@ namespace LC
 		Q_OBJECT
 
 		bool InMove_ = false;
+		bool IsAddTabButtonPressed_ = false;
 		SeparateTabWidget *TabWidget_ = nullptr;
 
 		QPoint DragStartPos_;
