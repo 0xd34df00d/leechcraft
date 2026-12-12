@@ -199,7 +199,7 @@ namespace LC
 
 	MainWindow* RootWindowsManager::GetMainWindow (int index) const
 	{
-		return Windows_ [index].Window_;
+		return Windows_.value (index).Window_;
 	}
 
 	IMWProxy* RootWindowsManager::GetMWProxy (int index) const
@@ -209,7 +209,8 @@ namespace LC
 
 	ICoreTabWidget* RootWindowsManager::GetTabWidget (int index) const
 	{
-		return Windows_ [index].Window_->GetTabWidget ();
+		const auto window = GetMainWindow (index);
+		return window ? window->GetTabWidget () : nullptr;
 	}
 
 	MainWindow* RootWindowsManager::CreateWindow (QScreen *screen, bool primary)
