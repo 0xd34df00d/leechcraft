@@ -246,7 +246,7 @@ namespace LC
 			return;
 		}
 
-		if (!(event->buttons () & Qt::LeftButton))
+		if (!(event->buttons () & Qt::LeftButton) || IsAddTabButtonPressed_)
 			return;
 
 		if ((event->pos () - DragStartPos_).manhattanLength () < QApplication::startDragDistance ())
