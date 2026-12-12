@@ -37,7 +37,7 @@ namespace LC
 			bar->setMovable (false);
 			bar->hide ();
 			bar->setToolButtonStyle (Qt::ToolButtonIconOnly);
-			Area2Info_ [area] = { area, bar, {} };
+			Area2Info_ [area] = { bar, {} };
 		};
 		init (Qt::LeftDockWidgetArea);
 		init (Qt::RightDockWidgetArea);
@@ -123,11 +123,11 @@ namespace LC
 	void DockToolbarManager::HandleDockDestroyed (QDockWidget *deadDock, QAction *act)
 	{
 		IHookProxy_ptr proxy (new Util::DefaultHookProxy);
-		for (auto& info : Area2Info_)
+		for (auto&& [area, info] : Area2Info_.asKeyValueRange ())
 		{
 			if (info.Bar_->actions ().contains (act))
 			{
-				emit hookRemovingDockAction (proxy, Win_, act, info.Area_);
+				emit hookRemovingDockAction (proxy, Win_, act, area);
 				info.Bar_->removeAction (act);
 			}
 

@@ -32,7 +32,6 @@ namespace LC
 
 		struct AreaInfo
 		{
-			Qt::DockWidgetArea Area_;
 			QToolBar *Bar_;
 			QPointer<QDockWidget> PendingShow_;
 		};
