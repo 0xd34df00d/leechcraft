@@ -47,6 +47,8 @@ namespace LC
 		void ForwardKeyboard (QKeyEvent*);
 
 		int FindTabForWidget (QWidget*) const;
+
+		void MoveTabTo (TabManager& target, QWidget *tab);
 	public slots:
 		void rotateLeft ();
 		void rotateRight ();
@@ -72,6 +74,7 @@ namespace LC
 		void handleMoveHappened (int, int);
 		void handleCloseAllButCurrent ();
 	private:
+		void Insert (const QString&, QWidget*, const QIcon&);
 		void InvalidateName ();
 
 		QStringList GetOriginalNames () const;

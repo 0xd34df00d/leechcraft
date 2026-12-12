@@ -140,6 +140,11 @@ void TabManager::add (const QString& name, QWidget *contents,
 			Core::Instance ().GetNewTabMenuManager ()->HideAction (itw);
 	}
 
+	Insert (name, contents, icon);
+}
+
+void TabManager::Insert (const QString& name, QWidget *contents, const QIcon& icon)
+{
 	if (XmlSettingsManager::Instance ()->
 			property ("OpenTabNext").toBool ())
 	{
@@ -184,6 +189,25 @@ void TabManager::remove (QWidget *contents)
 		Core::Instance ().GetNewTabMenuManager ()->SingleRemoved (itw);
 	if (features & TFByDefault)
 		Core::Instance ().GetNewTabMenuManager ()->ToggleHide (itw, true);
+}
+
+void TabManager::MoveTabTo (TabManager& target, QWidget *tab)
+{
+	const auto tabNumber = FindTabForWidget (tab);
+	if (tabNumber < 0)
+	{
+		qWarning () << Q_FUNC_INFO
+				<< "unknown tab"
+				<< tab;
+		return;
+	}
+
+	const auto& icon = TabWidget_->TabIcon (tabNumber);
+	const auto& name = OriginalTabNames_.takeAt (tabNumber);
+	TabWidget_->RemoveTab (tabNumber);
+	InvalidateName ();
+
+	target.Insert (name, tab, icon);
 }
 
 void TabManager::remove (int index)

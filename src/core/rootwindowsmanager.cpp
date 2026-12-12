@@ -266,11 +266,6 @@ namespace LC
 			return;
 		}
 
-		const auto sourceTW = Windows_ [fromWin].Window_->GetTabWidget ();
-		const auto tabIdx = sourceTW->IndexOf (widget);
-		const auto& name = sourceTW->TabText (tabIdx);
-		const auto& icon = sourceTW->TabIcon (tabIdx);
-
 		const Util::Emitters::RootWindowsManager::TabMove move
 		{
 			.FromWindowIndex_ = fromWin,
@@ -280,9 +275,7 @@ namespace LC
 		emit Emitter_.tabIsMoving (move);
 
 		auto targetMgr = Windows_ [params.ToWindowIndex_].TM_;
-		Windows_ [fromWin].TM_->remove (widget);
-		targetMgr->add (name, widget);
-		targetMgr->changeTabIcon (widget, icon);
+		Windows_ [fromWin].TM_->MoveTabTo (*targetMgr, widget);
 
 		emit Emitter_.tabMoved (move);
 	}
