@@ -11,6 +11,7 @@
 #include <optional>
 #include <QTabBar>
 #include <QHash>
+#include <QPointer>
 
 namespace LC
 {
@@ -27,6 +28,7 @@ namespace LC
 		SeparateTabWidget *TabWidget_ = nullptr;
 
 		QPoint DragStartPos_;
+		QPointer<QWidget> DraggedTab_;
 		std::optional<bool> CoreCouldHandleDrop_;
 
 		QWidget *AddTabButton_ = nullptr;

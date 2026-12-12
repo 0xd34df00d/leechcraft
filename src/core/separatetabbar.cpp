@@ -234,7 +234,10 @@ namespace LC
 		setMovable (QApplication::keyboardModifiers () == Qt::NoModifier);
 
 		if (event->button () == Qt::LeftButton)
+		{
 			DragStartPos_ = event->pos ();
+			DraggedTab_ = TabWidget_->Widget (tabAt (DragStartPos_));
+		}
 		QTabBar::mousePressEvent (event);
 	}
 
@@ -252,8 +255,11 @@ namespace LC
 		if ((event->pos () - DragStartPos_).manhattanLength () < QApplication::startDragDistance ())
 			return;
 
-		const int dragIdx = tabAt (DragStartPos_);
-		auto widget = TabWidget_->Widget (dragIdx);
+		const auto widget = DraggedTab_.data ();
+		const int dragIdx = TabWidget_->IndexOf (widget);
+		if (dragIdx < 0)
+			return;
+
 		auto itw = qobject_cast<ITabWidget*> (widget);
 		if (!itw)
 		{
@@ -327,7 +333,8 @@ namespace LC
 		const auto& data = *event->mimeData ();
 		if (IsTabReordering (data))
 		{
-			if (!isAddTabButton)
+			const auto isOverTab = tabIdx >= 0 && !isAddTabButton;
+			if (event->source () == this && isOverTab)
 				event->acceptProposedAction ();
 			return;
 		}
@@ -352,8 +359,11 @@ namespace LC
 		const auto& data = *event->mimeData ();
 		if (IsTabReordering (data))
 		{
-			const int from = tabAt (DragStartPos_);
-			if (from == to || to == count () - 1)
+			if (event->source () != this)
+				return;
+
+			const int from = TabWidget_->IndexOf (DraggedTab_);
+			if (from < 0 || to < 0 || from == to || to == count () - 1)
 				return;
 
 			moveTab (from, to);
