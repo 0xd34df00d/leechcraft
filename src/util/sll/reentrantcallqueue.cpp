@@ -20,6 +20,19 @@ namespace LC::Util
 		if (std::exchange (IsRunning_, true))
 			return;
 
+		RunPending ();
+	}
+
+	DefaultScopeGuard ReentrantCallQueue::Hold ()
+	{
+		if (std::exchange (IsRunning_, true))
+			return {};
+
+		return DefaultScopeGuard { [this] { RunPending (); } };
+	}
+
+	void ReentrantCallQueue::RunPending ()
+	{
 		const auto guard = MakeScopeGuard ([this] { IsRunning_ = false; });
 		while (!Pending_.empty ())
 		{

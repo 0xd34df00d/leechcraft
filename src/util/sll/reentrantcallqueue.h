@@ -12,6 +12,7 @@
 #include <source_location>
 #include <util/compat/functional.h>
 #include "sllconfig.h"
+#include "util.h"
 
 namespace LC::Util
 {
@@ -48,5 +49,20 @@ namespace LC::Util
 		 * @param[in] func The function to execute.
 		 */
 		void Execute (std::move_only_function<void ()> func, std::source_location = std::source_location::current ());
+
+		/** @brief Postpones the callbacks submitted while the returned guard is alive.
+		 *
+		 * Until the guard is destroyed, `Execute()` returns before its
+		 * callback begins, as a nested `Execute()` does. Destroying the
+		 * guard runs the postponed callbacks in submission order. If the
+		 * guard is obtained inside a callback or while another guard is
+		 * alive, the outermost `Execute()` or guard runs them instead.
+		 *
+		 * Destroy the guard on the thread `Execute()` is called on, and
+		 * before the instance.
+		 */
+		[[nodiscard]] DefaultScopeGuard Hold ();
+	private:
+		void RunPending ();
 	};
 }
