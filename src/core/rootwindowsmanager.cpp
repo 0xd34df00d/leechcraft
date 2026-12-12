@@ -384,6 +384,9 @@ namespace LC
 		const auto& tc = itw->GetTabClassInfo ().TabClass_;
 		window.Window_->setWindowRole (QString::fromUtf8 (tc));
 		SetWMClass (window.Window_, tc);
+
+		const auto notificationsHold = TabTracker::HoldNotifications ();
+
 		window.TM_->add (name, w);
 		emit Emitter_.tabAdded (winIdx, w);
 
