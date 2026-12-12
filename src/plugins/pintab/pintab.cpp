@@ -94,7 +94,21 @@ namespace LC::PinTab
 	void Plugin::HandleTabArrived (int windowIndex, QWidget *tab)
 	{
 		if (tab->property ("SessionData/org.LeechCraft.PinTab.PinState").toBool ())
+		{
 			PinTab (tab, windowIndex);
+			return;
+		}
+
+		// TODO compute the position in a typed hook before the tab is added, when the core gets typed hooks
+		const auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowIndex);
+		const auto tw = Proxy_->GetRootWindowsManager ()->GetTabWidget (windowIndex);
+		if (!window || !tw)
+			return;
+
+		const auto pinnedCount = Window2Widget2TabData_.value (window).size ();
+		if (const auto index = tw->IndexOf (tab);
+			index < pinnedCount)
+			tw->MoveTab (index, pinnedCount);
 	}
 
 	void Plugin::HandleTabLeaving (int windowIndex, QWidget *tab)
