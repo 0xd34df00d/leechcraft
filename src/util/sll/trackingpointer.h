@@ -58,6 +58,11 @@ namespace LC::Util
 		{
 		}
 
+		explicit (false) TrackingPointer (T& ref)
+		: TrackingPointer { &ref }
+		{
+		}
+
 		TrackingPointer (const TrackingPointer&) = default;
 		TrackingPointer (TrackingPointer&&) = default;
 		TrackingPointer& operator= (const TrackingPointer&) = default;
