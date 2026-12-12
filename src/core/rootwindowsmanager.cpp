@@ -20,6 +20,7 @@
 #include "dockmanager.h"
 #include "xmlsettingsmanager.h"
 #include "application.h"
+#include "components/mainwindow/tabtracker.h"
 
 #if defined (Q_OS_UNIX) && defined (HAVE_X11)
 #include <X11/Xutil.h>
@@ -273,6 +274,11 @@ namespace LC
 			.Tab_ = widget,
 		};
 		emit Emitter_.tabIsMoving (move);
+		if (const auto removedByListener = Windows_ [fromWin].TM_->FindTabForWidget (widget) < 0;
+			removedByListener)
+			return;
+
+		const auto notificationsHold = TabTracker::HoldNotifications ();
 
 		auto targetMgr = Windows_ [params.ToWindowIndex_].TM_;
 		Windows_ [fromWin].TM_->MoveTabTo (*targetMgr, widget);

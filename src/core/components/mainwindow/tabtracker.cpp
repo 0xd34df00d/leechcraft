@@ -55,6 +55,11 @@ namespace LC
 				});
 	}
 
+	Util::DefaultScopeGuard TabTracker::HoldNotifications ()
+	{
+		return Changes_.Hold ();
+	}
+
 	namespace
 	{
 		void Notify (const QPointer<QWidget>& tab, void (ITabWidget::*callback) (),

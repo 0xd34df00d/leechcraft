@@ -33,6 +33,8 @@ namespace LC
 		inline static Util::ReentrantCallQueue Changes_ {};
 	public:
 		explicit TabTracker (SeparateTabWidget&, MainWindow&);
+
+		[[nodiscard]] static Util::DefaultScopeGuard HoldNotifications ();
 	private:
 		template<typename F, typename... Args>
 		auto WithSelf (F f, Args... args);
