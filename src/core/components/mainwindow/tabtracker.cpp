@@ -14,6 +14,15 @@
 
 namespace LC
 {
+	namespace
+	{
+		QPointer<QWidget> ComputeCurrentActiveTab ()
+		{
+			const auto window = qobject_cast<MainWindow*> (QApplication::activeWindow ());
+			return window ? window->GetTabWidget ()->CurrentWidget () : nullptr;
+		}
+	}
+
 	template<typename F, typename... Args>
 	auto TabTracker::WithSelf (F f, Args... args)
 	{
@@ -24,6 +33,19 @@ namespace LC
 	: Window_ { &window }
 	, Tabs_ { &tabs }
 	{
+		Window_->installEventFilter (Util::MakeLambdaEventFilter ([] (QEvent *event)
+				{
+					switch (event->type ())
+					{
+					case QEvent::WindowActivate:
+					case QEvent::WindowDeactivate:
+						Changes_.Execute (std::bind (&TabTracker::SetActiveTab, ComputeCurrentActiveTab ()));
+						break;
+					default:
+						break;
+					}
+					return false;
+				}, *this));
 		connect (&tabs,
 				&SeparateTabWidget::currentChangeObservedImmediately,
 				this,
@@ -53,15 +75,31 @@ namespace LC
 		}
 	}
 
+	void TabTracker::SetActiveTab (const QPointer<QWidget>& tab)
+	{
+		if (ActiveTab_ == tab)
+			return;
+
+		Notify (ActiveTab_, &ITabWidget::TabLostActive);
+		ActiveTab_ = tab;
+		Notify (ActiveTab_, &ITabWidget::TabMadeActive);
+	}
+
 	void TabTracker::HandleCurrentChanged (const Util::TrackingPointer<TabTracker>& self,
 			const std::shared_ptr<TabsList_t>& currentTabs,
 			const QPointer<QWidget>& prevTab, const QPointer<QWidget>& tab)
 	{
+		if (ActiveTab_ == prevTab)
+			SetActiveTab (nullptr);
+
 		if (currentTabs->removeOne (prevTab))
 			Notify (prevTab, &ITabWidget::TabLostCurrent);
 
 		*currentTabs << tab;
 		Notify (tab, &ITabWidget::TabMadeCurrent);
+
+		if (self->Window_->isActiveWindow ())
+			SetActiveTab (tab);
 
 		if (self)
 			emit self->currentChanged (tab, prevTab);

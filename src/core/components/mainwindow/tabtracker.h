@@ -28,6 +28,8 @@ namespace LC
 		using TabsList_t = QList<QPointer<QWidget>>;
 		std::shared_ptr<TabsList_t> CurrentTabs_ = std::make_shared<TabsList_t> ();
 
+		inline static QPointer<QWidget> ActiveTab_ {};
+
 		inline static Util::ReentrantCallQueue Changes_ {};
 	public:
 		explicit TabTracker (SeparateTabWidget&, MainWindow&);
@@ -37,6 +39,7 @@ namespace LC
 
 		static void HandleCurrentChanged (const Util::TrackingPointer<TabTracker>& self, const std::shared_ptr<TabsList_t>& currentTabs,
 				const QPointer<QWidget>& prevTab, const QPointer<QWidget>& tab);
+		static void SetActiveTab (const QPointer<QWidget>& tab);
 	signals:
 		void currentChanged (QWidget *current, QWidget *previous);
 	};
