@@ -418,6 +418,7 @@ namespace LC::TabSessManager
 			const auto currentIdx = tabWidget->IndexOf (widget);
 			if (*restoredPos < tabWidget->WidgetCount () && currentIdx != *restoredPos)
 				tabWidget->MoveTab (currentIdx, *restoredPos);
+			tabWidget->SetCurrentTab (widget);
 		}
 	}
 
