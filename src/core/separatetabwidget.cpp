@@ -312,13 +312,15 @@ namespace LC
 		}
 
 		auto rootWM = Core::Instance ().GetRootWindowsManager ();
-		const int windowIndex = rootWM->GetWindowIndex (Window_);
 
 		auto moveMenu = menu->addMenu (tr ("Move tab to"));
-		auto toNew = moveMenu->addAction (tr ("New window"),
-				rootWM, SLOT (moveTabToNewWindow ()));
-		toNew->setProperty ("TabIndex", index);
-		toNew->setProperty ("FromWindowIndex", windowIndex);
+		moveMenu->addAction (tr ("New window"),
+				rootWM,
+				[rootWM, widget = QPointer { widget }]
+				{
+					if (widget)
+						rootWM->MoveTabToNewWindow (widget);
+				});
 		if (rootWM->GetWindowsCount () > 1)
 		{
 			moveMenu->addSeparator ();
@@ -332,11 +334,14 @@ namespace LC
 				const auto& actTitle = tr ("To window %1 (%2)")
 							.arg (i + 1)
 							.arg (thatWin->windowTitle ());
-				auto toExisting = moveMenu->addAction (actTitle,
-						rootWM, SLOT (moveTabToExistingWindow ()));
-				toExisting->setProperty ("TabIndex", index);
-				toExisting->setProperty ("FromWindowIndex", windowIndex);
-				toExisting->setProperty ("ToWindowIndex", i);
+				moveMenu->addAction (actTitle,
+						rootWM,
+						[rootWM, widget = QPointer { widget }, thatWin = QPointer { thatWin }]
+						{
+							const auto toWin = rootWM->GetWindowIndex (thatWin);
+							if (widget && toWin >= 0)
+								rootWM->MoveTab ({ .Tab_ = widget, .ToWindowIndex_ = toWin });
+						});
 			}
 		}
 
@@ -383,7 +388,7 @@ namespace LC
 
 	int SeparateTabWidget::GetLastContextMenuTab () const
 	{
-		return LastContextMenuTab_;
+		return IndexOf (LastContextMenuTab_);
 	}
 
 	void SeparateTabWidget::SetAddTabButtonContextMenu (QMenu *menu)
@@ -720,7 +725,7 @@ namespace LC
 			menu->addActions (AddTabButtonContextMenu_->actions ());
 		else
 		{
-			LastContextMenuTab_ = index;
+			LastContextMenuTab_ = Widget (index);
 			delete menu;
 			menu = GetTabMenu (index);
 		}

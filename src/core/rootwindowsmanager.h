@@ -70,6 +70,7 @@ namespace LC
 		};
 
 		void MoveTab (const TabMoveParams&);
+		void MoveTabToNewWindow (QWidget*);
 	private:
 		void ConnectSignals (QWidget*);
 
@@ -81,9 +82,6 @@ namespace LC
 		void CloseWindowTabs (int index);
 
 		void HandleFocusWindowChanged (QWindow*);
-	public slots:
-		void moveTabToNewWindow ();
-		void moveTabToExistingWindow ();
 	private slots:
 		void remove ();
 		void changeTabName (const QString&);

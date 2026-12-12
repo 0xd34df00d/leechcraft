@@ -316,24 +316,13 @@ namespace LC
 		emit Emitter_.currentWindowChanged (change);
 	}
 
-	void RootWindowsManager::moveTabToNewWindow ()
+	void RootWindowsManager::MoveTabToNewWindow (QWidget *tab)
 	{
-		MakeMainWindow ();
+		if (GetWindowForTab (qobject_cast<ITabWidget*> (tab)) < 0)
+			return;
 
-		const auto fromWin = sender ()->property ("FromWindowIndex").toInt ();
-		MoveTab ({
-				.Tab_ = Windows_ [fromWin].TM_->GetWidget (sender ()->property ("TabIndex").toInt ()),
-				.ToWindowIndex_ = GetWindowsCount () - 1,
-			});
-	}
-
-	void RootWindowsManager::moveTabToExistingWindow ()
-	{
-		const auto fromWin = sender ()->property ("FromWindowIndex").toInt ();
-		MoveTab ({
-				.Tab_ = Windows_ [fromWin].TM_->GetWidget (sender ()->property ("TabIndex").toInt ()),
-				.ToWindowIndex_ = sender ()->property ("ToWindowIndex").toInt (),
-			});
+		const auto newWindow = MakeMainWindow ();
+		MoveTab ({ .Tab_ = tab, .ToWindowIndex_ = GetWindowIndex (newWindow) });
 	}
 
 	namespace

@@ -265,6 +265,9 @@ void TabManager::handleCloseAllButCurrent ()
 		return;
 	}
 
+	if (TabWidget_->GetLastContextMenuTab () < 0)
+		return;
+
 	for (int i = TabWidget_->WidgetCount () - 1; i >= 0; --i)
 		if (i != TabWidget_->GetLastContextMenuTab ())
 			remove (i);

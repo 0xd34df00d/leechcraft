@@ -40,7 +40,7 @@ namespace LC
 
 		MainWindow *Window_ = nullptr;
 
-		int LastContextMenuTab_ = -1;
+		QPointer<QWidget> LastContextMenuTab_;
 		QMenu *AddTabButtonContextMenu_;
 		QPointer<QStackedWidget> MainStackedWidget_;
 		QPointer<SeparateTabBar> MainTabBar_;
