@@ -42,8 +42,6 @@ namespace LC
 		void SetAddTabButton (QWidget*);
 
 		QTabBar::ButtonPosition GetCloseButtonPosition () const;
-
-		void SetInMove (bool inMove);
 	private:
 		QTabBar::ButtonPosition GetAntiCloseButtonPosition () const;
 

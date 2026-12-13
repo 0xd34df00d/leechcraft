@@ -709,7 +709,6 @@ namespace LC
 		MainStackedWidget_->insertWidget (to, MainStackedWidget_->widget (from));
 		MainStackedWidget_->setCurrentWidget (CurrentWidget_);
 
-		MainTabBar_->SetInMove (true);
 		emit tabWasMoved (from, to);
 	}
 

@@ -80,11 +80,6 @@ namespace LC
 				styleHint (QStyle::SH_TabBar_CloseButtonPosition));
 	}
 
-	void SeparateTabBar::SetInMove (bool inMove)
-	{
-		InMove_ = inMove;
-	}
-
 	QTabBar::ButtonPosition SeparateTabBar::GetAntiCloseButtonPosition () const
 	{
 		return GetCloseButtonPosition () == QTabBar::LeftSide ?
@@ -247,7 +242,10 @@ namespace LC
 	{
 		if (isMovable ())
 		{
+			const auto indexBefore = TabWidget_->IndexOf (DraggedTab_);
 			QTabBar::mouseMoveEvent (event);
+			if (TabWidget_->IndexOf (DraggedTab_) != indexBefore)
+				InMove_ = true;
 			return;
 		}
 
