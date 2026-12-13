@@ -10,6 +10,7 @@
 #include "pintab.h"
 #include <QIcon>
 #include <QMenu>
+#include <QPointer>
 #include <QtDebug>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
@@ -170,7 +171,11 @@ namespace LC::PinTab
 		if (!tw)
 			return;
 
-		const auto widget = tw->Widget (index);
+		const QPointer widget { tw->Widget (index) };
+		const auto findWindow = [this, widget]
+		{
+			return Proxy_->GetRootWindowsManager ()->GetWindowForTab (qobject_cast<ITabWidget*> (widget));
+		};
 
 		const auto action = new QAction { menu };
 		if (Window2Widget2TabData_.value (window).contains (widget))
@@ -180,7 +185,7 @@ namespace LC::PinTab
 			connect (action,
 					&QAction::triggered,
 					this,
-					[=, this] { UnPinTab (widget, windowId); });
+					[=, this] { UnPinTab (widget, findWindow ()); });
 		}
 		else
 		{
@@ -189,7 +194,7 @@ namespace LC::PinTab
 			connect (action,
 					&QAction::triggered,
 					this,
-					[=, this] { PinTab (widget, windowId); });
+					[=, this] { PinTab (widget, findWindow ()); });
 		}
 
 		menu->insertAction (tw->GetPermanentActions ().value (0), action);
