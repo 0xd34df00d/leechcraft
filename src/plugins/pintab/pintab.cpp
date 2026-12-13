@@ -114,7 +114,7 @@ namespace LC::PinTab
 	void Plugin::HandleTabLeaving (int windowIndex, QWidget *tab)
 	{
 		if (const auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowIndex))
-			delete Window2Widget2TabData_ [window].take (tab).second;
+			delete Window2Widget2TabData_ [window].take (tab);
 	}
 
 	void Plugin::PinTab (QWidget *tab, int windowIndex)
@@ -130,11 +130,11 @@ namespace LC::PinTab
 
 		const auto tabIndex = tw->IndexOf (tab);
 
-		auto pair = std::make_pair (tw->TabText (tabIndex), tw->TabButton (tabIndex, CloseSide_));
+		const auto closeButton = tw->TabButton (tabIndex, CloseSide_);
 		tw->SetTabText (tabIndex, {});
 		tw->SetTabClosable (tabIndex, false);
 
-		Window2Widget2TabData_ [window] [tab] = pair;
+		Window2Widget2TabData_ [window] [tab] = closeButton;
 
 		tw->MoveTab (tabIndex, Window2Widget2TabData_ [window].count () - 1);
 	}
@@ -152,10 +152,10 @@ namespace LC::PinTab
 		const auto tabIndex = tw->IndexOf (tab);
 
 		tab->setProperty ("SessionData/org.LeechCraft.PinTab.PinState", false);
-		auto data = Window2Widget2TabData_ [window].take (tab);
+		const auto closeButton = Window2Widget2TabData_ [window].take (tab);
 
-		tw->SetTabText (tabIndex, data.first);
-		tw->SetTabClosable (tabIndex, true, data.second);
+		tw->SetTabText (tabIndex, tw->TabText (tabIndex));
+		tw->SetTabClosable (tabIndex, true, closeButton);
 
 		tw->MoveTab (tabIndex, Window2Widget2TabData_.value (window).count ());
 	}
