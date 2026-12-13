@@ -283,7 +283,7 @@ namespace TabsList
 			if (title.size () > 100)
 				title = title.left (100) + "...";
 			const QPointer tab { tw->Widget (i) };
-			QAction *action = new QAction (tw->TabIcon (i), title, this);
+			QAction *action = new QAction (tw->TabIcon (i), title, scroll);
 			action->setToolTip (origText);
 			action->setData (QVariant::fromValue (tab));
 			connect (action,
