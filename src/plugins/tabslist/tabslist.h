@@ -14,7 +14,7 @@
 #include <interfaces/iactionsexporter.h>
 #include <interfaces/ihaveshortcuts.h>
 
-class ICoreTabWidget;
+class QWidget;
 
 namespace LC
 {
@@ -46,10 +46,9 @@ namespace TabsList
 		QMap<QByteArray, ActionInfo> GetActionInfo () const;
 		void SetShortcut (const QByteArray&, const QKeySequences_t&);
 
-		void RemoveTab (ICoreTabWidget*, int);
+		void RemoveTab (QWidget*);
 	private slots:
 		void handleShowList ();
-		void navigateToTab ();
 	signals:
 		void gotActions (QList<QAction*>, LC::ActionsEmbedPlace);
 	};

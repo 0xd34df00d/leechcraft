@@ -13,6 +13,7 @@
 #include <QVBoxLayout>
 #include <QApplication>
 #include <QMainWindow>
+#include <QPointer>
 #include <QKeyEvent>
 #include <QScreen>
 #include <QScrollArea>
@@ -23,8 +24,6 @@
 #include <interfaces/core/icoretabwidget.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/ihavetabs.h>
-
-Q_DECLARE_METATYPE (ICoreTabWidget*)
 
 namespace LC
 {
@@ -97,10 +96,10 @@ namespace TabsList
 		ShowList_->setShortcuts (seqs);
 	}
 
-	void Plugin::RemoveTab (ICoreTabWidget *ictw, int idx)
+	void Plugin::RemoveTab (QWidget *tab)
 	{
-		const auto tab = qobject_cast<ITabWidget*> (ictw->Widget (idx));
-		tab->Remove ();
+		if (const auto itw = qobject_cast<ITabWidget*> (tab))
+			itw->Remove ();
 
 		handleShowList ();
 	}
@@ -166,13 +165,11 @@ namespace TabsList
 					AllButtons_.last ()->setFocus ();
 					break;
 				case Qt::Key_Delete:
-					PerformWithFocusButton ([this] (int index) -> void
+					PerformWithFocusButton ([this] (int index)
 						{
-							const auto button = AllButtons_ [index];
-							const auto ictw = button->defaultAction ()->
-									property ("ICTW").value<ICoreTabWidget*> ();
+							const auto& tab = AllButtons_ [index]->defaultAction ()->data ();
 							Widget_->deleteLater ();
-							Plugin_->RemoveTab (ictw, index);
+							Plugin_->RemoveTab (tab.value<QPointer<QWidget>> ());
 						});
 					break;
 				default:
@@ -285,14 +282,19 @@ namespace TabsList
 			QString title = QString ("[%1] ").arg (i + 1) + origText;
 			if (title.size () > 100)
 				title = title.left (100) + "...";
+			const QPointer tab { tw->Widget (i) };
 			QAction *action = new QAction (tw->TabIcon (i), title, this);
 			action->setToolTip (origText);
-			action->setProperty ("TabIndex", i);
-			action->setProperty ("ICTW", QVariant::fromValue<ICoreTabWidget*> (tw));
+			action->setData (QVariant::fromValue (tab));
 			connect (action,
-					SIGNAL (triggered ()),
+					&QAction::triggered,
 					this,
-					SLOT (navigateToTab ()));
+					[rootWM, tab]
+					{
+						const auto windowIndex = rootWM->GetWindowForTab (qobject_cast<ITabWidget*> (tab.data ()));
+						if (const auto tabWidget = rootWM->GetTabWidget (windowIndex))
+							tabWidget->SetCurrentTab (tab);
+					});
 			connect (action,
 					SIGNAL (triggered ()),
 					scroll,
@@ -345,13 +347,6 @@ namespace TabsList
 
 		if (toFocus)
 			toFocus->setFocus ();
-	}
-
-	void Plugin::navigateToTab ()
-	{
-		const int idx = sender ()->property ("TabIndex").toInt ();
-		const auto ictw = sender ()->property ("ICTW").value<ICoreTabWidget*> ();
-		ictw->SetCurrentTabByIndex (idx);
 	}
 }
 }
