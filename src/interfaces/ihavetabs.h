@@ -231,8 +231,26 @@ public:
 	 */
 	virtual void TabLostCurrent () {}
 
+	/** @brief This method is called when this tab becomes active.
+	 *
+	 * A tab is active when it is current and its window is the active
+	 * one. While a dialog or another application is active, no tab is.
+	 *
+	 * If the tab becomes current and active at once, this method is
+	 * called after `TabMadeCurrent()`.
+	 *
+	 * The default implementation does nothing.
+	 */
 	virtual void TabMadeActive () {}
 
+	/** @brief This method is called when the tab is no longer active.
+	 *
+	 * It may be called if its window is no longer the active one, if
+	 * another tab becomes current, or if the tab is being removed. In
+	 * the last two cases it is called before `TabLostCurrent()`.
+	 *
+	 * This method is called only if this tab was active before that.
+	 */
 	virtual void TabLostActive () {}
 
 	/** @brief This signal is emitted by a tab when it wants to remove
