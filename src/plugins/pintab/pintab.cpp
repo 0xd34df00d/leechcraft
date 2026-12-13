@@ -114,7 +114,7 @@ namespace LC::PinTab
 	void Plugin::HandleTabLeaving (int windowIndex, QWidget *tab)
 	{
 		if (const auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowIndex))
-			Window2Widget2TabData_ [window].remove (tab);
+			delete Window2Widget2TabData_ [window].take (tab).second;
 	}
 
 	void Plugin::PinTab (QWidget *tab, int windowIndex)
