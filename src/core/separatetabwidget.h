@@ -156,6 +156,7 @@ namespace LC
 		void currentChangeObservedImmediately (QWidget *to, QWidget *from);
 		void currentChanged (QWidget *to, QWidget *from);
 		void tabWasMoved (int from, int to);
+		void tabReordered (QWidget *tab);
 
 		// Hook
 		void hookTabContextMenuFill (LC::IHookProxy_ptr proxy,

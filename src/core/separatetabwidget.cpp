@@ -541,7 +541,16 @@ namespace LC
 			return;
 		}
 
+		if (from == to)
+			return;
+
+		const auto tab = Widget (from);
 		MainTabBar_->moveTab (from, to);
+		if (const auto removedByListener = IndexOf (tab) < 0;
+			removedByListener)
+			return;
+
+		emit tabReordered (tab);
 	}
 
 	QWidget* SeparateTabWidget::GetPreviousWidget () const

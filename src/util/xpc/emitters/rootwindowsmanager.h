@@ -112,5 +112,17 @@ namespace LC::Util::Emitters
 		 * @sa tabIsMoving()
 		 */
 		void tabMoved (const TabMove& move);
+
+		/** @brief Emitted after `tab` is moved inside the window `windowIdx`.
+		 *
+		 * This covers the moves made through `ICoreTabWidget::MoveTab()`, but
+		 * not the tabs dragged by the user.
+		 *
+		 * @param windowIdx The index of the window the tab is in.
+		 * @param tab The moved tab.
+		 *
+		 * @sa tabMoved()
+		 */
+		void tabReordered (int windowIdx, QWidget *tab);
 	};
 }

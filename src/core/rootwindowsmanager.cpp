@@ -226,6 +226,10 @@ namespace LC
 				&TabManager::currentTabChanged,
 				docks,
 				[=] (QWidget *tab) { docks->HandleTabChanged (tab, *win); });
+		connect (win->GetTabWidget (),
+				&SeparateTabWidget::tabReordered,
+				this,
+				[this, win] (QWidget *tab) { emit Emitter_.tabReordered (GetWindowIndex (win), tab); });
 
 		Windows_.push_back ({ win, new MWProxy (win), tm });
 		win->Init ();
