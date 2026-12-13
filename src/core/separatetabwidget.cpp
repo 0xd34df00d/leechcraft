@@ -139,6 +139,9 @@ namespace LC
 			return;
 		}
 
+		if (!text.isEmpty ())
+			TabNames_ [index] = text;
+
 		const auto proxy = std::make_shared<Util::DefaultHookProxy> ();
 		emit hookTabSetText (proxy, index,
 				Core::Instance ().GetRootWindowsManager ()->GetWindowIndex (Window_));
@@ -149,8 +152,6 @@ namespace LC
 		escaped.replace ("&", "&&");
 		MainTabBar_->setTabText (index, escaped);
 		MainTabBar_->setTabToolTip (index, text);
-		if (!text.isEmpty ())
-			TabNames_ [index] = text;
 	}
 
 	QIcon SeparateTabWidget::TabIcon (int index) const
