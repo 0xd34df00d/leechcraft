@@ -265,6 +265,7 @@ namespace TabsList
 		const auto scroll = new QScrollArea { nullptr };
 		scroll->setWindowFlags (Qt::Popup | Qt::FramelessWindowHint);
 		scroll->setAttribute (Qt::WA_TranslucentBackground);
+		scroll->setAttribute (Qt::WA_DeleteOnClose);
 		scroll->setWindowModality (Qt::ApplicationModal);
 
 		const auto widget = new QWidget { nullptr };
