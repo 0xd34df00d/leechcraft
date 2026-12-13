@@ -48,6 +48,7 @@ namespace LC::PinTab
 	private:
 		void HandleTabArrived (int windowIndex, QWidget *tab);
 		void HandleTabLeaving (int windowIndex, QWidget *tab);
+		void ClampTabPosition (int windowIndex, QWidget *tab);
 
 		void PinTab (QWidget *tab, int windowIndex);
 		void UnPinTab (QWidget *tab, int windowIndex);

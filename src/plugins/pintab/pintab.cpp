@@ -34,6 +34,10 @@ namespace LC::PinTab
 					HandleTabArrived (move.ToWindowIndex_, move.Tab_);
 				});
 		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
+				&Util::Emitters::RootWindowsManager::tabReordered,
+				this,
+				&Plugin::ClampTabPosition);
+		connect (&proxy->GetRootWindowsManager ()->GetEmitter (),
 				&Util::Emitters::RootWindowsManager::tabIsRemoving,
 				this,
 				&Plugin::HandleTabLeaving);
@@ -95,27 +99,33 @@ namespace LC::PinTab
 	void Plugin::HandleTabArrived (int windowIndex, QWidget *tab)
 	{
 		if (tab->property ("SessionData/org.LeechCraft.PinTab.PinState").toBool ())
-		{
 			PinTab (tab, windowIndex);
-			return;
-		}
-
-		// TODO compute the position in a typed hook before the tab is added, when the core gets typed hooks
-		const auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowIndex);
-		const auto tw = Proxy_->GetRootWindowsManager ()->GetTabWidget (windowIndex);
-		if (!window || !tw)
-			return;
-
-		const auto pinnedCount = Window2Widget2TabData_.value (window).size ();
-		if (const auto index = tw->IndexOf (tab);
-			index < pinnedCount)
-			tw->MoveTab (index, pinnedCount);
+		else
+			ClampTabPosition (windowIndex, tab);
 	}
 
 	void Plugin::HandleTabLeaving (int windowIndex, QWidget *tab)
 	{
 		if (const auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowIndex))
 			delete Window2Widget2TabData_ [window].take (tab);
+	}
+
+	void Plugin::ClampTabPosition (int windowIndex, QWidget *tab)
+	{
+		// TODO compute the position in a typed hook before the tab is added or moved, when the core gets typed hooks
+		const auto window = Proxy_->GetRootWindowsManager ()->GetMainWindow (windowIndex);
+		const auto tw = Proxy_->GetRootWindowsManager ()->GetTabWidget (windowIndex);
+		if (!window || !tw)
+			return;
+
+		const auto& pinned = Window2Widget2TabData_.value (window);
+		const auto pinnedCount = pinned.size ();
+		const auto index = tw->IndexOf (tab);
+		const auto isPinned = pinned.contains (tab);
+		if (isPinned && index >= pinnedCount)
+			tw->MoveTab (index, pinnedCount - 1);
+		else if (!isPinned && index < pinnedCount)
+			tw->MoveTab (index, pinnedCount);
 	}
 
 	void Plugin::PinTab (QWidget *tab, int windowIndex)
