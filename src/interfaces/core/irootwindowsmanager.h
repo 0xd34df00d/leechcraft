@@ -144,6 +144,11 @@ public:
 	 */
 	virtual ICoreTabWidget* GetTabWidget (int idx) const = 0;
 
+	ICoreTabWidget* GetTabWidgetForTab (ITabWidget *tab) const
+	{
+		return GetTabWidget (GetWindowForTab (tab));
+	}
+
 	enum class AddTabFlag
 	{
 		None = 0x00,
