@@ -15,41 +15,40 @@
 #include "core.h"
 #include "chattabsmanager.h"
 
-uint qHash (const QPointer<QObject>& ptr)
-{
-	return qHash (ptr.data ());
-}
-
 namespace LC
 {
 namespace Azoth
 {
-	UnreadQueueManager::UnreadQueueManager (QObject *parent)
+	UnreadQueueManager::UnreadQueueManager (const MessagesManager& manager, QObject *parent)
 	: QObject (parent)
 	{
+		connect (&manager,
+				&MessagesManager::receivedMessage,
+				this,
+				[this] (const IMessage& msg, const IncomingMessageInfo& info)
+				{
+					if (!info.IsUnread_)
+						return;
+
+					if (const auto entryObj = msg.ParentCLEntry ();
+						!Queue_.contains (entryObj))
+					{
+						Queue_ << entryObj;
+						Entry2FirstUnread_ [entryObj] = &msg;
+					}
+					UnreadMessages_ << &msg;
+				});
 	}
 
-	QObject* UnreadQueueManager::GetFirstUnreadMessage (QObject* entryObj) const
+	const QObject* UnreadQueueManager::GetFirstUnreadMessage (QObject* entryObj) const
 	{
-		return Entry2FirstUnread_.value (entryObj);
-	}
-
-	void UnreadQueueManager::AddMessage (QObject *msgObj)
-	{
-		const auto msg = qobject_cast<IMessage*> (msgObj);
-		const auto entryObj = msg->ParentCLEntry ();
-		if (!Queue_.contains (entryObj))
-		{
-			Queue_ << entryObj;
-			Entry2FirstUnread_ [entryObj] = msgObj;
-		}
-
-		UnreadMessages_ << msgObj;
+		const auto firstUnread = Entry2FirstUnread_.value (entryObj);
+		return firstUnread ? firstUnread->GetQObject () : nullptr;
 	}
 
 	bool UnreadQueueManager::IsMessageRead (QObject *msgObj) const
 	{
-		return !UnreadMessages_.contains (msgObj);
+		return !UnreadMessages_.contains (qobject_cast<IMessage*> (msgObj));
 	}
 
 	void UnreadQueueManager::ShowNext ()
@@ -79,7 +78,7 @@ namespace Azoth
 		Queue_.removeAll (entryObj);
 
 		for (auto pos = UnreadMessages_.begin (); pos != UnreadMessages_.end (); )
-			if (!*pos || qobject_cast<IMessage*> (*pos)->ParentCLEntry () == entryObj)
+			if (!*pos || (*pos)->ParentCLEntry () == entryObj)
 				pos = UnreadMessages_.erase (pos);
 			else
 				++pos;

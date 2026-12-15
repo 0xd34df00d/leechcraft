@@ -117,11 +117,11 @@ namespace LC::Azoth
 	, AvatarsManager_ (std::make_shared<AvatarsManager> (Accounts_, Entries_))
 	, FontsWidget_ { new Util::WkFontsWidget { &XmlSettingsManager::Instance () } }
 	, TooltipManager_ (new CLTooltipManager (*AvatarsManager_))
-	, ChatTabsManager_ (new ChatTabsManager (AvatarsManager_.get (), FontsWidget_, Entries_, this))
+	, ChatTabsManager_ (new ChatTabsManager ({ *AvatarsManager_, Entries_, Messages_, *FontsWidget_ }, this))
 	, XferJobManager_ (new TransferJobManager { AvatarsManager_.get (), Accounts_ })
 	, CLModel_ (new CLModel (TooltipManager_, Entries_, *ChatTabsManager_, *XferJobManager_, this))
 	, CoreCommandsManager_ (new CoreCommandsManager (this))
-	, NotificationsManager_ (new NotificationsManager (AvatarsManager_.get (), Accounts_, Entries_, *ChatTabsManager_))
+	, NotificationsManager_ (new NotificationsManager (AvatarsManager_.get (), Accounts_, Entries_, Messages_, *ChatTabsManager_))
 	, ActionsManager_ (new ActionsManager (*NotificationsManager_, *AvatarsManager_, this))
 	, ItemIconManager_ (new AnimatedIconManager<QStandardItem*> ([] (QStandardItem *it, const QIcon& ic)
 						{ it->setIcon (ic); }))
@@ -130,7 +130,7 @@ namespace LC::Azoth
 	, PluginManager_ (new PluginManager)
 	, PluginProxyObject_ (new ProxyObject (AvatarsManager_.get (), Entries_))
 	, CallManager_ (new CallManager (Accounts_))
-	, UnreadQueueManager_ (new UnreadQueueManager)
+	, UnreadQueueManager_ (new UnreadQueueManager (Messages_))
 	, CustomChatStyleManager_ (new CustomChatStyleManager)
 	, HistorySyncer_ (std::make_shared<HistorySyncer> (Accounts_))
 	{
@@ -138,10 +138,14 @@ namespace LC::Azoth
 		new Notifications::TypingNotifier { Entries_, *NotificationsManager_, this };
 		new Notifications::AccountNotifier { Accounts_, *NotificationsManager_, this };
 
-		connect (ChatTabsManager_,
-				&ChatTabsManager::entryMadeActive,
-				UnreadQueueManager_.get (),
-				&UnreadQueueManager::ClearMessagesForEntry);
+		connect (&Messages_,
+				&MessagesManager::receivedMessage,
+				this,
+				[this] (const IMessage& msg, const IncomingMessageInfo& info)
+				{
+					if (info.IsUnread_)
+						IncreaseUnreadCount (qobject_cast<ICLEntry*> (msg.ParentCLEntry ()));
+				});
 
 		connect (UnreadQueueManager_.get (),
 				SIGNAL (messagesCleared (QObject*)),
@@ -573,29 +577,6 @@ namespace LC::Azoth
 	SourceTrackingModel<IChatStyleResourceSource>* Core::GetChatStyleSourceModel () const
 	{
 		return ChatStylesOptionsModel_.get ();
-	}
-
-	bool Core::ShouldCountUnread (const ICLEntry *entry, IMessage *msg)
-	{
-		if (msg->GetQObject ()->property ("Azoth/HiddenMessage").toBool ())
-			return false;
-
-		if (HooksInstance::Instance ().Emit (&Hooks::consideringAsUnread, *msg).IsCancelled ())
-			return false;
-
-		return !ChatTabsManager_->IsActiveChat (entry) &&
-				msg->GetDirection () == IMessage::Direction::In &&
-				(msg->GetMessageType () == IMessage::Type::ChatMessage ||
-				 msg->GetMessageType () == IMessage::Type::MUCMessage);
-	}
-
-	bool Core::IsHighlightMessage (IMessage *msg)
-	{
-		if (HooksInstance::Instance ().Emit (&Hooks::checkingHighlight, *msg).IsAsserted ())
-			return true;
-
-		const auto mucEntry = qobject_cast<IMUCEntry*> (msg->ParentCLEntry ());
-		return mucEntry && msg->GetBody ().contains (mucEntry->GetNick (), Qt::CaseInsensitive);
 	}
 
 	void Core::AddProtocolPlugin (QObject *plugin)
@@ -1077,10 +1058,6 @@ namespace LC::Azoth
 				this,
 				[this, entry] { HandleStatusChanged (entry, entry->GetStatus (), {}); });
 		connect (&emitter,
-				&Emitters::CLEntry::gotMessage,
-				this,
-				&Core::handleEntryGotMessage);
-		connect (&emitter,
 				&Emitters::CLEntry::nameChanged,
 				this,
 				[this, entry] (const QString& newName)
@@ -1503,52 +1480,6 @@ namespace LC::Azoth
 		const auto& name = mucPerms.GetAffName (part);
 		for (const auto item : Entry2Items_.value (&part))
 			item->setData (name, CLRAffiliation);
-	}
-
-	void Core::handleEntryGotMessage (QObject *msgObj)
-	{
-		IMessage *msg = qobject_cast<IMessage*> (msgObj);
-		if (!msg)
-		{
-			qWarning () << Q_FUNC_INFO
-					<< msgObj
-					<< "doesn't implement IMessage";
-			return;
-		}
-
-		ICLEntry *other = qobject_cast<ICLEntry*> (msg->OtherPart ());
-
-		if (!other && msg->OtherPart ())
-		{
-			qWarning () << Q_FUNC_INFO
-					<< "message's other part cannot be cast to ICLEntry"
-					<< msg->OtherPart ();
-			return;
-		}
-
-		if (HooksInstance::Instance ().Emit (&Hooks::gotMessage, *msg).IsCancelled ())
-			return;
-
-		emit HooksInstance::Instance ().gotMessage2 (*msg);
-
-		if (msg->GetMessageType () != IMessage::Type::MUCMessage &&
-				msg->GetMessageType () != IMessage::Type::ChatMessage)
-			return;
-
-		ICLEntry *parentCL = qobject_cast<ICLEntry*> (msg->ParentCLEntry ());
-
-		if (ShouldCountUnread (parentCL, msg))
-		{
-			IncreaseUnreadCount (parentCL);
-			UnreadQueueManager_->AddMessage (msgObj);
-		}
-
-		if (msg->GetDirection () != IMessage::Direction::In ||
-				ChatTabsManager_->IsActiveChat (parentCL))
-			return;
-
-		ChatTabsManager_->HandleInMessage (msg);
-		NotificationsManager_->HandleMessage (msg);
 	}
 
 	void Core::updateStatusIconset ()

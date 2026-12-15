@@ -332,11 +332,6 @@ namespace LC::Azoth
 		return body;
 	}
 
-	bool ProxyObject::IsMessageRead (QObject *msgObj)
-	{
-		return Core::Instance ().GetUnreadQueueManager ()->IsMessageRead (msgObj);
-	}
-
 	void ProxyObject::MarkMessagesAsRead (QObject *entryObj)
 	{
 		Core::Instance ().GetUnreadQueueManager ()->ClearMessagesForEntry (qobject_ref_cast<ICLEntry> (entryObj));

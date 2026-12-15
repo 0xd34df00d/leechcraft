@@ -27,6 +27,10 @@ namespace LC::Azoth
 		 */
 		bool IsHighlightMsg_;
 
+		/** @brief Whether this message is unread.
+		 */
+		bool IsUnread_;
+
 		/** @brief Whether the chat view is currently visible and focused.
 		 */
 		bool IsActiveChat_;

@@ -69,7 +69,6 @@ namespace Azoth
 
 		QString ToPlainBody (QString) override;
 
-		bool IsMessageRead (QObject*) override;
 		void MarkMessagesAsRead (QObject*) override;
 
 		std::optional<CustomStatus> FindCustomStatus (const QString&) const override;

@@ -20,6 +20,7 @@
 #include <interfaces/ihaverecoverabletabs.h>
 #include <interfaces/iwkfontssettable.h>
 #include "interfaces/azoth/azothcommon.h"
+#include "components/managers/messagesmanager.h"
 #include "ui_chattab.h"
 
 class QTextBrowser;
@@ -40,6 +41,7 @@ namespace Util
 namespace Azoth
 {
 	struct EntryStatus;
+	struct IncomingMessageInfo;
 
 	class IAccount;
 	class ICLEntry;
@@ -100,6 +102,9 @@ namespace Azoth
 		int ScrollbackPos_ = 0;
 		bool HadHighlight_ = false;
 		bool IsMUC_ = false;
+
+		bool IsBeingInteractedWith_ = false;
+		bool SkipNextActivation_ = false;
 	public:
 		static void SetParentMultiTabs (QObject*);
 		static void SetChatTabClassInfo (const TabClassInfo&);
@@ -134,9 +139,16 @@ namespace Azoth
 		QToolBar* GetToolBar () const;
 		void Remove ();
 		void TabMadeCurrent ();
+		void TabMadeActive ();
+		void TabLostActive ();
 		void TabLostCurrent ();
+		void SkipNextActivation ();
 
-		bool IsActiveChat () const;
+		bool IsActiveTab () const;
+		void HasBeenInteractedWith ();
+
+		void HandleIncomingMessage (const IMessage&, const IncomingMessageInfo&);
+		void HandleOutgoingChatMessage (const IMessage&);
 
 		std::optional<TabSaveInfo> GetTabSaveInfo () const;
 
@@ -154,7 +166,8 @@ namespace Azoth
 
 		void SetEnabled (bool);
 
-		void UpdateEntryId (const std::optional<GlobalStrongestId>& id);
+		void UpdateEntryId (const GlobalStrongestId& id);
+		void DetachFromEntry ();
 
 		std::optional<QString> GetSelectedVariant () const;
 
@@ -194,7 +207,6 @@ namespace Azoth
 		void handleCallRequested ();
 		void handleCall (QObject*);
 #endif
-		void handleEntryMessage (QObject*);
 		void handleVariantsChanged (QStringList);
 		void handleStatusChanged (const EntryStatus&, const QString&);
 		void handleChatPartStateChanged (const ChatPartState&, const QString&);
@@ -209,6 +221,8 @@ namespace Azoth
 		void handleAccountStyleChanged (IAccount*);
 	private:
 		DndUtil::DndContext GetDndContext ();
+
+		void InitInteractionFilter ();
 
 		void BuildBasicActions ();
 		void InitEntrySpecific ();
@@ -227,9 +241,22 @@ namespace Azoth
 
 		void RequestLogs (int);
 
-		/** Appends the message to the message view area.
-		 */
-		void AppendMessage (IMessage*);
+		struct OutgoingMessage { const IMessage& Msg_; };
+		struct HistoricMessage
+		{
+			const IMessage& Msg_;
+			bool IsUnread_;
+		};
+		struct IncomingMessage
+		{
+			const IMessage& Msg_;
+			IncomingMessageInfo Info_;
+		};
+		using SomeMessage = std::variant<OutgoingMessage, HistoricMessage, IncomingMessage>;
+
+		void AppendMessage (const SomeMessage&);
+
+		void SetBeingInteractedWith (bool);
 
 		/** Updates the tab icon and other usages of state icon from the
 		 * TabIcon_.
@@ -248,9 +275,9 @@ namespace Azoth
 
 		void needToClose ();
 
-		void entryMadeCurrent (ICLEntry&);
-		void entryMadeActive (ICLEntry&);
-		void tabLostCurrent ();
+		void entryMadeCurrent (const GlobalStrongestId&);
+		void entryMadeActive (const GlobalStrongestId&);
+		void entryLostCurrent (const GlobalStrongestId&);
 
 		void messageSent ();
 

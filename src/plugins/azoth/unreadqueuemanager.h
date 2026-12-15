@@ -11,7 +11,8 @@
 #include <QObject>
 #include <QSet>
 #include <QMap>
-#include <QPointer>
+#include <util/sll/trackingpointer.h>
+#include "interfaces/azoth/imessage.h"
 
 namespace LC
 {
@@ -19,20 +20,21 @@ namespace Azoth
 {
 	class ICLEntry;
 
+	class MessagesManager;
+
 	class UnreadQueueManager : public QObject
 	{
 		Q_OBJECT
 
 		QList<QPointer<QObject>> Queue_;
-		QSet<QPointer<QObject>> UnreadMessages_;
+		QSet<Util::TrackingPointer<const IMessage>> UnreadMessages_;
 
-		QMap<QObject*, QPointer<QObject>> Entry2FirstUnread_;
+		QMap<QObject*, Util::TrackingPointer<const IMessage>> Entry2FirstUnread_;
 	public:
-		UnreadQueueManager (QObject* = 0);
+		explicit UnreadQueueManager (const MessagesManager&, QObject* = 0);
 
-		QObject* GetFirstUnreadMessage (QObject *entryObj) const;
+		const QObject* GetFirstUnreadMessage (QObject *entryObj) const;
 
-		void AddMessage (QObject*);
 		bool IsMessageRead (QObject*) const;
 		void ShowNext ();
 

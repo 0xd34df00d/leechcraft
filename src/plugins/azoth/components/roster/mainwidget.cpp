@@ -24,6 +24,7 @@
 #include <interfaces/core/iiconthememanager.h>
 #include "interfaces/azoth/iclentry.h"
 #include "util/azoth/util.h"
+#include "components/chats/activeentrytracker.h"
 #include "components/dialogs/addcontactdialog.h"
 #include "components/dialogs/bookmarksmanagerdialog.h"
 #include "components/dialogs/setstatusdialog.h"
@@ -66,7 +67,6 @@ namespace Azoth
 	, MenuButton_ (new QToolButton (this))
 	, ProxyModel_ (new SortFilterProxyModel (this))
 	, ActionCLMode_ (new QAction (tr ("CL mode"), this))
-	, ActionShowOffline_ (0)
 	, ButtonsBar_ (new QToolBar (tr ("Azoth bar"), this))
 	{
 		MainMenu_->setIcon (QIcon ("lcicons:/plugins/azoth/resources/images/azoth.svg"));
@@ -86,12 +86,8 @@ namespace Azoth
 
 		Ui_.CLTree_->viewport ()->setAcceptDrops (true);
 
-		connect (Core::Instance ().GetChatTabsManager (),
-				&ChatTabsManager::entryMadeCurrent,
-				this,
-				&MainWidget::UpdateMucMode);
-		connect (Core::Instance ().GetChatTabsManager (),
-				&ChatTabsManager::tabLostCurrent,
+		connect (&Core::Instance ().GetChatTabsManager ()->GetActiveEntryTracker (),
+				&ActiveEntryTracker::mostRelevantEntryChanged,
 				this,
 				&MainWidget::UpdateMucMode);
 
@@ -228,7 +224,9 @@ namespace Azoth
 			return;
 
 		if (QApplication::keyboardModifiers () & Qt::CTRL)
-			if (auto tab = Core::Instance ().GetChatTabsManager ()->GetCurrentChatTab ())
+		{
+			const auto id = Core::Instance ().GetChatTabsManager ()->GetActiveEntryTracker ().GetMostRelevantEntryId ();
+			if (const auto tab = id ? Core::Instance ().GetChatTabsManager ()->GetChatTab (*id) : nullptr)
 			{
 				auto text = index.data ().toString ();
 
@@ -242,6 +240,7 @@ namespace Azoth
 				tab->appendMessageText (text);
 				return;
 			}
+		}
 
 		Core::Instance ().GetChatTabsManager ()->OpenChat (index);
 
@@ -446,9 +445,8 @@ namespace Azoth
 
 	void MainWidget::UpdateMucMode ()
 	{
-		const auto tab = Core::Instance ().GetChatTabsManager ()->GetCurrentChatTab ();
-
-		const auto entry = tab ? tab->GetEntry<ICLEntry> () : nullptr;
+		const auto entryId = Core::Instance ().GetChatTabsManager ()->GetActiveEntryTracker ().GetMostRelevantEntryId ();
+		const auto entry = Core::Instance ().GetEntriesManager ().GetEntryOrNull (entryId);
 		if (!entry)
 		{
 			if (XmlSettingsManager::Instance ().property ("AutoMUCMode").toBool ())

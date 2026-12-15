@@ -19,10 +19,13 @@
 #include "util/azoth/util.h"
 #include "interfaces/azoth/iclentry.h"
 #include "components/managers/entriesmanager.h"
+#include "components/managers/messagesmanager.h"
 #include "core.h"
 #include "roles.h"
 #include "xmlsettingsmanager.h"
 #include "avatarsmanager.h"
+#include "hooksinstance.h"
+#include "interfaces/core/icoretabwidget.h"
 
 namespace LC::Azoth
 {
@@ -40,12 +43,13 @@ namespace LC::Azoth
 		}
 	}
 
-	ChatTabsManager::ChatTabsManager (AvatarsManager *am, Util::WkFontsWidget *fontsWidget, const EntriesManager& entries, QObject *parent)
+	ChatTabsManager::ChatTabsManager (const Deps& deps, QObject *parent)
 	: QObject { parent }
-	, AvatarsManager_ { am }
-	, FontsWidget_ { fontsWidget }
+	, AvatarsManager_ { &deps.Avatars_ }
+	, FontsWidget_ { &deps.FontsWidget_ }
 	, Profile_ { new QWebEngineProfile { this } }
-	, Entries_ { entries }
+	, Entries_ { deps.Entries_ }
+	, ActiveEntryTracker_ { *this, deps.Entries_ }
 	{
 		XmlSettingsManager::Instance ().RegisterObject ("CustomMUCStyle",
 				this, "chatWindowStyleChanged");
@@ -60,27 +64,17 @@ namespace LC::Azoth
 		regStyle ("ChatWindowStyle");
 		regStyle ("MUCWindowStyle");
 
-		connect (&entries,
+		connect (&Entries_,
 				&EntriesManager::strongestIdChanged,
 				this,
 				[this] (const GlobalConventionalId& oldId, const GlobalConventionalId& newId)
 				{
-					if (const auto liveTab = Entry2Tab_.take (oldId))
-					{
-						liveTab->UpdateEntryId (newId);
-						// the target of the rename is not in the roster, hence its tab is stale
-						if (const auto staleTab = std::exchange (Entry2Tab_ [newId], liveTab))
-						{
-							staleTab->UpdateEntryId ({});
-							MergeTabs (*staleTab, *liveTab);
-						}
-					}
-
+					MergeTabs (oldId, newId);
 					if (EverOpened_.remove (oldId))
 						EverOpened_ << newId;
 				});
 
-		connect (&entries,
+		connect (&Entries_,
 				&EntriesManager::added,
 				this,
 				[this] (const QList<ICLEntry*>& entries)
@@ -96,7 +90,7 @@ namespace LC::Azoth
 					}
 				});
 
-		connect (&entries,
+		connect (&Entries_,
 				&EntriesManager::aboutToBeRemoved,
 				this,
 				[this] (const QList<ICLEntry*>& entries)
@@ -106,6 +100,50 @@ namespace LC::Azoth
 							if (entry->GetEntryType () == ICLEntry::EntryType::MUC)
 								CloseChat (*entry, false);
 				});
+
+		connect (&deps.Messages_,
+				&MessagesManager::receivedMessage,
+				this,
+				[this] (const IMessage& msg, const IncomingMessageInfo& info)
+				{
+					const auto type = msg.GetMessageType ();
+					const auto isOpeningMessage = type == IMessage::Type::ChatMessage ||
+							(type == IMessage::Type::MUCMessage && info.IsHighlight_);
+
+					const auto& entry = qobject_ref_cast<ICLEntry> (msg.ParentCLEntry ());
+					const auto entryId = entry.GetGlobalStrongestId ();
+					if (isOpeningMessage && XmlSettingsManager::Instance ().property ("OpenTabOnNewMsg").toBool ())
+					{
+						if (!Entry2Tab_.contains (entryId))
+							OpenChat (entry, false);
+					}
+
+					if (const auto tab = Entry2Tab_.value (entryId))
+						tab->HandleIncomingMessage (msg, info);
+				});
+		connect (&deps.Messages_,
+				&MessagesManager::sentChatMessage,
+				this,
+				[this] (const IMessage& msg)
+				{
+					const auto entryId = qobject_ref_cast<ICLEntry> (msg.ParentCLEntry ()).GetGlobalStrongestId ();
+					if (const auto tab = Entry2Tab_.value (entryId))
+						tab->HandleOutgoingChatMessage (msg);
+				});
+
+		connect (&HooksInstance::Instance (),
+				&Hooks::consideringAsUnread,
+				this,
+				[this] (const IMessage& msg, Hooks::CancellationFlag& cancel)
+				{
+					if (IsActiveChat (qobject_cast<ICLEntry*> (msg.ParentCLEntry ())))
+						cancel ();
+				});
+	}
+
+	const ActiveEntryTracker& ChatTabsManager::GetActiveEntryTracker () const
+	{
+		return ActiveEntryTracker_;
 	}
 
 	QWidget* ChatTabsManager::OpenChat (const QModelIndex& ti)
@@ -137,6 +175,8 @@ namespace LC::Azoth
 			auto tab = Entry2Tab_ [id];
 			restorer (*tab);
 			emit tab->raiseTab ();
+			if (fromUser)
+				tab->HasBeenInteractedWith ();
 			return tab;
 		}
 
@@ -144,7 +184,6 @@ namespace LC::Azoth
 
 		QPointer tab (new ChatTab (entry, entry.GetParentAccount (), AvatarsManager_, Entries_, FontsWidget_, Profile_));
 		restorer (*tab);
-		tab->installEventFilter (this);
 		Entry2Tab_ [id] = tab;
 
 		connect (tab,
@@ -155,30 +194,23 @@ namespace LC::Azoth
 		connect (tab,
 				&ChatTab::entryMadeCurrent,
 				this,
-				[this, tab] (ICLEntry& e)
-				{
-					CurrentTab_ = tab;
-					emit entryMadeCurrent (e);
-				});
+				&ChatTabsManager::entryMadeCurrent);
 		connect (tab,
 				&ChatTab::entryMadeActive,
 				this,
 				&ChatTabsManager::entryMadeActive);
 		connect (tab,
-				&ChatTab::tabLostCurrent,
+				&ChatTab::entryLostCurrent,
 				this,
-				[this, tab]
-				{
-					if (CurrentTab_ == tab)
-					{
-						CurrentTab_ = nullptr;
-						emit tabLostCurrent ();
-					}
-				});
+				&ChatTabsManager::entryLostCurrent);
 
 		IRootWindowsManager::AddTabFlags flags {};
-		if (!fromUser && !XmlSettingsManager::Instance ().property ("JumpToNewTabOnOpen").toBool ())
-			flags |= IRootWindowsManager::AddTabFlag::Background;
+		if (!fromUser)
+		{
+			tab->SkipNextActivation ();
+			if (!XmlSettingsManager::Instance ().property ("JumpToNewTabOnOpen").toBool ())
+				flags |= IRootWindowsManager::AddTabFlag::Background;
+		}
 		GetProxyHolder ()->GetRootWindowsManager ()->AddTab (tab->ReformatTitle (), tab, flags);
 
 		tab->HasBeenAdded ();
@@ -196,7 +228,7 @@ namespace LC::Azoth
 	bool ChatTabsManager::IsActiveChat (const ICLEntry *entry) const
 	{
 		const auto tab = Entry2Tab_.value (entry->GetGlobalStrongestId ());
-		return tab && tab->IsActiveChat ();
+		return tab && tab->IsActiveTab ();
 	}
 
 	bool ChatTabsManager::HasChatBeenOpened (const GlobalStrongestId& id) const
@@ -204,42 +236,9 @@ namespace LC::Azoth
 		return EverOpened_.contains (id);
 	}
 
-	ChatTab* ChatTabsManager::GetCurrentChatTab () const
-	{
-		return CurrentTab_;
-	}
-
 	ChatTab* ChatTabsManager::GetChatTab (const GlobalStrongestId& entryId) const
 	{
 		return Entry2Tab_ [entryId];
-	}
-
-	void ChatTabsManager::HandleInMessage (IMessage *msg)
-	{
-		if (!XmlSettingsManager::Instance ().property ("OpenTabOnNewMsg").toBool ())
-			return;
-
-		if (msg->GetMessageType () == IMessage::Type::ChatMessage ||
-				(msg->GetMessageType () == IMessage::Type::MUCMessage &&
-					Core::Instance ().IsHighlightMessage (msg)))
-		{
-			auto entry = qobject_cast<ICLEntry*> (msg->ParentCLEntry ());
-			if (!Entry2Tab_.contains (entry->GetGlobalStrongestId ()))
-				OpenChat (*entry, false);
-		}
-	}
-
-	void ChatTabsManager::ChatMadeCurrent (ChatTab *curTab)
-	{
-		const auto entry = curTab->GetEntry<ICLEntry> ();
-		if (!entry)
-		{
-			qWarning () << "chat's tab is not an ICLEntry";
-			return;
-		}
-
-		if (curTab->IsActiveChat ())
-			entry->MarkMsgsRead ();
 	}
 
 	void ChatTabsManager::EnqueueRestoreInfos (const QList<RestoreChatInfo>& infos)
@@ -262,20 +261,6 @@ namespace LC::Azoth
 		return tab->GetSelectedVariant ();
 	}
 
-	bool ChatTabsManager::eventFilter (QObject* obj, QEvent *event)
-	{
-		if (event->type () != QEvent::FocusIn &&
-				event->type () != QEvent::WindowActivate)
-			return false;
-
-		ChatTab *tab = qobject_cast<ChatTab*> (obj);
-		if (!tab)
-			return false;
-
-		tab->TabMadeCurrent ();
-		return false;
-	}
-
 	void ChatTabsManager::CloseChatTab (ChatTab *tab, bool fromUser)
 	{
 		emit tab->removeTab ();
@@ -292,18 +277,42 @@ namespace LC::Azoth
 		}
 	}
 
-	void ChatTabsManager::MergeTabs (ChatTab& from, ChatTab& to)
+	void ChatTabsManager::MergeTabs (const GlobalStrongestId& oldId, const GlobalStrongestId& newId)
 	{
-		const auto fromDoc = from.getMsgEdit ()->document ();
-		const auto toEdit = to.getMsgEdit ();
-		if (!fromDoc->isEmpty () && toEdit->document ()->isEmpty ())
-			toEdit->setHtml (fromDoc->toHtml ());
+		const auto wasCurrent = ActiveEntryTracker_.IsCurrent (newId);
 
-		to.ResyncLogs ();
+		const auto surviving = Entry2Tab_.take (oldId);
+		if (!surviving)
+			return;
 
-		if (from.isActiveWindow () && from.isVisible ())
-			emit to.raiseTab ();
-		CloseChatTab (&from, false);
+		emit entryIdChanged (oldId, newId);
+
+		surviving->UpdateEntryId (newId);
+
+		// the target of the rename is not in the roster, hence its tab is stale and is being detached
+		const auto detached = std::exchange (Entry2Tab_ [newId], surviving);
+		if (!detached)
+			return;
+
+		detached->DetachFromEntry ();
+
+		const auto detachedDoc = detached->getMsgEdit ()->document ();
+		if (const auto survivingEdit = surviving->getMsgEdit ();
+			!detachedDoc->isEmpty () && survivingEdit->document ()->isEmpty ())
+			survivingEdit->setHtml (detachedDoc->toHtml ());
+
+		surviving->ResyncLogs ();
+
+		if (wasCurrent)
+		{
+			if (const auto itw = GetProxyHolder ()->GetRootWindowsManager ()->GetTabWidgetForTab (surviving))
+				itw->SetCurrentTab (surviving);
+
+			if (detached->isActiveWindow ())
+				emit surviving->raiseTab ();
+		}
+
+		CloseChatTab (detached, false);
 	}
 
 	void ChatTabsManager::chatWindowStyleChanged ()

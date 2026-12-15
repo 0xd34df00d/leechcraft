@@ -233,6 +233,7 @@ namespace Azoth
 	NotificationsManager::NotificationsManager (AvatarsManager *am,
 			const AccountsManager& accounts,
 			const EntriesManager& entries,
+			const MessagesManager& messages,
 			ChatTabsManager& tabs,
 			QObject *parent)
 	: QObject { parent }
@@ -242,6 +243,11 @@ namespace Azoth
 	, TabsMgr_ { tabs }
 	{
 		accounts.OnEachAccount (*this, std::bind_front (&NotificationsManager::AddAccount, this));
+
+		connect (&messages,
+				&MessagesManager::receivedMessage,
+				this,
+				&NotificationsManager::HandleMessage);
 	}
 
 	namespace
@@ -429,22 +435,24 @@ namespace Azoth
 		EntityMgr_.HandleEntity (e);
 	}
 
-	void NotificationsManager::HandleMessage (IMessage *msg)
+	void NotificationsManager::HandleMessage (const IMessage& msg, const IncomingMessageInfo& info)
 	{
+		if (!info.IsUnread_)
+			return;
+
 		const bool showMsg = XmlSettingsManager::Instance ().property ("ShowMsgInNotifications").toBool ();
 
-		const auto other = qobject_cast<ICLEntry*> (msg->OtherPart ());
-		const auto parentCL = qobject_cast<ICLEntry*> (msg->ParentCLEntry ());
+		const auto other = qobject_cast<ICLEntry*> (msg.OtherPart ());
+		const auto parentCL = qobject_cast<ICLEntry*> (msg.ParentCLEntry ());
 
-		const auto& body = FormatterProxyObject {}.EscapeBody (msg->GetBody (), msg->GetEscapePolicy ());
+		const auto& body = FormatterProxyObject {}.EscapeBody (msg.GetBody (), msg.GetEscapePolicy ());
 
 		auto title = EventTitle;
 		const auto fmtEntryName = Util::FormatName (other->GetEntryName ());
 
 		QString msgString;
-		bool isHighlightMsg = false;
 
-		switch (msg->GetMessageType ())
+		switch (msg.GetMessageType ())
 		{
 		case IMessage::Type::ChatMessage:
 			if (showMsg)
@@ -456,13 +464,12 @@ namespace Azoth
 				msgString = tr ("%1 sent you a message.").arg (fmtEntryName);
 			break;
 		case IMessage::Type::MUCMessage:
-			isHighlightMsg = Core::Instance ().IsHighlightMessage (msg);
 			if (showMsg)
 			{
 				title = parentCL->GetEntryName ();
 				msgString = fmtEntryName + ": " + body;
 			}
-			else if (isHighlightMsg)
+			else if (info.IsHighlight_)
 				msgString = tr ("%1 highlighted you in %2.")
 						.arg (fmtEntryName, Util::FormatName (parentCL->GetEntryName ()));
 			else
@@ -475,15 +482,15 @@ namespace Azoth
 
 		auto e = Util::MakeNotification (title, msgString, Priority::Info);
 
-		if (msg->GetMessageType () == IMessage::Type::MUCMessage && !isHighlightMsg)
+		if (msg.GetMessageType () == IMessage::Type::MUCMessage && !info.IsHighlight_)
 			e.Mime_ += "+advanced";
 
-		const auto conversation = msg->GetMessageType () == IMessage::Type::MUCMessage ?
+		const auto conversation = msg.GetMessageType () == IMessage::Type::MUCMessage ?
 				parentCL :
 				other;
 
-		if (msg->GetMessageType () == IMessage::Type::MUCMessage)
-			e.Additional_ [AN::EF::EventType] = isHighlightMsg ? AN::TypeIMMUCHighlight : AN::TypeIMMUCMsg;
+		if (msg.GetMessageType () == IMessage::Type::MUCMessage)
+			e.Additional_ [AN::EF::EventType] = info.IsHighlight_ ? AN::TypeIMMUCHighlight : AN::TypeIMMUCMsg;
 		else
 			e.Additional_ [AN::EF::EventType] = AN::TypeIMIncMsg;
 

@@ -338,9 +338,6 @@ namespace LC::Azoth::ChatHistory
 
 	void Plugin::HandleMessage (IMessage& msg)
 	{
-		if (msg.GetQObject ()->property ("Azoth/HiddenMessage").toBool ())
-			return;
-
 		if (msg.GetMessageType () != IMessage::Type::ChatMessage &&
 			msg.GetMessageType () != IMessage::Type::MUCMessage)
 			return;

@@ -37,10 +37,10 @@ namespace Azoth
 		SortFilterProxyModel *ProxyModel_ = nullptr;
 		ExpansionStateManager *ExpansionStateMgr_ = nullptr;
 
-		QAction *ActionCLMode_;
-		QAction *ActionShowOffline_;
-		QAction *ActionDeleteSelected_;
-		QToolBar *ButtonsBar_;
+		QAction *ActionCLMode_ = nullptr;
+		QAction *ActionShowOffline_ = nullptr;
+		QAction *ActionDeleteSelected_ = nullptr;
+		QToolBar *ButtonsBar_ = nullptr;
 	public:
 		MainWidget (QWidget* = 0);
 

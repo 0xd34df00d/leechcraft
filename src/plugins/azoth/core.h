@@ -21,6 +21,7 @@
 #include "interfaces/azoth/isupportriex.h"
 #include "components/managers/accountsmanager.h"
 #include "components/managers/entriesmanager.h"
+#include "components/managers/messagesmanager.h"
 #include "sourcetrackingmodel.h"
 #include "animatediconmanager.h"
 
@@ -74,6 +75,7 @@ namespace LC::Azoth
 
 		AccountsManager Accounts_;
 		EntriesManager Entries_ { Accounts_ };
+		MessagesManager Messages_ { Entries_ };
 
 		std::shared_ptr<AvatarsManager> AvatarsManager_;
 		Util::WkFontsWidget * const FontsWidget_;
@@ -162,18 +164,6 @@ namespace LC::Azoth
 		CallManager* GetCallManager () const;
 
 		SourceTrackingModel<IChatStyleResourceSource>* GetChatStyleSourceModel () const;
-
-		/** Whether the given from the given entry should be counted as
-		 * unread message. For example, messages in currently visible
-		 * chat session or status messages shouldn't be counted as
-		 * unread.
-		 */
-		bool ShouldCountUnread (const ICLEntry *entry, IMessage *message);
-
-		/** Whether this message should be considered as a the one that
-		 * highlights the participant.
-		 */
-		bool IsHighlightMessage (IMessage*);
 
 		ActionsManager* GetActionsManager () const;
 
@@ -273,7 +263,6 @@ namespace LC::Azoth
 		void handleAccountRemoved (const IAccount&);
 
 		void handleEntryGroupsChanged (ICLEntry *entry, QStringList);
-		void handleEntryGotMessage (QObject *msg);
 
 		/** Is registered in the XmlSettingsManager as handler for
 		 * changes of the "StatusIcons" property.

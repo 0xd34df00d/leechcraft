@@ -54,8 +54,10 @@
 #include "util/azoth/util.h"
 #include "components/dialogs/bookmarksmanagerdialog.h"
 #include "components/dialogs/userslistwidget.h"
+#include "components/managers/messagesmanager.h"
 #include "components/util/dnd.h"
 #include "components/util/entries.h"
+#include "components/util/messages.h"
 #include "components/util/misc.h"
 #include "components/util/settings.h"
 #include "callchatwidget.h"
@@ -65,6 +67,7 @@
 #include "msgeditautocompleter.h"
 #include "msgformatterwidget.h"
 #include "textedit.h"
+#include "unreadqueuemanager.h"
 #include "../../core.h"
 #include "../../chattabsmanager.h"
 #include "../../xmlsettingsmanager.h"
@@ -139,11 +142,11 @@ namespace Azoth
 		for (const auto child : Ui_.View_->findChildren<QWidget*> ())
 			child->setFocusProxy (Ui_.MsgEdit_);
 
+		InitInteractionFilter ();
 		Ui_.View_->installEventFilter (Util::MakeLambdaEventFilter<QEvent::ChildAdded> ([this] (QChildEvent *e)
 				{
 					if (const auto w = qobject_cast<QWidget*> (e->child ()))
 						w->setFocusProxy (Ui_.MsgEdit_);
-
 					return false;
 				},
 				*this));
@@ -313,6 +316,7 @@ namespace Azoth
 
 	void ChatTab::HasBeenAdded ()
 	{
+		SkipNextActivation_ = false;
 		UpdateStateIcon ();
 	}
 
@@ -350,31 +354,45 @@ namespace Azoth
 
 	void ChatTab::TabMadeCurrent ()
 	{
-		Core::Instance ().GetChatTabsManager ()->ChatMadeCurrent (this);
-		Core::Instance ().FrameFocused (GetEntry<QObject> (), Ui_.View_->page ());
+		if (EntryId_)
+			emit entryMadeCurrent (*EntryId_);
 
-		if (const auto entry = GetEntry<ICLEntry> ())
-		{
-			emit entryMadeCurrent (*entry);
-			if (IsActiveChat ())
-				emit entryMadeActive (*entry);
-		}
-
-		NumUnreadMsgs_ = 0;
-		HadHighlight_ = false;
-
-		ReformatTitle ();
 		Ui_.MsgEdit_->setFocus ();
+	}
+
+	void ChatTab::TabMadeActive ()
+	{
+		if (EntryId_)
+			emit entryMadeActive (*EntryId_);
+
+		if (!std::exchange (SkipNextActivation_, false))
+			SetBeingInteractedWith (true);
+	}
+
+	void ChatTab::TabLostActive ()
+	{
+		SetBeingInteractedWith (false);
 	}
 
 	void ChatTab::TabLostCurrent ()
 	{
-		emit tabLostCurrent ();
+		if (EntryId_)
+			emit entryLostCurrent (*EntryId_);
 	}
 
-	bool ChatTab::IsActiveChat () const
+	void ChatTab::SkipNextActivation ()
 	{
-		return isVisible () && isActiveWindow ();
+		SkipNextActivation_ = true;
+	}
+
+	bool ChatTab::IsActiveTab () const
+	{
+		return IsBeingInteractedWith_;
+	}
+
+	void ChatTab::HasBeenInteractedWith ()
+	{
+		SetBeingInteractedWith (true);
 	}
 
 	std::optional<TabSaveInfo> ChatTab::GetTabSaveInfo () const
@@ -483,14 +501,27 @@ namespace Azoth
 			AddManagedActions (false);
 	}
 
-	void ChatTab::UpdateEntryId (const std::optional<GlobalStrongestId>& id)
+	void ChatTab::UpdateEntryId (const GlobalStrongestId& id)
 	{
+		if (EntryId_ == id)
+			return;
+
 		if (EntryId_ && EntryId_->GetKind () == IdKind::Persistent)
 			qCritical () << "updating a persistent entry ID from" << *EntryId_ << "to" << id;
 
 		EntryId_ = id;
 		MsgEditAutocompleter_->UpdateEntryId (id);
 		MsgFormatter_->UpdateEntryId (id);
+	}
+
+	void ChatTab::DetachFromEntry ()
+	{
+		if (!EntryId_)
+			return;
+
+		EntryId_.reset ();
+		MsgEditAutocompleter_->UpdateEntryId ({});
+		MsgFormatter_->UpdateEntryId ({});
 	}
 
 	std::optional<QString> ChatTab::GetSelectedVariant () const
@@ -659,7 +690,7 @@ namespace Azoth
 				this, Ui_.View_, GetEntry<QObject> ());
 
 		for (const auto msg : HistoryMessages_)
-			AppendMessage (msg);
+			AppendMessage (HistoricMessage { *msg, false });
 
 		ICLEntry *e = GetEntry<ICLEntry> ();
 		if (!e)
@@ -679,7 +710,7 @@ namespace Azoth
 		}
 
 		for (const auto msg : messages)
-			AppendMessage (msg);
+			AppendMessage (HistoricMessage { *msg, !Core::Instance ().GetUnreadQueueManager ()->IsMessageRead (msg->GetQObject ()) });
 
 		QFile scrollerJS (":/plugins/azoth/resources/scripts/scrollers.js");
 		if (!scrollerJS.open (QIODevice::ReadOnly))
@@ -777,36 +808,26 @@ namespace Azoth
 		Core::Instance ().GetProxy ()->GetEntityManager ()->HandleEntity (e);
 	}
 
-	void ChatTab::handleEntryMessage (QObject *msgObj)
+	void ChatTab::HandleIncomingMessage (const IMessage& msg, const IncomingMessageInfo& info)
 	{
-		IMessage *msg = qobject_cast<IMessage*> (msgObj);
-		if (!msg)
-		{
-			qWarning () << Q_FUNC_INFO
-					<< msgObj
-					<< "doesn't implement IMessage"
-					<< sender ();
-			return;
-		}
+		const auto entry = GetEntry<ICLEntry> ();
 
-		auto entry = GetEntry<ICLEntry> ();
-
-		const bool isActiveChat = IsActiveChat ();
+		const bool isActiveChat = IsActiveTab ();
 
 		bool shouldReformat = false;
-		if (Core::Instance ().ShouldCountUnread (entry, msg))
+		if (info.IsUnread_)
 		{
 			++NumUnreadMsgs_;
 			shouldReformat = true;
 		}
 		else if (isActiveChat)
-			GetEntry<ICLEntry> ()->MarkMsgsRead ();
+			entry->MarkMsgsRead ();			// TODO can this be refactored and dropped?
 
-		if (msg->GetMessageType () == IMessage::Type::MUCMessage &&
+		if (msg.GetMessageType () == IMessage::Type::MUCMessage &&
 				!isActiveChat &&
 				!HadHighlight_)
 		{
-			HadHighlight_ = Core::Instance ().IsHighlightMessage (msg);
+			HadHighlight_ = info.IsHighlight_;
 			if (HadHighlight_)
 				shouldReformat = true;
 		}
@@ -814,15 +835,16 @@ namespace Azoth
 		if (shouldReformat)
 			ReformatTitle ();
 
-		if (msg->GetMessageType () == IMessage::Type::ChatMessage &&
-				msg->GetDirection () == IMessage::Direction::In)
-		{
-			const int idx = Ui_.VariantBox_->findText (msg->GetOtherVariant ());
-			if (idx != -1)
-				Ui_.VariantBox_->setCurrentIndex (idx);
-		}
+		const int idx = Ui_.VariantBox_->findText (msg.GetOtherVariant ());
+		if (idx != -1)
+			Ui_.VariantBox_->setCurrentIndex (idx);
 
-		AppendMessage (msg);
+		AppendMessage (IncomingMessage { msg, info });
+	}
+
+	void ChatTab::HandleOutgoingChatMessage (const IMessage& msg)
+	{
+		AppendMessage (OutgoingMessage { msg });
 	}
 
 	void ChatTab::handleVariantsChanged (QStringList variants)
@@ -1070,6 +1092,36 @@ namespace Azoth
 		};
 	}
 
+	void ChatTab::InitInteractionFilter ()
+	{
+		constexpr auto installOnSubtree = [] (QWidget& root, QObject& filter)
+		{
+			root.installEventFilter (&filter);
+			for (const auto child : root.findChildren<QWidget*> ())
+				child->installEventFilter (&filter);
+		};
+
+		const auto interactionFilter = Util::MakeLambdaEventFilter ([this, installOnSubtree] (const QEvent *ev, QObject& filter)
+				{
+					switch (ev->type ())
+					{
+					case QEvent::ChildAdded:
+						if (const auto w = qobject_cast<QWidget*> (static_cast<const QChildEvent*> (ev)->child ()))
+							installOnSubtree (*w, filter);
+						break;
+					case QEvent::KeyRelease:
+					case QEvent::MouseButtonRelease:
+						SetBeingInteractedWith (true);
+						break;
+					default:
+						break;
+					}
+					return false;
+				},
+				*this);
+		installOnSubtree (*this, *interactionFilter);
+	}
+
 	void ChatTab::BuildBasicActions ()
 	{
 		auto sm = Core::Instance ().GetShortcutManager ();
@@ -1168,10 +1220,6 @@ namespace Azoth
 	{
 		const auto entry = GetEntry<ICLEntry> ();
 		auto& emitter = entry->GetCLEntryEmitter ();
-		connect (&emitter,
-				&Emitters::CLEntry::gotMessage,
-				this,
-				&ChatTab::handleEntryMessage);
 		connect (&emitter,
 				&Emitters::CLEntry::statusChanged,
 				this,
@@ -1441,48 +1489,42 @@ namespace Azoth
 
 	namespace
 	{
-		bool IsSameDay (const QDateTime& dt, const IMessage *msg)
+		bool IsSameDay (const QDateTime& dt, const IMessage& msg)
 		{
-			return dt.date () == msg->GetDateTime ().date ();
-		}
-
-		bool ShouldShowMessage (IMessage *msg)
-		{
-			return !msg->GetQObject ()->property ("Azoth/HiddenMessage").toBool ();
+			return dt.date () == msg.GetDateTime ().date ();
 		}
 	}
 
-	void ChatTab::AppendMessage (IMessage *msg)
+	void ChatTab::AppendMessage (const SomeMessage& someMsg)
 	{
-		const auto parent = qobject_cast<ICLEntry*> (msg->ParentCLEntry ());
+		const auto& msg = Util::Visit (someMsg, [] (const auto& val) -> decltype (auto) { return val.Msg_; });
 
-		if (!ShouldShowMessage (msg))
-			return;
+		const auto parent = qobject_cast<ICLEntry*> (msg.ParentCLEntry ());
 
 		Util::DefaultHookProxy_ptr proxy (new Util::DefaultHookProxy);
-		emit hookGonnaAppendMsg (proxy, msg->GetQObject ());
+		emit hookGonnaAppendMsg (proxy, msg.GetQObject ());
 		if (proxy->IsCancelled ())
 			return;
 
 		if (XmlSettingsManager::Instance ().property ("SeparateMUCEventLogWindow").toBool () &&
 				(!parent || parent->GetEntryType () == ICLEntry::EntryType::MUC) &&
-				(msg->GetMessageType () != IMessage::Type::MUCMessage &&
-					msg->GetMessageType () != IMessage::Type::ServiceMessage))
+				(msg.GetMessageType () != IMessage::Type::MUCMessage &&
+					msg.GetMessageType () != IMessage::Type::ServiceMessage))
 		{
-			const auto& dt = msg->GetDateTime ().toString ("HH:mm:ss.zzz");
+			const auto& dt = msg.GetDateTime ().toString ("HH:mm:ss.zzz");
 			MUCEventLog_->append (QString ("<font color=\"#56ED56\">[%1] %2</font>")
 						.arg (dt)
-						.arg (FormatterProxyObject {}.EscapeBody (msg->GetBody (), msg->GetEscapePolicy ())));
+						.arg (FormatterProxyObject {}.EscapeBody (msg.GetBody (), msg.GetEscapePolicy ())));
 			return;
 		}
 
 		const auto frame = Ui_.View_->page ();
 
-		const bool isActiveChat = IsActiveChat ();
+		const bool isActiveChat = IsActiveTab ();
 
 		if (!LastDateTime_.isNull () && !IsSameDay (LastDateTime_, msg) && parent)
 		{
-			auto datetime = msg->GetDateTime ();
+			auto datetime = msg.GetDateTime ();
 			const auto& thisDate = datetime.date ();
 			const auto& str = QLocale ().toString (thisDate, QLocale::LongFormat);
 
@@ -1493,6 +1535,7 @@ namespace Azoth
 			ChatMsgAppendInfo coreInfo
 			{
 				false,
+				false,
 				isActiveChat,
 				ToggleRichText_->isChecked (),
 				Account_
@@ -1501,23 +1544,49 @@ namespace Azoth
 			CoreMessages_ << coreMessage;
 		}
 
-		LastDateTime_ = msg->GetDateTime ();
+		LastDateTime_ = msg.GetDateTime ();
 
-		ChatMsgAppendInfo info
+		auto [isHighlightMsg, isUnread] = Util::Visit (someMsg,
+				[] (const OutgoingMessage&) { return std::pair { false, false }; },
+				[] (const HistoricMessage& smsg) { return std::pair { IsHighlight (smsg.Msg_), smsg.IsUnread_ }; },
+				[] (const IncomingMessage& smsg) { return std::pair { smsg.Info_.IsHighlight_, smsg.Info_.IsUnread_ }; });
+
+		const ChatMsgAppendInfo info
 		{
-			Core::Instance ().IsHighlightMessage (msg),
+			isHighlightMsg,
+			isUnread,
 			isActiveChat,
 			ToggleRichText_->isChecked (),
 			Account_
 		};
 
-		const auto& links = FormatterProxyObject {}.FindLinks (msg->GetBody ());
+		const auto& links = FormatterProxyObject {}.FindLinks (msg.GetBody ());
 		if (!links.isEmpty ())
 			LastLink_ = links.last ();
 
-		if (!Core::Instance ().AppendMessageByTemplate (frame, msg->GetQObject (), info))
+		if (!Core::Instance ().AppendMessageByTemplate (frame, msg.GetQObject (), info))
 			qWarning () << Q_FUNC_INFO
 					<< "unhandled append message :(";
+	}
+
+	void ChatTab::SetBeingInteractedWith (bool interacted)
+	{
+		if (std::exchange (IsBeingInteractedWith_, interacted) == interacted)
+			return;
+
+		if (interacted)
+		{
+			// TODO some of these should really go through the unread manager
+			NumUnreadMsgs_ = 0;
+			HadHighlight_ = false;
+			if (const auto entry = GetEntry<ICLEntry> ())
+			{
+				Core::Instance ().FrameFocused (entry->GetQObject (), Ui_.View_->page ());
+				Core::Instance ().GetUnreadQueueManager ()->ClearMessagesForEntry (*entry);
+				entry->MarkMsgsRead ();
+			}
+			ReformatTitle ();
+		}
 	}
 
 	QString ChatTab::ReformatTitle ()

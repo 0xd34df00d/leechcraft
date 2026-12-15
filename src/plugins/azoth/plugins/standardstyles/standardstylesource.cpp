@@ -302,9 +302,8 @@ namespace LC::Azoth::StandardStyles
 		if (msg->GetMessageType () == IMessage::Type::ChatMessage ||
 				msg->GetMessageType () == IMessage::Type::MUCMessage)
 		{
-			const auto isRead = Proxy_->IsMessageRead (msgObj);
 			if (!info.IsActiveChat_ &&
-				!isRead && IsLastMsgRead_.value (frame, false))
+				info.IsUnread_ && IsLastMsgRead_.value (frame, false))
 			{
 				js += R"(
 						(() => {
@@ -316,7 +315,7 @@ namespace LC::Azoth::StandardStyles
 						}) ();
 						)"_ql;
 			}
-			IsLastMsgRead_ [frame] = isRead;
+			IsLastMsgRead_ [frame] = !info.IsUnread_;
 		}
 
 		js += R"(

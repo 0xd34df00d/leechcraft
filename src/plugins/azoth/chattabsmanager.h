@@ -11,6 +11,7 @@
 #include <QObject>
 #include <QHash>
 #include "components/chat/chattab.h"
+#include "components/chats/activeentrytracker.h"
 
 class QWidget;
 class QWebEngineProfile;
@@ -25,8 +26,10 @@ namespace Util
 namespace Azoth
 {
 	class ICLEntry;
-	class EntriesManager;
+
 	class AvatarsManager;
+	class EntriesManager;
+	class MessagesManager;
 
 	class ChatTabsManager : public QObject
 	{
@@ -41,7 +44,7 @@ namespace Azoth
 		QHash<GlobalStrongestId, ChatTab_ptr> Entry2Tab_;
 		QSet<GlobalStrongestId> EverOpened_;
 
-		QPointer<ChatTab> CurrentTab_;
+		ActiveEntryTracker ActiveEntryTracker_;
 	public:
 		struct RestoreChatInfo
 		{
@@ -53,7 +56,17 @@ namespace Azoth
 	private:
 		QHash<GlobalStrongestId, RestoreChatInfo> RestoreInfo_;
 	public:
-		ChatTabsManager (AvatarsManager*, Util::WkFontsWidget*, const EntriesManager&, QObject* = nullptr);
+		struct Deps
+		{
+			AvatarsManager& Avatars_;
+			const EntriesManager& Entries_;
+			const MessagesManager& Messages_;
+			Util::WkFontsWidget& FontsWidget_;
+		};
+
+		explicit ChatTabsManager (const Deps&, QObject* = nullptr);
+
+		const ActiveEntryTracker& GetActiveEntryTracker () const;
 
 		QWidget* OpenChat (const QModelIndex&);
 		ChatTab* OpenChat (const ICLEntry&, bool fromUser);
@@ -62,27 +75,22 @@ namespace Azoth
 
 		bool IsActiveChat (const ICLEntry*) const;
 		bool HasChatBeenOpened (const GlobalStrongestId&) const;
-		ChatTab* GetCurrentChatTab () const;
 		ChatTab* GetChatTab (const GlobalStrongestId& entryId) const;
-
-		void HandleInMessage (IMessage*);
-
-		void ChatMadeCurrent (ChatTab*);
 
 		void EnqueueRestoreInfos (const QList<RestoreChatInfo>&);
 
 		std::optional<QString> GetSelectedVariant (ICLEntry*) const;
-	protected:
-		bool eventFilter (QObject*, QEvent*);
 	private:
 		void CloseChatTab (ChatTab*, bool fromUser);
-		void MergeTabs (ChatTab& from, ChatTab& to);
+		void MergeTabs (const GlobalStrongestId& oldId, const GlobalStrongestId& newId);
 	private slots:
 		void chatWindowStyleChanged ();
 	signals:
-		void entryMadeCurrent (ICLEntry&);
-		void entryMadeActive (ICLEntry&);
-		void tabLostCurrent ();
+		void entryMadeCurrent (const GlobalStrongestId&);
+		void entryMadeActive (const GlobalStrongestId&);
+		void entryLostCurrent (const GlobalStrongestId&);
+
+		void entryIdChanged (const GlobalStrongestId& oldId, const GlobalStrongestId& newId);
 	};
 }
 }

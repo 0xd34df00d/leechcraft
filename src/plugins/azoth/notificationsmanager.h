@@ -34,8 +34,10 @@ namespace Azoth
 	class AvatarsManager;
 	class ChatTabsManager;
 	class EntriesManager;
+	class MessagesManager;
 
 	struct EntryStatus;
+	struct IncomingMessageInfo;
 
 	class NotificationsManager : public QObject
 	{
@@ -53,15 +55,13 @@ namespace Azoth
 		static QVariantMap SourceFields (const ICLEntry&);
 		static QVariantMap RoomFields (const IMUCEntry&);
 
-		NotificationsManager (AvatarsManager*, const AccountsManager&, const EntriesManager&, ChatTabsManager&, QObject* = nullptr);
+		NotificationsManager (AvatarsManager*, const AccountsManager&, const EntriesManager&, const MessagesManager&, ChatTabsManager&, QObject* = nullptr);
 
 		void AddCLEntry (QObject*);
 
 		void CreateChangesStateRule (const ICLEntry&);
 		void CreateBecomesOnlineRule (const ICLEntry&);
 		void CreateParticipantEnterRule (const IMUCEntry&, const QString& nick);
-
-		void HandleMessage (IMessage*);
 
 		template<typename Event>
 		void Cancel (const ICLEntry& conversation);
@@ -72,6 +72,8 @@ namespace Azoth
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
 		void AddAccount (IAccount&);
+
+		void HandleMessage (const IMessage&, const IncomingMessageInfo&);
 
 		struct EntryEvent;
 		struct MessageData;

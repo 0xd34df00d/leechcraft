@@ -251,8 +251,6 @@ namespace Azoth
 
 		virtual QString ToPlainBody (QString body) = 0;
 
-		virtual bool IsMessageRead (QObject *msgObj) = 0;
-
 		virtual void MarkMessagesAsRead (QObject *entryObject) = 0;
 
 		/** @brief Tries to find a cusotm status under the given \em name.

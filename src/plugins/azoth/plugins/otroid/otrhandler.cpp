@@ -421,16 +421,10 @@ namespace OTRoid
 
 	void OtrHandler::HandleGotMessage (IMessage& msg, Hooks::CancellationFlag& cancel)
 	{
-		auto hide = [&]
-		{
-			cancel ();
-			msg.GetQObject ()->setProperty ("Azoth/HiddenMessage", true);
-		};
-
 		if (msg.IsForwarded ())
 		{
 			if (msg.GetBody ().startsWith ("?OTR"))
-				hide ();
+				cancel ();
 			return;
 		}
 
@@ -451,7 +445,7 @@ namespace OTRoid
 		const auto isOtrMessage = Util::Visit (RunOtrReceiving (*entry, msg.GetBody ()),
 				[&] (const ReceivingIgnore&)
 				{
-					hide ();
+					cancel ();
 					return true;
 				},
 				[&] (const ReceivingNonOtr&) { return false; },
@@ -462,7 +456,7 @@ namespace OTRoid
 						msg.SetBody (*end.PlaintextMsg_);
 					}
 					else
-						hide ();
+						cancel ();
 					return false;
 				},
 				[&] (const ReceivingDecrypted& decrypted)

@@ -46,6 +46,7 @@ target_include_directories (leechcraft-azoth-util PRIVATE ${CMAKE_CURRENT_SOURCE
 
 LC_DEFINE_PLUGIN (
 	SRCS
+		components/chats/activeentrytracker.cpp
 		components/chat/callchatwidget.cpp
 		components/chat/chateventsadapter.cpp
 		components/chat/chattab.cpp
@@ -80,6 +81,7 @@ LC_DEFINE_PLUGIN (
 		components/dialogs/userslistwidget.cpp
 		components/managers/accountsmanager.cpp
 		components/managers/entriesmanager.cpp
+		components/managers/messagesmanager.cpp
 		components/notifications/accountnotifier.cpp
 		components/notifications/types.cpp
 		components/notifications/typingnotifier.cpp
@@ -99,6 +101,7 @@ LC_DEFINE_PLUGIN (
 		components/util/entries.cpp
 		components/util/dnd.cpp
 		components/util/gui.cpp
+		components/util/messages.cpp
 		components/util/misc.cpp
 		components/util/settings.cpp
 		components/util/statuschange.cpp
