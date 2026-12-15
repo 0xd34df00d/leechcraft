@@ -149,8 +149,7 @@ namespace Xoox
 						QString () :
 						('/' + variant)));
 		msg.setState (static_cast<QXmppMessage::State> (state));
-		Account_->GetClientConnection ()->
-				GetClient ()->sendPacket (msg);
+		Account_->GetClientConnection ()->GetClient ()->sendPacket (msg);
 	}
 
 	EntryStatus EntryBase::GetStatus (const QString& variant) const
@@ -552,7 +551,7 @@ namespace Xoox
 
 	void EntryBase::HandleMessage (GlooxMessage *msg)
 	{
-		if (msg->GetMessageType () == IMessage::Type::ChatMessage)
+		if (msg->GetMessageType () == IMessage::Type::ChatMessage && msg->GetDirection () == IMessage::Direction::In)
 		{
 			HasUnreadMsgs_ = true;
 			UnreadMessages_ << msg;
