@@ -52,6 +52,7 @@ namespace Azoth
 
 	class AvatarsManager;
 	class CoreMessage;
+	class ChatTabPartStateManager;
 	class MsgEditAutocompleter;
 	class MsgFormatterWidget;
 
@@ -80,6 +81,8 @@ namespace Azoth
 
 		std::optional<GlobalStrongestId> EntryId_;
 
+		std::unique_ptr<ChatTabPartStateManager> PartStateManager_;
+
 		QList<QString> MsgHistory_;
 
 		QList<IMessage*> HistoryMessages_;
@@ -102,8 +105,8 @@ namespace Azoth
 		int NumUnreadMsgs_ = 0;
 		int ScrollbackPos_ = 0;
 		bool HadHighlight_ = false;
-		bool IsMUC_ = false;
 
+		const bool IsMUC_;
 		bool SkipNextActivation_ = false;
 	public:
 		enum class InteractionState : std::uint8_t

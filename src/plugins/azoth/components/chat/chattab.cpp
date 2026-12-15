@@ -129,7 +129,11 @@ namespace Azoth
 	, MUCEventLog_ (new QTextBrowser ())
 	, EntryId_ (entry.GetGlobalStrongestId ())
 	, NumUnreadMsgs_ (Core::Instance ().GetUnreadCount (GetEntry<ICLEntry> ()))
+	, IsMUC_ (entry.GetEntryType () == ICLEntry::EntryType::MUC)
 	{
+		if (!IsMUC_)
+			PartStateManager_ = std::make_unique<ChatTabPartStateManager> (*this);
+
 		Ui_.setupUi (this);
 		Ui_.View_->InitializePage (profile, entries);
 
@@ -256,9 +260,6 @@ namespace Azoth
 				SIGNAL (accountStyleChanged (IAccount*)),
 				this,
 				SLOT (handleAccountStyleChanged (IAccount*)));
-
-		if (!IsMUC_)
-			new ChatTabPartStateManager { *this };
 
 		connect (Ui_.VariantBox_,
 				&QComboBox::currentTextChanged,
@@ -1241,8 +1242,6 @@ namespace Azoth
 	void ChatTab::InitEntrySpecific ()
 	{
 		const auto entry = GetEntry<ICLEntry> ();
-
-		IsMUC_ = entry->GetEntryType () == ICLEntry::EntryType::MUC;
 
 		if (IsMUC_)
 		{
