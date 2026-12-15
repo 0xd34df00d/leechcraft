@@ -397,7 +397,8 @@ namespace Azoth
 
 	void ChatTab::UserRequestedInteraction ()
 	{
-		SetInteractionState (InteractionState::Attended);
+		if (InteractionState_ >= InteractionState::Active)
+			SetInteractionState (InteractionState::Attended);
 	}
 
 	std::optional<TabSaveInfo> ChatTab::GetTabSaveInfo () const
@@ -1163,7 +1164,7 @@ namespace Azoth
 						break;
 					case QEvent::KeyRelease:
 					case QEvent::MouseButtonRelease:
-						SetInteractionState (InteractionState::Attended);
+						UserRequestedInteraction ();
 						break;
 					default:
 						break;
