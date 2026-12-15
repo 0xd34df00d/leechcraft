@@ -357,6 +357,8 @@ namespace Azoth
 		if (EntryId_)
 			emit entryMadeCurrent (*EntryId_);
 
+		SetInteractionState (InteractionState::Current);
+
 		Ui_.MsgEdit_->setFocus ();
 	}
 
@@ -366,18 +368,21 @@ namespace Azoth
 			emit entryMadeActive (*EntryId_);
 
 		if (!std::exchange (SkipNextActivation_, false))
-			SetBeingInteractedWith (true);
+			SetInteractionState (InteractionState::Attended);
+		else
+			SetInteractionState (InteractionState::Active);
 	}
 
 	void ChatTab::TabLostActive ()
 	{
-		SetBeingInteractedWith (false);
+		SetInteractionState (InteractionState::Current);
 	}
 
 	void ChatTab::TabLostCurrent ()
 	{
 		if (EntryId_)
 			emit entryLostCurrent (*EntryId_);
+		SetInteractionState (InteractionState::None);
 	}
 
 	void ChatTab::SkipNextActivation ()
@@ -385,14 +390,14 @@ namespace Azoth
 		SkipNextActivation_ = true;
 	}
 
-	bool ChatTab::IsActiveTab () const
+	ChatTab::InteractionState ChatTab::GetInteractionState () const
 	{
-		return IsBeingInteractedWith_;
+		return InteractionState_;
 	}
 
-	void ChatTab::HasBeenInteractedWith ()
+	void ChatTab::UserRequestedInteraction ()
 	{
-		SetBeingInteractedWith (true);
+		SetInteractionState (InteractionState::Attended);
 	}
 
 	std::optional<TabSaveInfo> ChatTab::GetTabSaveInfo () const
@@ -812,7 +817,7 @@ namespace Azoth
 	{
 		const auto entry = GetEntry<ICLEntry> ();
 
-		const bool isActiveChat = IsActiveTab ();
+		const bool isAttended = InteractionState_ >= InteractionState::Attended;
 
 		bool shouldReformat = false;
 		if (info.IsUnread_)
@@ -820,11 +825,11 @@ namespace Azoth
 			++NumUnreadMsgs_;
 			shouldReformat = true;
 		}
-		else if (isActiveChat)
+		else if (isAttended)
 			entry->MarkMsgsRead ();			// TODO can this be refactored and dropped?
 
 		if (msg.GetMessageType () == IMessage::Type::MUCMessage &&
-				!isActiveChat &&
+				!isAttended &&
 				!HadHighlight_)
 		{
 			HadHighlight_ = info.IsHighlight_;
@@ -1092,6 +1097,53 @@ namespace Azoth
 		};
 	}
 
+	namespace
+	{
+		bool IsTransitionAllowed (ChatTab::InteractionState from, ChatTab::InteractionState to)
+		{
+			// TODO C++26 reflection: enum size compile-time computation and checks
+			constexpr std::array<std::array<bool, 4>, 4> table
+			{
+				{
+					// From  \  To   | None  | Current | Active | Attended
+					/* None     */ { { false,   true,    false,   false } },
+					/* Current  */ { { true,    false,   true,    true  } },
+					/* Active   */ { { true,    true,    false,   true  } },
+					/* Attended */ { { true,    true,    true,    false } },
+				}
+			};
+
+			return table [static_cast<int> (from)] [static_cast<int> (to)];
+		}
+	}
+
+	void ChatTab::SetInteractionState (InteractionState state, std::source_location loc)
+	{
+		if (state == InteractionState_)
+			return;
+
+		if (!IsTransitionAllowed (InteractionState_, state))
+		{
+			Util::LogAt (loc).warning () << "invalid transition from" << InteractionState_ << " to " << state;
+			return;
+		}
+
+		InteractionState_ = state;
+		if (state >= InteractionState::Attended)
+		{
+			// TODO some of these should really go through the unread manager
+			NumUnreadMsgs_ = 0;
+			HadHighlight_ = false;
+			if (const auto entry = GetEntry<ICLEntry> ())
+			{
+				Core::Instance ().FrameFocused (entry->GetQObject (), Ui_.View_->page ());
+				Core::Instance ().GetUnreadQueueManager ()->ClearMessagesForEntry (*entry);
+				entry->MarkMsgsRead ();
+			}
+			ReformatTitle ();
+		}
+	}
+
 	void ChatTab::InitInteractionFilter ()
 	{
 		constexpr auto installOnSubtree = [] (QWidget& root, QObject& filter)
@@ -1111,7 +1163,7 @@ namespace Azoth
 						break;
 					case QEvent::KeyRelease:
 					case QEvent::MouseButtonRelease:
-						SetBeingInteractedWith (true);
+						SetInteractionState (InteractionState::Attended);
 						break;
 					default:
 						break;
@@ -1520,7 +1572,7 @@ namespace Azoth
 
 		const auto frame = Ui_.View_->page ();
 
-		const bool isActiveChat = IsActiveTab ();
+		const bool isAttendedChat = InteractionState_ >= InteractionState::Attended;
 
 		if (!LastDateTime_.isNull () && !IsSameDay (LastDateTime_, msg) && parent)
 		{
@@ -1536,7 +1588,7 @@ namespace Azoth
 			{
 				false,
 				false,
-				isActiveChat,
+				isAttendedChat,
 				ToggleRichText_->isChecked (),
 				Account_
 			};
@@ -1555,7 +1607,7 @@ namespace Azoth
 		{
 			isHighlightMsg,
 			isUnread,
-			isActiveChat,
+			isAttendedChat,
 			ToggleRichText_->isChecked (),
 			Account_
 		};
@@ -1567,26 +1619,6 @@ namespace Azoth
 		if (!Core::Instance ().AppendMessageByTemplate (frame, msg.GetQObject (), info))
 			qWarning () << Q_FUNC_INFO
 					<< "unhandled append message :(";
-	}
-
-	void ChatTab::SetBeingInteractedWith (bool interacted)
-	{
-		if (std::exchange (IsBeingInteractedWith_, interacted) == interacted)
-			return;
-
-		if (interacted)
-		{
-			// TODO some of these should really go through the unread manager
-			NumUnreadMsgs_ = 0;
-			HadHighlight_ = false;
-			if (const auto entry = GetEntry<ICLEntry> ())
-			{
-				Core::Instance ().FrameFocused (entry->GetQObject (), Ui_.View_->page ());
-				Core::Instance ().GetUnreadQueueManager ()->ClearMessagesForEntry (*entry);
-				entry->MarkMsgsRead ();
-			}
-			ReformatTitle ();
-		}
 	}
 
 	QString ChatTab::ReformatTitle ()

@@ -31,9 +31,9 @@ namespace LC::Azoth
 		 */
 		bool IsUnread_;
 
-		/** @brief Whether the chat view is currently visible and focused.
+		/** @brief Whether the chat view is currently visible and focused and being interacted with.
 		 */
-		bool IsActiveChat_;
+		bool IsAttendedChat_;
 
 		/** @brief Whether rich text body should be used (if available).
 		 */

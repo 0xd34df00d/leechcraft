@@ -302,7 +302,7 @@ namespace LC::Azoth::StandardStyles
 		if (msg->GetMessageType () == IMessage::Type::ChatMessage ||
 				msg->GetMessageType () == IMessage::Type::MUCMessage)
 		{
-			if (!info.IsActiveChat_ &&
+			if (!info.IsAttendedChat_ &&
 				info.IsUnread_ && IsLastMsgRead_.value (frame, false))
 			{
 				js += R"(

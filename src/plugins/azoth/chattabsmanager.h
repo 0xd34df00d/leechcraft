@@ -73,7 +73,7 @@ namespace Azoth
 
 		void CloseChat (const ICLEntry&, bool fromUser);
 
-		bool IsActiveChat (const ICLEntry*) const;
+		bool IsAttendedChat (const ICLEntry*) const;
 		bool HasChatBeenOpened (const GlobalStrongestId&) const;
 		ChatTab* GetChatTab (const GlobalStrongestId& entryId) const;
 

@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <source_location>
 #include <QWidget>
 #include <QPointer>
 #include <QDateTime>
@@ -103,8 +104,18 @@ namespace Azoth
 		bool HadHighlight_ = false;
 		bool IsMUC_ = false;
 
-		bool IsBeingInteractedWith_ = false;
 		bool SkipNextActivation_ = false;
+	public:
+		enum class InteractionState : std::uint8_t
+		{
+			None,
+			Current,
+			Active,
+			Attended,
+		};
+		Q_ENUM (InteractionState)
+	private:
+		InteractionState InteractionState_ = InteractionState::None;
 	public:
 		static void SetParentMultiTabs (QObject*);
 		static void SetChatTabClassInfo (const TabClassInfo&);
@@ -142,10 +153,12 @@ namespace Azoth
 		void TabMadeActive ();
 		void TabLostActive ();
 		void TabLostCurrent ();
+
 		void SkipNextActivation ();
 
-		bool IsActiveTab () const;
-		void HasBeenInteractedWith ();
+		InteractionState GetInteractionState () const;
+
+		void UserRequestedInteraction ();
 
 		void HandleIncomingMessage (const IMessage&, const IncomingMessageInfo&);
 		void HandleOutgoingChatMessage (const IMessage&);
@@ -220,6 +233,8 @@ namespace Azoth
 
 		void handleAccountStyleChanged (IAccount*);
 	private:
+		void SetInteractionState (InteractionState, std::source_location = std::source_location::current ());
+
 		DndUtil::DndContext GetDndContext ();
 
 		void InitInteractionFilter ();
@@ -255,8 +270,6 @@ namespace Azoth
 		using SomeMessage = std::variant<OutgoingMessage, HistoricMessage, IncomingMessage>;
 
 		void AppendMessage (const SomeMessage&);
-
-		void SetBeingInteractedWith (bool);
 
 		/** Updates the tab icon and other usages of state icon from the
 		 * TabIcon_.

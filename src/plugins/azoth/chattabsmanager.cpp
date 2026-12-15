@@ -136,7 +136,7 @@ namespace LC::Azoth
 				this,
 				[this] (const IMessage& msg, Hooks::CancellationFlag& cancel)
 				{
-					if (IsActiveChat (qobject_cast<ICLEntry*> (msg.ParentCLEntry ())))
+					if (IsAttendedChat (qobject_cast<ICLEntry*> (msg.ParentCLEntry ())))
 						cancel ();
 				});
 	}
@@ -176,7 +176,7 @@ namespace LC::Azoth
 			restorer (*tab);
 			emit tab->raiseTab ();
 			if (fromUser)
-				tab->HasBeenInteractedWith ();
+				tab->UserRequestedInteraction ();
 			return tab;
 		}
 
@@ -225,10 +225,10 @@ namespace LC::Azoth
 			CloseChatTab (tab, fromUser);
 	}
 
-	bool ChatTabsManager::IsActiveChat (const ICLEntry *entry) const
+	bool ChatTabsManager::IsAttendedChat (const ICLEntry *entry) const
 	{
 		const auto tab = Entry2Tab_.value (entry->GetGlobalStrongestId ());
-		return tab && tab->IsActiveTab ();
+		return tab && tab->GetInteractionState () >= ChatTab::InteractionState::Attended;
 	}
 
 	bool ChatTabsManager::HasChatBeenOpened (const GlobalStrongestId& id) const
