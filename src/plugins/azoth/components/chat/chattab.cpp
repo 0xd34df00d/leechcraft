@@ -31,7 +31,6 @@
 #include <util/gui/fontsizescrollchanger.h>
 #include <util/sll/lambdaeventfilter.h>
 #include <util/sll/scopeguards.h>
-#include <util/sll/signalblocker.h>
 #include <util/sll/visitor.h>
 #include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
@@ -875,13 +874,10 @@ namespace Azoth
 				return;
 		}
 
-		const Util::SignalBlocker blocker
-		{
-			Ui_.VariantBox_,
-			&QComboBox::currentTextChanged,
-			this,
-			&ChatTab::currentVariantChanged
-		};
+		const auto guard = Util::BlockSignal (Ui_.VariantBox_,
+				&QComboBox::currentTextChanged,
+				this,
+				&ChatTab::currentVariantChanged);
 
 		const auto& previous = Ui_.VariantBox_->currentText ();
 		Ui_.VariantBox_->clear ();

@@ -44,4 +44,25 @@ namespace LC::Util
 		settings.beginGroup (group);
 		return MakeScopeGuard ([&settings] { settings.endGroup (); });
 	}
+
+	namespace detail
+	{
+		template<typename F>
+		concept Slot = std::is_member_function_pointer_v<F>;
+	}
+
+	[[nodiscard]]
+	auto BlockSignal (auto sender,
+				auto signal,
+				auto receiver,
+				detail::Slot auto slot,
+				Qt::ConnectionType connType = Qt::AutoConnection)
+	{
+		const auto isEngaged = QObject::disconnect (sender, signal, receiver, slot);
+		return MakeScopeGuard ([=]
+				{
+					if (isEngaged)
+						QObject::connect (sender, signal, receiver, slot, connType);
+				});
+	}
 }
