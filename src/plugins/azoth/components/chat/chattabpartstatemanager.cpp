@@ -99,6 +99,9 @@ namespace LC::Azoth
 		if (!entry)
 			return;
 
+		if (entry->GetStatus (prevVariant).State_ != SOffline)
+			entry->SetChatPartState (CPSInactive, prevVariant);
+
 		if (entry->GetStatus (CurVariant_).State_ != SOffline)
 			entry->SetChatPartState (State_, CurVariant_);
 	}
