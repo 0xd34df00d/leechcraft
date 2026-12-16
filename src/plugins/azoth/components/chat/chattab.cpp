@@ -31,6 +31,7 @@
 #include <util/gui/fontsizescrollchanger.h>
 #include <util/sll/lambdaeventfilter.h>
 #include <util/sll/scopeguards.h>
+#include <util/sll/signalblocker.h>
 #include <util/sll/visitor.h>
 #include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
@@ -874,7 +875,15 @@ namespace Azoth
 				return;
 		}
 
-		const QString& current = Ui_.VariantBox_->currentText ();
+		const Util::SignalBlocker blocker
+		{
+			Ui_.VariantBox_,
+			&QComboBox::currentTextChanged,
+			this,
+			&ChatTab::currentVariantChanged
+		};
+
+		const auto& previous = Ui_.VariantBox_->currentText ();
 		Ui_.VariantBox_->clear ();
 
 		for (const auto& variant : variants)
@@ -886,11 +895,15 @@ namespace Azoth
 
 		if (!variants.isEmpty ())
 		{
-			const int pos = std::max (0, Ui_.VariantBox_->findText (current));
+			const int pos = std::max (0, Ui_.VariantBox_->findText (previous));
 			Ui_.VariantBox_->setCurrentIndex (pos);
 		}
 
 		Ui_.VariantBox_->setVisible (variants.size () > 1);
+
+		if (const auto& current = Ui_.VariantBox_->currentText ();
+			current != previous)
+			emit currentVariantChanged (Ui_.VariantBox_->currentText ());
 
 		if (variants.isEmpty ())
 			handleStatusChanged (EntryStatus (), QString ());
