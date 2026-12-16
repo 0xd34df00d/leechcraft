@@ -702,8 +702,8 @@ namespace Azoth
 	template<typename Event>
 	void NotificationsManager::SendNotification (const Event& event, const EntryEvent& n, const MessageData& msg)
 	{
-		// TODO check if messages display is allowed
-		const auto hasMessage = !event.Message_.IsEmpty ();
+		const auto showMsg = XmlSettingsManager::Instance ().property ("ShowMsgInNotifications").toBool ();
+		const auto hasMessage = showMsg && !event.Message_.IsEmpty ();
 		SendNotification (event, n,
 				{
 					.Title_ = hasMessage ? msg.MessagefulTitle_ : msg.MessagelessTitle_,
