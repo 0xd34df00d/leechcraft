@@ -19,10 +19,7 @@ namespace LC::Azoth
 	, Tab_ { tab }
 	, TypeTimer_ { new QTimer { this } }
 	{
-		auto setState = [this] (ChatPartState st)
-		{
-			return [this, st] { SetChatPartState (st); };
-		};
+		auto setState = [this] (ChatPartState st) { return [this, st] { SetChatPartState (st); }; };
 
 		XmlSettingsManager::Instance ().RegisterObject ("TypingPausedTimeout",
 				this,
@@ -67,11 +64,11 @@ namespace LC::Azoth
 
 	void ChatTabPartStateManager::SetChatPartState (ChatPartState state)
 	{
-		if (state == PreviousState_)
+		if (state == State_)
 			return;
 
 		TypeTimer_->stop ();
-		PreviousState_ = state;
+		State_ = state;
 
 		if (!XmlSettingsManager::Instance ().property ("SendChatStates").toBool ())
 			return;
@@ -82,21 +79,27 @@ namespace LC::Azoth
 
 		if (state != CPSGone ||
 				XmlSettingsManager::Instance ().property ("SendEndConversations").toBool ())
-			entry->SetChatPartState (state, LastVariant_);
+			entry->SetChatPartState (state, CurVariant_);
 	}
 
 	void ChatTabPartStateManager::HandleVariantChanged (const QString& variant)
 	{
-		if (LastVariant_.isEmpty () || variant == LastVariant_)
+		if (variant == CurVariant_)
 			return;
 
-		LastVariant_ = variant;
+		const auto prevVariant = std::exchange (CurVariant_, variant);
 
 		if (!XmlSettingsManager::Instance ().property ("SendChatStates").toBool ())
 			return;
 
-		if (const auto entry = Tab_.GetEntry<ICLEntry> ();
-			entry && entry->GetStatus (LastVariant_).State_ != SOffline)
-			entry->SetChatPartState (CPSActive, LastVariant_);
+		if (!IsEngagedState (State_))
+			return;
+
+		const auto entry = Tab_.GetEntry<ICLEntry> ();
+		if (!entry)
+			return;
+
+		if (entry->GetStatus (CurVariant_).State_ != SOffline)
+			entry->SetChatPartState (State_, CurVariant_);
 	}
 }

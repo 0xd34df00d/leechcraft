@@ -21,8 +21,8 @@ namespace LC::Azoth
 	{
 		const ChatTab& Tab_;
 
-		ChatPartState PreviousState_ = CPSNone;
-		QString LastVariant_;
+		ChatPartState State_ = CPSNone;
+		QString CurVariant_;
 
 		QTimer * const TypeTimer_;
 	public:
