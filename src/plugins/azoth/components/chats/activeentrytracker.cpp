@@ -57,7 +57,7 @@ namespace LC::Azoth
 						emit mostRelevantEntryChanged ();
 				});
 		connect (&tabs,
-				&ChatTabsManager::entryIdChanged,
+				&ChatTabsManager::tabsIdsAboutToChange,
 				this,
 				[this] (const GlobalStrongestId& from, const GlobalStrongestId& to)
 				{

@@ -90,7 +90,7 @@ namespace Azoth
 		void entryMadeActive (const GlobalStrongestId&);
 		void entryLostCurrent (const GlobalStrongestId&);
 
-		void entryIdChanged (const GlobalStrongestId& oldId, const GlobalStrongestId& newId);
+		void tabsIdsAboutToChange (const GlobalStrongestId& oldId, const GlobalStrongestId& newId);
 	};
 }
 }

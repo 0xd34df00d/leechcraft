@@ -281,6 +281,8 @@ namespace LC::Azoth
 	{
 		const auto wasCurrent = ActiveEntryTracker_.IsCurrent (newId);
 
+		emit tabsIdsAboutToChange (oldId, newId);
+
 		const auto surviving = Entry2Tab_.take (oldId);
 		if (!surviving)
 		{
@@ -288,12 +290,9 @@ namespace LC::Azoth
 			{
 				resurrected->ReinitEntry ();
 				resurrected->ResyncLogs ();
-				emit entryIdChanged (oldId, newId);
 			}
 			return;
 		}
-
-		emit entryIdChanged (oldId, newId);
 
 		surviving->UpdateEntryId (newId);
 
