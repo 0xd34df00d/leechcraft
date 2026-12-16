@@ -226,6 +226,19 @@ namespace LC::Azoth
 		CPSPaused
 	};
 
+	inline bool IsEngagedState (ChatPartState state)
+	{
+		switch (state)
+		{
+		case CPSActive:
+		case CPSPaused:
+		case CPSComposing:
+			return true;
+		default:
+			return false;
+		}
+	}
+
 	/** @brief A custom saved named status.
 	 */
 	struct CustomStatus
