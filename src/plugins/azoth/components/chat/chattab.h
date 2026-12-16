@@ -259,7 +259,7 @@ namespace Azoth
 
 		void RequestLogs (int);
 
-		struct OutgoingMessage { const IMessage& Msg_; };
+		struct SentMessage { const IMessage& Msg_; };
 		struct HistoricMessage
 		{
 			const IMessage& Msg_;
@@ -270,7 +270,7 @@ namespace Azoth
 			const IMessage& Msg_;
 			IncomingMessageInfo Info_;
 		};
-		using SomeMessage = std::variant<OutgoingMessage, HistoricMessage, IncomingMessage>;
+		using SomeMessage = std::variant<SentMessage, HistoricMessage, IncomingMessage>;
 
 		void AppendMessage (const SomeMessage&);
 

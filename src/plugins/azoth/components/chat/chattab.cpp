@@ -851,7 +851,7 @@ namespace Azoth
 
 	void ChatTab::HandleOutgoingChatMessage (const IMessage& msg)
 	{
-		AppendMessage (OutgoingMessage { msg });
+		AppendMessage (SentMessage { msg });
 	}
 
 	void ChatTab::handleVariantsChanged (QStringList variants)
@@ -1599,7 +1599,7 @@ namespace Azoth
 		LastDateTime_ = msg.GetDateTime ();
 
 		auto [isHighlightMsg, isUnread] = Util::Visit (someMsg,
-				[] (const OutgoingMessage&) { return std::pair { false, false }; },
+				[] (const SentMessage&) { return std::pair { false, false }; },
 				[] (const HistoricMessage& smsg) { return std::pair { IsHighlight (smsg.Msg_), smsg.IsUnread_ }; },
 				[] (const IncomingMessage& smsg) { return std::pair { smsg.Info_.IsHighlight_, smsg.Info_.IsUnread_ }; });
 
