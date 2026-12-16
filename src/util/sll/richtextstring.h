@@ -28,6 +28,8 @@ namespace LC::Util
 
 		bool IsEmpty () const { return Text_.isEmpty (); }
 
+		void Clear () { Text_.clear (); }
+
 		QString GetPlainText () const { return Text_; }
 
 		UTIL_SLL_API QString ToHtml () const;
@@ -55,15 +57,11 @@ namespace LC::Util
 
 		UTIL_SLL_API explicit (false) RichTextString (const PlainTextString& plain);
 
-		[[nodiscard]] bool IsEmpty () const
-		{
-			return Html_.isEmpty ();
-		}
+		[[nodiscard]] bool IsEmpty () const { return Html_.isEmpty (); }
 
-		[[nodiscard]] QString ToHtml () const
-		{
-			return Html_;
-		}
+		void Clear () { Html_.clear (); }
+
+		[[nodiscard]] QString ToHtml () const { return Html_; }
 
 		bool operator== (const RichTextString&) const = default;
 	};
