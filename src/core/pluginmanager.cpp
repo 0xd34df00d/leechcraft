@@ -1076,9 +1076,9 @@ namespace LC
 								Util::Name (id2source [id]),
 								Util::Name (loader->GetFileName ()));
 					PluginContainers_.removeAt (i--);
+					continue;
 				}
-				else
-					id2source [id] = loader->GetFileName ();
+				id2source [id] = loader->GetFileName ();
 			}
 			catch (...)
 			{
