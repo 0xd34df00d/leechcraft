@@ -95,6 +95,10 @@ namespace LC::Azoth
 				this,
 				[this] (const QList<ICLEntry*>& entries)
 				{
+					for (const auto entry : entries)
+						if (const auto tab = Entry2Tab_.value (entry->GetGlobalStrongestId ()))
+							tab->HandleEntryRemoval ();
+
 					if (XmlSettingsManager::Instance ().property ("CloseConfOnLeave").toBool ())
 						for (const auto entry : entries)
 							if (entry->GetEntryType () == ICLEntry::EntryType::MUC)

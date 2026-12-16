@@ -180,8 +180,6 @@ namespace Azoth
 
 		void HandleMUCParticipantsChanged ();
 
-		void SetEnabled (bool);
-
 		void UpdateEntryId (const GlobalStrongestId& id);
 		void DetachFromEntry ();
 
@@ -190,6 +188,7 @@ namespace Azoth
 		QString ReformatTitle ();
 
 		void ReinitEntry ();
+		void HandleEntryRemoval ();
 
 		void ResyncLogs ();
 
@@ -236,6 +235,8 @@ namespace Azoth
 
 		void handleAccountStyleChanged (IAccount*);
 	private:
+		void SetEnabled (bool);
+
 		void SetInteractionState (InteractionState, std::source_location = std::source_location::current ());
 
 		DndUtil::DndContext GetDndContext ();

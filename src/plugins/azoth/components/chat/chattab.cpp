@@ -1301,7 +1301,7 @@ namespace Azoth
 		const auto& accName = entry->GetParentAccount ()->GetAccountName ();
 		Ui_.AccountName_->setText (accName);
 
-		const auto adapter = ChatEventsAdapter::MakeFor (*entry);
+		const auto adapter = ChatEventsAdapter::MakeFor (*entry, this);
 		connect (adapter,
 				&ChatEventsAdapter::gotEvent,
 				this,
@@ -1310,22 +1310,15 @@ namespace Azoth
 					const auto source = Core::Instance ().GetCurrentChatStyle (entryObj);
 					source->Append (Ui_.View_->page (), event);
 				});
-		connect (this,
-				&QObject::destroyed,
-				adapter,
-				&ChatEventsAdapter::deleteLater);
-		connect (entry->GetQObject (),
-				&QObject::destroyed,
-				adapter,
-				&ChatEventsAdapter::deleteLater);
 
 		ReinitEntryTypeSpecific ();
 
 		SetEnabled (true);
-		connect (entry->GetQObject (),
-				&QObject::destroyed,
-				this,
-				[this] { SetEnabled (false); });
+	}
+
+	void ChatTab::HandleEntryRemoval ()
+	{
+		SetEnabled (false);
 	}
 
 	void ChatTab::ResyncLogs ()
