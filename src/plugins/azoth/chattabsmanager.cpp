@@ -283,7 +283,15 @@ namespace LC::Azoth
 
 		const auto surviving = Entry2Tab_.take (oldId);
 		if (!surviving)
+		{
+			if (const auto resurrected = Entry2Tab_.value (newId))
+			{
+				resurrected->ReinitEntry ();
+				resurrected->ResyncLogs ();
+				emit entryIdChanged (oldId, newId);
+			}
 			return;
+		}
 
 		emit entryIdChanged (oldId, newId);
 
