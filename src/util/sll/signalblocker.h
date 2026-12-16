@@ -16,7 +16,7 @@ namespace LC::Util
 	namespace detail
 	{
 		template<typename F>
-		concept Slot = std::is_member_function_pointer_v<F> || std::is_function_v<F>;
+		concept Slot = std::is_member_function_pointer_v<F>;
 	}
 
 	class [[nodiscard]] SignalBlocker
