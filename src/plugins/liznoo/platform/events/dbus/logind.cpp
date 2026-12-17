@@ -19,7 +19,7 @@ namespace LC::Liznoo::Events
 	{
 		.Service = "org.freedesktop.login1"_qs,
 		.Path = "/org/freedesktop/login1"_qs,
-		.PowerEventsSignals = { "\"PreparingForSleep\""_qs },
+		.PowerEventsSignals = { "\"PrepareForSleep\""_qs },
 	};
 
 	Logind::Logind (bool available, QObject *parent)
