@@ -56,7 +56,10 @@ namespace LC::LMP
 				[this] (const LocalCollectionStorage::LoadResult& result)
 				{
 					Storage_->Load (result);
-					HandleNewArtists (result.Artists_, result.IgnoredTracks_);
+
+					auto artists = result.Artists_;
+					NormalizeArtistsInfos (artists);
+					AddArtists (std::move (artists), result.IgnoredTracks_);
 
 					IsReady_ = true;
 					emit collectionReady ();
@@ -471,10 +474,8 @@ namespace LC::LMP
 		}
 	}
 
-	void LocalCollection::HandleNewArtists (Collection::Artists_t artists, const QSet<int>& ignored)
+	void LocalCollection::AddArtists (Collection::Artists_t artists, const QSet<int>& ignored)
 	{
-		NormalizeArtistsInfos (artists);
-
 		const auto artistsCmp = [] (const Collection::Artist& a1, const Collection::Artist& a2)
 		{
 			return QString::localeAwareCompare (a1.Name_, a2.Name_) < 0;
@@ -504,9 +505,6 @@ namespace LC::LMP
 		}
 		else
 		{
-			int albumCount = 0;
-			int trackCount = 0;
-
 			for (const auto& artist : artists)
 			{
 				const auto pos = std::find_if (Artists_.begin (), Artists_.end (),
@@ -526,12 +524,8 @@ namespace LC::LMP
 			}
 
 			for (const auto& artist : artists)
-			{
-				albumCount += artist.Albums_.size ();
 				for (const auto& album : artist.Albums_)
 				{
-					trackCount += album->Tracks_.size ();
-
 					auto& presentAlbum = AlbumID2Album_ [album->ID_];
 					if (!presentAlbum)
 					{
@@ -554,19 +548,33 @@ namespace LC::LMP
 						Track2Album_ [track.ID_] = album->ID_;
 					}
 				}
-			}
-
-			if (trackCount)
-			{
-				UpdateNewArtists_ += artists.size ();
-				UpdateNewAlbums_ += albumCount;
-				UpdateNewTracks_ += trackCount;
-
-				emit gotNewArtists (artists);
-			}
 
 			CollectionModel_->IgnoreTracks (ignored);
 		}
+	}
+
+	void LocalCollection::HandleNewArtists (Collection::Artists_t artists)
+	{
+		NormalizeArtistsInfos (artists);
+		AddArtists (artists);
+
+		int albumCount = 0;
+		int trackCount = 0;
+		for (const auto& artist : artists)
+		{
+			albumCount += artist.Albums_.size ();
+			for (const auto& album : artist.Albums_)
+				trackCount += album->Tracks_.size ();
+		}
+
+		if (!trackCount)
+			return;
+
+		UpdateNewArtists_ += artists.size ();
+		UpdateNewAlbums_ += albumCount;
+		UpdateNewTracks_ += trackCount;
+
+		emit gotNewArtists (artists);
 	}
 
 	void LocalCollection::IgnoreTrack (const QString& path)

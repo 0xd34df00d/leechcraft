@@ -125,7 +125,8 @@ namespace LC::LMP
 		void RecordPlayedTrack (int, const QDateTime&) override;
 	private:
 		void HandleExistingInfos (const QList<MediaInfo>&);
-		void HandleNewArtists (Collection::Artists_t, const QSet<int>& = {});
+		void AddArtists (Collection::Artists_t, const QSet<int>& ignored = {});
+		void HandleNewArtists (Collection::Artists_t);
 		void RemoveAlbum (int);
 		Collection::Artists_t::iterator RemoveArtist (Collection::Artists_t::iterator);
 
