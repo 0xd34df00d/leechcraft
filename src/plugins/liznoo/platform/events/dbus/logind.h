@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QCoreApplication>
+#include <QDBusUnixFileDescriptor>
 #include "dbusplatformbase.h"
 
 namespace LC::Liznoo::Events
@@ -18,11 +19,15 @@ namespace LC::Liznoo::Events
 		Q_DECLARE_TR_FUNCTIONS (LC::Liznoo::Events::Logind);
 
 		Util::DBus::EndpointWithSignals Logind_;
+		QDBusUnixFileDescriptor SleepDelayLock_;
 	public:
 		static const Config Config;
 
 		explicit Logind (bool available, QObject* = nullptr);
 	private:
-		Util::Task<void> Inhibit ();
+		Util::ContextTask<void> TakeSleepDelayLock ();
+		Util::ContextTask<void> PrepareForSleep ();
+
+		LC_CORO_CONTEXT
 	};
 }
