@@ -66,6 +66,8 @@ namespace Azoth
 		template<Notifications::KnownEvent Event>
 		void Cancel (const ICLEntry& conversation);
 
+		void CancelAll (quint64 conversationStableId);
+
 		void Notify (ICLEntry& conversation, const Notifications::AuthRequest& event);
 		void Notify (ICLEntry& conversation, const Notifications::TheirSubscription& event);
 		void Notify (ICLEntry& conversation, const Notifications::OurSubscription& event);

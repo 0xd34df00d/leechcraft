@@ -600,18 +600,41 @@ namespace Azoth
 		template<> inline const QString EventId<Notifications::OurSubscription> = "org.LC.Azoth.OurSubscription";
 		template<> inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
 
+		template<Notifications::KnownEvent Event>
+		QString GetEventId (quint64 stableId)
+		{
+			return EventId<Event> + '/' + QString::number (stableId);
+		}
+
 		template<typename Event>
 		QString GetEventId (const ICLEntry& conversation, const EntriesManager& entries)
 		{
-			return EventId<Event> + '/' + QString::number (entries.GetSessionStableId (conversation));
+			return GetEventId<Event> (entries.GetSessionStableId (conversation));
+		}
+
+		template<Notifications::KnownEvent Event>
+		void RunCancel (quint64 conversationStableId)
+		{
+			const auto& e = Util::MakeANCancel (SenderId, GetEventId<Event> (conversationStableId));
+			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+		}
+
+		template<Notifications::KnownEvent... Events>
+		void RunCancel (quint64 conversationStableId, Util::Typelist<Events...>)
+		{
+			(RunCancel<Events> (conversationStableId), ...);
 		}
 	}
 
 	template<Notifications::KnownEvent Event>
 	void NotificationsManager::Cancel (const ICLEntry& conversation)
 	{
-		const auto& e = Util::MakeANCancel (SenderId, GetEventId<Event> (conversation, EntriesMgr_));
-		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
+		RunCancel<Event> (EntriesMgr_.GetSessionStableId (conversation));
+	}
+
+	void NotificationsManager::CancelAll (quint64 conversationStableId)
+	{
+		RunCancel (conversationStableId, Notifications::AllEvents {});
 	}
 
 	template void NotificationsManager::Cancel<Notifications::AuthRequest> (const ICLEntry&);
