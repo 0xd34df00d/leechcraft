@@ -140,7 +140,7 @@ namespace Hestia
 			UpdateEntry_.bindValue (":entry", e.Content_);
 			UpdateEntry_.bindValue (":date", e.Date_);
 			UpdateEntry_.bindValue (":subject", e.Subject_);
-			UpdateEntry_.bindValue (":draft_id", entryId);
+			UpdateEntry_.bindValue (":entry_id", entryId);
 			if (!UpdateEntry_.exec ())
 			{
 				Util::DBLock::DumpError (UpdateEntry_);
