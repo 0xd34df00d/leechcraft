@@ -34,7 +34,6 @@ namespace Azoth
 	class AvatarsManager;
 	class ChatTabsManager;
 	class EntriesManager;
-	class MessagesManager;
 
 	struct EntryStatus;
 	struct IncomingMessageInfo;
@@ -47,7 +46,6 @@ namespace Azoth
 		AvatarsManager * const AvatarsMgr_;
 		const EntriesManager& EntriesMgr_;
 		ChatTabsManager& TabsMgr_;
-		QHash<ICLEntry*, int> UnreadCounts_;
 
 		QHash<IAccount*, QDateTime> LastAccountStatusChange_;
 	public:
@@ -55,7 +53,7 @@ namespace Azoth
 		static QVariantMap SourceFields (const ICLEntry&);
 		static QVariantMap RoomFields (const IMUCEntry&);
 
-		NotificationsManager (AvatarsManager*, const AccountsManager&, const EntriesManager&, const MessagesManager&, ChatTabsManager&, QObject* = nullptr);
+		NotificationsManager (AvatarsManager*, const AccountsManager&, const EntriesManager&, ChatTabsManager&, QObject* = nullptr);
 
 		void AddCLEntry (QObject*);
 
@@ -68,14 +66,13 @@ namespace Azoth
 
 		void CancelAll (quint64 conversationStableId);
 
+		void Notify (ICLEntry& conversation, const Notifications::IncomingMessage& event);
 		void Notify (ICLEntry& conversation, const Notifications::AuthRequest& event);
 		void Notify (ICLEntry& conversation, const Notifications::TheirSubscription& event);
 		void Notify (ICLEntry& conversation, const Notifications::OurSubscription& event);
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
 		void AddAccount (IAccount&);
-
-		void HandleMessage (const IMessage&, const IncomingMessageInfo&);
 
 		struct EntryEvent;
 		struct MessageData;
@@ -88,8 +85,6 @@ namespace Azoth
 		void SendNotification (const Event&, const EntryEvent& n, const PreparedData&);
 
 		void HandleStatusChanged (ICLEntry*, const EntryStatus&, const QString&);
-	public slots:
-		void handleClearUnreadMsgCount (QObject*);
 	private slots:
 		void handleTuneChanged (const QString&);
 		void handleActivityChanged (const QString&);

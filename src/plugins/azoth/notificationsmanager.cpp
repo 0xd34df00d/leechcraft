@@ -233,7 +233,6 @@ namespace Azoth
 	NotificationsManager::NotificationsManager (AvatarsManager *am,
 			const AccountsManager& accounts,
 			const EntriesManager& entries,
-			const MessagesManager& messages,
 			ChatTabsManager& tabs,
 			QObject *parent)
 	: QObject { parent }
@@ -244,10 +243,10 @@ namespace Azoth
 	{
 		accounts.OnEachAccount (*this, std::bind_front (&NotificationsManager::AddAccount, this));
 
-		connect (&messages,
-				&MessagesManager::receivedMessage,
+		connect (&entries,
+				&EntriesManager::stableIdShadowed,
 				this,
-				&NotificationsManager::HandleMessage);
+				&NotificationsManager::CancelAll);
 	}
 
 	namespace
@@ -435,76 +434,6 @@ namespace Azoth
 		EntityMgr_.HandleEntity (e);
 	}
 
-	void NotificationsManager::HandleMessage (const IMessage& msg, const IncomingMessageInfo& info)
-	{
-		if (!info.IsUnread_)
-			return;
-
-		const bool showMsg = XmlSettingsManager::Instance ().property ("ShowMsgInNotifications").toBool ();
-
-		const auto other = qobject_cast<ICLEntry*> (msg.OtherPart ());
-		const auto parentCL = qobject_cast<ICLEntry*> (msg.ParentCLEntry ());
-
-		const auto& body = FormatterProxyObject {}.EscapeBody (msg.GetBody (), msg.GetEscapePolicy ());
-
-		auto title = EventTitle;
-		const auto fmtEntryName = Util::FormatName (other->GetEntryName ());
-
-		QString msgString;
-
-		switch (msg.GetMessageType ())
-		{
-		case IMessage::Type::ChatMessage:
-			if (showMsg)
-			{
-				title = other->GetEntryName ();
-				msgString = body;
-			}
-			else
-				msgString = tr ("%1 sent you a message.").arg (fmtEntryName);
-			break;
-		case IMessage::Type::MUCMessage:
-			if (showMsg)
-			{
-				title = parentCL->GetEntryName ();
-				msgString = fmtEntryName + ": " + body;
-			}
-			else if (info.IsHighlight_)
-				msgString = tr ("%1 highlighted you in %2.")
-						.arg (fmtEntryName, Util::FormatName (parentCL->GetEntryName ()));
-			else
-				msgString = tr ("%1 sent a message to %2.")
-						.arg (fmtEntryName, Util::FormatName (parentCL->GetEntryName ()));
-			break;
-		default:
-			return;
-		}
-
-		auto e = Util::MakeNotification (title, msgString, Priority::Info);
-
-		if (msg.GetMessageType () == IMessage::Type::MUCMessage && !info.IsHighlight_)
-			e.Mime_ += "+advanced";
-
-		const auto conversation = msg.GetMessageType () == IMessage::Type::MUCMessage ?
-				parentCL :
-				other;
-
-		if (msg.GetMessageType () == IMessage::Type::MUCMessage)
-			e.Additional_ [AN::EF::EventType] = info.IsHighlight_ ? AN::TypeIMMUCHighlight : AN::TypeIMMUCMsg;
-		else
-			e.Additional_ [AN::EF::EventType] = AN::TypeIMIncMsg;
-
-		// TODO this is wrong count for highlight messages
-		e.Additional_ [AN::EF::Count] = ++UnreadCounts_ [conversation];
-		e.Additional_ [Fields::Msg] = body;
-
-		const auto nh = new Util::NotificationActionHandler { e, this };
-		nh->AddFunction (tr ("Open chat"), [this, parentCL] { TabsMgr_.OpenChat (*parentCL, true); });
-		nh->AddDependentObject (parentCL->GetQObject ());
-
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *conversation, .Actor_ = *other });
-	}
-
 	struct NotificationsManager::EntryEvent
 	{
 		ICLEntry& Conversation_;
@@ -569,6 +498,15 @@ namespace Azoth
 			return win;
 		}
 
+		QString AnTypeOf (const Notifications::IncomingMessage& event)
+		{
+			using enum Notifications::IncomingMessage::Kind;
+			return Util::MakeEnumArray ({
+					std::pair { Chat, AN::TypeIMIncMsg },
+					std::pair { Muc, AN::TypeIMMUCMsg },
+					std::pair { MucHighlight, AN::TypeIMMUCHighlight },
+				}) [event.Kind_];
+		}
 		QString AnTypeOf (const Notifications::AuthRequest&) { return AN::TypeIMSubscrRequest; }
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 		QString AnTypeOf (const Notifications::TheirSubscription& event)
@@ -595,6 +533,7 @@ namespace Azoth
 		template<typename>
 		inline constexpr MustSpecialize EventId {};
 
+		template<> inline const QString EventId<Notifications::IncomingMessage> = "org.LC.Azoth.IncomingMessage";
 		template<> inline const QString EventId<Notifications::AuthRequest> = "org.LC.Azoth.AuthRequest";
 		template<> inline const QString EventId<Notifications::TheirSubscription> = "org.LC.Azoth.TheirSubscription";
 		template<> inline const QString EventId<Notifications::OurSubscription> = "org.LC.Azoth.OurSubscription";
@@ -637,10 +576,46 @@ namespace Azoth
 		RunCancel (conversationStableId, Notifications::AllEvents {});
 	}
 
+	template void NotificationsManager::Cancel<Notifications::IncomingMessage> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::AuthRequest> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::OurSubscription> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
+
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::IncomingMessage& event)
+	{
+		const auto& actorName = event.Actor_.GetEntryName ();
+		const auto& message = event.Message_.ToHtml ();
+
+		using enum Notifications::IncomingMessage::Kind;
+		SendNotification (event,
+				{
+					.Conversation_ = conversation,
+					.Actor_ = event.Actor_,
+					.Actions_ = { { tr ("Open chat"), [&] { TabsMgr_.OpenChat (conversation, true); } } },
+					.Count_ = EntryEvent::Delta { 1 },
+					.IsAdvanced_ = event.Kind_ == Muc,
+				},
+				{
+					.MessagefulTitle_ = Util::MakeEnumArray ({
+							std::pair { Chat, actorName },
+							std::pair { Muc, conversation.GetEntryName () },
+							std::pair { MucHighlight, conversation.GetEntryName () },
+						}) [event.Kind_],
+					.MessagefulContent_ = Util::RichTextString { Util::MakeEnumArray ({
+							std::pair { Chat, message },
+							std::pair { Muc, "%1: %2"_qs.arg (actorName, message) },
+							std::pair { MucHighlight, tr ("%1 (highlight): %2").arg (actorName, message) },
+						}) [event.Kind_] },
+
+					.MessagelessTitle_ = EventTitle,
+					.MessagelessContent_ = { Util::MakeEnumArray ({
+							std::pair { Chat, tr ("%1 sent you a message.").arg (actorName) },
+							std::pair { Muc, tr ("%1 sent a message in %2.").arg (actorName, conversation.GetEntryName ()) },
+							std::pair { MucHighlight, tr ("%1 highlighted you in %2.").arg (actorName, conversation.GetEntryName ()) },
+						}) [event.Kind_] },
+				});
+	}
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::AuthRequest& event)
 	{
@@ -828,19 +803,6 @@ namespace Azoth
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "StatusChangeEvent"_qs });
 	}
 
-
-	void NotificationsManager::handleClearUnreadMsgCount (QObject *entryObj)
-	{
-		const auto entry = qobject_cast<ICLEntry*> (entryObj);
-		UnreadCounts_.remove (entry);
-
-		const auto& entryId = entry->GetEntryId ();
-
-		EntityMgr_.HandleEntity (Util::MakeANCancel ("org.LeechCraft.Azoth",
-				"org.LC.Plugins.Azoth.IncomingMessageFrom/" + entryId));
-		EntityMgr_.HandleEntity (Util::MakeANCancel ("org.LeechCraft.Azoth",
-				"org.LC.Plugins.Azoth.AttentionDrawnBy/" + entryId));
-	}
 
 	namespace
 	{

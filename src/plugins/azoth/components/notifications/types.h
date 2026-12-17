@@ -15,6 +15,20 @@
 
 namespace LC::Azoth::Notifications
 {
+	struct IncomingMessage
+	{
+		ICLEntry& Actor_;
+
+		Util::PlainTextString Message_;
+
+		enum class Kind
+		{
+			Chat,
+			Muc,
+			MucHighlight,
+		} Kind_;
+	};
+
 	struct AuthRequest
 	{
 		Util::PlainTextString Message_;
@@ -45,6 +59,7 @@ namespace LC::Azoth::Notifications
 	struct Typing {};
 
 	using AllEvents = Util::Typelist<
+			IncomingMessage,
 			AuthRequest,
 			TheirSubscription,
 			OurSubscription,
