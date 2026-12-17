@@ -66,7 +66,7 @@ namespace LMP
 		MediaInfo LastPhononMediaInfo_;
 
 		bool FirstPlaylistRestore_ = true;
-		bool IgnoreNextSaves_;
+		bool IgnoreNextSaves_ = false;
 	public:
 		enum class PlayMode
 		{
