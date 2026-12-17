@@ -377,11 +377,9 @@ namespace Blogique
 		AddDraftTag_.prepare ("INSERT INTO tags "
 				"(Tag, DraftId) VALUES (:tag, :draft_id);");
 		RemoveDraftTags_ = QSqlQuery (BlogiqueDB_);
-		RemoveDraftTags_.prepare ("DELETE FROM tags WHERE DraftId = ("
-				" SELECT Id FROM drafts WHERE DraftId = :draft_id);");
+		RemoveDraftTags_.prepare ("DELETE FROM tags WHERE DraftId = :draft_id;");
 		GetDraftTags_ = QSqlQuery (BlogiqueDB_);
-		GetDraftTags_.prepare ("SELECT Id, Tag FROM tags WHERE DraftId = ("
-				" SELECT Id FROM drafts WHERE DraftId = :draft_id);");
+		GetDraftTags_.prepare ("SELECT Id, Tag FROM tags WHERE DraftId = :draft_id;");
 	}
 
 }
