@@ -63,7 +63,7 @@ namespace Azoth
 		void CreateBecomesOnlineRule (const ICLEntry&);
 		void CreateParticipantEnterRule (const IMUCEntry&, const QString& nick);
 
-		template<typename Event>
+		template<Notifications::KnownEvent Event>
 		void Cancel (const ICLEntry& conversation);
 
 		void Notify (ICLEntry& conversation, const Notifications::AuthRequest& event);
@@ -79,10 +79,10 @@ namespace Azoth
 		struct MessageData;
 		struct PreparedData;
 
-		template<typename Event>
+		template<Notifications::KnownEvent Event>
 		void SendNotification (const Event&, const EntryEvent& n, const MessageData&);
 
-		template<typename Event>
+		template<Notifications::KnownEvent Event>
 		void SendNotification (const Event&, const EntryEvent& n, const PreparedData&);
 
 		void HandleStatusChanged (ICLEntry*, const EntryStatus&, const QString&);

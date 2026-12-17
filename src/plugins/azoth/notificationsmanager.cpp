@@ -607,7 +607,7 @@ namespace Azoth
 		}
 	}
 
-	template<typename Event>
+	template<Notifications::KnownEvent Event>
 	void NotificationsManager::Cancel (const ICLEntry& conversation)
 	{
 		const auto& e = Util::MakeANCancel (SenderId, GetEventId<Event> (conversation, EntriesMgr_));
@@ -699,7 +699,7 @@ namespace Azoth
 				});
 	}
 
-	template<typename Event>
+	template<Notifications::KnownEvent Event>
 	void NotificationsManager::SendNotification (const Event& event, const EntryEvent& n, const MessageData& msg)
 	{
 		const auto showMsg = XmlSettingsManager::Instance ().property ("ShowMsgInNotifications").toBool ();
@@ -712,7 +712,7 @@ namespace Azoth
 				});
 	}
 
-	template<typename Event>
+	template<Notifications::KnownEvent Event>
 	void NotificationsManager::SendNotification (const Event& event, const EntryEvent& n, const PreparedData& data)
 	{
 		auto e = Util::MakeNotification (data.Title_,

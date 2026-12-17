@@ -10,6 +10,7 @@
 
 #include <QString>
 #include <util/sll/richtextstring.h>
+#include <util/sll/typelist.h>
 #include <interfaces/azoth/iclentry.h>
 
 namespace LC::Azoth::Notifications
@@ -42,4 +43,14 @@ namespace LC::Azoth::Notifications
 	};
 
 	struct Typing {};
+
+	using AllEvents = Util::Typelist<
+			AuthRequest,
+			TheirSubscription,
+			OurSubscription,
+			Typing
+		>;
+
+	template<typename Event>
+	concept KnownEvent = Util::HasType<Event> (AllEvents {});
 }
