@@ -124,11 +124,6 @@ namespace LMP
 				EffectsMgr_,
 				SLOT (showEffectConfig (int)));
 
-		connect (PlayerTab_,
-				SIGNAL (fullRaiseRequested ()),
-				this,
-				SLOT (handleFullRaiseRequested ()));
-
 		ActionRescan_ = new QAction (tr ("Rebuild collection"), this);
 		ActionRescan_->setProperty ("ActionIcon", "view-refresh");
 		new Util::SlotClosure<Util::NoDeletePolicy>
@@ -479,11 +474,6 @@ namespace LMP
 				QStringLiteral ("dialog-information"));
 		setInfo (SLOT (volumeUp ()), tr ("Increase volume"), QStringLiteral ("audio-volume-high"));
 		setInfo (SLOT (volumeDown ()), tr ("Decrease volume"), QStringLiteral ("audio-volume-low"));
-	}
-
-	void Plugin::handleFullRaiseRequested ()
-	{
-		TabOpenRequested (PlayerTC_.TabClass_);
 	}
 
 	void Plugin::showCollectionStats ()

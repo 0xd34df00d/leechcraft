@@ -97,8 +97,6 @@ namespace LMP
 	signals:
 		void removeTab ();
 
-		void fullRaiseRequested ();
-
 		void tabRecoverDataChanged ();
 
 		void effectsConfigRequested (int);

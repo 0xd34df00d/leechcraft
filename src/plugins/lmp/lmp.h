@@ -109,7 +109,6 @@ namespace LMP
 	private:
 		void InitShortcuts ();
 	private slots:
-		void handleFullRaiseRequested ();
 		void showCollectionStats ();
 	signals:
 		void gotActions (QList<QAction*>, LC::ActionsEmbedPlace) override;
