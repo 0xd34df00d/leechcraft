@@ -119,7 +119,7 @@ namespace LackMan
 			names << PM_->index (PM_->GetRow (id), 0).data (PackagesModel::PMRName).toString ();
 		names.sort ();
 
-		const auto& bodyText = Util::FormatHumanReadableList (Util::Map (names, &Util::Name),
+		const auto& bodyText = Util::FormatHumanReadableList (Util::Map (names, [] (const QString& name) { return Util::Name (name); }),
 				Util::PlainTextString { tr ("A new version of %1 is available.") },
 				Util::PlainTextString { tr ("New versions of %1 are available.") },
 				Util::PlainTextString { tr ("New versions are available for %n package(s).", 0, upgradableCount) });

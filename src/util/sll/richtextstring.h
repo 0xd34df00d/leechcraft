@@ -76,6 +76,7 @@ namespace LC::Util
 	}
 
 	UTIL_SLL_API RichTextString Name (const QString& name);
+	UTIL_SLL_API RichTextString Name (const PlainTextString& name);
 
 	UTIL_SLL_API RichTextString Link (const QUrl& url);
 
