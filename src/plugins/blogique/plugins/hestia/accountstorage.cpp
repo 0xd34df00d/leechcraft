@@ -461,11 +461,9 @@ namespace Hestia
 		AddEntryTag_.prepare ("INSERT INTO tags "
 				"(Tag, EntryID) VALUES (:tag, :entry_id);");
 		RemoveEntryTags_ = QSqlQuery (AccountDB_);
-		RemoveEntryTags_.prepare ("DELETE FROM tags WHERE EntryID = ("
-				" SELECT Id FROM entries WHERE EntryId = :entry_id);");
+		RemoveEntryTags_.prepare ("DELETE FROM tags WHERE EntryID = :entry_id;");
 		GetEntryTags_ = QSqlQuery (AccountDB_);
-		GetEntryTags_.prepare ("SELECT Id, Tag FROM tags WHERE EntryID = ("
-				" SELECT Id FROM entries WHERE EntryId = :entry_id);");
+		GetEntryTags_.prepare ("SELECT Id, Tag FROM tags WHERE EntryID = :entry_id;");
 
 		GetTags_ = QSqlQuery (AccountDB_);
 		GetTags_.prepare ("SELECT Tag, COUNT (Tag) FROM tags GROUP BY Tag;");
