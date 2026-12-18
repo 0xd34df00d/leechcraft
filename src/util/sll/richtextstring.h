@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <compare>
 #include <concepts>
 #include <utility>
 #include <QList>
@@ -40,6 +41,16 @@ namespace LC::Util
 
 		template<std::convertible_to<RichTextString>... Args>
 		auto Arg (const Args&... args) const;
+
+		int LocaleAwareCompare (const PlainTextString& other) const { return Text_.localeAwareCompare (other.Text_); }
+
+		bool operator== (const PlainTextString&) const = default;
+		auto operator<=> (const PlainTextString&) const = default;
+
+		friend bool operator== (const PlainTextString& text, const QString& str) { return text.Text_ == str; }
+		friend auto operator<=> (const PlainTextString& text, const QString& str) { return text.Text_ <=> str; }
+
+		friend size_t qHash (const PlainTextString& text, size_t seed = 0) { return qHash (text.Text_, seed); }
 	};
 
 	/** @brief A text in Qt's rich text markup.
