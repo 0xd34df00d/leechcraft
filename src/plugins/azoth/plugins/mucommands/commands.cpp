@@ -18,6 +18,7 @@
 #include <util/sll/slotclosure.h>
 #include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
+#include <util/sll/richtextstring.h>
 #include <util/sll/visitor.h>
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/imucentry.h>
@@ -591,7 +592,7 @@ namespace MuCommands
 		{
 			InjectMessage (azothProxy, entry,
 					QObject::tr ("%1 is not related to a multiuser chat room.")
-							.arg ("<em>" + entry->GetEntryName () + "</em>"));
+							.arg (Util::Name (entry->GetEntryName ()).ToHtml ()));
 			return true;
 		}
 
@@ -602,7 +603,7 @@ namespace MuCommands
 			const auto proto = qobject_cast<IProtocol*> (acc->GetParentProtocol ());
 			InjectMessage (azothProxy, entry,
 					QObject::tr ("%1 (or its protocol %2) does not support permissions.")
-							.arg ("<em>" + entry->GetEntryName () + "</em>")
+							.arg (Util::Name (entry->GetEntryName ()).ToHtml ())
 							.arg (proto->GetProtocolName ()));
 			return true;
 		}
@@ -714,7 +715,7 @@ namespace MuCommands
 				const auto proto = qobject_cast<IProtocol*> (acc->GetParentProtocol ());
 				InjectMessage (AzothProxy_, Entry_,
 						QObject::tr ("%1 (or its protocol %2) does not support permissions.")
-								.arg ("<em>" + Entry_->GetEntryName () + "</em>")
+								.arg (Util::Name (Entry_->GetEntryName ()).ToHtml ())
 								.arg (proto->GetProtocolName ()));
 
 				return false;
@@ -1037,11 +1038,11 @@ namespace MuCommands
 			if (rid.isEmpty ())
 				InjectMessage (azothProxy, showEntry,
 						QObject::tr ("Unable to get real ID of %1.")
-								.arg ("<em>" + nick + "</em>"));
+								.arg (Util::Name (nick).ToHtml ()));
 			else
 				InjectMessage (azothProxy, showEntry,
 						QObject::tr ("%1's real ID: %2.")
-								.arg ("<em>" + nick + "</em>")
+								.arg (Util::Name (nick).ToHtml ())
 								.arg ("<em>" + rid + "</em>"));
 		}
 	}
