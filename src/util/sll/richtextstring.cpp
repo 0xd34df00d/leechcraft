@@ -78,6 +78,11 @@ namespace LC::Util
 		return Name (name.Text_);
 	}
 
+	RichTextString SingleLine (const PlainTextString& text)
+	{
+		return RichTextString { ToMarkup (text.Text_.simplified ()) };
+	}
+
 	RichTextString Link (const QUrl& url)
 	{
 		const auto& href = QString::fromUtf8 (url.toEncoded ()).toHtmlEscaped ();
