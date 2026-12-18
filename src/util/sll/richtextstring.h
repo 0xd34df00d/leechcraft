@@ -32,6 +32,10 @@ namespace LC::Util
 
 		QString GetPlainText () const { return Text_; }
 
+		/** @brief The text, for a receiver that has no text type of its own yet.
+		 */
+		QString UnsafeUnwrap () const { return Text_; }
+
 		UTIL_SLL_API QString ToHtml () const;
 
 		template<std::convertible_to<RichTextString>... Args>
