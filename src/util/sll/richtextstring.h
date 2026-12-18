@@ -37,6 +37,14 @@ namespace LC::Util
 		 */
 		QString UnsafeUnwrap () const { return Text_; }
 
+		/** @brief A string that `Deserialize()` turns back into an equal text.
+		 */
+		QString Serialize () const { return Text_; }
+
+		/** @brief The text that `Serialize()` made `serialized` from.
+		 */
+		static PlainTextString Deserialize (const QString& serialized) { return { serialized }; }
+
 		UTIL_SLL_API QString ToHtml () const;
 
 		template<std::convertible_to<RichTextString>... Args>
