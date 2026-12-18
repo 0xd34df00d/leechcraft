@@ -338,22 +338,23 @@ namespace LC::BitTorrent
 		}
 
 		const auto& node = pos->second;
-		if (!node->IsEmpty ())
+		if (node == RootNode_ || !node->IsEmpty ())
 		{
 			UpdateSizeGraph (RootNode_);
 			return;
 		}
 
 		const auto& parentNode = node->GetParent ();
+		const auto parentPath = GetParentPath (path);
 
 		const auto nodeRow = node->GetRow ();
-		const auto& parentIndex = FindIndex (path.parent_path ());
+		const auto& parentIndex = FindIndex (parentPath);
 		beginRemoveRows (parentIndex, nodeRow, nodeRow);
 		parentNode->EraseChild (parentNode->begin () + nodeRow);
 		Path2Node_.erase (pos);
 		endRemoveRows ();
 
-		ClearEmptyParents (path.parent_path ());
+		ClearEmptyParents (parentPath);
 	}
 
 	void TorrentFilesModel::Update ()

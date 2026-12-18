@@ -106,21 +106,28 @@ namespace LC::BitTorrent
 			return IndexForNode (pos->second);
 		}
 
+		// `std::filesystem` makes a root path (like `/`) its own parent, so root paths hang under the model root.
+		static std::filesystem::path GetParentPath (const std::filesystem::path& path)
+		{
+			return path.has_relative_path () ? path.parent_path () : std::filesystem::path {};
+		}
+
 		const std::shared_ptr<T>& MkParentIfDoesntExist (const std::filesystem::path& path, bool announce = false)
 		{
-			const auto& parentPath = path.parent_path ();
+			const auto& parentPath = GetParentPath (path);
 			const auto pos = Path2Node_.find (parentPath);
 			if (pos != Path2Node_.end ())
 				return pos->second;
 
-			const auto& parent = MkParentIfDoesntExist (parentPath);
+			const auto& parent = MkParentIfDoesntExist (parentPath, announce);
 
-			const auto& parentParentPath = parentPath.parent_path ();
+			const auto& parentParentPath = GetParentPath (parentPath);
 			if (announce)
 				beginInsertRows (FindIndex (parentParentPath), parent->GetRowCount (), parent->GetRowCount ());
 			const auto& node = parent->AppendChild (parent);
 			node->ParentPath_ = parentParentPath;
-			node->Name_ = QString::fromStdU16String (parentPath.filename ().u16string ());
+			const auto& name = parentPath.has_relative_path () ? parentPath.filename () : parentPath;
+			node->Name_ = QString::fromStdU16String (name.u16string ());
 			node->Icon_ = GetProxyHolder ()->GetIconThemeManager ()->GetIcon (QStringLiteral ("document-open-folder"));
 
 			const auto& insertResult = Path2Node_.insert ({ parentPath, node });
