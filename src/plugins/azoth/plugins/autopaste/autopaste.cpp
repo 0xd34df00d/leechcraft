@@ -14,6 +14,7 @@
 #include <xmlsettingsdialog/xmlsettingsdialog.h>
 #include <util/sll/util.h>
 #include <util/sll/qtutil.h>
+#include <util/sll/richtextstring.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/azoth/iclentry.h>
@@ -136,7 +137,7 @@ namespace LC::Azoth::Autopaste
 				if (QMessageBox::question (nullptr,
 						"LeechCraft",
 						Plugin::tr ("Do you want to disable autopasting for this contact (%1)?")
-							.arg ("<em>" + Entry_->GetEntryName () + "</em>"),
+							.arg (Util::Name (Entry_->GetEntryName ()).ToHtml ()),
 						QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes)
 				{
 					settings.setValue ("DontSuggest", true);
