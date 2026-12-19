@@ -127,9 +127,9 @@ namespace LC::Azoth::Acetamide
 		return EntryType::MUC;
 	}
 
-	QString ChannelCLEntry::GetEntryName () const
+	Util::PlainTextString ChannelCLEntry::GetEntryName () const
 	{
-		return ICH_->GetChannelId ();
+		return { ICH_->GetChannelId () };
 	}
 
 	void ChannelCLEntry::SetEntryName (const QString&)
@@ -412,7 +412,7 @@ namespace LC::Azoth::Acetamide
 
 		bool MayManage (ChannelRole ourRole,
 				const ChannelParticipantEntry& entry,
-				const QString& nick)
+				const Util::PlainTextString& nick)
 		{
 			const auto role = entry.HighestRole ();
 

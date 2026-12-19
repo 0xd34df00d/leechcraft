@@ -86,7 +86,7 @@ namespace LC::Azoth
 
 	QString FormatNameWithAddress (const ICLEntry& entry)
 	{
-		const auto& name = entry.GetEntryName ();
+		const auto& name = entry.GetEntryName ().GetPlainText ();
 		const auto& address = entry.GetHumanReadableAddress ();
 		if (name.isEmpty () || name == address)
 			return address;

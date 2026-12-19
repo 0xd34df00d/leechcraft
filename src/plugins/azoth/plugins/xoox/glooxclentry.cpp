@@ -73,12 +73,12 @@ namespace LC::Azoth::Xoox
 		return EntryType::Chat;
 	}
 
-	QString GlooxCLEntry::GetEntryName () const
+	Util::PlainTextString GlooxCLEntry::GetEntryName () const
 	{
 		auto name = GetRI ().name ();
 		if (name.isEmpty ())
-			return Jid_;
-		return name;
+			return { Jid_ };
+		return { name };
 	}
 
 	void GlooxCLEntry::SetEntryName (const QString& name)
@@ -88,7 +88,7 @@ namespace LC::Azoth::Xoox
 		Account_->GetClientConnection ()->Update (item);
 
 		// TODO emit delayed, when we get the ack of any sort
-		emit Emitter_.nameChanged (name);
+		emit Emitter_.nameChanged ({ name });
 	}
 
 	std::optional<EntryPersistentId> GlooxCLEntry::GetPersistentId () const
@@ -226,7 +226,7 @@ namespace LC::Azoth::Xoox
 	{
 		Account_->GetClientConnection ()->Subscribe (GetJid (),
 				reason,
-				GetEntryName (),
+				GetEntryName ().GetPlainText (),
 				Groups ());
 	}
 

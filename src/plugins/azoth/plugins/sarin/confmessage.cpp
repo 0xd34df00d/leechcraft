@@ -34,6 +34,6 @@ namespace LC::Azoth::Sarin
 
 	QString ConfMessage::GetOtherVariant () const
 	{
-		return Participant_.GetEntryName ();
+		return Participant_.GetEntryName ().GetPlainText ();
 	}
 }

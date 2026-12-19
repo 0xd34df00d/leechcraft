@@ -747,8 +747,9 @@ namespace LC::Azoth
 			const auto intensity = XmlSettingsManager::Instance ()
 					.property ("HighlightNicksInBodyAlphaReduction").toInt ();
 
-			for (const auto& nick : Util::Map (entry->GetParticipants (), &ICLEntry::GetEntryName))
+			for (const auto part : entry->GetParticipants ())
 			{
+				const auto& nick = part->GetEntryName ().GetPlainText ();
 				if (!body.contains (nick) || nick.isEmpty ())
 					continue;
 
@@ -1032,7 +1033,7 @@ namespace LC::Azoth
 					QInputDialog::getText (nullptr,
 							Core::tr ("Nickname conflict"),
 							Core::tr ("The nickname %1 is already used in %2. Please enter a new nickname to join:")
-								.arg (origNick, entry.GetEntryName ()),
+								.arg (origNick, entry.GetEntryName ().UnsafeUnwrap ()),
 							QLineEdit::Normal,
 							origNick) :
 					altNick;
@@ -1062,10 +1063,10 @@ namespace LC::Azoth
 		connect (&emitter,
 				&Emitters::CLEntry::nameChanged,
 				this,
-				[this, entry] (const QString& newName)
+				[this, entry] (const Util::PlainTextString& newName)
 				{
 					for (auto item : Entry2Items_.value (entry))
-						item->setText (newName);
+						item->setText (newName.GetPlainText ());
 				});
 		connect (&emitter,
 				&Emitters::CLEntry::groupsChanged,
@@ -1092,7 +1093,7 @@ namespace LC::Azoth
 					this,
 					[entry, mucEntry] (const QString& reason)
 					{
-						const auto& name = entry->GetEntryName ();
+						const auto& name = entry->GetEntryName ().UnsafeUnwrap ();
 						const auto acc = entry->GetParentAccount ();
 						const QPointer accGuard { acc->GetQObject () };
 						const auto& mucData = mucEntry->GetIdentifyingData ();
@@ -1112,8 +1113,8 @@ namespace LC::Azoth
 					[entry] (const QString& reason)
 					{
 						const auto& text = reason.isEmpty () ?
-								tr ("You have been banned from %1.").arg (entry->GetEntryName ()) :
-								tr ("You have been banned from %1: %2.").arg (entry->GetEntryName (), reason);
+								tr ("You have been banned from %1.").arg (entry->GetEntryName ().UnsafeUnwrap ()) :
+								tr ("You have been banned from %1: %2.").arg (entry->GetEntryName ().UnsafeUnwrap (), reason);
 						QMessageBox::warning (nullptr, "LeechCraft Azoth", text);
 					});
 
@@ -1345,7 +1346,7 @@ namespace LC::Azoth
 
 	void Core::AddEntryTo (ICLEntry *clEntry, QStandardItem *catItem)
 	{
-		QStandardItem *clItem = new QStandardItem (clEntry->GetEntryName ());
+		QStandardItem *clItem = new QStandardItem (clEntry->GetEntryName ().GetPlainText ());
 		clItem->setEditable (false);
 		const auto acc = clEntry->GetParentAccount ();
 		clItem->setData (QVariant::fromValue<IAccount*> (acc), CLRAccountObject);

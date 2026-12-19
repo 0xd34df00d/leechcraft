@@ -39,7 +39,7 @@ namespace LC::Azoth
 		notifications.Cancel<Notifications::AuthRequest> (*entry);
 	}
 
-	QStringList GetMucParticipants (const EntriesManager& entries, const GlobalPersistentId& entryId)
+	QList<Util::PlainTextString> GetMucParticipants (const EntriesManager& entries, const GlobalPersistentId& entryId)
 	{
 		auto& entry = entries.GetEntry<IMUCEntry> (entryId);
 		return Util::Map (entry.GetParticipants (), &ICLEntry::GetEntryName);

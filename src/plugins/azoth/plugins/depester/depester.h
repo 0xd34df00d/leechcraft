@@ -16,6 +16,7 @@
 #include <interfaces/iplugin2.h>
 #include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/core/ihookproxy.h>
+#include <util/sll/richtextstring.h>
 
 class QAction;
 
@@ -41,8 +42,8 @@ namespace LC::Azoth::Depester
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.Depester")
 
 		QHash<QObject*, QAction*> Entry2ActionIgnore_;
-		QHash<ICLEntry*, QString> Entry2Nick_;
-		QSet<QString> IgnoredNicks_;
+		QHash<ICLEntry*, Util::PlainTextString> Entry2Nick_;
+		QSet<Util::PlainTextString> IgnoredNicks_;
 
 		QAction IgnoredAction_;
 	public:

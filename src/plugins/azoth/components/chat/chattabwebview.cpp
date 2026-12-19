@@ -169,7 +169,7 @@ namespace LC::Azoth
 
 		menu->addAction (tr ("Highlight the nickname"),
 				this,
-				[this, name = entry->GetEntryName ()] { emit chatWindowSearchRequested (name); });
+				[this, name = entry->GetEntryName ().GetPlainText ()] { emit chatWindowSearchRequested (name); });
 	}
 
 	void ChatTabWebView::HandleURL (QMenu *menu, const QUrl& url)

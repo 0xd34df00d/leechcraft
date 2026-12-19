@@ -47,9 +47,9 @@ namespace LC::Azoth::Acetamide
 		return EntryType::PrivateChat;
 	}
 
-	QString IrcParticipantEntry::GetEntryName () const
+	Util::PlainTextString IrcParticipantEntry::GetEntryName () const
 	{
-		return Nick_;
+		return { Nick_ };
 	}
 
 	void IrcParticipantEntry::SetEntryName (const QString& name)
@@ -74,7 +74,7 @@ namespace LC::Azoth::Acetamide
 
 		emit GetParentAccount ()->GetAccountEmitter ().conventionalIdChanged (oldGlobalId, GetGlobalConventionalId (), *this);
 
-		emit Emitter_.nameChanged (Nick_);
+		emit Emitter_.nameChanged ({ Nick_ });
 	}
 
 	QStringList IrcParticipantEntry::Variants () const

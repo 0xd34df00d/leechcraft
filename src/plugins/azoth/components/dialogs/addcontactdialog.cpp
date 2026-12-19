@@ -42,9 +42,9 @@ namespace Azoth
 		Ui_.ContactId_->setText (id);
 	}
 
-	void AddContactDialog::SetNick (const QString& nick)
+	void AddContactDialog::SetNick (const Util::PlainTextString& nick)
 	{
-		Ui_.Nick_->setText (nick);
+		Ui_.Nick_->setText (nick.GetPlainText ());
 	}
 
 	IAccount* AddContactDialog::GetSelectedAccount () const

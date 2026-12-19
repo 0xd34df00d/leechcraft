@@ -11,6 +11,7 @@
 #include <QFlags>
 #include <QMetaType>
 #include <QUrl>
+#include <util/sll/richtextstring.h>
 #include <util/azoth/emitters/clentry.h>
 #include "azothcommon.h"
 #include "iaccount.h"
@@ -145,7 +146,7 @@ namespace LC::Azoth
 		 *
 		 * @sa SetEntryName()
 		 */
-		virtual QString GetEntryName () const = 0;
+		virtual Util::PlainTextString GetEntryName () const = 0;
 
 		/** @brief Sets the human-readable name of this entry.
 		 *

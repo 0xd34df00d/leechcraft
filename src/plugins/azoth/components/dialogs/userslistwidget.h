@@ -10,6 +10,7 @@
 
 #include <functional>
 #include <QDialog>
+#include <util/sll/richtextstring.h>
 #include "ui_userslistwidget.h"
 
 class QStandardItemModel;
@@ -30,7 +31,7 @@ namespace Azoth
 		QSortFilterProxyModel *Filter_;
 		QStandardItemModel *PartsModel_;
 	public:
-		UsersListWidget (const QList<ICLEntry*>&, std::function<QString (ICLEntry*)>, QWidget* = 0);
+		UsersListWidget (const QList<ICLEntry*>&, std::function<Util::PlainTextString (ICLEntry*)>, QWidget* = 0);
 
 		ICLEntry* GetActivatedParticipant () const;
 	};

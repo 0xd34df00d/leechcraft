@@ -25,7 +25,7 @@ namespace LC::Azoth::Xtazy
 		Ui_.FileLabel_->setText (Ui_.FileLabel_->text ()
 					.arg (info.fileName (),
 					      Util::MakePrettySize (info.size ()),
-					      entry->GetEntryName ()));
+					      entry->GetEntryName ().UnsafeUnwrap ()));
 
 		Ui_.Services_->addItems (services);
 	}

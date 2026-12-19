@@ -152,7 +152,7 @@ namespace LC::Azoth
 		const auto rState = rE->GetStatus ().State_;
 		if (lState == rState ||
 				!OrderByStatus_)
-			return lE->GetEntryName ().localeAwareCompare (rE->GetEntryName ()) < 0;
+			return lE->GetEntryName ().LocaleAwareCompare (rE->GetEntryName ()) < 0;
 
 		return IsLess (lState, rState);
 	}

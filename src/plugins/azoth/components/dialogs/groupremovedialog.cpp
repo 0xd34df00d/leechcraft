@@ -23,7 +23,7 @@ namespace Azoth
 		Model_->setHorizontalHeaderLabels ({ tr ("Name"), tr ("ID") });
 		for (auto entry : entries)
 		{
-			auto nameItem = new QStandardItem (entry->GetEntryName ());
+			auto nameItem = new QStandardItem (entry->GetEntryName ().GetPlainText ());
 			nameItem->setCheckable (true);
 			nameItem->setEditable (false);
 			nameItem->setCheckState (Qt::Checked);

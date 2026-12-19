@@ -408,7 +408,7 @@ namespace Azoth
 		if (!entry)
 			return {};
 
-		TabSaveInfo info { .Name_ = tr ("Chat with %1.").arg (entry->GetEntryName ()), .Icon_ = QPixmap::fromImage (LastAvatar_) };
+		TabSaveInfo info { .Name_ = tr ("Chat with %1.").arg (entry->GetEntryName ().UnsafeUnwrap ()), .Icon_ = QPixmap::fromImage (LastAvatar_) };
 
 		QDataStream stream (&info.Data_, QIODevice::WriteOnly);
 		const auto muc = entry->GetEntryType () == ICLEntry::EntryType::MUC ? GetEntry<IMUCEntry> () : nullptr;
@@ -477,7 +477,7 @@ namespace Azoth
 			return;
 
 		if (const auto part = w.GetActivatedParticipant ())
-			InsertNick (part->GetEntryName ());
+			InsertNick (part->GetEntryName ().UnsafeUnwrap ());
 	}
 
 	void ChatTab::HandleMUCParticipantsChanged ()
@@ -1632,7 +1632,7 @@ namespace Azoth
 			return {};
 		}
 
-		QString title = GetEntry<ICLEntry> ()->GetEntryName ();
+		QString title = GetEntry<ICLEntry> ()->GetEntryName ().UnsafeUnwrap ();
 		if (NumUnreadMsgs_)
 			title.prepend (QString ("(%1) ")
 					.arg (NumUnreadMsgs_));

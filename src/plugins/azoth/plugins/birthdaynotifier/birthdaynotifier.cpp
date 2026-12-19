@@ -115,7 +115,7 @@ namespace BirthdayNotifier
 		e.Additional_ ["org.LC.AdvNotifications.SenderID"] = GetUniqueID ();
 		e.Additional_ ["org.LC.AdvNotifications.EventCategory"] = AN::CatOrganizer;
 		e.Additional_ ["org.LC.AdvNotifications.EventID"] = "org.LC.Plugins.Azoth.BirthdayNotifier.Birthday/" + QString::number (stableEntryId);
-		e.Additional_ ["org.LC.AdvNotifications.VisualPath"] = QStringList (entryName);
+		e.Additional_ ["org.LC.AdvNotifications.VisualPath"] = QStringList (entryName.UnsafeUnwrap ());
 
 		e.Additional_ ["org.LC.AdvNotifications.EventType"] = AN::TypeOrganizerEventDue;
 		e.Additional_ ["org.LC.AdvNotifications.Count"] = 1;

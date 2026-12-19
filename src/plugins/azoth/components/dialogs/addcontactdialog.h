@@ -9,6 +9,7 @@
 #ifndef PLUGINS_AZOTH_ADDCONTACTDIALOG_H
 #define PLUGINS_AZOTH_ADDCONTACTDIALOG_H
 #include <QDialog>
+#include <util/sll/richtextstring.h>
 #include "ui_addcontactdialog.h"
 
 namespace LC
@@ -26,7 +27,7 @@ namespace Azoth
 		AddContactDialog (IAccount *focusAcc = 0, QWidget* = 0);
 
 		void SetContactId (const QString&);
-		void SetNick (const QString&);
+		void SetNick (const Util::PlainTextString&);
 
 		IAccount* GetSelectedAccount () const;
 		QString GetContactId () const;

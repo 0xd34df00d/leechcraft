@@ -299,7 +299,7 @@ namespace Azoth
 				AN::CatDownloads,
 				AN::TypeDownloadFinished,
 				Transfers::GetFinishedEventId (context),
-				{ context.EntryName_, context.OrigFilename_ });
+				{ context.EntryName_.UnsafeUnwrap (), context.OrigFilename_ });
 		auto nh = new Util::NotificationActionHandler { e, this };
 		nh->AddFunction (tr ("Open"), opener);
 		nh->AddFunction (tr ("Open externally"), [fileUrl] { QDesktopServices::openUrl (fileUrl); });
@@ -330,7 +330,7 @@ namespace Azoth
 				{ .Avatars_ = *AvatarsMgr_, .Conversation_ = *offer.Entry_ });
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMIncFile;
 		e.Additional_ [AN::EF::EventID] = GetTransferEventId (offer);
-		e.Additional_ [AN::EF::VisualPath] = QStringList { offer.Entry_->GetEntryName (), offer.Name_ };
+		e.Additional_ [AN::EF::VisualPath] = QStringList { offer.Entry_->GetEntryName ().UnsafeUnwrap (), offer.Name_ };
 		e.Additional_ [AN::EF::DeltaCount] = 1;
 
 		auto nh = new Util::NotificationActionHandler { e };

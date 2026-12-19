@@ -303,7 +303,7 @@ namespace LC::Azoth::Acetamide
 
 		if (!mode.isEmpty ())
 			CM_->SetNewChannelMode (ChannelOptions_.ChannelName_,
-					mode, entry.GetEntryName ());
+					mode, entry.GetEntryName ().GetPlainText ());
 	}
 
 	void ChannelHandler::ManageWithParticipant (const ChannelParticipantEntry& entry, ChannelManagment manage)
@@ -311,7 +311,7 @@ namespace LC::Azoth::Acetamide
 		switch (manage)
 		{
 		case ChannelManagment::BanByName:
-			AddBanListItem (entry.GetEntryName () + "!*@*");
+			AddBanListItem (entry.GetEntryName ().GetPlainText () + "!*@*");
 			break;
 		case ChannelManagment::BanByUserAndDomain:
 			AddBanListItem ("*!" + entry.GetUserName () + "@" + entry.GetHostName ());
@@ -320,11 +320,11 @@ namespace LC::Azoth::Acetamide
 			AddBanListItem ("*!*@" + entry.GetHostName ());
 			break;
 		case ChannelManagment::Kick:
-			CM_->KickCommand (ChannelOptions_.ChannelName_, entry.GetEntryName (), {});
+			CM_->KickCommand (ChannelOptions_.ChannelName_, entry.GetEntryName ().GetPlainText (), {});
 			break;
 		case ChannelManagment::KickAndBan:
-			AddBanListItem (entry.GetEntryName () + "!*@*");
-			CM_->KickCommand (ChannelOptions_.ChannelName_, entry.GetEntryName (), {});
+			AddBanListItem (entry.GetEntryName ().GetPlainText () + "!*@*");
+			CM_->KickCommand (ChannelOptions_.ChannelName_, entry.GetEntryName ().GetPlainText (), {});
 			break;
 		}
 	}
@@ -336,7 +336,7 @@ namespace LC::Azoth::Acetamide
 
 		for (const auto& entry : Nick2Entry_)
 			if (entry->IsPrivateChat ())
-				CM_->CreateServerParticipantEntry (entry->GetEntryName ());
+				CM_->CreateServerParticipantEntry (entry->GetEntryName ().GetPlainText ());
 
 		Nick2Entry_.clear ();
 

@@ -60,7 +60,7 @@ namespace LC::Azoth
 				Util::TrackingPointer<ICLEntry> entry, QStringList paths, QWidget *parent)
 		{
 			const auto& text = QObject::tr ("Are you sure you want to send %n files to %1?", nullptr, paths.size ())
-					.arg (entry->GetEntryName ());
+					.arg (entry->GetEntryName ().UnsafeUnwrap ());
 			if (co_await Util::Dialogs::Question (parent, "Azoth", text) != QMessageBox::Yes || !entry)
 				co_return;
 
@@ -118,7 +118,7 @@ namespace LC::Azoth
 		e.Additional_ [AN::EF::EventCategory] = AN::CatIM;
 		e.Additional_ [AN::EF::EventID] = "org.LC.Plugins.Azoth." + info.EventId_ + '/' + info.Conversation_.GetEntryId ();
 
-		e.Additional_ [AN::EF::VisualPath] = QStringList (info.Conversation_.GetEntryName ());
+		e.Additional_ [AN::EF::VisualPath] = QStringList (info.Conversation_.GetEntryName ().UnsafeUnwrap ());
 
 		int win = 0;
 		const auto tab = Core::Instance ().GetChatTabsManager ()->GetChatTab (info.Conversation_.GetGlobalStrongestId ());

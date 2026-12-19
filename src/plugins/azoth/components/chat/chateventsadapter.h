@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QObject>
+#include <util/sll/richtextstring.h>
 
 namespace LC::Azoth
 {
@@ -24,7 +25,7 @@ namespace LC::Azoth
 	public:
 		static ChatEventsAdapter* MakeFor (ICLEntry&, QObject* = nullptr);
 	protected:
-		void EmitStatusEventImpl (const QString& displayName, const EntryStatus& status);
+		void EmitStatusEventImpl (const Util::PlainTextString& displayName, const EntryStatus& status);
 	signals:
 		void gotEvent (const ChatEvent&);
 	};

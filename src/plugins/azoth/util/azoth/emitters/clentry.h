@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QObject>
+#include <util/sll/richtextstring.h>
 #include <interfaces/azoth/azothcommon.h>
 #include "../azothutilconfig.h"
 
@@ -53,7 +54,7 @@ namespace LC::Azoth::Emitters
 		 *
 		 * @param[out] name The new name of this entry.
 		 */
-		void nameChanged (const QString& name);
+		void nameChanged (const Util::PlainTextString& name);
 
 		/** @brief This signal should be emitted whenever the entry's
 		 * groups are changed.

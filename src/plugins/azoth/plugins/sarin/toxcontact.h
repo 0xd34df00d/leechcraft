@@ -42,7 +42,7 @@ namespace LC::Azoth::Sarin
 		Features GetEntryFeatures () const override;
 		EntryType GetEntryType () const override;
 
-		QString GetEntryName () const override;
+		Util::PlainTextString GetEntryName () const override;
 		void SetEntryName (const QString&) override;
 		std::optional<EntryPersistentId> GetPersistentId () const override;
 		EntryConventionalId GetConventionalId () const override;

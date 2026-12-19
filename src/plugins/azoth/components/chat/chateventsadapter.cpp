@@ -28,9 +28,10 @@ namespace LC::Azoth
 			return XmlSettingsManager::Instance ().property (prop).toBool ();
 		}
 
-		QString GetDisplayId (const ICLEntry& entry, const QString& variant)
+		Util::PlainTextString GetDisplayId (const ICLEntry& entry, const QString& variant)
 		{
-			return variant.isEmpty () ? entry.GetEntryName () : entry.GetEntryName () + '/' + variant;
+			const auto& name = entry.GetEntryName ();
+			return variant.isEmpty () ? name : name + '/' + Util::PlainTextString { variant };
 		}
 
 		MUCPerms_t SubtractPerms (const MUCPerms_t& minuend, const MUCPerms_t& subtrahend)
@@ -86,7 +87,7 @@ namespace LC::Azoth
 				if (state != CPSGone || !CheckShow ("ShowEndConversations"))
 					return;
 
-				emit gotEvent ({ .Text_ { tr ("%1 has left the conversation").arg (GetDisplayId (Entry_, variant)) }  });
+				emit gotEvent ({ .Text_ { tr ("%1 has left the conversation").arg (GetDisplayId (Entry_, variant).GetPlainText ()) }  });
 			}
 
 			void EmitStatusEvent (const EntryStatus& status, const QString& variant)
@@ -176,7 +177,7 @@ namespace LC::Azoth
 		private:
 			static QString MakeJoinString (const ICLEntry& part, const QStringList& perms)
 			{
-				const auto& name = part.GetEntryName ();
+				const auto& name = part.GetEntryName ().GetPlainText ();
 				return perms.isEmpty () ?
 						tr ("%1 has entered the room").arg (name) :
 						tr ("%1 has entered the room as %2").arg (name, Util::FormatHumanReadableList (perms));
@@ -189,10 +190,10 @@ namespace LC::Azoth
 
 				if (hasActor && hasReason)
 					//: Parenthetical attribution in MUC events: %1 performed the action, %2 is the reason.
-					return tr ("by %1: %2").arg (actor->GetEntryName (), reason);
+					return tr ("by %1: %2").arg (actor->GetEntryName ().GetPlainText (), reason);
 				if (hasActor)
 					//: Parenthetical attribution in MUC events: %1 performed the action.
-					return tr ("by %1").arg (actor->GetEntryName ());
+					return tr ("by %1").arg (actor->GetEntryName ().GetPlainText ());
 				if (hasReason)
 					//: Parenthetical attribution in MUC events: %1 is the reason for the action.
 					return tr ("reason: %1").arg (reason);
@@ -220,7 +221,7 @@ namespace LC::Azoth
 
 			QString MakePermsChangeString (const MucEvents::ParticipantPermsChange& event)
 			{
-				const auto& name = event.Participant_.GetEntryName ();
+				const auto& name = event.Participant_.GetEntryName ().GetPlainText ();
 				const auto& actorReasonAddendum = MakeActorReasonClause (event.Actor_, event.Reason_);
 
 				const auto& currPerms = Perms_->GetPerms (event.Participant_);
@@ -275,7 +276,7 @@ namespace LC::Azoth
 
 			static QString MakeLeaveString (const ICLEntry& part, const MucEvents::ParticipantLeaveInfo& info)
 			{
-				const auto& name = part.GetEntryName ();
+				const auto& name = part.GetEntryName ().GetPlainText ();
 				return Util::Visit (info,
 						[&name] (const MucEvents::ParticipantLeft& event)
 						{
@@ -327,12 +328,12 @@ namespace LC::Azoth
 		std::unreachable ();
 	}
 
-	void ChatEventsAdapter::EmitStatusEventImpl (const QString& displayName, const EntryStatus& status)
+	void ChatEventsAdapter::EmitStatusEventImpl (const Util::PlainTextString& displayName, const EntryStatus& status)
 	{
 		const auto& stateStr = StateToString (status.State_);
 		const auto& statusText = status.StatusString_.isEmpty () ?
 				stateStr :
 				"%1 (%2)"_qs.arg (stateStr, status.StatusString_);
-		emit gotEvent ({ .Text_ { tr ("%1 is now %2").arg (displayName, statusText) } });
+		emit gotEvent ({ .Text_ { tr ("%1 is now %2").arg (displayName.GetPlainText (), statusText) } });
 	}
 }

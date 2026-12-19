@@ -57,9 +57,9 @@ namespace LC::Azoth::Sarin
 		return EntryType::PrivateChat;
 	}
 
-	QString ConfParticipant::GetEntryName () const
+	Util::PlainTextString ConfParticipant::GetEntryName () const
 	{
-		return Nick_;
+		return { Nick_ };
 	}
 
 	void ConfParticipant::SetEntryName (const QString&)
@@ -79,7 +79,7 @@ namespace LC::Azoth::Sarin
 
 	QStringList ConfParticipant::Groups () const
 	{
-		return { tr ("Members of %1").arg (Conf_.GetEntryName ()) };
+		return { tr ("Members of %1").arg (Conf_.GetEntryName ().UnsafeUnwrap ()) };
 	}
 
 	void ConfParticipant::SetGroups (const QStringList&)

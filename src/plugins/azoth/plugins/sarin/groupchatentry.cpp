@@ -43,9 +43,9 @@ namespace LC::Azoth::Sarin
 		return EntryType::MUC;
 	}
 
-	QString GroupChatEntry::GetEntryName () const
+	Util::PlainTextString GroupChatEntry::GetEntryName () const
 	{
-		return GroupId_;
+		return { GroupId_ };
 	}
 
 	void GroupChatEntry::SetEntryName (const QString&)
@@ -190,7 +190,7 @@ namespace LC::Azoth::Sarin
 		RunInvite (GetEntryPubkey (entry).value (), entry.GetEntryName ());
 	}
 
-	Util::ContextTask<void> GroupChatEntry::RunInvite (Pubkey pubkey, QString name)
+	Util::ContextTask<void> GroupChatEntry::RunInvite (Pubkey pubkey, Util::PlainTextString name)
 	{
 		co_await Util::AddContext { CoroContext_ };
 

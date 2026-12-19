@@ -51,7 +51,7 @@ namespace LC::Azoth::Sarin
 		Features GetEntryFeatures () const override;
 		EntryType GetEntryType () const override;
 
-		QString GetEntryName () const override;
+		Util::PlainTextString GetEntryName () const override;
 		void SetEntryName (const QString&) override;
 
 		std::optional<EntryPersistentId> GetPersistentId () const override;
@@ -98,7 +98,7 @@ namespace LC::Azoth::Sarin
 
 		void AppendMessage (ConfMessage*);
 	private:
-		Util::ContextTask<void> RunInvite (Pubkey, QString);
+		Util::ContextTask<void> RunInvite (Pubkey, Util::PlainTextString);
 
 		LC_CORO_CONTEXT
 	};

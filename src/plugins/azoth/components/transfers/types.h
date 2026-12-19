@@ -10,6 +10,7 @@
 
 #include <variant>
 #include <QString>
+#include <util/sll/richtextstring.h>
 
 namespace LC::Azoth::Transfers
 {
@@ -30,7 +31,7 @@ namespace LC::Azoth::Transfers
 		QString OrigFilename_;
 		qint64 Size_;
 
-		QString EntryName_;
+		Util::PlainTextString EntryName_;
 		QString EventId_;
 	};
 

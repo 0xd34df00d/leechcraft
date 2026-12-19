@@ -41,9 +41,9 @@ namespace Xoox
 		return EntryType::Chat;
 	}
 
-	QString SelfContact::GetEntryName () const
+	Util::PlainTextString SelfContact::GetEntryName () const
 	{
-		return Account_->GetNick ();
+		return { Account_->GetNick () };
 	}
 
 	void SelfContact::SetEntryName (const QString&)

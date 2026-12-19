@@ -9,6 +9,7 @@
 #pragma once
 
 #include <variant>
+#include <util/sll/richtextstring.h>
 #include <util/sll/trackingpointer.h>
 #include "interfaces/azoth/azothcommon.h"
 #include "interfaces/azoth/iclentry.h"
@@ -24,7 +25,7 @@ namespace LC::Azoth
 	void AuthorizeEntry (NotificationsManager&, ICLEntry*);
 	void DenyAuthForEntry (NotificationsManager&, ICLEntry*);
 
-	QStringList GetMucParticipants (const EntriesManager&, const GlobalPersistentId& mucEntryId);
+	QList<Util::PlainTextString> GetMucParticipants (const EntriesManager&, const GlobalPersistentId& mucEntryId);
 
 	struct NotAnInvitation {};
 

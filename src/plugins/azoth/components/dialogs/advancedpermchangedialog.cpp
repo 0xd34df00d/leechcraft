@@ -22,7 +22,7 @@ namespace Azoth
 
 		QStringList names;
 		for (const auto entry : entries)
-			names << entry->GetEntryName ();
+			names << entry->GetEntryName ().UnsafeUnwrap ();
 
 		auto perms = qobject_cast<IMUCPerms*> (entries.front ()->GetParentCLEntryObject ());
 		Ui_.NameLabel_->setText (tr ("Set %1 to %2 for %3")

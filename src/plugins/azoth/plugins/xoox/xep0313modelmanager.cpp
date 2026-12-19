@@ -86,7 +86,7 @@ namespace Xoox
 
 					const QList row
 					{
-						new QStandardItem (entry->GetEntryName ()),
+						new QStandardItem (entry->GetEntryName ().GetPlainText ()),
 						new QStandardItem (jid)
 					};
 					for (const auto item : row)

@@ -144,9 +144,9 @@ namespace LC::Azoth::ChatHistory
 
 	namespace
 	{
-		QHash<QString, ICLEntry*> BuildNick2Participant (const QList<ICLEntry*>& parts)
+		QHash<Util::PlainTextString, ICLEntry*> BuildNick2Participant (const QList<ICLEntry*>& parts)
 		{
-			QHash<QString, ICLEntry*> result;
+			QHash<Util::PlainTextString, ICLEntry*> result;
 			result.reserve (parts.size ());
 			for (const auto& part : parts)
 				result [part->GetEntryName ()] = part;
@@ -179,7 +179,7 @@ namespace LC::Azoth::ChatHistory
 					return &entry;
 				case ICLEntry::EntryType::MUC:
 				case ICLEntry::EntryType::PrivateChat:
-					return nick2part.value (message.DisplayName_, &entry);
+					return nick2part.value (Util::PlainTextString { message.DisplayName_ }, &entry);
 				}
 				std::unreachable ();
 			} ();
@@ -287,7 +287,7 @@ namespace LC::Azoth::ChatHistory
 
 		History::SomeEntryDescrWithEndpoint GetDescription (const ICLEntry& entry, const IMessage& msg)
 		{
-			const auto& name = entry.GetEntryName ();
+			const auto& name = entry.GetEntryName ().Serialize ();
 
 			using namespace History;
 			using enum EntryKind;
@@ -322,7 +322,7 @@ namespace LC::Azoth::ChatHistory
 				// TODO XEP-0421-style persistent IDs
 				return EntryDescrWithEndpoint
 				{
-					EntryDescr<PrivateChat> { .MucName_ = entry.GetParentCLEntry ()->GetEntryName (), .Nick_ = name, .PersistentId_ = {} },
+					EntryDescr<PrivateChat> { .MucName_ = entry.GetParentCLEntry ()->GetEntryName ().Serialize (), .Nick_ = name, .PersistentId_ = {} },
 					selfOr (EntryEndpoint<PrivateChat> {}),
 				};
 			}

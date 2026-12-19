@@ -75,7 +75,7 @@ namespace LC::Azoth::Acetamide
 			VCardDialog_ = new VCardDialog ();
 
 		Account_->GetClientConnection ()->FetchVCard (entry->GetServerId (),
-				entry->GetEntryName());
+				entry->GetEntryName ().GetPlainText ());
 		VCardDialog_->show ();
 	}
 

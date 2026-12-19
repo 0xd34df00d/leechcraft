@@ -168,7 +168,7 @@ namespace Azoth
 
 		namespace Extract
 		{
-			QString Name (const ICLEntry& e) { return e.GetEntryName (); }
+			QString Name (const ICLEntry& e) { return e.GetEntryName ().GetPlainText (); }
 			QString AccountId (const ICLEntry& e) { return e.GetParentAccount ()->GetAccountId ().ToString (); }
 			QString HumanReadableAddress (const ICLEntry& e) { return e.GetHumanReadableAddress (); }
 			QStringList Groups (const ICLEntry& e) { return e.Groups (); }
@@ -598,22 +598,22 @@ namespace Azoth
 				},
 				{
 					.MessagefulTitle_ = Util::MakeEnumArray ({
-							std::pair { Chat, actorName },
-							std::pair { Muc, conversation.GetEntryName () },
-							std::pair { MucHighlight, conversation.GetEntryName () },
+							std::pair { Chat, actorName.UnsafeUnwrap () },
+							std::pair { Muc, conversation.GetEntryName ().UnsafeUnwrap () },
+							std::pair { MucHighlight, conversation.GetEntryName ().UnsafeUnwrap () },
 						}) [event.Kind_],
 					.MessagefulContent_ = Util::RichTextString { Util::MakeEnumArray ({
 							std::pair { Chat, message },
-							std::pair { Muc, "%1: %2"_qs.arg (actorName, message) },
-							std::pair { MucHighlight, tr ("%1 (highlight): %2").arg (actorName, message) },
+							std::pair { Muc, "%1: %2"_qs.arg (actorName.UnsafeUnwrap (), message) },
+							std::pair { MucHighlight, tr ("%1 (highlight): %2").arg (actorName.UnsafeUnwrap (), message) },
 						}) [event.Kind_] },
 
 					.MessagelessTitle_ = EventTitle,
-					.MessagelessContent_ = { Util::MakeEnumArray ({
-							std::pair { Chat, tr ("%1 sent you a message.").arg (actorName) },
-							std::pair { Muc, tr ("%1 sent a message in %2.").arg (actorName, conversation.GetEntryName ()) },
-							std::pair { MucHighlight, tr ("%1 highlighted you in %2.").arg (actorName, conversation.GetEntryName ()) },
-						}) [event.Kind_] },
+					.MessagelessContent_ = Util::MakeEnumArray ({
+							std::pair { Chat, Util::PlainTextString { tr ("%1 sent you a message.") }.Arg (actorName) },
+							std::pair { Muc, Util::PlainTextString { tr ("%1 sent a message in %2.") }.Arg (actorName, conversation.GetEntryName ()) },
+							std::pair { MucHighlight, Util::PlainTextString { tr ("%1 highlighted you in %2.") }.Arg (actorName, conversation.GetEntryName ()) },
+						}) [event.Kind_],
 				});
 	}
 
@@ -632,7 +632,7 @@ namespace Azoth
 					.IsAdvanced_ = false,
 				},
 				{
-					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ()),
+					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ().UnsafeUnwrap ()),
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = tr ("Authorization request"),
@@ -653,7 +653,7 @@ namespace Azoth
 					.IsAdvanced_ = false,
 				},
 				{
-					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ()),
+					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ().UnsafeUnwrap ()),
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = tr ("Subscription change"),
@@ -674,7 +674,7 @@ namespace Azoth
 					.IsAdvanced_ = false,
 				},
 				{
-					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ()),
+					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ().UnsafeUnwrap ()),
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = tr ("Subscription change"),
@@ -692,7 +692,7 @@ namespace Azoth
 					.IsAdvanced_ = true,
 				},
 				{
-					.Body_ = Util::PlainTextString { tr ("%1 started composing a message to you.").arg (conversation.GetEntryName ()) },
+					.Body_ = Util::PlainTextString { tr ("%1 started composing a message to you.") }.Arg (conversation.GetEntryName ()),
 					.Message_ = {},
 				});
 	}
@@ -734,7 +734,7 @@ namespace Azoth
 		e.Additional_ [AN::EF::EventCategory] = AN::CatIM;
 		e.Additional_ [AN::EF::EventType] = AnTypeOf (event);
 		e.Additional_ [AN::EF::EventID] = GetEventId<Event> (n.Conversation_, EntriesMgr_);
-		e.Additional_ [AN::EF::VisualPath] = QStringList { n.Conversation_.GetEntryName () };
+		e.Additional_ [AN::EF::VisualPath] = QStringList { n.Conversation_.GetEntryName ().UnsafeUnwrap () };
 		e.Additional_ [AN::EF::WindowIndex] = GetWindowOf (TabsMgr_, n.Conversation_);
 
 		Util::Visit (n.Count_,
@@ -771,7 +771,7 @@ namespace Azoth
 			const auto parent = entry->GetParentCLEntry ();
 			if (!variant.isEmpty () || !parent)
 				return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
-						.Arg (Util::Name (variant.isEmpty () ? name : name + '/' + variant), Util::PlainTextString { status });
+						.Arg (Util::Name (variant.isEmpty () ? name : name + '/' + Util::PlainTextString { variant }), Util::PlainTextString { status });
 			return Util::PlainTextString { NotificationsManager::tr ("%1 in room %2 is now %3.") }
 					.Arg (Util::Name (name), Util::Name (parent->GetEntryName ()), Util::PlainTextString { status });
 		}

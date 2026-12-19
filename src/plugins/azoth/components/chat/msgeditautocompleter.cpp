@@ -9,6 +9,7 @@
 #include "msgeditautocompleter.h"
 #include <QKeyEvent>
 #include <QTextEdit>
+#include <util/sll/prelude.h>
 #include <util/sll/visitor.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ipluginsmanager.h>
@@ -128,7 +129,7 @@ namespace LC::Azoth
 			if (!mucEntryId)
 				return {};
 
-			auto nicks = GetMucParticipants (entries, *mucEntryId);
+			auto nicks = Util::Map (GetMucParticipants (entries, *mucEntryId), &Util::PlainTextString::GetPlainText);
 			nicks.removeAll (mucEntry->GetNick ());
 			nicks.removeIf (trigger.ToWordRemovalPred ());
 			std::ranges::sort (nicks,

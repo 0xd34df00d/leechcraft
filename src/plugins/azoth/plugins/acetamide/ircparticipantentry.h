@@ -33,7 +33,7 @@ namespace LC::Azoth::Acetamide
 		Features GetEntryFeatures () const override;
 		EntryType GetEntryType () const override;
 
-		QString GetEntryName () const override;
+		Util::PlainTextString GetEntryName () const override;
 		void SetEntryName (const QString&) override;
 
 		QStringList Variants () const override;

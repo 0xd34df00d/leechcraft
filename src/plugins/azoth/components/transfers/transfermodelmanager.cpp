@@ -106,7 +106,7 @@ namespace LC::Azoth
 
 		std::shared_ptr row = Jobs_.AddRow (
 				{
-					.Name_ = GetRowLabelTemplate (context).arg (filename, context.EntryName_),
+					.Name_ = GetRowLabelTemplate (context).arg (filename, context.EntryName_.UnsafeUnwrap ()),
 					.Specific_ = ProcessInfo
 					{
 						.Parameters_ = FromUserInitiated,

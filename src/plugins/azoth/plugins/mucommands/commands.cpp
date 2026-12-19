@@ -59,8 +59,8 @@ namespace MuCommands
 		for (const auto part : mucEntry->GetParticipants ())
 		{
 			const auto& name = part->GetEntryName ();
-			if (!name.isEmpty ())
-				names << name;
+			if (!name.IsEmpty ())
+				names << name.UnsafeUnwrap ();
 		}
 		names.sort ();
 
@@ -73,12 +73,12 @@ namespace MuCommands
 
 	namespace
 	{
-		QHash<QString, ICLEntry*> GetParticipants (IMUCEntry *entry)
+		QHash<Util::PlainTextString, ICLEntry*> GetParticipants (IMUCEntry *entry)
 		{
 			if (!entry)
 				return {};
 
-			QHash<QString, ICLEntry*> result;
+			QHash<Util::PlainTextString, ICLEntry*> result;
 			for (const auto part : entry->GetParticipants ())
 				result [part->GetEntryName ()] = part;
 			return result;
@@ -97,7 +97,7 @@ namespace MuCommands
 			{
 				if (const auto otherPart = qobject_cast<ICLEntry*> (msg->OtherPart ()))
 				{
-					split << otherPart->GetEntryName ();
+					split << otherPart->GetEntryName ().GetPlainText ();
 					break;
 				}
 			}
@@ -105,10 +105,10 @@ namespace MuCommands
 			return split;
 		}
 
-		ICLEntry* ResolveEntry (const QString& name, const QHash<QString, ICLEntry*>& context, IAccount *acc, ICLEntry *hint)
+		ICLEntry* ResolveEntry (const QString& name, const QHash<Util::PlainTextString, ICLEntry*>& context, IAccount *acc, ICLEntry *hint)
 		{
-			if (context.contains (name))
-				return context.value (name);
+			if (context.contains (Util::PlainTextString { name }))
+				return context.value (Util::PlainTextString { name });
 
 			QList<ICLEntry*> entries;
 			for (const auto entry : acc->GetCLEntries ())
@@ -394,7 +394,7 @@ namespace MuCommands
 		{
 			InjectMessage (azothProxy, entry,
 					QObject::tr ("%1's account does not support service discovery.")
-							.arg (entry->GetEntryName ()));
+							.arg (entry->GetEntryName ().UnsafeUnwrap ()));
 			return true;
 		}
 
@@ -541,7 +541,7 @@ namespace MuCommands
 			auto mucPerms = qobject_cast<IMUCPerms*> (mucEntryObj);
 
 			const auto& parts = mucEntry->GetParticipants ();
-			const auto partPos = std::ranges::find (parts, nick, &ICLEntry::GetEntryName);
+			const auto partPos = std::ranges::find (parts, Util::PlainTextString { nick }, &ICLEntry::GetEntryName);
 			if (partPos == parts.end ())
 				return;
 
@@ -760,7 +760,7 @@ namespace MuCommands
 
 		bool PermSetter::CheckParticipants (decltype (GetParticipants ({})) parts) const
 		{
-			if (!parts.contains (Nick_))
+			if (!parts.contains (Util::PlainTextString { Nick_ }))
 			{
 				InjectMessage (AzothProxy_, Entry_,
 						QObject::tr ("Unknown participant %1.")
@@ -836,7 +836,7 @@ namespace MuCommands
 
 		void PermSetter::SetNickPerms (decltype (GetParticipants ({})) parts)
 		{
-			const auto part = parts [Nick_];
+			const auto part = parts [Util::PlainTextString { Nick_ }];
 			if (!MucPerms_->MayChangePerm (*part, PermClass_, PermValue_))
 			{
 				InjectMessage (AzothProxy_, Entry_,
@@ -980,11 +980,11 @@ namespace MuCommands
 			{
 				mucEntry->InviteToMUC (id, reason);
 				InjectMessage (azothProxy, entry, QObject::tr ("Invited %1 to %2.")
-						.arg (id, entry->GetEntryName ()));
+						.arg (id, entry->GetEntryName ().UnsafeUnwrap ()));
 			}
 			else
 				InjectMessage (azothProxy, entry, QObject::tr ("Unable to resolve %1, and %2 does not support inviting by address.")
-						.arg (id, entry->GetEntryName ()));
+						.arg (id, entry->GetEntryName ().UnsafeUnwrap ()));
 		}
 		else
 		{
@@ -1022,7 +1022,7 @@ namespace MuCommands
 			const auto mucEntry = qobject_cast<IMUCEntry*> (entry->GetQObject ());
 			const auto part = reqNick.isEmpty () ?
 					partEntry :
-					GetParticipants (mucEntry).value (reqNick);
+					GetParticipants (mucEntry).value (Util::PlainTextString { reqNick });
 
 			if (!part)
 			{
@@ -1077,7 +1077,7 @@ namespace MuCommands
 		const auto& nick = firstLine.section (' ', 1);
 
 		const auto mucEntry = qobject_cast<IMUCEntry*> (entry->GetQObject ());
-		const auto part = GetParticipants (mucEntry).value (nick);
+		const auto part = GetParticipants (mucEntry).value (Util::PlainTextString { nick });
 		if (!part)
 		{
 			InjectMessage (azothProxy, entry,

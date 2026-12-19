@@ -64,7 +64,7 @@ namespace OTRoid
 			const auto entry = entryId ? proxy->GetEntry (AsGlobalId (accId, *entryId)) : nullptr;
 			const QList result
 			{
-				new QStandardItem { defaultAvatar, entry ? entry->GetEntryName () : FPManager::tr ("Unknown entry") },
+				new QStandardItem { defaultAvatar, entry ? entry->GetEntryName ().GetPlainText () : FPManager::tr ("Unknown entry") },
 				new QStandardItem { entry ? entry->GetHumanReadableAddress () : entryIdStr },
 				new QStandardItem { "0" }
 			};

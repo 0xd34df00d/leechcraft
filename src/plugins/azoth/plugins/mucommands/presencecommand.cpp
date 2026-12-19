@@ -288,7 +288,7 @@ namespace MuCommands
 		const auto ihds = qobject_cast<IHaveDirectedStatus*> (entry->GetQObject ());
 		if (!ihds)
 			throw CommandException { QObject::tr ("%1 doesn't support directed presence.")
-						.arg (entry->GetEntryName ()) };
+						.arg (entry->GetEntryName ().UnsafeUnwrap ()) };
 
 		const auto& params = ParseChatPresenceCommand (text, proxy->GetCustomStatusNames ());
 

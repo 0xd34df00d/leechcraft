@@ -264,12 +264,12 @@ namespace Azoth
 		UsersListWidget w (entries,
 				[accCount] (ICLEntry *entry)
 				{
-					auto text = FormatNameWithAddress (*entry);
+					Util::PlainTextString text { FormatNameWithAddress (*entry) };
 					if (accCount <= 1)
 						return text;
 
 					auto acc = entry->GetParentAccount ();
-					return text + " [" + acc->GetAccountName () + "]";
+					return text + " ["_pts + Util::PlainTextString { acc->GetAccountName () } + "]"_pts;
 				},
 				this);
 		if (w.exec () != QDialog::Accepted)
@@ -436,7 +436,7 @@ namespace Azoth
 		if (QMessageBox::question (this,
 				"LeechCraft Azoth",
 				tr ("Are you sure you want to remove %1 from roster?")
-					.arg (entry->GetEntryName ()),
+					.arg (entry->GetEntryName ().UnsafeUnwrap ()),
 				QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
 			return;
 

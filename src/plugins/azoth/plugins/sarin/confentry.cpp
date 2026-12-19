@@ -52,7 +52,7 @@ namespace LC::Azoth::Sarin
 		return EntryType::MUC;
 	}
 
-	QString ConfEntry::GetEntryName () const
+	Util::PlainTextString ConfEntry::GetEntryName () const
 	{
 		return {};
 	}
@@ -196,7 +196,7 @@ namespace LC::Azoth::Sarin
 		RunInvite (GetEntryPubkey (entry).value (), entry.GetEntryName ());
 	}
 
-	Util::ContextTask<void> ConfEntry::RunInvite (Pubkey pubkey, QString name)
+	Util::ContextTask<void> ConfEntry::RunInvite (Pubkey pubkey, Util::PlainTextString name)
 	{
 		co_await Util::AddContext { CoroContext_ };
 

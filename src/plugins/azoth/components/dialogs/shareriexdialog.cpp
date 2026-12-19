@@ -137,9 +137,9 @@ namespace Azoth
 				QStandardItem *itemName = new QStandardItem;
 				itemName->setCheckState (Qt::Unchecked);
 				itemName->setCheckable (true);
-				itemName->setText (entry->GetEntryName ().isEmpty () ?
+				itemName->setText (entry->GetEntryName ().IsEmpty () ?
 							entry->GetHumanReadableAddress () :
-							entry->GetEntryName ());
+							entry->GetEntryName ().GetPlainText ());
 				itemName->setData (QVariant::fromValue<ICLEntry*> (entry));
 				row << itemName;
 

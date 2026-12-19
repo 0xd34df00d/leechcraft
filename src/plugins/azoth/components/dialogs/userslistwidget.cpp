@@ -27,7 +27,7 @@ namespace Azoth
 	}
 
 	UsersListWidget::UsersListWidget (const QList<ICLEntry*>& entries,
-			std::function<QString (ICLEntry*)> nameGetter, QWidget *parent)
+			std::function<Util::PlainTextString (ICLEntry*)> nameGetter, QWidget *parent)
 	: QDialog (parent, Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint)
 	, Filter_ (new QSortFilterProxyModel (this))
 	, PartsModel_ (new QStandardItemModel (this))
@@ -36,7 +36,7 @@ namespace Azoth
 
 		for (auto entry : entries)
 		{
-			auto item = new QStandardItem (nameGetter (entry));
+			auto item = new QStandardItem (nameGetter (entry).GetPlainText ());
 			item->setIcon (ResourcesManager::Instance ().GetIconForState (entry->GetStatus ().State_));
 			item->setData (QVariant::fromValue (entry), PLRObject);
 			item->setEditable (false);

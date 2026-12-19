@@ -91,7 +91,7 @@ namespace LC::Azoth::Acetamide
 
 	QString ChannelPublicMessage::GetOtherVariant () const
 	{
-		return qobject_cast<ICLEntry*> (OtherPart ())->GetEntryName ();
+		return qobject_cast<ICLEntry*> (OtherPart ())->GetEntryName ().GetPlainText ();
 	}
 
 	QString ChannelPublicMessage::GetBody () const

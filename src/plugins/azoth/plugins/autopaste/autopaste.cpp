@@ -141,7 +141,7 @@ namespace LC::Azoth::Autopaste
 						QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes)
 				{
 					settings.setValue ("DontSuggest", true);
-					settings.setValue ("NameAtCancel", Entry_->GetEntryName ());
+					settings.setValue ("NameAtCancel", Entry_->GetEntryName ().Serialize ());
 				}
 				else
 					settings.setValue ("DontDisable", true);

@@ -27,7 +27,7 @@ namespace Xoox
 		{
 			QList<QStandardItem*> row
 			{
-				new QStandardItem (item->GetEntryName ()),
+				new QStandardItem (item->GetEntryName ().GetPlainText ()),
 				new QStandardItem (item->GetHumanReadableAddress ())
 			};
 			for (auto r : row)

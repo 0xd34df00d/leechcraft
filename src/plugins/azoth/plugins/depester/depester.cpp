@@ -12,6 +12,7 @@
 #include <QTranslator>
 #include <QSettings>
 #include <QCoreApplication>
+#include <util/sll/prelude.h>
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/imessage.h>
 #include <interfaces/core/iiconthememanager.h>
@@ -106,14 +107,14 @@ namespace LC::Azoth::Depester
 	{
 		QSettings settings (QCoreApplication::organizationName (),
 				QCoreApplication::applicationName () + "_Azoth_Depester");
-		settings.setValue ("IgnoredNicks", QVariant::fromValue (IgnoredNicks_));
+		settings.setValue ("IgnoredNicks", QVariant::fromValue (Util::Map (IgnoredNicks_, &Util::PlainTextString::Serialize)));
 	}
 
 	void Plugin::LoadIgnores ()
 	{
 		QSettings settings (QCoreApplication::organizationName (),
 				QCoreApplication::applicationName () + "_Azoth_Depester");
-		IgnoredNicks_ = settings.value ("IgnoredNicks").value<QSet<QString>> ();
+		IgnoredNicks_ = Util::Map (settings.value ("IgnoredNicks").value<QSet<QString>> (), &Util::PlainTextString::Deserialize);
 	}
 
 	void Plugin::hookEntryActionAreasRequested (IHookProxy_ptr proxy,
@@ -181,7 +182,7 @@ namespace LC::Azoth::Depester
 			connect (&emitter,
 					&Emitters::CLEntry::nameChanged,
 					this,
-					[this, entry] (const QString& newName)
+					[this, entry] (const Util::PlainTextString& newName)
 					{
 						auto& storedName = Entry2Nick_ [entry];
 						IgnoredNicks_.remove (storedName);

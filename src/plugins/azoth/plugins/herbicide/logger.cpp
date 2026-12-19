@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QSqlError>
 #include <util/db/oral/oral.h>
+#include <util/db/oral/plaintextstring.h>
 #include <util/db/util.h>
 #include <util/sll/unreachable.h>
 #include <util/sys/paths.h>
@@ -39,7 +40,7 @@ namespace Herbicide
 
 		Util::oral::Unique<QString> EntryId_;
 		QString EntryHumanReadableId_;
-		QString EntryName_;
+		Util::PlainTextString EntryName_;
 
 		constexpr static auto ClassName = "EntryRecord"_ct;
 	};

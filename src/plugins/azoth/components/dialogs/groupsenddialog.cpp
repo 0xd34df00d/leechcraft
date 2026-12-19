@@ -30,7 +30,7 @@ namespace Azoth
 		{
 			QList<QStandardItem*> row
 			{
-				new QStandardItem { entry->GetEntryName () },
+				new QStandardItem { entry->GetEntryName ().GetPlainText () },
 				new QStandardItem { entry->GetHumanReadableAddress () }
 			};
 			const auto item = row.first ();

@@ -49,9 +49,9 @@ namespace LC::Azoth::Sarin
 		return EntryType::Chat;
 	}
 
-	QString ToxContact::GetEntryName () const
+	Util::PlainTextString ToxContact::GetEntryName () const
 	{
-		return PublicName_.isEmpty () ? PubkeyHR_ : PublicName_;
+		return { PublicName_.isEmpty () ? PubkeyHR_ : PublicName_ };
 	}
 
 	void ToxContact::SetEntryName (const QString& name)

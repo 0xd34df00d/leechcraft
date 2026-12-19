@@ -114,13 +114,13 @@ namespace Azoth
 
 		void Rename (ICLEntry *entry)
 		{
-			const QString& oldName = entry->GetEntryName ();
+			const auto& oldName = entry->GetEntryName ();
 			const QString& newName = QInputDialog::getText (0,
 					ActionsManager::tr ("Rename contact"),
 					ActionsManager::tr ("Please enter new name for the contact %1:")
-						.arg (oldName),
+						.arg (oldName.UnsafeUnwrap ()),
 					QLineEdit::Normal,
-					oldName);
+					oldName.GetPlainText ());
 
 			if (newName.isEmpty () ||
 					oldName == newName)
@@ -258,7 +258,7 @@ namespace Azoth
 						{
 							.Action_ = RIEXItem::AAdd,
 							.Id_ = toShare->GetHumanReadableAddress (),
-							.Nick_ = toShare->GetEntryName (),
+							.Nick_ = toShare->GetEntryName ().UnsafeUnwrap (),
 							.Groups_ = shareGroups ? toShare->Groups () : QStringList {},
 						};
 					});
@@ -847,7 +847,7 @@ namespace Azoth
 			if (withReason)
 			{
 				const auto& arg = entries.size () == 1 ?
-						entries.value (0)->GetEntryName () :
+						entries.value (0)->GetEntryName ().UnsafeUnwrap () :
 						ActionsManager::tr ("%n entry(ies)", 0, entries.size ());
 				reason = GetReason (text.arg (arg));
 				if (reason.isEmpty ())
