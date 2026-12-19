@@ -264,7 +264,7 @@ namespace Azoth
 		UsersListWidget w (entries,
 				[accCount] (ICLEntry *entry)
 				{
-					Util::PlainTextString text { FormatNameWithAddress (*entry) };
+					auto text = FormatNameWithAddress (*entry);
 					if (accCount <= 1)
 						return text;
 

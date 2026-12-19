@@ -532,7 +532,7 @@ namespace Azoth
 					{
 						co_await Util::AddContext { Util::CoroContext::Of (am) };
 
-						const auto& name = FormatNameWithAddress (*e);
+						const auto& name = FormatNameWithAddress (*e).UnsafeUnwrap ();
 						const auto data = co_await am.GetAvatarData (e->GetGlobalStrongestId ());
 						if (!data || data->isEmpty ())
 						{

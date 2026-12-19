@@ -22,7 +22,7 @@ namespace OTRoid
 	{
 		Ui_.setupUi (this);
 		Ui_.TextLabel_->setText (tr ("Choose authentication method for %1:")
-					.arg (FormatNameWithAddress (*entry)));
+					.arg (FormatNameWithAddress (*entry).UnsafeUnwrap ()));
 	}
 
 	SmpMethod InitiateAuthDialog::GetMethod () const

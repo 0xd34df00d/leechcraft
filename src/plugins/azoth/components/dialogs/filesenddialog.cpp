@@ -46,7 +46,7 @@ namespace Azoth
 				this,
 				&FileSendDialog::BrowseFile);
 
-		Ui_.TargetLabel_->setText (FormatNameWithAddress (*entry));
+		Ui_.TargetLabel_->setText (FormatNameWithAddress (*entry).UnsafeUnwrap ());
 
 		auto acc = Entry_->GetParentAccount ();
 		auto itm = qobject_cast<ITransferManager*> (acc->GetTransferManager ());

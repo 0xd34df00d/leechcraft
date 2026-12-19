@@ -38,7 +38,7 @@ namespace LC::Azoth
 	{
 		Util::TrackingPointer<IMUCEntry> Muc_;
 		std::variant<Util::TrackingPointer<ICLEntry>, QString> Invitee_;
-		QString InviteeLabel_;
+		Util::PlainTextString InviteeLabel_;
 	};
 
 	using InviteCheck_t = std::variant<NotAnInvitation, InviteRefusal, InvitePlan>;

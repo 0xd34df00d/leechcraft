@@ -37,12 +37,12 @@ namespace OTRoid
 		{
 		case SmpMethod::Question:
 			str = tr ("%1 wants to authenticate with you via a question. The question is:")
-					.arg (FormatNameWithAddress (*Entry_));
+					.arg (FormatNameWithAddress (*Entry_).UnsafeUnwrap ());
 			str += " <em>" + question + "</em>";
 			break;
 		case SmpMethod::SharedSecret:
 			str = tr ("%1 wants to authenticate with you via a shared secret.")
-					.arg (FormatNameWithAddress (*Entry_));
+					.arg (FormatNameWithAddress (*Entry_).UnsafeUnwrap ());
 			break;
 		}
 
@@ -76,7 +76,7 @@ namespace OTRoid
 		QMessageBox::critical (nullptr,
 				tr ("OTR authentication"),
 				tr ("Failed to authenticate %1.")
-						.arg (FormatNameWithAddress (*Entry_)));
+						.arg (FormatNameWithAddress (*Entry_).UnsafeUnwrap ()));
 	}
 
 	void Authenticator::Cheated ()
@@ -84,7 +84,7 @@ namespace OTRoid
 		QMessageBox::critical (nullptr,
 				tr ("OTR authentication"),
 				tr ("Failed to authenticate %1: cheating detected.")
-						.arg (FormatNameWithAddress (*Entry_)));
+						.arg (FormatNameWithAddress (*Entry_).UnsafeUnwrap ()));
 	}
 
 	void Authenticator::Success ()
@@ -92,7 +92,7 @@ namespace OTRoid
 		QMessageBox::information (nullptr,
 				tr ("OTR authentication"),
 				tr ("Congratulations! Contact %1 authenticated successfully!")
-						.arg (FormatNameWithAddress (*Entry_)));
+						.arg (FormatNameWithAddress (*Entry_).UnsafeUnwrap ()));
 	}
 }
 }

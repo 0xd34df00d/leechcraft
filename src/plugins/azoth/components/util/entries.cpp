@@ -78,7 +78,7 @@ namespace LC::Azoth
 				return InvitePlan { muc, invitee.GetHumanReadableAddress (), FormatNameWithAddress (invitee) };
 
 			return InviteRefusal { Trs::tr ("Cannot invite %1 to %2 because they belong to different accounts and the conference can't invite by address.")
-					.arg (FormatNameWithAddress (invitee), FormatNameWithAddress (muc->AsCLEntry ())) };
+					.arg (FormatNameWithAddress (invitee).UnsafeUnwrap (), FormatNameWithAddress (muc->AsCLEntry ()).UnsafeUnwrap ()) };
 		}
 
 		const auto check = muc->CanInvite (invitee);

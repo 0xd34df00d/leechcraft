@@ -9,6 +9,7 @@
 #pragma once
 
 #include "azothutilconfig.h"
+#include <util/sll/richtextstring.h>
 #include <interfaces/azoth/azothcommon.h>
 #include <interfaces/azoth/imucentry.h>
 
@@ -24,7 +25,7 @@ namespace LC::Azoth
 	AZOTH_UTIL_API QString StateToString (State);
 	AZOTH_UTIL_API QString StateToId (State);
 
-	AZOTH_UTIL_API QString FormatNameWithAddress (const ICLEntry&);
+	AZOTH_UTIL_API Util::PlainTextString FormatNameWithAddress (const ICLEntry&);
 	AZOTH_UTIL_API QString FormatInviteRefusal (const ICLEntry& invitee, const IMUCEntry& muc, IMUCEntry::CannotInvite reason);
 
 	AZOTH_UTIL_API void RejoinMuc (const IMUCEntry& entry);

@@ -942,7 +942,7 @@ namespace MuCommands
 				return true;
 
 			InjectMessage (azothProxy, entry,
-					QObject::tr ("%1 does not support invitations.").arg (FormatNameWithAddress (muc.AsCLEntry ())));
+					QObject::tr ("%1 does not support invitations.").arg (FormatNameWithAddress (muc.AsCLEntry ()).UnsafeUnwrap ()));
 			return false;
 		}
 
@@ -954,7 +954,7 @@ namespace MuCommands
 					{
 						muc.InviteToMUC (invitee, reason);
 						InjectMessage (azothProxy, entry, QObject::tr ("Invited %1 to %2.")
-								.arg (FormatNameWithAddress (invitee), FormatNameWithAddress (muc.AsCLEntry ())));
+								.arg (FormatNameWithAddress (invitee).UnsafeUnwrap (), FormatNameWithAddress (muc.AsCLEntry ()).UnsafeUnwrap ()));
 					},
 					[&] (IMUCEntry::CannotInvite why)
 					{

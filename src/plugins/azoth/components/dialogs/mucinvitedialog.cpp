@@ -52,7 +52,7 @@ namespace LC::Azoth
 
 		for (const auto entry : source.GetParentAccount ()->GetCLEntries ())
 			if (isOffered (*entry))
-				Ui_.Invitee_->addItem (FormatNameWithAddress (*entry), QVariant::fromValue (Util::TrackingPointer { entry }));
+				Ui_.Invitee_->addItem (FormatNameWithAddress (*entry).GetPlainText (), QVariant::fromValue (Util::TrackingPointer { entry }));
 
 		if (!Ui_.Invitee_->count ())
 			Ui_.Invitee_->setPlaceholderText (sourceIsMuc ?

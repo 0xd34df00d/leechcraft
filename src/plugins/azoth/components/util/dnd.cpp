@@ -56,7 +56,7 @@ namespace LC::Azoth::DndUtil
 			Serialize (stream, info.Entry_->GetGlobalStrongestId ());
 			stream << info.SourceGroup_.has_value () << info.SourceGroup_.value_or ({});
 
-			names << FormatNameWithAddress (*info.Entry_);
+			names << FormatNameWithAddress (*info.Entry_).GetPlainText ();
 			if (const auto url = info.Entry_->GetEntryUrl ())
 				urls << *url;
 		}
@@ -158,7 +158,7 @@ namespace LC::Azoth::DndUtil
 			const auto& first = plans [0];
 			if (plans.size () == 1)
 				return Trs::tr ("Do you want to invite %1 to %2?")
-						.arg (first.InviteeLabel_, FormatNameWithAddress (first.Muc_->AsCLEntry ()));
+						.arg (first.InviteeLabel_.UnsafeUnwrap (), FormatNameWithAddress (first.Muc_->AsCLEntry ()).UnsafeUnwrap ());
 
 			// by construction, all invites are either of the same entry to multiple rooms,
 			// or of multiple entries to the same room
@@ -175,10 +175,10 @@ namespace LC::Azoth::DndUtil
 			{
 			case MultiInviteType::SameEntryToManyRooms:
 				return Trs::tr ("Do you want to invite %1 to %n rooms?", nullptr, plans.size ())
-						.arg (first.InviteeLabel_);
+						.arg (first.InviteeLabel_.UnsafeUnwrap ());
 			case MultiInviteType::ManyEntriesToSameRoom:
 				return Trs::tr ("Do you want to invite %n entries to %1?", nullptr, plans.size ())
-						.arg (FormatNameWithAddress (first.Muc_->AsCLEntry ()));
+						.arg (FormatNameWithAddress (first.Muc_->AsCLEntry ()).UnsafeUnwrap ());
 			}
 			std::unreachable ();
 		}

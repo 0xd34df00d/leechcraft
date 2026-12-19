@@ -84,13 +84,13 @@ namespace LC::Azoth
 		return "error"_qs;
 	}
 
-	QString FormatNameWithAddress (const ICLEntry& entry)
+	Util::PlainTextString FormatNameWithAddress (const ICLEntry& entry)
 	{
-		const auto& name = entry.GetEntryName ().GetPlainText ();
-		const auto& address = entry.GetHumanReadableAddress ();
-		if (name.isEmpty () || name == address)
+		const auto& name = entry.GetEntryName ();
+		const Util::PlainTextString address { entry.GetHumanReadableAddress () };
+		if (name.IsEmpty () || name == address)
 			return address;
-		return name + " (" + address + ")";
+		return name + " ("_pts + address + ")"_pts;
 	}
 
 	QString FormatInviteRefusal (const ICLEntry& invitee, const IMUCEntry& muc, IMUCEntry::CannotInvite reason)
@@ -99,7 +99,7 @@ namespace LC::Azoth
 
 		const auto& format = [&] (const QString& pattern)
 		{
-			return pattern.arg (FormatNameWithAddress (invitee), FormatNameWithAddress (muc.AsCLEntry ()));
+			return pattern.arg (FormatNameWithAddress (invitee).UnsafeUnwrap (), FormatNameWithAddress (muc.AsCLEntry ()).UnsafeUnwrap ());
 		};
 
 		switch (reason)

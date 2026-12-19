@@ -26,7 +26,7 @@ namespace Azoth
 		Ui_.setupUi (this);
 
 		Ui_.MessageLabel_->setText (tr ("Select items to be shared with %1:")
-					.arg (FormatNameWithAddress (*entry)));
+					.arg (FormatNameWithAddress (*entry).UnsafeUnwrap ()));
 
 		connect (Ui_.AllAccountsBox_,
 				SIGNAL (toggled (bool)),

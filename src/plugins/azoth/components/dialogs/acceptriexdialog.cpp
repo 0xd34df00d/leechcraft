@@ -62,7 +62,7 @@ namespace Azoth
 		Ui_.ItemsTree_->setModel (Model_);
 
 		ICLEntry *entry = qobject_cast<ICLEntry*> (entryObj);
-		const auto& id = FormatNameWithAddress (*entry);
+		const auto& id = FormatNameWithAddress (*entry).UnsafeUnwrap ();
 
 		const QString& text = message.isEmpty () ?
 				tr ("%1 has suggested to modify your contact list:")

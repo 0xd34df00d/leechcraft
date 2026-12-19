@@ -344,7 +344,7 @@ namespace OTRoid
 		if (otrl_tlv_find (tlvs, OTRL_TLV_DISCONNECTED))
 		{
 			const auto& message = tr ("%1 has ended the private conversation with you, you should do the same.")
-					.arg (FormatNameWithAddress (entry));
+					.arg (FormatNameWithAddress (entry).UnsafeUnwrap ());
 			NotifyConvFlow (entry, message);
 			const auto& plaintext = newMsg ? std::optional { QString::fromUtf8 (newMsg) } : std::nullopt;
 			return ReceivingOtrEnd { plaintext };
@@ -573,7 +573,7 @@ namespace OTRoid
 			return entryId.ToString ();
 		}
 
-		return FormatNameWithAddress (*entry);
+		return FormatNameWithAddress (*entry).UnsafeUnwrap ();
 	}
 
 	Util::SharedContextTask<OtrHandler::KeyGenResult> OtrHandler::CreatePrivkey (const AccountId& accName, const QString& proto, bool confirm)

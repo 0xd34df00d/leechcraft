@@ -489,7 +489,7 @@ namespace Azoth
 		const auto entry = GetEntry<ICLEntry> ();
 
 		const int parts = muc->GetParticipants ().size ();
-		auto text = FormatNameWithAddress (*entry);
+		auto text = FormatNameWithAddress (*entry).UnsafeUnwrap ();
 		text += ' ' + tr ("[%n participant(s)]", nullptr, parts);
 		Ui_.EntryInfo_->setText (text);
 	}
@@ -927,7 +927,7 @@ namespace Azoth
 	void ChatTab::handleChatPartStateChanged (const ChatPartState& state, const QString&)
 	{
 		auto entry = GetEntry<ICLEntry> ();
-		auto text = FormatNameWithAddress (*entry);
+		auto text = FormatNameWithAddress (*entry).UnsafeUnwrap ();
 
 		QString chatState;
 		switch (state)
@@ -1258,7 +1258,7 @@ namespace Azoth
 			Ui_.AvatarLabel_->hide ();
 
 			const int height = Util::AvailableGeometry (QCursor::pos ()).height ();
-			MUCEventLog_->setWindowTitle (tr ("MUC log for %1").arg (FormatNameWithAddress (*entry)));
+			MUCEventLog_->setWindowTitle (tr ("MUC log for %1").arg (FormatNameWithAddress (*entry).GetPlainText ()));
 			MUCEventLog_->setStyleSheet ("background-color: rgb(0, 0, 0);");
 			MUCEventLog_->resize (600, height * 2 / 3);
 
@@ -1296,7 +1296,7 @@ namespace Azoth
 
 		handleVariantsChanged (entry->Variants ());
 
-		Ui_.EntryInfo_->setText (FormatNameWithAddress (*entry));
+		Ui_.EntryInfo_->setText (FormatNameWithAddress (*entry).UnsafeUnwrap ());
 
 		const auto& accName = entry->GetParentAccount ()->GetAccountName ();
 		Ui_.AccountName_->setText (accName);

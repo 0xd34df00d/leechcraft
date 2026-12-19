@@ -394,7 +394,7 @@ namespace Azoth
 
 	void NotificationsManager::CreateChangesStateRule (const ICLEntry& entry)
 	{
-		const auto& e = Util::MakeANRule (tr ("Notify when %1 changes state").arg (FormatNameWithAddress (entry)),
+		const auto& e = Util::MakeANRule (tr ("Notify when %1 changes state").arg (FormatNameWithAddress (entry).UnsafeUnwrap ()),
 				"org.LeechCraft.Azoth",
 				AN::CatIM,
 				{ AN::TypeIMStatusChange },
@@ -406,7 +406,7 @@ namespace Azoth
 
 	void NotificationsManager::CreateBecomesOnlineRule (const ICLEntry& entry)
 	{
-		const auto& e = Util::MakeANRule (tr ("Notify when %1 becomes online").arg (FormatNameWithAddress (entry)),
+		const auto& e = Util::MakeANRule (tr ("Notify when %1 becomes online").arg (FormatNameWithAddress (entry).UnsafeUnwrap ()),
 				"org.LeechCraft.Azoth",
 				AN::CatIM,
 				{ AN::TypeIMStatusChange },
@@ -419,7 +419,7 @@ namespace Azoth
 	void NotificationsManager::CreateParticipantEnterRule (const IMUCEntry& mucEntry, const QString& nick)
 	{
 		const auto& mucCLEntry = mucEntry.AsCLEntry ();
-		const auto& ruleName = tr ("Notify when %1 joins %2").arg (nick, FormatNameWithAddress (mucCLEntry));
+		const auto& ruleName = tr ("Notify when %1 joins %2").arg (nick, FormatNameWithAddress (mucCLEntry).UnsafeUnwrap ());
 		const auto& e = Util::MakeANRule (ruleName,
 				"org.LeechCraft.Azoth",
 				AN::CatIM,
@@ -636,7 +636,7 @@ namespace Azoth
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = tr ("Authorization request"),
-					.MessagelessContent_ = { pattern.arg (FormatNameWithAddress (conversation)) },
+					.MessagelessContent_ = Util::PlainTextString { pattern }.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
 
@@ -657,7 +657,7 @@ namespace Azoth
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = tr ("Subscription change"),
-					.MessagelessContent_ = { pattern.arg (FormatNameWithAddress (conversation)) },
+					.MessagelessContent_ = Util::PlainTextString { pattern }.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
 
@@ -678,7 +678,7 @@ namespace Azoth
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = tr ("Subscription change"),
-					.MessagelessContent_ = { pattern.arg (FormatNameWithAddress (conversation)) },
+					.MessagelessContent_ = Util::PlainTextString { pattern }.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
 
