@@ -11,7 +11,7 @@
 #include <optional>
 #include <QDateTime>
 #include <QString>
-#include <util/sll/taintedstring.h>
+#include <util/sll/richtextstring.h>
 
 namespace LC::Azoth
 {
@@ -60,6 +60,6 @@ namespace LC::Azoth
 	struct ChatEvent
 	{
 		QDateTime TS_ = QDateTime::currentDateTime ();
-		Util::TaintedString Text_;
+		Util::PlainTextString Text_;
 	};
 }
