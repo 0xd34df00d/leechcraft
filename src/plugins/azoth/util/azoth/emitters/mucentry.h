@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QObject>
+#include <util/sll/richtextstring.h>
 #include <interfaces/azoth/mucevents.h>
 #include "../azothutilconfig.h"
 
@@ -51,7 +52,7 @@ namespace LC::Azoth::Emitters
 		 *
 		 * @param[out] reason The optional reason message.
 		 */
-		void beenKicked (const QString& reason);
+		void beenKicked (const Util::PlainTextString& reason);
 
 		/** @brief Notifies about us being banned.
 		 *
@@ -60,7 +61,7 @@ namespace LC::Azoth::Emitters
 		 *
 		 * @param[out] reason The optional reason message.
 		 */
-		void beenBanned (const QString& reason);
+		void beenBanned (const Util::PlainTextString& reason);
 
 		/** @name Participant lifecycle signals
 		 *

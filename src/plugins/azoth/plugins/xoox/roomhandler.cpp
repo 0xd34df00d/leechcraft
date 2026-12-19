@@ -604,7 +604,7 @@ namespace Xoox
 
 		const auto banned = pres.mucStatusCodes ().contains (301);
 		const auto kicked = pres.mucStatusCodes ().contains (307);
-		const auto& reason = pres.mucItem ().reason ();
+		const Util::PlainTextString reason { pres.mucItem ().reason () };
 
 		if (banned)
 		{

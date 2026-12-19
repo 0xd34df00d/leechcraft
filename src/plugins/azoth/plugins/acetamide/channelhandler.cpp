@@ -273,7 +273,7 @@ namespace LC::Azoth::Acetamide
 		RemoveUserFromChannel (kickee);
 
 		if (us)
-			emit emitter.beenKicked (reason);
+			emit emitter.beenKicked (Util::PlainTextString { reason });
 		else if (kickeeEntry)
 			emit emitter.participantLeft (*kickeeEntry, leaveInfo);
 	}

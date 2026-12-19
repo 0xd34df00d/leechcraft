@@ -1091,15 +1091,16 @@ namespace LC::Azoth
 			connect (&mucEmitter,
 					&Emitters::MUCEntry::beenKicked,
 					this,
-					[entry, mucEntry] (const QString& reason)
+					[entry, mucEntry] (const Util::PlainTextString& reason)
 					{
 						const auto& name = entry->GetEntryName ().UnsafeUnwrap ();
 						const auto acc = entry->GetParentAccount ();
 						const QPointer accGuard { acc->GetQObject () };
 						const auto& mucData = mucEntry->GetIdentifyingData ();
-						const auto& text = reason.isEmpty () ?
+						const auto& text = reason.IsEmpty () ?
 								tr ("You have been kicked from %1. Do you want to rejoin?").arg (name) :
-								tr ("You have been kicked from %1: %2. Do you want to rejoin?").arg (name, reason);
+								tr ("You have been kicked from %1: %2. Do you want to rejoin?")
+										.arg (name, reason.UnsafeUnwrap ());
 						if (QMessageBox::question (nullptr,
 								"LeechCraft Azoth",
 								text,
@@ -1110,11 +1111,12 @@ namespace LC::Azoth
 			connect (&mucEmitter,
 					&Emitters::MUCEntry::beenBanned,
 					this,
-					[entry] (const QString& reason)
+					[entry] (const Util::PlainTextString& reason)
 					{
-						const auto& text = reason.isEmpty () ?
+						const auto& text = reason.IsEmpty () ?
 								tr ("You have been banned from %1.").arg (entry->GetEntryName ().UnsafeUnwrap ()) :
-								tr ("You have been banned from %1: %2.").arg (entry->GetEntryName ().UnsafeUnwrap (), reason);
+								tr ("You have been banned from %1: %2.")
+										.arg (entry->GetEntryName ().UnsafeUnwrap (), reason.UnsafeUnwrap ());
 						QMessageBox::warning (nullptr, "LeechCraft Azoth", text);
 					});
 
