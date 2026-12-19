@@ -148,7 +148,7 @@ namespace LC::Azoth::StandardStyles
 		const auto msg = qobject_cast<IMessage*> (msgObj);
 		const auto other = qobject_cast<ICLEntry*> (msg->OtherPart ());
 		QString entryName = other ?
-				other->GetEntryName ().UnsafeUnwrap ().toHtmlEscaped () :
+				Util::SingleLine (other->GetEntryName ()).ToHtml () :
 				QString ();
 		if (msg->GetMessageType () == IMessage::Type::ChatMessage &&
 				Proxy_->GetSettingsManager ()->property ("ShowNormalChatResources").toBool () &&
