@@ -2,6 +2,11 @@ cmake_minimum_required (VERSION 3.10)
 project (kinotify)
 include (InitLCPlugin NO_POLICY_SCOPE)
 
+if (WITH_X11)
+	find_package (PkgConfig)
+	pkg_check_modules (X11 REQUIRED IMPORTED_TARGET x11)
+endif ()
+
 LC_DEFINE_PLUGIN (
 	SRCS
 		kinotify.cpp
@@ -12,6 +17,7 @@ LC_DEFINE_PLUGIN (
 		$<$<NOT:$<OR:$<BOOL:${WITH_X11}>,$<PLATFORM_ID:Windows,Darwin>>>:fswinwatcher.cpp>
 	SETTINGS kinotifysettings.xml
 	QT_COMPONENTS StateMachine Widgets
+	LINK_LIBRARIES $<$<BOOL:${WITH_X11}>:PkgConfig::X11>
 	INSTALL_SHARE
 	HAS_TESTS
 	)
