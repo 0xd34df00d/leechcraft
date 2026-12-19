@@ -69,11 +69,15 @@ namespace LC::Azoth
 		void gotMessage (IMessage& msg, CancellationFlag& cancel);
 		void gotMessage2 (IMessage& msg);
 
-		/** @brief Whether the given message should be considered as unread.
+		/** @brief Whether the message is considered as unread.
 		 *
-		 * Cancellation flag means the message is considered as _read_.
+		 * If it is marked as read, it will not be notified about, and the contact
+		 * sending this message will not be marked as having (one more) unread message.
+		 *
+		 * @param message The message to check.
+		 * @param markAsRead Flag the message as already read.
 		 */
-		void consideringAsUnread (const IMessage& message, CancellationFlag& cancel);
+		void consideringAsUnread (const IMessage& message, CancellationFlag& markAsRead);
 
 		/** @brief Whether the message is considered as a room highlight (aka mention).
 		 *
