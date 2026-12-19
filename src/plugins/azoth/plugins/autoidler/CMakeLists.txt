@@ -4,7 +4,7 @@ include (InitLCPlugin NO_POLICY_SCOPE)
 
 if (UNIX AND NOT APPLE)
 	find_package (PkgConfig)
-	pkg_check_modules (XSS REQUIRED IMPORTED_TARGET xscrnsaver)
+	pkg_check_modules (XSS REQUIRED IMPORTED_TARGET x11 xscrnsaver)
 
 	set (X11_IMPL 3dparty/idle_x11.cpp)
 	set (X11_XSS_LIB PkgConfig::XSS)
