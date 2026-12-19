@@ -11,7 +11,7 @@ LC_DEFINE_PLUGIN (
 		$<$<PLATFORM_ID:Darwin>:fswinwatcher_mac.mm>
 		$<$<NOT:$<OR:$<BOOL:${WITH_X11}>,$<PLATFORM_ID:Windows,Darwin>>>:fswinwatcher.cpp>
 	SETTINGS kinotifysettings.xml
-	QT_COMPONENTS StateMachine
+	QT_COMPONENTS StateMachine Widgets
 	INSTALL_SHARE
 	HAS_TESTS
 	)
