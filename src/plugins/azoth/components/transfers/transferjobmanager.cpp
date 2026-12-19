@@ -416,7 +416,7 @@ namespace Azoth
 						details += ' ' + error.Message_;
 
 					const auto& e = Util::MakeNotification ("Azoth",
-							Util::PlainTextString { "%1 %2"_qs }.Arg (what, Util::PlainTextString { details }),
+							"%1 %2"_pts.Arg (what, Util::PlainTextString { details }),
 							error.Reason_ == Transfers::ErrorReason::Aborted ?
 									Priority::Warning :
 									Priority::Critical);

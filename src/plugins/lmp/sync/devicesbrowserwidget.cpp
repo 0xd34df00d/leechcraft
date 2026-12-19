@@ -263,7 +263,7 @@ namespace LC::LMP
 			{
 				const auto& name = Util::Name (QFileInfo { error.Orig_ }.fileName ());
 				const Util::PlainTextString message { error.Message_.simplified () };
-				return Util::PlainTextString { "%1: %2"_qs }.Arg (name, message);
+				return "%1: %2"_pts.Arg (name, message);
 			}
 
 			static Util::RichTextString ShowList (const Util::PlainTextString& header, const QList<Error>& errors)
@@ -272,13 +272,13 @@ namespace LC::LMP
 					return {};
 
 				if (errors.size () == 1)
-					return Util::PlainTextString { "%1 %2"_qs }.Arg (header, FormatError (errors [0]));
+					return "%1 %2"_pts.Arg (header, FormatError (errors [0]));
 
 				constexpr auto maxDetailed = 3;
 
 				auto items = Util::Map (errors.mid (0, maxDetailed), &ErrorAccumulator::FormatError);
 				if (errors.size () > maxDetailed)
-					items << Util::PlainTextString { u"…"_qs };
+					items << u"…"_pts;
 
 				return Util::Unlines ({ header, Util::List (items) });
 			}

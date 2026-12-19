@@ -80,8 +80,7 @@ namespace Utils
 				[=] (const QString& errStr)
 				{
 					const auto& e = Util::MakeNotification ("NetStoreManager",
-							Util::PlainTextString { "%1 %2"_qs }
-									.Arg (errorText, Util::PlainTextString { errStr }),
+							"%1 %2"_pts.Arg (errorText, Util::PlainTextString { errStr }),
 							Priority::Critical);
 					entityMgr->HandleEntity (e);
 				}

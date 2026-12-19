@@ -175,7 +175,7 @@ namespace Xoox
 					.arg (error.text ());
 
 		const Entity& e = Util::MakeNotification ("Azoth",
-				Util::PlainTextString { "%1%2"_qs }.Arg (from, Util::PlainTextString { details }),
+				"%1%2"_pts.Arg (from, Util::PlainTextString { details }),
 				Priority::Critical);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 
@@ -254,9 +254,8 @@ namespace Xoox
 		}
 
 		const Entity& e = Util::MakeNotification ("Azoth",
-				Util::PlainTextString { "%1 %2"_qs }
-					.Arg (Util::PlainTextString { tr ("Account %1:") }.Arg (Util::Name (ClientConn_->GetOurJid ())),
-							Util::PlainTextString { str }),
+				"%1 %2"_pts.Arg (Util::PlainTextString { tr ("Account %1:") }.Arg (Util::Name (ClientConn_->GetOurJid ())),
+						Util::PlainTextString { str }),
 				Priority::Critical);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}

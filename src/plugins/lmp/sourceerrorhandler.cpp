@@ -41,7 +41,7 @@ namespace LMP
 			text = Util::PlainTextString { tr ("Cannot find a proper audio decoder for file %1. "
 					"You probably don't have all the codec plugins installed.") }
 					.Arg (filename);
-			text = Util::PlainTextString { "%1\n%2"_qs }.Arg (text, Util::PlainTextString { sourceText });
+			text = "%1\n%2"_pts.Arg (text, Util::PlainTextString { sourceText });
 			emit nextTrack ();
 			break;
 		case SourceError::SourceNotFound:
