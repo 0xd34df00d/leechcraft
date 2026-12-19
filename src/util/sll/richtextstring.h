@@ -52,6 +52,21 @@ namespace LC::Util
 		template<std::convertible_to<RichTextString>... Args>
 		auto Arg (const Args&... args) const;
 
+		friend PlainTextString operator+ (const PlainTextString& left, const PlainTextString& right)
+		{
+			return { left.Text_ + right.Text_ };
+		}
+
+		friend PlainTextString operator+ (const PlainTextString& text, std::same_as<char> auto ch)
+		{
+			return { text.Text_ + ch };
+		}
+
+		friend PlainTextString operator+ (std::same_as<char> auto ch, const PlainTextString& text)
+		{
+			return { ch + text.Text_ };
+		}
+
 		int LocaleAwareCompare (const PlainTextString& other) const { return Text_.localeAwareCompare (other.Text_); }
 
 		bool operator== (const PlainTextString&) const = default;
