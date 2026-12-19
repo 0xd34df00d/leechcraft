@@ -160,11 +160,10 @@ namespace LC::Azoth
 						this,
 						[this] (const MucEvents::SubjectChange& event)
 						{
-							const Util::PlainTextString subject { event.Subject_ };
 							const auto& text = event.ActorNick_ ?
 									Util::PlainTextString { tr ("%1 changed subject to %2") }
-											.Arg (Util::PlainTextString { *event.ActorNick_ }, subject) :
-									Util::PlainTextString { tr ("Subject changed to %1") }.Arg (subject);
+											.Arg (*event.ActorNick_, event.Subject_) :
+									Util::PlainTextString { tr ("Subject changed to %1") }.Arg (event.Subject_);
 							emit gotEvent ({ .Text_ { text } });
 						});
 
@@ -192,21 +191,21 @@ namespace LC::Azoth
 								.Arg (name, Util::PlainTextString { Util::FormatHumanReadableList (perms) });
 			}
 
-			static Util::PlainTextString MakeActorReasonClause (const ICLEntry *actor, const QString& reason)
+			static Util::PlainTextString MakeActorReasonClause (const ICLEntry *actor,
+					const Util::PlainTextString& reason)
 			{
 				const bool hasActor = actor;
-				const bool hasReason = !reason.isEmpty ();
+				const bool hasReason = !reason.IsEmpty ();
 
 				if (hasActor && hasReason)
 					//: Parenthetical attribution in MUC events: %1 performed the action, %2 is the reason.
-					return Util::PlainTextString { tr ("by %1: %2") }
-							.Arg (actor->GetEntryName (), Util::PlainTextString { reason });
+					return Util::PlainTextString { tr ("by %1: %2") }.Arg (actor->GetEntryName (), reason);
 				if (hasActor)
 					//: Parenthetical attribution in MUC events: %1 performed the action.
 					return Util::PlainTextString { tr ("by %1") }.Arg (actor->GetEntryName ());
 				if (hasReason)
 					//: Parenthetical attribution in MUC events: %1 is the reason for the action.
-					return Util::PlainTextString { tr ("reason: %1") }.Arg (Util::PlainTextString { reason });
+					return Util::PlainTextString { tr ("reason: %1") }.Arg (reason);
 				return {};
 			}
 
@@ -300,10 +299,9 @@ namespace LC::Azoth
 							if (!CheckShow ("ShowJoinsLeaves"))
 								return Util::PlainTextString {};
 
-							if (event.Message_.isEmpty ())
+							if (event.Message_.IsEmpty ())
 								return Util::PlainTextString { tr ("%1 has left the room") }.Arg (name);
-							return Util::PlainTextString { tr ("%1 has left the room: %2") }
-									.Arg (name, Util::PlainTextString { event.Message_ });
+							return Util::PlainTextString { tr ("%1 has left the room: %2") }.Arg (name, event.Message_);
 						},
 						[&name] (const MucEvents::ParticipantForcedOut& event)
 						{

@@ -288,7 +288,7 @@ namespace Xoox
 		entry.SetRole (item.role ());
 		emit CLEntry_->GetMUCPermsEmitter ().permsChanged ({
 					.Participant_ = entry,
-					.Reason_ = item.reason (),
+					.Reason_ = Util::PlainTextString { item.reason () },
 					.Actor_ = FindActor (item.actor ()).get (),
 					.PrevPerms_ = oldPerms,
 				});
@@ -381,8 +381,10 @@ namespace Xoox
 		{
 			Subject_ = msg.subject ();
 			emit CLEntry_->GetMUCEntryEmitter ().mucSubjectChanged ({
-						.Subject_ = Subject_,
-						.ActorNick_ = nick.isEmpty () ? std::optional<QString> {} : nick
+						.Subject_ = Util::PlainTextString { Subject_ },
+						.ActorNick_ = nick.isEmpty () ?
+								std::optional<Util::PlainTextString> {} :
+								Util::PlainTextString { nick }
 					});
 			return;
 		}
@@ -631,7 +633,7 @@ namespace Xoox
 
 		const auto banned = pres.mucStatusCodes ().contains (301);
 		const auto kicked = pres.mucStatusCodes ().contains (307);
-		const auto& reason = pres.mucItem ().reason ();
+		const Util::PlainTextString reason { pres.mucItem ().reason () };
 
 		using enum MucEvents::ParticipantForcedOut::Action;
 		MucEvents::ParticipantLeaveInfo leaveInfo;
@@ -640,12 +642,12 @@ namespace Xoox
 		else if (kicked)
 			leaveInfo = MucEvents::ParticipantForcedOut { .Reason_ = reason, .Action_ = Kicked };
 		else
-			leaveInfo = MucEvents::ParticipantLeft { pres.statusText () };
+			leaveInfo = MucEvents::ParticipantLeft { Util::PlainTextString { pres.statusText () } };
 		emit CLEntry_->GetMUCEntryEmitter ().participantLeaving (*entry, leaveInfo);
 
 		// TODO this will be unnecessary once messages become plain structs emitted from entries
 		if (entry->HasUnreadMsgs ())
-			entry->SetStatus (EntryStatus (SOffline, reason),
+			entry->SetStatus (EntryStatus (SOffline, reason.UnsafeUnwrap ()),
 					QString (), QXmppPresence (QXmppPresence::Unavailable));
 		else
 			RemoveEntry (entry.get ());

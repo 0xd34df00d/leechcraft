@@ -12,7 +12,7 @@
 #include <optional>
 #include <variant>
 #include <QMap>
-#include <QString>
+#include <util/sll/richtextstring.h>
 
 namespace LC::Azoth
 {
@@ -29,12 +29,12 @@ namespace LC::Azoth::MucEvents
 		Live,
 	};
 
-	struct ParticipantLeft { QString Message_; };
+	struct ParticipantLeft { Util::PlainTextString Message_; };
 
 	struct ParticipantForcedOut
 	{
 		ICLEntry *Actor_ = nullptr;
-		QString Reason_;
+		Util::PlainTextString Reason_;
 
 		enum class Action : std::uint8_t
 		{
@@ -47,15 +47,15 @@ namespace LC::Azoth::MucEvents
 
 	struct SubjectChange
 	{
-		QString Subject_;
-		std::optional<QString> ActorNick_ {};
+		Util::PlainTextString Subject_;
+		std::optional<Util::PlainTextString> ActorNick_ {};
 		std::optional<Liveness> Liveness_ {};
 	};
 
 	struct ParticipantPermsChange
 	{
 		ICLEntry& Participant_;
-		QString Reason_;
+		Util::PlainTextString Reason_;
 		ICLEntry *Actor_ = nullptr;
 
 		std::optional<MUCPerms_t> PrevPerms_;

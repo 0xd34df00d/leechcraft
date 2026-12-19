@@ -244,7 +244,7 @@ namespace LC::Azoth::Acetamide
 
 	void ChannelHandler::LeaveParticipant (const QString& nick, const QString& msg)
 	{
-		const MucEvents::ParticipantLeaveInfo leaveInfo = MucEvents::ParticipantLeft { msg };
+		const MucEvents::ParticipantLeaveInfo leaveInfo = MucEvents::ParticipantLeft { Util::PlainTextString { msg } };
 		const auto entry = Nick2Entry_.value (nick);
 		if (entry)
 			emit ChannelCLEntry_->GetMUCEntryEmitter ().participantLeaving (*entry, leaveInfo);
@@ -258,7 +258,12 @@ namespace LC::Azoth::Acetamide
 		auto& emitter = ChannelCLEntry_->GetMUCEntryEmitter ();
 
 		using enum MucEvents::ParticipantForcedOut::Action;
-		const MucEvents::ParticipantLeaveInfo leaveInfo = MucEvents::ParticipantForcedOut { Nick2Entry_.value (kicker).get (), reason, Kicked };
+		const MucEvents::ParticipantLeaveInfo leaveInfo = MucEvents::ParticipantForcedOut
+		{
+			.Actor_ = Nick2Entry_.value (kicker).get (),
+			.Reason_ = Util::PlainTextString { reason },
+			.Action_ = Kicked,
+		};
 
 		const auto us = kickee == CM_->GetOurNick ();
 		const auto kickeeEntry = Nick2Entry_.value (kickee);

@@ -26,7 +26,7 @@ namespace LC::Azoth::Acetamide
 				{
 					if (std::exchange (PendingHistoricalEmit_, false))
 						emit Emitter_.mucSubjectChanged ({
-									.Subject_ = GetText (),
+									.Subject_ = Util::PlainTextString { GetText () },
 									.ActorNick_ = std::nullopt,
 									.Liveness_ = MucEvents::Liveness::Historical
 								});
@@ -51,8 +51,9 @@ namespace LC::Azoth::Acetamide
 			PendingHistoricalEmit_ = false;
 			FallbackTimer_->stop ();
 			emit Emitter_.mucSubjectChanged ({
-						.Subject_ = GetText (),
-						.ActorNick_ = actorNick,
+						.Subject_ = Util::PlainTextString { GetText () },
+						.ActorNick_ = actorNick
+								.transform ([] (const QString& nick) { return Util::PlainTextString { nick }; }),
 						.Liveness_ = liveness
 					});
 		}
@@ -69,8 +70,8 @@ namespace LC::Azoth::Acetamide
 			return;
 		FallbackTimer_->stop ();
 		emit Emitter_.mucSubjectChanged ({
-					.Subject_ = GetText (),
-					.ActorNick_ = who,
+					.Subject_ = Util::PlainTextString { GetText () },
+					.ActorNick_ = Util::PlainTextString { who },
 					.Liveness_ = MucEvents::Liveness::Historical
 				});
 	}
@@ -85,7 +86,7 @@ namespace LC::Azoth::Acetamide
 			return;
 
 		emit Emitter_.mucSubjectChanged ({
-					.Subject_ = GetText (),
+					.Subject_ = Util::PlainTextString { GetText () },
 					.ActorNick_ = std::nullopt,
 					.Liveness_ = MucEvents::Liveness::Historical
 				});
