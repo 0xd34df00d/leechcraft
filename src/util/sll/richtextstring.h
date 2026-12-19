@@ -10,10 +10,12 @@
 
 #include <compare>
 #include <concepts>
+#include <string_view>
 #include <utility>
 #include <QList>
 #include <QString>
 #include "sllconfig.h"
+#include "ctstring.h"
 
 class QUrl;
 
@@ -114,4 +116,67 @@ namespace LC::Util
 	UTIL_SLL_API RichTextString List (const QList<RichTextString>& items, ListKind kind = ListKind::Unordered);
 
 	UTIL_SLL_API RichTextString Unlines (const QList<RichTextString>& lines);
+
+	namespace detail
+	{
+		template<size_t N, typename Char>
+		constexpr bool LooksLikeMarkup (const CtString<N, Char>& str) noexcept
+		{
+			const auto isLetter = [] (Char ch) { return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z'); };
+			const auto isDigit = [] (Char ch) { return ch >= '0' && ch <= '9'; };
+
+			const auto startsTag = [&] (size_t pos)
+			{
+				if (str [pos] != '<' || pos + 1 == N)
+					return false;
+
+				const auto next = str [pos + 1];
+				return isLetter (next) || next == '/' || next == '!';
+			};
+
+			const auto startsEntity = [&] (size_t pos)
+			{
+				if (str [pos] != '&')
+					return false;
+
+				auto end = pos + 1;
+				if (end < N && str [end] == '#')
+					++end;
+				const auto nameStart = end;
+				while (end < N && (isLetter (str [end]) || isDigit (str [end])))
+					++end;
+				return end > nameStart && end < N && str [end] == ';';
+			};
+
+			for (size_t pos = 0; pos < N; ++pos)
+				if (startsTag (pos) || startsEntity (pos))
+					return true;
+			return false;
+		}
+
+		template<size_t N, typename Char>
+		constexpr CtString<N, char> ToPrintableAscii (const CtString<N, Char>& str) noexcept
+		{
+			CtString<N, char> result;
+			for (size_t i = 0; i < N; ++i)
+				result [i] = str [i] >= ' ' && str [i] <= '~' ? static_cast<char> (str [i]) : '?';
+			return result;
+		}
+
+		template<CtString Str>
+		constexpr auto MarkupMessage = "markup in a plain text literal: "_ct + ToPrintableAscii (Str);
+	}
+}
+
+namespace LC
+{
+	/** @brief A `PlainTextString` literal, rejected at compile time if it looks like markup.
+	 */
+	template<Util::CtString S>
+	Util::PlainTextString operator""_pts () noexcept
+	{
+		static_assert (!Util::detail::LooksLikeMarkup (S),
+				std::string_view { Util::detail::MarkupMessage<S> });
+		return { Util::ToString<S> () };
+	}
 }
