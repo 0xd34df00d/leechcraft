@@ -269,7 +269,7 @@ namespace OnlineBookmarks
 			return;
 
 		auto e = Util::MakeNotification ("OnlineBookmarks",
-				Util::PlainTextString { "%1: bookmarks downloaded successfully"_qs }.Arg (Util::Name (ibs->GetServiceName ())),
+				Util::PlainTextString { tr ("%1: bookmarks downloaded successfully") }.Arg (Util::Name (ibs->GetServiceName ())),
 				Priority::Info);
 		iem->HandleEntity (e);
 		AccountsSettings_->UpdateDates ();
@@ -282,7 +282,7 @@ namespace OnlineBookmarks
 			return;
 
 		auto e = Util::MakeNotification ("OnlineBookmarks",
-				Util::PlainTextString { "%1: bookmarks uploaded successfully"_qs }.Arg (Util::Name (ibs->GetServiceName ())),
+				Util::PlainTextString { tr ("%1: bookmarks uploaded successfully") }.Arg (Util::Name (ibs->GetServiceName ())),
 				Priority::Info);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 		AccountsSettings_->UpdateDates ();

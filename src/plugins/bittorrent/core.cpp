@@ -1428,8 +1428,8 @@ namespace BitTorrent
 			{
 				QFile file_info (torrentsDir.filePath (Handles_.at (i).TorrentFileName_));
 				if (!file_info.open (QIODevice::WriteOnly))
-					ShowError (Util::PlainTextString { "Cannot write settings! "
-								"Cannot open file %1 for write!"_qs }
+					ShowError (Util::PlainTextString { tr ("Cannot write settings! "
+								"Cannot open file %1 for write!") }
 							.Arg (Util::Name (Handles_.at (i).TorrentFileName_)));
 				else
 				{
