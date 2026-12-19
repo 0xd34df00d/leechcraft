@@ -3,7 +3,7 @@ project (kbswitch)
 include (InitLCPlugin NO_POLICY_SCOPE)
 
 find_package (PkgConfig)
-pkg_check_modules (KBSwitchXParts REQUIRED IMPORTED_TARGET xkbfile xcb-xkb)
+pkg_check_modules (KBSwitchXParts REQUIRED IMPORTED_TARGET x11 xkbfile xcb xcb-xkb)
 
 LC_DEFINE_PLUGIN (
 	SRCS
