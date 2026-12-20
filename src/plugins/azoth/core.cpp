@@ -738,6 +738,25 @@ namespace LC::Azoth
 			return prevClose < prevOpen || nextClose < nextOpen;
 		}
 
+		bool SplitsEntity (const QString& body, qsizetype pos)
+		{
+			if (pos <= 0 || pos >= body.size ())
+				return false;
+
+			const auto isNameChar = [] (QChar ch) { return ch.isLetterOrNumber () || ch == '#'; };
+
+			auto begin = pos;
+			while (begin > 0 && isNameChar (body.at (begin - 1)))
+				--begin;
+			if (!begin || body.at (begin - 1) != '&')
+				return false;
+
+			auto end = pos;
+			while (end < body.size () && isNameChar (body.at (end)))
+				++end;
+			return end < body.size () && body.at (end) == ';';
+		}
+
 		void HighlightNicks (QString& body, IMessage *msg, const QList<QColor>& colors)
 		{
 			const auto entry = qobject_cast<IMUCEntry*> (msg->ParentCLEntry ());
@@ -749,11 +768,12 @@ namespace LC::Azoth
 
 			for (const auto part : entry->GetParticipants ())
 			{
-				const auto& nick = part->GetEntryName ().GetPlainText ();
-				if (!body.contains (nick) || nick.isEmpty ())
+				const auto& name = part->GetEntryName ();
+				const auto& nickHtml = name.ToHtml ();
+				if (name.IsEmpty () || !body.contains (nickHtml))
 					continue;
 
-				auto nickColor = GetNickColor (nick, colors);
+				auto nickColor = GetNickColor (name.GetPlainText (), colors);
 				if (nickColor.isNull ())
 					continue;
 
@@ -770,14 +790,14 @@ namespace LC::Azoth
 				auto isGoodChar = [] (const QChar& c) { return c.isSpace () || c.isPunct (); };
 
 				int pos = 0;
-				while ((pos = body.indexOf (nick, pos)) >= 0)
+				while ((pos = body.indexOf (nickHtml, pos)) >= 0)
 				{
-					const auto posG = Util::MakeScopeGuard ([&pos, &nick] { pos += nick.size (); });
+					const auto posG = Util::MakeScopeGuard ([&pos, &nickHtml] { pos += nickHtml.size (); });
 
-					if (IsInsideTag (body, pos))
+					const auto nickEnd = pos + nickHtml.size ();
+					if (IsInsideTag (body, pos) || SplitsEntity (body, pos) || SplitsEntity (body, nickEnd))
 						continue;
 
-					const auto nickEnd = pos + nick.size ();
 					if ((pos > 0 && !isGoodChar (body.at (pos - 1))) ||
 						(nickEnd + 1 < body.size () && !isGoodChar (body.at (nickEnd))))
 						continue;
