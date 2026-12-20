@@ -359,7 +359,7 @@ namespace LC::Azoth::Acetamide
 		return Perms_;
 	}
 
-	QString ChannelCLEntry::GetUserString (const QByteArray& id) const
+	Util::PlainTextString ChannelCLEntry::GetUserString (const QByteArray& id) const
 	{
 		static const QHash<QByteArray, QString> translations
 		{
@@ -377,7 +377,7 @@ namespace LC::Azoth::Acetamide
 			{ "admin", tr ("Admin") },
 			{ "owner", tr ("Owner") },
 		};
-		return translations.value (id, QString::fromUtf8 (id));
+		return { translations.value (id, QString::fromUtf8 (id)) };
 	}
 
 	bool ChannelCLEntry::IsLessByPerm (const ICLEntry& p1, const ICLEntry& p2) const

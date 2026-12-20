@@ -116,7 +116,7 @@ namespace Xoox
 		void TrySetPerm (const QString&, const QByteArray&, const QByteArray&, const QString&) override;
 		bool IsLessByPerm (const ICLEntry&, const ICLEntry&) const override;
 		bool IsMultiPerm (const QByteArray&) const override;
-		QString GetUserString (const QByteArray&) const override;
+		Util::PlainTextString GetUserString (const QByteArray&) const override;
 
 		// IConfigurableMUC
 		QWidget* GetConfigurationWidget () override;

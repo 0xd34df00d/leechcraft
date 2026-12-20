@@ -13,6 +13,7 @@
 #include <QMetaType>
 #include <QMap>
 #include <QByteArray>
+#include <util/sll/richtextstring.h>
 #include <util/azoth/emitters/mucperms.h>
 
 namespace LC
@@ -161,7 +162,7 @@ namespace Azoth
 		 * @param[in] id The identifier to query.
 		 * @return The human-readable translated string for this id.
 		 */
-		virtual QString GetUserString (const QByteArray& id) const = 0;
+		virtual Util::PlainTextString GetUserString (const QByteArray& id) const = 0;
 
 		/** @brief Sets a perm on a user not present in the room.
 		 *

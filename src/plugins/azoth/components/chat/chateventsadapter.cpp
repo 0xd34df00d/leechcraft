@@ -103,7 +103,7 @@ namespace LC::Azoth
 			QStringList permsStrings;
 			for (const auto& permsList : permsMap)
 				for (const auto& perm : permsList)
-					permsStrings << perms.GetUserString (perm);
+					permsStrings << perms.GetUserString (perm).GetPlainText ();
 			return permsStrings;
 		}
 

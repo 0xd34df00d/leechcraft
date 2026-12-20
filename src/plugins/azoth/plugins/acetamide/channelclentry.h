@@ -95,7 +95,7 @@ namespace LC::Azoth::Acetamide
 		std::pair<QByteArray, QByteArray> GetBanPerm () const override;
 		void SetPerm (ICLEntry&, const QByteArray&, const QByteArray&, const QString&) override;
 		MUCPerms_t GetPossiblePerms () const override;
-		QString GetUserString (const QByteArray&) const override;
+		Util::PlainTextString GetUserString (const QByteArray&) const override;
 		bool IsLessByPerm (const ICLEntry&, const ICLEntry&) const override;
 		bool MayChangePerm (const ICLEntry&, const QByteArray&, const QByteArray&) const override;
 		bool IsMultiPerm (const QByteArray&) const override;

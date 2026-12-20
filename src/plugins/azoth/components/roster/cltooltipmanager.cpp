@@ -10,7 +10,6 @@
 #include <QTextDocument>
 #include <QUrlQuery>
 #include <util/util.h>
-#include <util/sll/functional.h>
 #include <util/sll/prelude.h>
 #include <util/sll/qobjectrefcast.h>
 #include <util/sll/qtutil.h>
@@ -244,11 +243,11 @@ namespace Azoth
 			{
 				const auto& permClass = pair.first;
 
-				tip += mucPerms->GetUserString (permClass);
+				tip += mucPerms->GetUserString (permClass).UnsafeUnwrap ();
 				tip += ": ";
 
 				const auto& users = Util::Map (pair.second,
-						Util::BindMemFn (&IMUCPerms::GetUserString, mucPerms));
+						[mucPerms] (const QByteArray& perm) { return mucPerms->GetUserString (perm).UnsafeUnwrap (); });
 				tip += users.join ("; ");
 				tip += "<br />";
 			}

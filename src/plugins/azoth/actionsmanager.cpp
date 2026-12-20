@@ -445,7 +445,7 @@ namespace Azoth
 
 					const auto& pattern = ActionsManager::tr ("Failed to change %1 for %2 in %3 due to insufficient permissions.");
 					const auto& body = Util::PlainTextString { pattern }
-							.Arg (Util::PlainTextString { perms->GetUserString (permClass) },
+							.Arg (perms->GetUserString (permClass),
 									Util::Name (realId),
 									Util::Name (item->GetEntryName ()));
 					const auto& e = Util::MakeNotification ("Azoth", body, Priority::Warning);
@@ -1147,7 +1147,7 @@ namespace Azoth
 				const auto& possible = perms->GetPossiblePerms ();
 				for (const QByteArray& permClass : possible.keys ())
 				{
-					QMenu *changeClass = new QMenu (perms->GetUserString (permClass));
+					QMenu *changeClass = new QMenu (perms->GetUserString (permClass).UnsafeUnwrap ());
 					Entry2Actions_ [entry] [permClass] = changeClass->menuAction ();
 					Action2Areas_ [changeClass->menuAction ()] << CLEAAContactListCtxtMenu
 							<< CLEAAChatCtxtMenu
@@ -1159,7 +1159,7 @@ namespace Azoth
 					{
 						for (const QByteArray& perm : possibles)
 						{
-							QAction *permAct = menu->addAction (perms->GetUserString (perm),
+							QAction *permAct = menu->addAction (perms->GetUserString (perm).UnsafeUnwrap (),
 									this,
 									SLOT (handleActoredActionTriggered ()));
 							permAct->setParent (entry->GetQObject ());

@@ -26,8 +26,8 @@ namespace Azoth
 
 		auto perms = qobject_cast<IMUCPerms*> (entries.front ()->GetParentCLEntryObject ());
 		Ui_.NameLabel_->setText (tr ("Set %1 to %2 for %3")
-					.arg (perms->GetUserString (permClass))
-					.arg (perms->GetUserString (perm))
+					.arg (perms->GetUserString (permClass).UnsafeUnwrap ())
+					.arg (perms->GetUserString (perm).UnsafeUnwrap ())
 					.arg ("<em>" + names.join ("</em>; <em>") + "</em>"));
 	}
 

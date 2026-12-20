@@ -487,9 +487,9 @@ namespace Xoox
 		return false;
 	}
 
-	QString RoomCLEntry::GetUserString (const QByteArray& id) const
+	Util::PlainTextString RoomCLEntry::GetUserString (const QByteArray& id) const
 	{
-		return Translations_.value (id, QString::fromUtf8 (id));
+		return { Translations_.value (id, QString::fromUtf8 (id)) };
 	}
 
 	QWidget* RoomCLEntry::GetConfigurationWidget ()

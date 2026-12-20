@@ -617,11 +617,11 @@ namespace MuCommands
 			for (const auto& role : classInfo.second)
 				fields << QString ("%1 (%2)")
 						.arg ("<code>" + QString::fromUtf8 (role) + "</code>")
-						.arg (mucPerms->GetUserString (role));
+						.arg (mucPerms->GetUserString (role).UnsafeUnwrap ());
 
 			auto string = QObject::tr ("Permission class %1 (%2):")
 					.arg ("<code>" + QString::fromUtf8 (classId) + "</code>")
-					.arg (mucPerms->GetUserString (classId));
+					.arg (mucPerms->GetUserString (classId).UnsafeUnwrap ());
 			string += "<ul><li>" + fields.join ("</li><li>") + "</li></ul>";
 
 			classes << string;
@@ -811,7 +811,7 @@ namespace MuCommands
 				InjectMessage (AzothProxy_, Entry_,
 						QObject::tr ("Expanded requested permission class to %1 (%2)")
 								.arg ("<code>" + QString::fromUtf8 (PermClass_) + "</code>")
-								.arg (MucPerms_->GetUserString (PermClass_)));
+								.arg (MucPerms_->GetUserString (PermClass_).UnsafeUnwrap ()));
 
 			const auto& values = perms [PermClass_];
 			if (GetExpandCount (values, PermValue_) != 1)
@@ -829,7 +829,7 @@ namespace MuCommands
 				InjectMessage (AzothProxy_, Entry_,
 						QObject::tr ("Expanded requested permission value to %1 (%2)")
 								.arg ("<code>" + QString::fromUtf8 (PermValue_) + "</code>")
-								.arg (MucPerms_->GetUserString (PermValue_)));
+								.arg (MucPerms_->GetUserString (PermValue_).UnsafeUnwrap ()));
 
 			return true;
 		}
@@ -843,9 +843,9 @@ namespace MuCommands
 						QObject::tr ("Cannot change %1's role of class %2 (%3) to %4 (%5).")
 								.arg ("<em>" + Nick_ + "</em>")
 								.arg ("<code>" + PermClassStr_ + "</code>")
-								.arg ("<em>" + MucPerms_->GetUserString (PermClass_) + "</em>")
+								.arg ("<em>" + MucPerms_->GetUserString (PermClass_).UnsafeUnwrap () + "</em>")
 								.arg ("<code>" + PermValueStr_ + "</code>")
-								.arg ("<em>" + MucPerms_->GetUserString (PermValue_) + "</em>"));
+								.arg ("<em>" + MucPerms_->GetUserString (PermValue_).UnsafeUnwrap () + "</em>"));
 				return;
 			}
 
