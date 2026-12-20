@@ -239,11 +239,6 @@ namespace Xoox
 		emit chatTabClosed ();
 	}
 
-	IAdvancedCLEntry::AdvancedFeatures EntryBase::GetAdvancedFeatures () const
-	{
-		return AFSupportsAttention;
-	}
-
 	void EntryBase::DrawAttention (const QString& text, const QString& variant)
 	{
 		const QString& to = variant.isEmpty () ?

@@ -28,25 +28,6 @@ namespace Azoth
 	public:
 		virtual ~IAdvancedCLEntry () {}
 
-		/** This enum represents some advanced features that may or may
-		 * be not supported by advanced CL entries.
-		 */
-		enum AdvancedFeature
-		{
-			/** This entry supports drawing attention.
-			 */
-			AFSupportsAttention = 0x0001
-		};
-
-		Q_DECLARE_FLAGS (AdvancedFeatures, AdvancedFeature)
-
-		/** Returns the OR-ed combination of advanced features supported
-		 * by this contact list entry.
-		 *
-		 * @return The advanced features supported by this entry.
-		 */
-		virtual AdvancedFeatures GetAdvancedFeatures () const = 0;
-
 		/** @brief Requests attention of the user behind this entry.
 		 *
 		 * This method, if called, should send request for attention to

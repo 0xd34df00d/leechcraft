@@ -1321,7 +1321,6 @@ namespace Azoth
 		if (!entry)
 			return;
 
-		const auto advEntry = qobject_cast<IAdvancedCLEntry*> (entry->GetQObject ());
 		const auto account = entry->GetParentAccount ();
 		const bool isOnline = account->GetState ().State_ != SOffline;
 		if (entry->GetEntryType () != ICLEntry::EntryType::MUC)
@@ -1350,12 +1349,6 @@ namespace Azoth
 		{
 			const bool supports = ihsh->HasFeature (ServerHistoryFeature::AccountSupportsHistory);
 			Entry2Actions_ [entry] ["view_server_history"]->setEnabled (supports);
-		}
-
-		if (advEntry)
-		{
-			bool suppAtt = advEntry->GetAdvancedFeatures () & IAdvancedCLEntry::AFSupportsAttention;
-			Entry2Actions_ [entry] ["drawattention"]->setEnabled (suppAtt);
 		}
 
 		if (entry->GetEntryType () == ICLEntry::EntryType::Chat)

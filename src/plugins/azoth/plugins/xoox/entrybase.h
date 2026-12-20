@@ -151,7 +151,6 @@ namespace Xoox
 		void ChatTabClosed ();
 
 		// IAdvancedCLEntry
-		AdvancedFeatures GetAdvancedFeatures () const;
 		void DrawAttention (const QString&, const QString&);
 
 		// IMetaInfoEntry
