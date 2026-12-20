@@ -477,7 +477,7 @@ namespace Azoth
 			return;
 
 		if (const auto part = w.GetActivatedParticipant ())
-			InsertNick (part->GetEntryName ().UnsafeUnwrap ());
+			InsertNick (part->GetEntryName ());
 	}
 
 	void ChatTab::HandleMUCParticipantsChanged ()
@@ -972,7 +972,8 @@ namespace Azoth
 		const auto& host = url.host ();
 		if (host == "insertnick")
 		{
-			const auto& nick = QUrlQuery { url }.queryItemValue ("nick", QUrl::FullyDecoded);
+			const Util::RichTextString nickHtml { QUrlQuery { url }.queryItemValue ("nick", QUrl::FullyDecoded) };
+			const Util::PlainTextString nick { Util::ToPlainText (nickHtml) };
 			InsertNick (nick);
 
 			if (EntryId_)
@@ -997,14 +998,14 @@ namespace Azoth
 			qWarning () << "unknown host:" << host;
 	}
 
-	void ChatTab::InsertNick (const QString& nicknameHtml)
+	void ChatTab::InsertNick (const Util::PlainTextString& nick)
 	{
 		const QString& post = XmlSettingsManager::Instance ()
 				.property ("PostAddressText").toString ();
 		QTextCursor cursor = Ui_.MsgEdit_->textCursor ();
-		cursor.insertHtml (cursor.atStart () ?
-				nicknameHtml + post + " " :
-				" &nbsp;" + nicknameHtml + " ");
+		cursor.insertText (cursor.atStart () ?
+				nick.GetPlainText () + post + " " :
+				" " + nick.GetPlainText () + " ");
 		Ui_.MsgEdit_->setFocus ();
 	}
 

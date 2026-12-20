@@ -12,6 +12,7 @@
 #include <QWidget>
 #include <QPointer>
 #include <QDateTime>
+#include <util/sll/richtextstring.h>
 #include <util/sll/util.h>
 #include <util/threads/coro/corocontext.h>
 #include <util/threads/coro/taskfwd.h>
@@ -281,9 +282,8 @@ namespace Azoth
 		void UpdateStateIcon ();
 
 		/** Insert nickname into message edit field.
-		 * @param nickname a nick to insert, in html format.
 		 */
-		void InsertNick (const QString& nicknameHtml);
+		void InsertNick (const Util::PlainTextString& nick);
 	signals:
 		void changeTabName (const QString&);
 		void changeTabIcon (const QIcon&);
