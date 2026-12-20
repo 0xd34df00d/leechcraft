@@ -917,60 +917,35 @@ namespace Azoth
 
 	namespace
 	{
-		struct GeolocationInfo
-		{
-			bool IsValid_;
-			double Lon_;
-			double Lat_;
-
-			QString Country_;
-			QString Locality_;
-		};
-
-		Util::RichTextString GetHRLocationText (ICLEntry *entry, const GeolocationInfo& info)
+		Util::RichTextString GetHRLocationText (ICLEntry *entry, const GeolocationInfo_t& location)
 		{
 			const auto& entryName = entry->GetEntryName ();
-			if (!info.IsValid_)
+			if (location.isEmpty ())
 				return Util::PlainTextString { NotificationsManager::tr ("%1's location is not known.") }
 						.Arg (Util::Name (entryName));
 
-			const bool hasCountry = !info.Country_.isEmpty ();
-			const bool hasLocality = !info.Locality_.isEmpty ();
+			const auto& country = location ["country"].toString ();
+			const auto& locality = location ["locality"].toString ();
+			const bool hasCountry = !country.isEmpty ();
+			const bool hasLocality = !locality.isEmpty ();
 			if (hasCountry && hasLocality)
 				return Util::PlainTextString { NotificationsManager::tr ("%1 is now in %2 (%3).") }
 						.Arg (Util::Name (entryName),
-								Util::PlainTextString { info.Locality_ },
-								Util::PlainTextString { info.Country_ });
+								Util::PlainTextString { locality },
+								Util::PlainTextString { country });
 
 			if (hasCountry || hasLocality)
 				return Util::PlainTextString { NotificationsManager::tr ("%1 is now in %2.") }
-						.Arg (Util::Name (entryName), Util::PlainTextString { hasCountry ? info.Country_ : info.Locality_ });
+						.Arg (Util::Name (entryName), Util::PlainTextString { hasCountry ? country : locality });
 
 			return Util::PlainTextString { NotificationsManager::tr ("%1's location updated.") }
 					.Arg (Util::Name (entryName));
 		}
 	}
 
-	void NotificationsManager::HandleLocationChanged (ICLEntry& entry, const GeolocationInfo_t& infoMap)
+	void NotificationsManager::HandleLocationChanged (ICLEntry& entry, const GeolocationInfo_t& location)
 	{
-		const auto& info = [&infoMap]
-			{
-				bool lonOk = false;
-				bool latOk = false;
-
-				GeolocationInfo info
-				{
-					true,
-					infoMap ["lon"].toDouble (&lonOk),
-					infoMap ["lat"].toDouble (&latOk),
-					infoMap ["country"].toString (),
-					infoMap ["locality"].toString ()
-				};
-				info.IsValid_ = lonOk && latOk;
-				return info;
-			} ();
-
-		const auto& text = GetHRLocationText (&entry, info);
+		const auto& text = GetHRLocationText (&entry, location);
 
 		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
 		e.Mime_ += "+advanced";
@@ -978,8 +953,8 @@ namespace Azoth
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMEventLocationChange;
 		e.Additional_ [AN::EF::Count] = 1;
 
-		e.Additional_ [AN::Field::IMLocationLongitude] = info.Lon_;
-		e.Additional_ [AN::Field::IMLocationLatitude] = info.Lat_;
+		e.Additional_ [AN::Field::IMLocationLongitude] = location ["lon"].toDouble ();
+		e.Additional_ [AN::Field::IMLocationLatitude] = location ["lat"].toDouble ();
 
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "LocationChangeEvent"_qs });
 	}
