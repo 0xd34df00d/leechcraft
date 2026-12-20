@@ -114,22 +114,6 @@ namespace Azoth
 		 */
 		virtual GeolocationInfo_t GetUserGeolocationInfo (QObject *entry,
 				const QString& variant) const = 0;
-
-		/** @brief Notifies about info change of another entry.
-		 *
-		 * This signal should be emitted whenever geolocation
-		 * information is changed for the given variant of the given
-		 * contact list entry. The only exception is if the variant
-		 * goes offline. In this case, there is no need to emit this
-		 * signal.
-		 *
-		 * @note This function is expected to be a signal.
-		 *
-		 * @param[out] variant The variant for which the event occurred.
-		 * @param[out] entry The entry whose geolocation information has
-		 * been changed.
-		 */
-		virtual void geolocationInfoChanged (const QString& variant, QObject *entry) = 0;
 	};
 }
 }

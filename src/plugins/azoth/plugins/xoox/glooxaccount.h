@@ -244,8 +244,6 @@ namespace Xoox
 
 		void gotConsolePacket (const QByteArray&, IHaveConsole::PacketDirection, const QString&) override;
 
-		void geolocationInfoChanged (const QString&, QObject*) override;
-
 		void serverPasswordUpdated (const QString&) override;
 
 		void serverHistoryFetched (const QModelIndex&, const QString&, const SrvHistMessages_t&) override;

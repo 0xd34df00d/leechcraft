@@ -244,8 +244,6 @@ namespace Xoox
 		void gotRecentPosts (const QList<LC::Azoth::Post>&);
 		void gotNewPost (const LC::Azoth::Post&);
 
-		void locationChanged (const QString&, QObject*);
-
 		void vcardUpdated ();
 
 		void entityTimeUpdated ();

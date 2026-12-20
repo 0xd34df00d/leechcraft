@@ -77,11 +77,6 @@ namespace Xoox
 	, DetectNick_ (new QAction (tr ("Detect nick"), this))
 	, StdSep_ (Util::CreateSeparator (this))
 	{
-		connect (this,
-				SIGNAL (locationChanged (const QString&, QObject*)),
-				parent,
-				SIGNAL (geolocationInfoChanged (const QString&, QObject*)));
-
 		connect (Commands_,
 				SIGNAL (triggered ()),
 				this,
@@ -581,7 +576,6 @@ namespace Xoox
 				if (varInfo.Location_ != location->GetInfo ())
 				{
 					varInfo.Location_ = location->GetInfo ();
-					emit locationChanged (variant, this);
 					emit locationChanged (variant);
 				}
 			});
