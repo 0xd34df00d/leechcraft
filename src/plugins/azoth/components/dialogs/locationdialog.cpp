@@ -122,11 +122,6 @@ namespace Azoth
 
 		Ui_.Street_->setText (info ["street"].toString ());
 
-		if (info.contains ("timestamp"))
-			Ui_.Timestamp_->setDateTime (info ["timestamp"].toDateTime ());
-		else
-			Ui_.SetTimestamp_->setCheckState (Qt::Unchecked);
-
 		Ui_.URL_->setText (info ["uri"].toUrl ().toString ());
 	}
 }
