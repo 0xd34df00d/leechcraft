@@ -475,7 +475,7 @@ namespace Xoox
 
 	GeolocationInfo_t EntryBase::GetUserLocation (const QString& variant) const
 	{
-		return Variants_ [variant].Location_;
+		return Variants_ [GetVariantOrHighest (variant)].Location_;
 	}
 
 	void EntryBase::UpdateEntityTime ()
