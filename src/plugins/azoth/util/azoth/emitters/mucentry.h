@@ -43,7 +43,7 @@ namespace LC::Azoth::Emitters
 		 * @param[out] usedNick The nickname that was used to join the
 		 * room.
 		 */
-		void nicknameConflict (const QString& usedNick);
+		void nicknameConflict (const Util::PlainTextString& usedNick);
 
 		/** @brief Notifies about us being kicked.
 		 *

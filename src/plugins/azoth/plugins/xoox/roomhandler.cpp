@@ -164,7 +164,7 @@ namespace Xoox
 		if (Room_->isJoined ())
 			return;
 
-		emit CLEntry_->GetMUCEntryEmitter ().nicknameConflict (Room_->nickName ());
+		emit CLEntry_->GetMUCEntryEmitter ().nicknameConflict (Util::PlainTextString { Room_->nickName () });
 	}
 
 	void RoomHandler::HandlePasswordRequired ()

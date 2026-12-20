@@ -1018,7 +1018,7 @@ namespace LC::Azoth
 			return groups;
 		}
 
-		void HandleNickConflict (const ICLEntry& entry, IMUCEntry& mucEntry, const QString& origNick)
+		void HandleNickConflict (const ICLEntry& entry, IMUCEntry& mucEntry, const Util::PlainTextString& origNick)
 		{
 			QString altNick;
 			if (XmlSettingsManager::Instance ().property ("UseAltNick").toBool ())
@@ -1026,16 +1026,16 @@ namespace LC::Azoth
 				auto append = XmlSettingsManager::Instance ().property ("AlternativeNickname").toString ();
 				if (append.isEmpty ())
 					append = "_azoth";
-				altNick = origNick + append;
+				altNick = origNick.GetPlainText () + append;
 			}
 
 			const auto& newNick = altNick.isEmpty () || altNick == origNick ?
 					QInputDialog::getText (nullptr,
 							Core::tr ("Nickname conflict"),
 							Core::tr ("The nickname %1 is already used in %2. Please enter a new nickname to join:")
-								.arg (origNick, entry.GetEntryName ().UnsafeUnwrap ()),
+								.arg (origNick.UnsafeUnwrap (), entry.GetEntryName ().UnsafeUnwrap ()),
 							QLineEdit::Normal,
-							origNick) :
+							origNick.GetPlainText ()) :
 					altNick;
 			if (newNick.isEmpty () || newNick == origNick)
 				return;
