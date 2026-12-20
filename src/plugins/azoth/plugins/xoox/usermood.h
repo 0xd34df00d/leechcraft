@@ -9,6 +9,7 @@
 #ifndef PLUGINS_AZOTH_PLUGINS_XOOX_USERMOOD_H
 #define PLUGINS_AZOTH_PLUGINS_XOOX_USERMOOD_H
 #include <QString>
+#include <util/sll/richtextstring.h>
 #include "pepeventbase.h"
 
 namespace LC
@@ -110,7 +111,7 @@ namespace Xoox
 		};
 	private:
 		Mood Mood_;
-		QString Text_;
+		Util::PlainTextString Text_;
 	public:
 		static QString GetNodeString ();
 		
@@ -125,8 +126,8 @@ namespace Xoox
 		QString GetMoodStr () const;
 		void SetMoodStr (const QString&);
 		
-		QString GetText () const;
-		void SetText (const QString&);
+		Util::PlainTextString GetText () const;
+		void SetText (const Util::PlainTextString&);
 	};
 }
 }

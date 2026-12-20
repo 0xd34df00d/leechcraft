@@ -134,11 +134,11 @@ namespace Xoox
 			generalElem.appendChild (specific);
 		}
 		
-		if (!Text_.isEmpty ())
+		if (!Text_.IsEmpty ())
 		{
 			QXmppElement textElem;
 			textElem.setTagName ("text");
-			textElem.setValue (Text_);
+			textElem.setValue (Text_.GetPlainText ());
 			generalElem.appendChild (textElem);
 		}
 
@@ -152,7 +152,7 @@ namespace Xoox
 	{
 		General_ = GeneralEmpty;
 		Specific_ = SpecificEmpty;
-		Text_.clear ();
+		Text_.Clear ();
 		
 		const QDomElement& activityElem = item.firstChildElement ("activity");
 		QDomElement child = activityElem.firstChildElement ();
@@ -161,7 +161,7 @@ namespace Xoox
 			const QString& tagName = child.tagName ();
 			if (tagName == "text")
 			{
-				Text_ = child.text ();
+				Text_ = Util::PlainTextString { child.text () };
 				child = child.nextSiblingElement ();
 				continue;
 			}
@@ -252,12 +252,12 @@ namespace Xoox
 				QString::fromUtf8 (activity_specific [Specific_]);
 	}
 	
-	QString UserActivity::GetText () const
+	Util::PlainTextString UserActivity::GetText () const
 	{
 		return Text_;
 	}
 	
-	void UserActivity::SetText (const QString& text)
+	void UserActivity::SetText (const Util::PlainTextString& text)
 	{
 		Text_ = text;
 	}

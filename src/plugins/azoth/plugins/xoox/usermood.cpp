@@ -125,11 +125,11 @@ namespace Xoox
 			elem.setTagName (QString::fromUtf8 (MoodStr [Mood_]));
 			mood.appendChild (elem);
 
-			if (!Text_.isEmpty ())
+			if (!Text_.IsEmpty ())
 			{
 				QXmppElement text;
 				text.setTagName ("text");
-				text.setValue (Text_);
+				text.setValue (Text_.GetPlainText ());
 				mood.appendChild (text);
 			}
 		}
@@ -143,7 +143,7 @@ namespace Xoox
 	void UserMood::Parse (const QDomElement& elem)
 	{
 		Mood_ = MoodEmpty;
-		Text_.clear ();
+		Text_.Clear ();
 
 		QDomElement moodElem = elem.firstChildElement ("mood");
 		if (moodElem.namespaceURI () != NsMoodNode)
@@ -154,7 +154,7 @@ namespace Xoox
 		{
 			const QString& tagName = mood.tagName ();
 			if (tagName == "text")
-				Text_ = mood.text ();
+				Text_ = Util::PlainTextString { mood.text () };
 			else
 				SetMoodStr (tagName);
 
@@ -209,12 +209,12 @@ namespace Xoox
 			Mood_ = static_cast<Mood> (std::distance (std::begin (MoodStr), pos));
 	}
 
-	QString UserMood::GetText () const
+	Util::PlainTextString UserMood::GetText () const
 	{
 		return Text_;
 	}
 
-	void UserMood::SetText (const QString& text)
+	void UserMood::SetText (const Util::PlainTextString& text)
 	{
 		Text_ = text;
 	}

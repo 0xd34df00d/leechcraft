@@ -878,7 +878,7 @@ namespace Azoth
 
 		e.Additional_ [AN::Field::IMActivityGeneral] = info.General_;
 		e.Additional_ [AN::Field::IMActivitySpecific] = info.Specific_;
-		e.Additional_ [AN::Field::IMActivityText] = info.Text_;
+		e.Additional_ [AN::Field::IMActivityText] = info.Text_.GetPlainText ();
 
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "ActivityChangeEvent"_qs });
 	}
@@ -910,7 +910,7 @@ namespace Azoth
 		e.Additional_ [AN::EF::Count] = 1;
 
 		e.Additional_ [AN::Field::IMMoodGeneral] = info.Mood_;
-		e.Additional_ [AN::Field::IMMoodText] = info.Text_;
+		e.Additional_ [AN::Field::IMMoodText] = info.Text_.GetPlainText ();
 
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "MoodChangeEvent"_qs });
 	}

@@ -9,6 +9,7 @@
 #ifndef PLUGINS_AZOTH_PLUGINS_XOOX_USERACTIVITY_H
 #define PLUGINS_AZOTH_PLUGINS_XOOX_USERACTIVITY_H
 #include <QString>
+#include <util/sll/richtextstring.h>
 #include "pepeventbase.h"
 
 namespace LC
@@ -110,7 +111,7 @@ namespace Xoox
 	private:
 		General General_;
 		Specific Specific_;
-		QString Text_;
+		Util::PlainTextString Text_;
 	public:
 		static QString GetNodeString ();
 		
@@ -130,8 +131,8 @@ namespace Xoox
 		QString GetSpecificStr () const;
 		void SetSpecificStr (const QString&);
 		
-		QString GetText () const;
-		void SetText (const QString&);
+		Util::PlainTextString GetText () const;
+		void SetText (const Util::PlainTextString&);
 	};
 }
 }

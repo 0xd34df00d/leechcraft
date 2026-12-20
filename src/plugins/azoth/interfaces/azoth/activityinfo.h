@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QMetaType>
+#include <util/sll/richtextstring.h>
 
 namespace LC
 {
@@ -34,7 +35,7 @@ namespace Azoth
 
 		/** @brief Optional contact-set text accompanying the activity.
 		 */
-		QString Text_;
+		Util::PlainTextString Text_;
 	};
 
 	/** @brief Checks whether the activity info structures are equal.

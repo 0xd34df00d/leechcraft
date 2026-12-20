@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QString>
+#include <util/sll/richtextstring.h>
 
 namespace LC
 {
@@ -30,7 +31,7 @@ namespace Azoth
 
 		/** @brief Optional contact-set text accompanying the mood.
 		 */
-		QString Text_;
+		Util::PlainTextString Text_;
 	};
 
 	/** @brief Checks whether the mood info structures are equal.

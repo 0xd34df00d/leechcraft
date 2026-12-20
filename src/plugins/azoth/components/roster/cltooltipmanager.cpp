@@ -188,8 +188,8 @@ namespace Azoth
 
 			tip += "<br />" + Core::tr ("Mood:") + ' ';
 			tip += MoodDialog::ToHumanReadable (moodInfo.Mood_);
-			if (!moodInfo.Text_.isEmpty ())
-				tip += " (" + moodInfo.Text_ + ")";
+			if (!moodInfo.Text_.IsEmpty ())
+				tip += " (" + Util::SingleLine (moodInfo.Text_).ToHtml () + ")";
 		}
 
 		void FormatActivity (QString& tip, const ActivityInfo& actInfo)
@@ -202,8 +202,8 @@ namespace Azoth
 			const auto& specific = ActivityDialog::ToHumanReadable (actInfo.Specific_);
 			if (!specific.isEmpty ())
 				tip += " (" + specific + ")";
-			if (!actInfo.Text_.isEmpty ())
-				tip += " (" + actInfo.Text_ + ")";
+			if (!actInfo.Text_.IsEmpty ())
+				tip += " (" + Util::SingleLine (actInfo.Text_).ToHtml () + ")";
 		}
 
 		void FormatTune (QString& tip, const Media::AudioInfo& tuneInfo)

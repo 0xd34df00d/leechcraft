@@ -188,14 +188,14 @@ namespace Azoth
 	ActivityInfo ActivityDialog::GetActivityInfo () const
 	{
 		auto result = Ui_.ActivityTree_->currentIndex ().data (Qt::UserRole).value<ActivityInfo> ();
-		result.Text_ = Ui_.Text_->text ();
+		result.Text_ = Util::PlainTextString { Ui_.Text_->text () };
 		return result;
 	}
 
 	void ActivityDialog::SetActivityInfo (const ActivityInfo& info)
 	{
 		SetCurrentActivityItem (info);
-		Ui_.Text_->setText (info.Text_);
+		Ui_.Text_->setText (info.Text_.GetPlainText ());
 	}
 
 	void ActivityDialog::SetCurrentActivityItem (const ActivityInfo& info)

@@ -41,7 +41,7 @@ namespace Azoth
 
 	MoodInfo MoodDialog::GetMood () const
 	{
-		return { Ui_.Mood_->currentIndex ().data (Qt::UserRole).toString (), Ui_.Text_->text () };
+		return { Ui_.Mood_->currentIndex ().data (Qt::UserRole).toString (), Util::PlainTextString { Ui_.Text_->text () } };
 	}
 
 	void MoodDialog::SetMood (const MoodInfo& moodInfo)
@@ -55,7 +55,7 @@ namespace Azoth
 				std::distance (list.begin (), pos) + 1;
 		Ui_.Mood_->setCurrentItem (Ui_.Mood_->topLevelItem (idx));
 
-		Ui_.Text_->setText (moodInfo.Text_);
+		Ui_.Text_->setText (moodInfo.Text_.GetPlainText ());
 	}
 
 	QMap<QString, std::pair<QVariant, QIcon>> MoodDialog::BuildHumanReadableList ()
