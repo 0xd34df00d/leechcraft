@@ -239,13 +239,13 @@ namespace Xoox
 		emit chatTabClosed ();
 	}
 
-	void EntryBase::DrawAttention (const QString& text, const QString& variant)
+	void EntryBase::DrawAttention (const Util::PlainTextString& text, const QString& variant)
 	{
 		const QString& to = variant.isEmpty () ?
 				GetJid () :
 				GetJid () + '/' + variant;
 		QXmppMessage msg;
-		msg.setBody (text);
+		msg.setBody (text.GetPlainText ());
 		msg.setTo (to);
 		msg.setType (QXmppMessage::Headline);
 		msg.setAttentionRequested (true);

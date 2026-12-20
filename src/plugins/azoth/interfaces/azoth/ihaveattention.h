@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <util/sll/richtextstring.h>
 #include <util/azoth/emitters/attention.h>
 
 namespace LC
@@ -45,7 +46,7 @@ namespace Azoth
 		 *
 		 * @sa Emitters::Attention::attentionDrawn()
 		 */
-		virtual void DrawAttention (const QString& text, const QString& variant) = 0;
+		virtual void DrawAttention (const Util::PlainTextString& text, const QString& variant) = 0;
 	};
 }
 }

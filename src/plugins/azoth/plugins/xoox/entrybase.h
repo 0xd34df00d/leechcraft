@@ -151,7 +151,7 @@ namespace Xoox
 		void ChatTabClosed ();
 
 		// IHaveAttention
-		void DrawAttention (const QString&, const QString&);
+		void DrawAttention (const Util::PlainTextString&, const QString&);
 
 		// IMetaInfoEntry
 		QVariant GetMetaInfo (DataField) const;

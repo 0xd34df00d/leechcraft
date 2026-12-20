@@ -10,6 +10,7 @@
 #define PLUGINS_AZOTH_DRAWATTENTIONDIALOG_H
 #include <QCoreApplication>
 #include <QDialog>
+#include <util/sll/richtextstring.h>
 #include "ui_drawattentiondialog.h"
 
 namespace LC
@@ -25,7 +26,7 @@ namespace Azoth
 		DrawAttentionDialog (const QStringList&, QWidget* = 0);
 		
 		QString GetResource () const;
-		QString GetText () const;
+		Util::PlainTextString GetText () const;
 	};
 }
 }

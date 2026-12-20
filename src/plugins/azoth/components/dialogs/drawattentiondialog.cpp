@@ -35,9 +35,9 @@ namespace Azoth
 		return Ui_.ResourceBox_->currentText ();
 	}
 	
-	QString DrawAttentionDialog::GetText () const
+	Util::PlainTextString DrawAttentionDialog::GetText () const
 	{
-		return Ui_.Text_->text ();
+		return Util::PlainTextString { Ui_.Text_->text () };
 	}
 }
 }
