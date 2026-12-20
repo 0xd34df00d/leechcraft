@@ -233,6 +233,38 @@ namespace Azoth
 				tip += " (" + Util::MakeTimeFromLong (tuneInfo.Length_) + ")";
 		}
 
+		Util::PlainTextString DescribeLocation (const GeolocationInfo_t& location)
+		{
+			QStringList place;
+			for (const auto& key : { "locality"_qs, "region"_qs, "country"_qs })
+				if (const auto& part = location [key].toString ();
+					!part.isEmpty ())
+					place << part;
+			if (!place.isEmpty ())
+				return Util::PlainTextString { place.join (", ") };
+
+			for (const auto& key : { "description"_qs, "text"_qs })
+				if (const auto& text = location [key].toString ();
+					!text.isEmpty ())
+					return Util::PlainTextString { text };
+
+			bool latOk = false;
+			bool lonOk = false;
+			const auto lat = location ["lat"].toDouble (&latOk);
+			const auto lon = location ["lon"].toDouble (&lonOk);
+			if (latOk && lonOk)
+				return Util::PlainTextString { QString::number (lat, 'f', 5) + ", " + QString::number (lon, 'f', 5) };
+
+			return {};
+		}
+
+		void FormatLocation (QString& tip, const GeolocationInfo_t& location)
+		{
+			const auto& description = DescribeLocation (location);
+			if (!description.IsEmpty ())
+				tip += "<br />" + CLTooltipManager::tr ("Location:") + ' ' + Util::SingleLine (description).ToHtml ();
+		}
+
 		void FormatMucPerms (QString& tip, IMUCPerms *mucPerms, ICLEntry& entry)
 		{
 			if (!mucPerms)
@@ -358,6 +390,7 @@ namespace Azoth
 		const auto iHaveTune = qobject_cast<IHaveContactTune*> (entry->GetQObject ());
 		const auto iHaveMood = qobject_cast<IHaveContactMood*> (entry->GetQObject ());
 		const auto iHaveActivity = qobject_cast<IHaveContactActivity*> (entry->GetQObject ());
+		const auto iHaveLocation = qobject_cast<IHaveContactLocation*> (entry->GetQObject ());
 		for (const auto& variant : variants)
 		{
 			const auto& info = entry->GetClientInfo (variant);
@@ -388,6 +421,8 @@ namespace Azoth
 				FormatMood (tip, iHaveMood->GetUserMood (variant));
 			if (iHaveTune)
 				FormatTune (tip, iHaveTune->GetUserTune (variant));
+			if (iHaveLocation)
+				FormatLocation (tip, iHaveLocation->GetUserLocation (variant));
 
 			if (info.contains ("custom_user_visible_map"))
 			{
