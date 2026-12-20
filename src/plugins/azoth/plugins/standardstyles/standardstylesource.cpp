@@ -147,13 +147,13 @@ namespace LC::Azoth::StandardStyles
 
 		const auto msg = qobject_cast<IMessage*> (msgObj);
 		const auto other = qobject_cast<ICLEntry*> (msg->OtherPart ());
-		QString entryName = other ?
-				Util::SingleLine (other->GetEntryName ()).ToHtml () :
-				QString ();
+		auto entryName = other ?
+				other->GetEntryName () :
+				Util::PlainTextString {};
 		if (msg->GetMessageType () == IMessage::Type::ChatMessage &&
 				Proxy_->GetSettingsManager ()->property ("ShowNormalChatResources").toBool () &&
 				!msg->GetOtherVariant ().isEmpty ())
-			entryName += '/' + msg->GetOtherVariant ();
+			entryName = entryName + '/' + Util::PlainTextString { msg->GetOtherVariant () };
 
 		connect (msgObj,
 				&QObject::destroyed,
@@ -173,7 +173,7 @@ namespace LC::Azoth::StandardStyles
 			Msg2Frame_ [msgObj] = frame;
 		}
 
-		const auto& nickColor = formatter.GetNickColor (entryName, colors);
+		const auto& nickColor = formatter.GetNickColor (entryName.GetPlainText (), colors);
 
 		const auto richMsg = qobject_cast<IRichTextMessage*> (msgObj);
 		QString body;
@@ -262,11 +262,11 @@ namespace LC::Azoth::StandardStyles
 				statusIconName = "notification_chat_delivery_ok"_ql;
 
 			const auto entry = other ? qobject_cast<IMUCEntry*> (other->GetParentCLEntryObject ()) : nullptr;
-			const auto& nick = entry ?
+			const Util::PlainTextString nick { entry ?
 					entry->GetNick () :
 					(other ?
 							other->GetParentAccount ()->GetOurNick () :
-							QString {});
+							QString {}) };
 			if (body.startsWith (leechcraftMarker))
 			{
 				body = body.mid (leechcraftMarker.size ());

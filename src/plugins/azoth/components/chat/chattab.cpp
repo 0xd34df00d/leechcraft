@@ -972,8 +972,7 @@ namespace Azoth
 		const auto& host = url.host ();
 		if (host == "insertnick")
 		{
-			const Util::RichTextString nickHtml { QUrlQuery { url }.queryItemValue ("nick", QUrl::FullyDecoded) };
-			const Util::PlainTextString nick { Util::ToPlainText (nickHtml) };
+			const Util::PlainTextString nick { QUrlQuery { url }.queryItemValue ("nick", QUrl::FullyDecoded) };
 			InsertNick (nick);
 
 			if (EntryId_)

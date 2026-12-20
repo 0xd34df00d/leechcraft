@@ -49,9 +49,10 @@ namespace LC::Azoth
 		return Azoth::GetNickColor (nick, colors);
 	}
 
-	QString FormatterProxyObject::FormatNickname (QString nick, QObject *obj, const QString& color) const
+	QString FormatterProxyObject::FormatNickname (const Util::PlainTextString& nick,
+			QObject *obj, const QString& color) const
 	{
-		return Core::Instance ().FormatNickname (std::move (nick), qobject_cast<IMessage*> (obj), color);
+		return Core::Instance ().FormatNickname (nick, qobject_cast<IMessage*> (obj), color);
 	}
 
 	QString FormatterProxyObject::EscapeBody (QString body, IMessage::EscapePolicy escape) const

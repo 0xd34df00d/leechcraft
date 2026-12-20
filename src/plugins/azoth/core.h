@@ -176,7 +176,7 @@ namespace LC::Azoth
 
 		void FrameFocused (QObject*, QWebEnginePage*);
 
-		QString FormatNickname (QString, IMessage*, const QString& color);
+		QString FormatNickname (const Util::PlainTextString&, IMessage*, const QString& color);
 		QString FormatBody (QString body, IMessage *msg, const QList<QColor>& coloring);
 		QString HandleSmiles (QString body);
 

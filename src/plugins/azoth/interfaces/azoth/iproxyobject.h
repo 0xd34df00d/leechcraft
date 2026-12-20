@@ -10,6 +10,7 @@
 
 #include <optional>
 #include <QString>
+#include <util/sll/richtextstring.h>
 #include "azothcommon.h"
 
 class QObject;
@@ -76,7 +77,8 @@ namespace Azoth
 		 * @param[in] color The color of the nickname.
 		 * @return The formatted nickname.
 		 */
-		virtual QString FormatNickname (QString nick, QObject *message, const QString& color) const = 0;
+		virtual QString FormatNickname (const Util::PlainTextString& nick,
+				QObject *message, const QString& color) const = 0;
 
 		virtual QString EscapeBody (QString body, IMessage::EscapePolicy) const = 0;
 

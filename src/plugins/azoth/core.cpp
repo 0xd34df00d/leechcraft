@@ -693,8 +693,10 @@ namespace LC::Azoth
 		src->FrameFocused (page);
 	}
 
-	QString Core::FormatNickname (QString nick, IMessage *msg, const QString& color)
+	QString Core::FormatNickname (const Util::PlainTextString& nick, IMessage *msg, const QString& color)
 	{
+		const auto& label = Util::SingleLine (nick).ToHtml ();
+
 		QString string;
 
 		if (msg->GetMessageType () == IMessage::Type::MUCMessage)
@@ -702,7 +704,7 @@ namespace LC::Azoth
 			QUrl url ("azoth://insertnick/");
 			{
 				Util::UrlOperator op { url };
-				op ("nick", nick);
+				op ("nick", nick.GetPlainText ());
 				if (const auto other = qobject_cast<ICLEntry*> (msg->OtherPart ()))
 					op ("entryId", SerializeString (other->GetGlobalStrongestId ()));
 			}
@@ -712,12 +714,12 @@ namespace LC::Azoth
 			string.append ("\" class='nicklink' style='text-decoration:none; color:");
 			string.append (color);
 			string.append ("'>");
-			string.append (nick);
+			string.append (label);
 			string.append ("</a></span>");
 		}
 		else
 			string = QString ("<span class='nickname'>%1</span>")
-					.arg (nick);
+					.arg (label);
 
 		return string;
 	}
