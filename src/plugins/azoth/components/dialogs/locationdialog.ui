@@ -43,6 +43,9 @@
        <property name="decimals">
         <number>1</number>
        </property>
+       <property name="maximum">
+        <double>10000000.000000000000000</double>
+       </property>
       </widget>
      </item>
      <item>
@@ -79,6 +82,12 @@
        </property>
        <property name="decimals">
         <number>1</number>
+       </property>
+       <property name="minimum">
+        <double>-11000.000000000000000</double>
+       </property>
+       <property name="maximum">
+        <double>100000.000000000000000</double>
        </property>
       </widget>
      </item>
@@ -129,6 +138,9 @@
        </property>
        <property name="decimals">
         <number>1</number>
+       </property>
+       <property name="maximum">
+        <double>360.000000000000000</double>
        </property>
       </widget>
      </item>
@@ -242,6 +254,15 @@
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
+       <property name="decimals">
+        <number>6</number>
+       </property>
+       <property name="minimum">
+        <double>-90.000000000000000</double>
+       </property>
+       <property name="maximum">
+        <double>90.000000000000000</double>
+       </property>
       </widget>
      </item>
      <item>
@@ -288,6 +309,15 @@
          <horstretch>0</horstretch>
          <verstretch>0</verstretch>
         </sizepolicy>
+       </property>
+       <property name="decimals">
+        <number>6</number>
+       </property>
+       <property name="minimum">
+        <double>-180.000000000000000</double>
+       </property>
+       <property name="maximum">
+        <double>180.000000000000000</double>
        </property>
       </widget>
      </item>
@@ -364,6 +394,9 @@
        </property>
        <property name="decimals">
         <number>1</number>
+       </property>
+       <property name="maximum">
+        <double>10000.000000000000000</double>
        </property>
       </widget>
      </item>
