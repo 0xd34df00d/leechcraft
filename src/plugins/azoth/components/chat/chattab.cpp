@@ -1302,6 +1302,10 @@ namespace Azoth
 		Ui_.AccountName_->setText (accName);
 
 		const auto adapter = ChatEventsAdapter::MakeFor (*entry, this);
+		connect (entry->GetQObject (),
+				&QObject::destroyed,
+				adapter,
+				&QObject::deleteLater);
 		connect (adapter,
 				&ChatEventsAdapter::gotEvent,
 				this,
