@@ -6,27 +6,25 @@
  * (See accompanying file LICENSE or copy at https://www.boost.org/LICENSE_1_0.txt)
  **********************************************************************/
 
-#ifndef PLUGINS_AZOTH_INTERFACES_IADVANCEDCLENTRY_H
-#define PLUGINS_AZOTH_INTERFACES_IADVANCEDCLENTRY_H
-#include "imucbookmarkeditorwidget.h"
+#pragma once
+
+#include <QObject>
 
 namespace LC
 {
 namespace Azoth
 {
-	/** This interface defines some advanced actions and signals on
-	 * contact list entries, like methods for drawing attention and
-	 * such.
+	/** @brief Interface for entries supporting attention requests.
 	 *
 	 * Entries implementing this interface should, of course, implement
 	 * plain ICLEntry as well.
 	 *
 	 * @sa ICLEntry
 	 */
-	class IAdvancedCLEntry
+	class IHaveAttention
 	{
 	public:
-		virtual ~IAdvancedCLEntry () {}
+		virtual ~IHaveAttention () {}
 
 		/** @brief Requests attention of the user behind this entry.
 		 *
@@ -66,7 +64,5 @@ namespace Azoth
 }
 }
 
-Q_DECLARE_INTERFACE (LC::Azoth::IAdvancedCLEntry,
-		"org.Deviant.LeechCraft.Azoth.IAdvancedCLEntry/1.0")
-
-#endif
+Q_DECLARE_INTERFACE (LC::Azoth::IHaveAttention,
+		"org.LeechCraft.Azoth.IHaveAttention/1.0")

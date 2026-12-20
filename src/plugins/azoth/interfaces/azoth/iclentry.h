@@ -37,13 +37,12 @@ namespace LC::Azoth
 	 * as destinations.
 	 *
 	 * This interface provides only more or less basic functionality.
-	 * Advanced features, like drawing attention and such, are in
-	 * IAdvancedCLEntry.
+	 * Attention requests are in IHaveAttention.
 	 *
 	 * If the CL entry can have an avatar, it makes sense to implement the
 	 * IHaveAvatars interface.
 	 *
-	 * @sa IAdvancedCLEntry
+	 * @sa IHaveAttention
 	 * @sa IHaveAvatars
 	 */
 	class ICLEntry

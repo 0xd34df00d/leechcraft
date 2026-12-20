@@ -19,7 +19,7 @@
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/imucperms.h>
 #include <interfaces/azoth/iproxyobject.h>
-#include "interfaces/azoth/iadvancedclentry.h"
+#include "interfaces/azoth/ihaveattention.h"
 #include "interfaces/azoth/ihaveentitytime.h"
 #include "interfaces/azoth/ihavecontacttune.h"
 #include "interfaces/azoth/ihavecontactmood.h"
@@ -148,7 +148,7 @@ namespace Azoth
 					this,
 					[this] (const MucEvents::ParticipantPermsChange& event) { RedisplayTooltip (&event.Participant_); });
 
-		if (qobject_cast<IAdvancedCLEntry*> (entryObj))
+		if (qobject_cast<IHaveAttention*> (entryObj))
 			connect (entryObj,
 					SIGNAL (attentionDrawn (const QString&, const QString&)),
 					this,

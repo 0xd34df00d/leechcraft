@@ -80,7 +80,7 @@ namespace LC::Azoth::Emitters
 		/** @brief This signal should be emitted when the entry changes.
 		 *
 		 * This signal should be emitted only if no other signals apply
-		 * (even those from IAdvancedCLEntry or such): it is some kind
+		 * (even those from IHaveContactLocation or such): it is some kind
 		 * of a fall-back notification.
 		 */
 		void entryGenerallyChanged ();

@@ -35,7 +35,7 @@
 #include "util/azoth/util.h"
 #include "interfaces/azoth/iclentry.h"
 #include "interfaces/azoth/imucperms.h"
-#include "interfaces/azoth/iadvancedclentry.h"
+#include "interfaces/azoth/ihaveattention.h"
 #include "interfaces/azoth/imucentry.h"
 #include "interfaces/azoth/iauthable.h"
 #include "interfaces/azoth/iaccount.h"
@@ -82,12 +82,12 @@ namespace Azoth
 	{
 		void DrawAttention (ICLEntry *entry)
 		{
-			IAdvancedCLEntry *advEntry = qobject_cast<IAdvancedCLEntry*> (entry->GetQObject ());
-			if (!advEntry)
+			const auto iha = qobject_cast<IHaveAttention*> (entry->GetQObject ());
+			if (!iha)
 			{
 				qWarning () << Q_FUNC_INFO
 						<< entry->GetQObject ()
-						<< "doesn't implement IAdvancedCLEntry";
+						<< "doesn't implement IHaveAttention";
 				return;
 			}
 
@@ -109,7 +109,7 @@ namespace Azoth
 				varsToDraw = vars;
 
 			for (const auto& var : varsToDraw)
-				advEntry->DrawAttention (text, var);
+				iha->DrawAttention (text, var);
 		}
 
 		void Rename (ICLEntry *entry)
@@ -890,8 +890,6 @@ namespace Azoth
 
 		const auto acc = entry->GetParentAccount ();
 
-		IAdvancedCLEntry *advEntry = qobject_cast<IAdvancedCLEntry*> (entry->GetQObject ());
-
 		if (Entry2Actions_.contains (entry))
 			for (const auto action : Entry2Actions_.take (entry))
 			{
@@ -911,7 +909,7 @@ namespace Azoth
 		Action2Areas_ [copyEntryId] << CLEAAContactListCtxtMenu;
 		Entry2Actions_ [entry] ["copy_id"] = copyEntryId;
 
-		if (advEntry)
+		if (qobject_cast<IHaveAttention*> (entry->GetQObject ()))
 		{
 			QAction *drawAtt = new QAction (tr ("Draw attention..."), entry->GetQObject ());
 			drawAtt->setProperty ("ActionIcon", "emblem-important");

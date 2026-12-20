@@ -28,7 +28,7 @@
 #include "interfaces/azoth/iclentry.h"
 #include "interfaces/azoth/iaccount.h"
 #include "interfaces/azoth/imessage.h"
-#include "interfaces/azoth/iadvancedclentry.h"
+#include "interfaces/azoth/ihaveattention.h"
 #include "interfaces/azoth/iextselfinfoaccount.h"
 #include "interfaces/azoth/isupportmood.h"
 #include "interfaces/azoth/isupportactivity.h"
@@ -342,7 +342,7 @@ namespace Azoth
 				this,
 				std::bind_front (&NotificationsManager::HandleStatusChanged, this, &entry));
 
-		if (qobject_cast<IAdvancedCLEntry*> (entryObj))
+		if (qobject_cast<IHaveAttention*> (entryObj))
 			connect (entryObj,
 					SIGNAL (attentionDrawn (const QString&, const QString&)),
 					this,

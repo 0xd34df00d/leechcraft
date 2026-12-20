@@ -20,7 +20,7 @@
 #include <QPointer>
 #include <interfaces/media/audiostructs.h>
 #include <interfaces/azoth/iclentry.h>
-#include <interfaces/azoth/iadvancedclentry.h>
+#include <interfaces/azoth/ihaveattention.h>
 #include <interfaces/azoth/imetainfoentry.h>
 #include <interfaces/azoth/ihavedirectedstatus.h>
 #include <interfaces/azoth/isupportgeolocation.h>
@@ -65,7 +65,7 @@ namespace Xoox
 	 */
 	class EntryBase : public QObject
 					, public ICLEntry
-					, public IAdvancedCLEntry
+					, public IHaveAttention
 					, public IMetaInfoEntry
 					, public IHaveDirectedStatus
 					, public ISupportMicroblogs
@@ -80,7 +80,7 @@ namespace Xoox
 	{
 		Q_OBJECT
 		Q_INTERFACES (LC::Azoth::ICLEntry
-				LC::Azoth::IAdvancedCLEntry
+				LC::Azoth::IHaveAttention
 				LC::Azoth::IMetaInfoEntry
 				LC::Azoth::IHaveDirectedStatus
 				LC::Azoth::ISupportMicroblogs
@@ -150,7 +150,7 @@ namespace Xoox
 		void MarkMsgsRead ();
 		void ChatTabClosed ();
 
-		// IAdvancedCLEntry
+		// IHaveAttention
 		void DrawAttention (const QString&, const QString&);
 
 		// IMetaInfoEntry

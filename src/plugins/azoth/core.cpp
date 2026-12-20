@@ -44,7 +44,6 @@
 #include "interfaces/azoth/iprotocol.h"
 #include "interfaces/azoth/iaccount.h"
 #include "interfaces/azoth/iclentry.h"
-#include "interfaces/azoth/iadvancedclentry.h"
 #include "interfaces/azoth/imucentry.h"
 #include "interfaces/azoth/imucperms.h"
 #include "interfaces/azoth/iauthable.h"
