@@ -100,7 +100,7 @@ namespace LC::Azoth::Acetamide
 		return {};
 	}
 
-	QString IrcServerCLEntry::GetMUCSubject () const
+	Util::PlainTextString IrcServerCLEntry::GetMUCSubject () const
 	{
 		return {};
 	}

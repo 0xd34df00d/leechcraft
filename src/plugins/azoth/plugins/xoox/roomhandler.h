@@ -11,6 +11,7 @@
 #include <QObject>
 #include <QHash>
 #include <interfaces/azoth/imucentry.h>
+#include <util/sll/richtextstring.h>
 #include <util/threads/coro/corocontext.h>
 #include "clientconnection.h"
 #include "roomparticipantentry.h"
@@ -41,7 +42,7 @@ namespace Xoox
 		RoomCLEntry *CLEntry_;
 
 		QHash<QString, RoomParticipantEntry_ptr> Nick2Entry_;
-		QString Subject_;
+		Util::PlainTextString Subject_;
 		// contains new nicks
 		QSet<QString> PendingNickChanges_;
 		bool HadRequestedPassword_;
@@ -59,7 +60,7 @@ namespace Xoox
 		void SetPresence (QXmppPresence);
 
 		QList<ICLEntry*> GetParticipants () const;
-		QString GetSubject () const;
+		Util::PlainTextString GetSubject () const;
 		void SetSubject (const QString&);
 		void Join ();
 		void Leave (const QString& msg);

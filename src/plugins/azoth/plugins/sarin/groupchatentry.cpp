@@ -133,7 +133,7 @@ namespace LC::Azoth::Sarin
 		return MUCFCanHaveSubject | MUCFCanInvite;
 	}
 
-	QString GroupChatEntry::GetMUCSubject () const
+	Util::PlainTextString GroupChatEntry::GetMUCSubject () const
 	{
 		// TODO
 		return {};

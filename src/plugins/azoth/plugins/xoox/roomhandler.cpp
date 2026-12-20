@@ -379,9 +379,9 @@ namespace Xoox
 	{
 		if (!msg.subject ().isEmpty ())
 		{
-			Subject_ = msg.subject ();
+			Subject_ = Util::PlainTextString { msg.subject () };
 			emit CLEntry_->GetMUCEntryEmitter ().mucSubjectChanged ({
-						.Subject_ = Util::PlainTextString { Subject_ },
+						.Subject_ = Subject_,
 						.ActorNick_ = nick.isEmpty () ?
 								std::optional<Util::PlainTextString> {} :
 								Util::PlainTextString { nick }
@@ -416,7 +416,7 @@ namespace Xoox
 		return Util::Map (Nick2Entry_, [] (const auto& ptr) -> ICLEntry* { return ptr.get (); });
 	}
 
-	QString RoomHandler::GetSubject () const
+	Util::PlainTextString RoomHandler::GetSubject () const
 	{
 		return Subject_;
 	}

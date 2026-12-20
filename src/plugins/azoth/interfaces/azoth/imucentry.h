@@ -89,7 +89,7 @@ namespace Azoth
 		 *
 		 * @return The subject of this MUC.
 		 */
-		virtual QString GetMUCSubject () const = 0;
+		virtual Util::PlainTextString GetMUCSubject () const = 0;
 
 		/** @brief Updates the subject of this MUC.
 		 *

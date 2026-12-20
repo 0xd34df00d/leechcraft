@@ -222,9 +222,9 @@ namespace LC::Azoth::Acetamide
 		return MUCFCanHaveSubject;
 	}
 
-	QString ChannelCLEntry::GetMUCSubject () const
+	Util::PlainTextString ChannelCLEntry::GetMUCSubject () const
 	{
-		return ICH_->GetMUCSubject ();
+		return { ICH_->GetMUCSubject () };
 	}
 
 	bool ChannelCLEntry::CanChangeSubject () const

@@ -141,7 +141,7 @@ namespace LC::Azoth::Sarin
 		return MUCFCanHaveSubject | MUCFCanInvite;
 	}
 
-	QString ConfEntry::GetMUCSubject () const
+	Util::PlainTextString ConfEntry::GetMUCSubject () const
 	{
 		return {};
 	}

@@ -89,7 +89,7 @@ namespace Xoox
 		// IMUCEntry
 		const ICLEntry& AsCLEntry () const override;
 		MUCFeatures GetMUCFeatures () const override;
-		QString GetMUCSubject () const override;
+		Util::PlainTextString GetMUCSubject () const override;
 		bool CanChangeSubject () const override;
 		void SetMUCSubject (const QString&) override;
 		QList<ICLEntry*> GetParticipants () override;

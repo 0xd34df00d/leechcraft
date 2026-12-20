@@ -504,7 +504,7 @@ namespace MuCommands
 
 		const auto& newSubject = text.section (' ', 1);
 		if (newSubject.trimmed ().isEmpty ())
-			InjectMessage (azothProxy, entry, mucEntry->GetMUCSubject ());
+			InjectMessage (azothProxy, entry, mucEntry->GetMUCSubject ().UnsafeUnwrap ());
 		else
 			mucEntry->SetMUCSubject (newSubject);
 		return true;

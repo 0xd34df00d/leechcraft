@@ -257,7 +257,7 @@ namespace Xoox
 		return MUCFCanBeConfigured | MUCFCanInvite | MUCFCanInviteByAddress;
 	}
 
-	QString RoomCLEntry::GetMUCSubject () const
+	Util::PlainTextString RoomCLEntry::GetMUCSubject () const
 	{
 		return RH_->GetSubject ();
 	}
