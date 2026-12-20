@@ -458,13 +458,6 @@ namespace Xoox
 		ClientConnection_->GetPubSubManager ()->PublishEvent (&location);
 	}
 
-	GeolocationInfo_t GlooxAccount::GetUserGeolocationInfo (QObject *obj,
-			const QString& variant) const
-	{
-		const auto entry = qobject_cast<EntryBase*> (obj);
-		return entry ? entry->GetGeolocationInfo (variant) : GeolocationInfo_t {};
-	}
-
 #ifdef ENABLE_MEDIACALLS
 	ISupportMediaCalls::MediaCallFeatures GlooxAccount::GetMediaCallFeatures () const
 	{

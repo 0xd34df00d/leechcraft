@@ -473,6 +473,11 @@ namespace Xoox
 		return Variants_ [GetVariantOrHighest (variant)].Activity_.value_or (ActivityInfo {});
 	}
 
+	GeolocationInfo_t EntryBase::GetUserLocation (const QString& variant) const
+	{
+		return Variants_ [variant].Location_;
+	}
+
 	void EntryBase::UpdateEntityTime ()
 	{
 		const auto& now = QDateTime::currentDateTime ();
@@ -576,7 +581,7 @@ namespace Xoox
 				if (varInfo.Location_ != location->GetInfo ())
 				{
 					varInfo.Location_ = location->GetInfo ();
-					emit locationChanged (variant);
+					emit LocationEmitter_.locationChanged (variant);
 				}
 			});
 
@@ -789,11 +794,6 @@ namespace Xoox
 	void EntryBase::SetDiscoIdentities (const QString& variant, const QList<QXmppDiscoIdentity>& ids)
 	{
 		OnVariant (variant, [&] (VariantInfo& varInfo) { varInfo.Identities_ = ids; });
-	}
-
-	GeolocationInfo_t EntryBase::GetGeolocationInfo (const QString& variant) const
-	{
-		return Variants_ [variant].Location_;
 	}
 
 	QByteArray EntryBase::GetVariantVerString (const QString& var) const

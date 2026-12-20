@@ -32,10 +32,10 @@
 #include "interfaces/azoth/iextselfinfoaccount.h"
 #include "interfaces/azoth/isupportmood.h"
 #include "interfaces/azoth/isupportactivity.h"
-#include "interfaces/azoth/isupportgeolocation.h"
 #include "interfaces/azoth/ihavecontacttune.h"
 #include "interfaces/azoth/ihavecontactmood.h"
 #include "interfaces/azoth/ihavecontactactivity.h"
+#include "interfaces/azoth/ihavecontactlocation.h"
 #include "interfaces/azoth/moodinfo.h"
 #include "interfaces/azoth/activityinfo.h"
 #include "util/azoth/anconstants.h"
@@ -343,16 +343,19 @@ namespace Azoth
 				std::bind_front (&NotificationsManager::HandleStatusChanged, this, &entry));
 
 		if (qobject_cast<IAdvancedCLEntry*> (entryObj))
-		{
 			connect (entryObj,
 					SIGNAL (attentionDrawn (const QString&, const QString&)),
 					this,
 					SLOT (handleAttentionDrawn (const QString&, const QString&)));
-			connect (entryObj,
-					SIGNAL (locationChanged (QString)),
+
+		if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entryObj))
+			connect (&ihcl->GetContactLocationEmitter (),
+					&Emitters::ContactLocation::locationChanged,
 					this,
-					SLOT (handleLocationChanged (QString)));
-		}
+					[this, &entry, ihcl] (const QString& variant)
+					{
+						HandleLocationChanged (entry, ihcl->GetUserLocation (variant));
+					});
 
 		if (qobject_cast<IHaveContactTune*> (entryObj))
 			connect (entryObj,
@@ -948,21 +951,8 @@ namespace Azoth
 		}
 	}
 
-	void NotificationsManager::handleLocationChanged (const QString& variant)
+	void NotificationsManager::HandleLocationChanged (ICLEntry& entry, const GeolocationInfo_t& infoMap)
 	{
-		const auto entry = qobject_cast<ICLEntry*> (sender ());
-		const auto acc = entry->GetParentAccount ();
-		const auto isg = qobject_cast<ISupportGeolocation*> (acc->GetQObject ());
-		if (!isg)
-		{
-			qWarning () << Q_FUNC_INFO
-					<< "account"
-					<< acc->GetQObject ()
-					<< "does not implement ISupportGeolocation";
-			return;
-		}
-
-		const auto& infoMap = isg->GetUserGeolocationInfo (sender (), variant);
 		const auto& info = [&infoMap]
 			{
 				bool lonOk = false;
@@ -980,7 +970,7 @@ namespace Azoth
 				return info;
 			} ();
 
-		const auto& text = GetHRLocationText (entry, info);
+		const auto& text = GetHRLocationText (&entry, info);
 
 		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
 		e.Mime_ += "+advanced";
@@ -991,7 +981,7 @@ namespace Azoth
 		e.Additional_ [AN::Field::IMLocationLongitude] = info.Lon_;
 		e.Additional_ [AN::Field::IMLocationLatitude] = info.Lat_;
 
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "LocationChangeEvent"_qs });
+		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "LocationChangeEvent"_qs });
 	}
 
 	void NotificationsManager::handleAttentionDrawn (const QString& text, const QString&)

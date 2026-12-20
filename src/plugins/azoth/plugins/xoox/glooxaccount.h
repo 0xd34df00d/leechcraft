@@ -180,7 +180,6 @@ namespace Xoox
 
 		// ISupportGeolocation
 		void SetGeolocationInfo (const GeolocationInfo_t&) override;
-		GeolocationInfo_t GetUserGeolocationInfo (QObject*, const QString&) const override;
 
 #ifdef ENABLE_MEDIACALLS
 		// ISupportMediaCalls

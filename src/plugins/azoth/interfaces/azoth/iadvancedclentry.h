@@ -81,19 +81,6 @@ namespace Azoth
 		 * @sa DrawAttention()
 		 */
 		virtual void attentionDrawn (const QString& text, const QString& variant) = 0;
-
-		/** @brief Notifies that entry's geolocation has changed.
-		 *
-		 * The actual geolocation information could be obtained via
-		 * ISupportGeolocation::GetUserGeolocationInfo() method.
-		 *
-		 * @note This function is expected to be a signal.
-		 *
-		 * @param[out] variant Variant of the entry whose location has
-		 * changed.
-		 * @sa ISupportGeolocation
-		 */
-		virtual void locationChanged (const QString& variant) = 0;
 	};
 }
 }

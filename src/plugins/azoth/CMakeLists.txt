@@ -29,6 +29,7 @@ add_util_library (azoth-util
 		util/azoth/emitters/core/entriesmanager.cpp
 		util/azoth/emitters/account.cpp
 		util/azoth/emitters/clentry.cpp
+		util/azoth/emitters/contactlocation.cpp
 		util/azoth/emitters/mediacall.cpp
 		util/azoth/emitters/mucentry.cpp
 		util/azoth/emitters/mucperms.cpp

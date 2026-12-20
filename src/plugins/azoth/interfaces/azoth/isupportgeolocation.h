@@ -74,13 +74,13 @@ namespace Azoth
 	/** @brief Interface for accounts supporting geolocation data.
 	 *
 	 * This interface can be implemented by account objects to advertise
-	 * the support for both publishing the current user geolocation data
-	 * and fetching other users' data.
+	 * the support for publishing the current user geolocation data.
 	 *
 	 * The geolocation concept in Azoth is based on the XMPP XEP-0080:
 	 * User Location (http://xmpp.org/extensions/xep-0080.html).
 	 *
 	 * @sa IAccount
+	 * @sa IHaveContactLocation
 	 */
 	class ISupportGeolocation
 	{
@@ -95,25 +95,6 @@ namespace Azoth
 		 * @param[in] info The geolocation info to publish.
 		 */
 		virtual void SetGeolocationInfo (const GeolocationInfo_t& info) = 0;
-
-		/** @brief Returns info for the given entry and variant.
-		 *
-		 * If the user identified by an entry doesn't exist, or it has
-		 * no variant, or the given combination of user and variant
-		 * doesn't publish geolocation information, an empty map should
-		 * be returned. The only exception is an empty variant, in this
-		 * case this function should return last published info, or info
-		 * from the highest priority variant, or whatever is
-		 * appropriate.
-		 *
-		 * @param[in] entry The entry for which to return the info.
-		 * @param[in] variant The variant of the entry for which to
-		 * return the info.
-		 * @return The geolocation information for the given entry and
-		 * variant.
-		 */
-		virtual GeolocationInfo_t GetUserGeolocationInfo (QObject *entry,
-				const QString& variant) const = 0;
 	};
 }
 }

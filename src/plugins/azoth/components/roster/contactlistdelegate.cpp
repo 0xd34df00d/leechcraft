@@ -22,12 +22,12 @@
 #include <interfaces/media/audiostructs.h>
 #include "avatarsmanager.h"
 #include "interfaces/azoth/iclentry.h"
-#include "interfaces/azoth/isupportgeolocation.h"
 #include "interfaces/azoth/iaccount.h"
 #include "interfaces/azoth/iextselfinfoaccount.h"
 #include "interfaces/azoth/ihavecontacttune.h"
 #include "interfaces/azoth/ihavecontactmood.h"
 #include "interfaces/azoth/ihavecontactactivity.h"
+#include "interfaces/azoth/ihavecontactlocation.h"
 #include "interfaces/azoth/moodinfo.h"
 #include "interfaces/azoth/activityinfo.h"
 #include "components/util/gui.h"
@@ -466,10 +466,9 @@ namespace Azoth
 					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "notification_roster_tune"_qs);
 			}
 
-			if (auto geoloc = qobject_cast<ISupportGeolocation*> (entry->GetParentAccount ()->GetQObject ()))
+			if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entry->GetQObject ()))
 			{
-				if (const auto& info = geoloc->GetUserGeolocationInfo (entry->GetQObject (), vars.value (0));
-					!info.isEmpty ())
+				if (!ihcl->GetUserLocation (vars.value (0)).isEmpty ())
 					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "geolocation"_qs);
 			}
 		}

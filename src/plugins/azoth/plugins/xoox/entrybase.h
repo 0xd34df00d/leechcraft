@@ -31,6 +31,7 @@
 #include <interfaces/azoth/ihavecontacttune.h>
 #include <interfaces/azoth/ihavecontactmood.h>
 #include <interfaces/azoth/ihavecontactactivity.h>
+#include <interfaces/azoth/ihavecontactlocation.h>
 #include <interfaces/azoth/ihaveavatars.h>
 #include <interfaces/azoth/moodinfo.h>
 #include <interfaces/azoth/activityinfo.h>
@@ -72,6 +73,7 @@ namespace Xoox
 					, public IHaveContactTune
 					, public IHaveContactMood
 					, public IHaveContactActivity
+					, public IHaveContactLocation
 					, public IHaveEntityTime
 					, public IHavePings
 					, public IHaveQueriableVersion
@@ -86,6 +88,7 @@ namespace Xoox
 				LC::Azoth::IHaveContactTune
 				LC::Azoth::IHaveContactMood
 				LC::Azoth::IHaveContactActivity
+				LC::Azoth::IHaveContactLocation
 				LC::Azoth::IHaveEntityTime
 				LC::Azoth::IHavePings
 				LC::Azoth::IHaveQueriableVersion)
@@ -174,6 +177,9 @@ namespace Xoox
 		// IHaveContactActivity
 		ActivityInfo GetUserActivity (const QString&) const;
 
+		// IHaveContactLocation
+		GeolocationInfo_t GetUserLocation (const QString&) const;
+
 		// IHaveEntityTime
 		void UpdateEntityTime ();
 
@@ -207,8 +213,6 @@ namespace Xoox
 		void SetClientVersion (const QString&, const QXmppVersionIq&);
 		void SetDiscoIdentities (const QString&, const QList<QXmppDiscoIdentity>&);
 
-		GeolocationInfo_t GetGeolocationInfo (const QString&) const;
-
 		QByteArray GetVariantVerString (const QString&) const;
 		QXmppVersionIq GetClientVersion (const QString&) const;
 	private:
@@ -239,7 +243,6 @@ namespace Xoox
 		void moodChanged (const QString&);
 		void activityChanged (const QString&);
 		void tuneChanged (const QString&);
-		void locationChanged (const QString&);
 
 		void gotRecentPosts (const QList<LC::Azoth::Post>&);
 		void gotNewPost (const LC::Azoth::Post&);

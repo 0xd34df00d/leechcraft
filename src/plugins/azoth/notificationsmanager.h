@@ -12,6 +12,7 @@
 #include <QVariantMap>
 #include <interfaces/core/ihookproxy.h>
 #include "interfaces/azoth/azothcommon.h"
+#include "interfaces/azoth/isupportgeolocation.h"
 #include "components/notifications/types.h"
 
 namespace LC::AN
@@ -85,11 +86,11 @@ namespace Azoth
 		void SendNotification (const Event&, const EntryEvent& n, const PreparedData&);
 
 		void HandleStatusChanged (ICLEntry*, const EntryStatus&, const QString&);
+		void HandleLocationChanged (ICLEntry&, const GeolocationInfo_t&);
 	private slots:
 		void handleTuneChanged (const QString&);
 		void handleActivityChanged (const QString&);
 		void handleMoodChanged (const QString&);
-		void handleLocationChanged (const QString&);
 
 		void handleAttentionDrawn (const QString&, const QString&);
 	signals:

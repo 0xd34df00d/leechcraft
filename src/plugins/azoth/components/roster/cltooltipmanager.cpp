@@ -24,6 +24,7 @@
 #include "interfaces/azoth/ihavecontacttune.h"
 #include "interfaces/azoth/ihavecontactmood.h"
 #include "interfaces/azoth/ihavecontactactivity.h"
+#include "interfaces/azoth/ihavecontactlocation.h"
 #include "interfaces/azoth/moodinfo.h"
 #include "interfaces/azoth/activityinfo.h"
 #include "util/azoth/entryidops.h"
@@ -148,16 +149,16 @@ namespace Azoth
 					[this] (const MucEvents::ParticipantPermsChange& event) { RedisplayTooltip (&event.Participant_); });
 
 		if (qobject_cast<IAdvancedCLEntry*> (entryObj))
-		{
 			connect (entryObj,
 					SIGNAL (attentionDrawn (const QString&, const QString&)),
 					this,
 					SLOT (redisplayTooltipForSender ()));
-			connect (entryObj,
-					SIGNAL (locationChanged (const QString&)),
+
+		if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entryObj))
+			connect (&ihcl->GetContactLocationEmitter (),
+					&Emitters::ContactLocation::locationChanged,
 					this,
-					SLOT (redisplayTooltipForSender ()));
-		}
+					redisplay);
 
 		if (qobject_cast<IHaveContactTune*> (entryObj))
 			connect (entryObj,
