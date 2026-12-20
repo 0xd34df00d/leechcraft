@@ -77,8 +77,8 @@ namespace LC::Azoth::Xoox
 	{
 		auto name = GetRI ().name ();
 		if (name.isEmpty ())
-			return { Jid_ };
-		return { name };
+			return Util::PlainTextString { Jid_ };
+		return Util::PlainTextString { name };
 	}
 
 	void GlooxCLEntry::SetEntryName (const QString& name)
@@ -88,7 +88,7 @@ namespace LC::Azoth::Xoox
 		Account_->GetClientConnection ()->Update (item);
 
 		// TODO emit delayed, when we get the ack of any sort
-		emit Emitter_.nameChanged ({ name });
+		emit Emitter_.nameChanged (Util::PlainTextString { name });
 	}
 
 	std::optional<EntryPersistentId> GlooxCLEntry::GetPersistentId () const

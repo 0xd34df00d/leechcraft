@@ -129,7 +129,7 @@ namespace LC::Azoth::Acetamide
 
 	Util::PlainTextString ChannelCLEntry::GetEntryName () const
 	{
-		return { ICH_->GetChannelId () };
+		return Util::PlainTextString { ICH_->GetChannelId () };
 	}
 
 	void ChannelCLEntry::SetEntryName (const QString&)
@@ -224,7 +224,7 @@ namespace LC::Azoth::Acetamide
 
 	Util::PlainTextString ChannelCLEntry::GetMUCSubject () const
 	{
-		return { ICH_->GetMUCSubject () };
+		return Util::PlainTextString { ICH_->GetMUCSubject () };
 	}
 
 	bool ChannelCLEntry::CanChangeSubject () const
@@ -377,7 +377,7 @@ namespace LC::Azoth::Acetamide
 			{ "admin", tr ("Admin") },
 			{ "owner", tr ("Owner") },
 		};
-		return { translations.value (id, QString::fromUtf8 (id)) };
+		return Util::PlainTextString { translations.value (id, QString::fromUtf8 (id)) };
 	}
 
 	bool ChannelCLEntry::IsLessByPerm (const ICLEntry& p1, const ICLEntry& p2) const

@@ -51,7 +51,7 @@ namespace LC::Azoth::Sarin
 
 	Util::PlainTextString ToxContact::GetEntryName () const
 	{
-		return { PublicName_.isEmpty () ? PubkeyHR_ : PublicName_ };
+		return Util::PlainTextString { PublicName_.isEmpty () ? PubkeyHR_ : PublicName_ };
 	}
 
 	void ToxContact::SetEntryName (const QString& name)

@@ -57,7 +57,7 @@ namespace Xoox
 
 	Util::PlainTextString RoomParticipantEntry::GetEntryName () const
 	{
-		return { Nick_ };
+		return Util::PlainTextString { Nick_ };
 	}
 
 	void RoomParticipantEntry::SetEntryName (const QString& nick)
@@ -67,7 +67,7 @@ namespace Xoox
 		Nick_ = nick;
 		ConventionalId_ = MakeParticipantId (*RoomHandler_, nick);
 		emit Account_->GetAccountEmitter ().conventionalIdChanged (oldId, GetGlobalConventionalId (), *this);
-		emit Emitter_.nameChanged ({ Nick_ });
+		emit Emitter_.nameChanged (Util::PlainTextString { Nick_ });
 	}
 
 	std::optional<EntryPersistentId> RoomParticipantEntry::GetPersistentId () const

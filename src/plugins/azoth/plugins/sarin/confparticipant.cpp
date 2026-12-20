@@ -59,7 +59,7 @@ namespace LC::Azoth::Sarin
 
 	Util::PlainTextString ConfParticipant::GetEntryName () const
 	{
-		return { Nick_ };
+		return Util::PlainTextString { Nick_ };
 	}
 
 	void ConfParticipant::SetEntryName (const QString&)

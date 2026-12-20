@@ -43,7 +43,7 @@ namespace Xoox
 
 	Util::PlainTextString SelfContact::GetEntryName () const
 	{
-		return { Account_->GetNick () };
+		return Util::PlainTextString { Account_->GetNick () };
 	}
 
 	void SelfContact::SetEntryName (const QString&)

@@ -64,7 +64,7 @@ namespace LC::Azoth::Acetamide
 
 	Util::PlainTextString IrcServerCLEntry::GetEntryName () const
 	{
-		return { ISH_->GetServerId () };
+		return Util::PlainTextString { ISH_->GetServerId () };
 	}
 
 	void IrcServerCLEntry::SetEntryName (const QString&)

@@ -95,7 +95,7 @@ namespace Azoth
 
 	Util::PlainTextString SetStatusDialog::GetStatusText () const
 	{
-		return { Ui_.StatusText_->toPlainText () };
+		return Util::PlainTextString { Ui_.StatusText_->toPlainText () };
 	}
 
 	void SetStatusDialog::save ()

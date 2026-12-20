@@ -245,9 +245,11 @@ namespace LC::LMP
 
 			Util::RichTextString GetMessage () const
 			{
+				const auto& xcodingHeader = tr ("%n file(s) were not transcoded:", nullptr, XcodingErrors_.size ());
+				const auto& copyHeader = tr ("%n file(s) were not copied:", nullptr, CopyErrors_.size ());
 				return Util::Unlines ({
-						ShowList ({ tr ("%n file(s) were not transcoded:", nullptr, XcodingErrors_.size ()) }, XcodingErrors_),
-						ShowList ({ tr ("%n file(s) were not copied:", nullptr, CopyErrors_.size ()) }, CopyErrors_),
+						ShowList (Util::PlainTextString { xcodingHeader }, XcodingErrors_),
+						ShowList (Util::PlainTextString { copyHeader }, CopyErrors_),
 					});
 			}
 

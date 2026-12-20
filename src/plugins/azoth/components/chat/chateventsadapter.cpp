@@ -109,7 +109,7 @@ namespace LC::Azoth
 
 		Util::PlainTextString FormatPerms (const IMUCPerms& perms, const MUCPerms_t& permsMap)
 		{
-			return { Util::FormatHumanReadableList (PermsToStrings (perms, permsMap)) };
+			return Util::PlainTextString { Util::FormatHumanReadableList (PermsToStrings (perms, permsMap)) };
 		}
 
 		class MucAdapter : public ChatEventsAdapter

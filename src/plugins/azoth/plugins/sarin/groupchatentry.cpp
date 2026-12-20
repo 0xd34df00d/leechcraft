@@ -45,7 +45,7 @@ namespace LC::Azoth::Sarin
 
 	Util::PlainTextString GroupChatEntry::GetEntryName () const
 	{
-		return { GroupId_ };
+		return Util::PlainTextString { GroupId_ };
 	}
 
 	void GroupChatEntry::SetEntryName (const QString&)

@@ -19,7 +19,7 @@ namespace LC::Azoth::Notifications
 		{
 			return [&notifications, kind] (ICLEntry& entry, const QString& msg)
 			{
-				notifications.Notify (entry, Event { .Message_ = { msg }, .Kind_ = kind });
+				notifications.Notify (entry, Event { .Message_ = Util::PlainTextString { msg }, .Kind_ = kind });
 			};
 		}
 	}
@@ -43,7 +43,7 @@ namespace LC::Azoth::Notifications
 								if (proxy->IsCancelled ())
 									return;
 									*/
-								Notifications_.Notify (entry, AuthRequest { msg });
+								Notifications_.Notify (entry, AuthRequest { Util::PlainTextString { msg } });
 							});
 
 					connect (&emitter,

@@ -142,9 +142,9 @@ namespace Xoox
 		const auto& bmManager = Account_->GetClientConnection ()->Exts ().Get<QXmppBookmarkManager> ();
 		for (const auto& bm : bmManager.bookmarks ().conferences ())
 			if (bm.jid () == RH_->GetRoomJid () && !bm.name ().isEmpty ())
-				return { bm.name () };
+				return Util::PlainTextString { bm.name () };
 
-		return { RH_->GetRoomJid () };
+		return Util::PlainTextString { RH_->GetRoomJid () };
 	}
 
 	void RoomCLEntry::SetEntryName (const QString&)
@@ -489,7 +489,7 @@ namespace Xoox
 
 	Util::PlainTextString RoomCLEntry::GetUserString (const QByteArray& id) const
 	{
-		return { Translations_.value (id, QString::fromUtf8 (id)) };
+		return Util::PlainTextString { Translations_.value (id, QString::fromUtf8 (id)) };
 	}
 
 	QWidget* RoomCLEntry::GetConfigurationWidget ()
@@ -554,7 +554,7 @@ namespace Xoox
 		for (const auto& bm : set.conferences ())
 			if (bm.jid () == RH_->GetRoomJid () && !bm.name ().isEmpty ())
 			{
-				emit Emitter_.nameChanged ({ bm.name () });
+				emit Emitter_.nameChanged (Util::PlainTextString { bm.name () });
 				break;
 			}
 	}

@@ -29,6 +29,13 @@ namespace LC::Util
 	{
 		QString Text_;
 
+		PlainTextString () = default;
+
+		explicit PlainTextString (QString text)
+		: Text_ { std::move (text) }
+		{
+		}
+
 		bool IsEmpty () const { return Text_.isEmpty (); }
 
 		void Clear () { Text_.clear (); }
@@ -45,7 +52,7 @@ namespace LC::Util
 
 		/** @brief The text that `Serialize()` made `serialized` from.
 		 */
-		static PlainTextString Deserialize (const QString& serialized) { return { serialized }; }
+		static PlainTextString Deserialize (const QString& serialized) { return PlainTextString { serialized }; }
 
 		UTIL_SLL_API QString ToHtml () const;
 
@@ -54,17 +61,17 @@ namespace LC::Util
 
 		friend PlainTextString operator+ (const PlainTextString& left, const PlainTextString& right)
 		{
-			return { left.Text_ + right.Text_ };
+			return PlainTextString { left.Text_ + right.Text_ };
 		}
 
 		friend PlainTextString operator+ (const PlainTextString& text, std::same_as<char> auto ch)
 		{
-			return { text.Text_ + ch };
+			return PlainTextString { text.Text_ + ch };
 		}
 
 		friend PlainTextString operator+ (std::same_as<char> auto ch, const PlainTextString& text)
 		{
-			return { ch + text.Text_ };
+			return PlainTextString { ch + text.Text_ };
 		}
 
 		int LocaleAwareCompare (const PlainTextString& other) const { return Text_.localeAwareCompare (other.Text_); }
@@ -192,6 +199,6 @@ namespace LC
 	{
 		static_assert (!Util::detail::LooksLikeMarkup (S),
 				std::string_view { Util::detail::MarkupMessage<S> });
-		return { Util::ToString<S> () };
+		return Util::PlainTextString { Util::ToString<S> () };
 	}
 }
