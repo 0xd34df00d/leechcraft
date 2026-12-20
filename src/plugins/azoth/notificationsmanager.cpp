@@ -251,7 +251,7 @@ namespace Azoth
 
 	namespace
 	{
-		const auto EventTitle = "Azoth"_qs;
+		const auto EventTitle = "Azoth"_pts;
 
 		void NotifyNonRosterUnsub (const QString& entryId, const QString& msg)
 		{
@@ -451,16 +451,16 @@ namespace Azoth
 
 	struct NotificationsManager::MessageData
 	{
-		QString MessagefulTitle_;
+		Util::PlainTextString MessagefulTitle_;
 		Util::RichTextString MessagefulContent_;
 
-		QString MessagelessTitle_;
+		Util::PlainTextString MessagelessTitle_;
 		Util::PlainTextString MessagelessContent_;
 	};
 
 	struct NotificationsManager::PreparedData
 	{
-		QString Title_ = EventTitle;
+		Util::PlainTextString Title_ = EventTitle;
 		Util::RichTextString Body_;
 		std::optional<Util::PlainTextString> Message_;
 	};
@@ -585,7 +585,7 @@ namespace Azoth
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::IncomingMessage& event)
 	{
 		const auto& actorName = event.Actor_.GetEntryName ();
-		const auto& message = event.Message_.ToHtml ();
+		const auto& message = event.Message_;
 
 		using enum Notifications::IncomingMessage::Kind;
 		SendNotification (event,
@@ -598,14 +598,14 @@ namespace Azoth
 				},
 				{
 					.MessagefulTitle_ = Util::MakeEnumArray ({
-							std::pair { Chat, actorName.UnsafeUnwrap () },
-							std::pair { Muc, conversation.GetEntryName ().UnsafeUnwrap () },
-							std::pair { MucHighlight, conversation.GetEntryName ().UnsafeUnwrap () },
+							std::pair { Chat, actorName },
+							std::pair { Muc, conversation.GetEntryName () },
+							std::pair { MucHighlight, conversation.GetEntryName () },
 						}) [event.Kind_],
 					.MessagefulContent_ = Util::RichTextString { Util::MakeEnumArray ({
 							std::pair { Chat, message },
-							std::pair { Muc, "%1: %2"_qs.arg (actorName.UnsafeUnwrap (), message) },
-							std::pair { MucHighlight, tr ("%1 (highlight): %2").arg (actorName.UnsafeUnwrap (), message) },
+							std::pair { Muc, "%1: %2"_pts.Arg (actorName, message) },
+							std::pair { MucHighlight, Util::PlainTextString { tr ("%1 (highlight): %2") }.Arg (actorName, message) },
 						}) [event.Kind_] },
 
 					.MessagelessTitle_ = EventTitle,
@@ -619,7 +619,7 @@ namespace Azoth
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::AuthRequest& event)
 	{
-		const auto& pattern = tr ("%1 requested subscription");
+		const Util::PlainTextString pattern { tr ("%1 requested subscription") };
 		SendNotification (event,
 				{
 					.Conversation_ = conversation,
@@ -632,10 +632,10 @@ namespace Azoth
 					.IsAdvanced_ = false,
 				},
 				{
-					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ().UnsafeUnwrap ()),
+					.MessagefulTitle_ = pattern.Arg (conversation.GetEntryName ()),
 					.MessagefulContent_ = event.Message_,
 
-					.MessagelessTitle_ = tr ("Authorization request"),
+					.MessagelessTitle_ = Util::PlainTextString { tr ("Authorization request") },
 					.MessagelessContent_ = Util::PlainTextString { pattern }.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
@@ -644,8 +644,8 @@ namespace Azoth
 	{
 		using enum Notifications::TheirSubscription::Kind;
 		const auto pattern = Util::MakeEnumArray ({
-				std::pair { Subscribed, tr ("%1 subscribed to us") },
-				std::pair { Unsubscribed, tr ("%1 unsubscribed from us") },
+				std::pair { Subscribed, Util::PlainTextString { tr ("%1 subscribed to us") } },
+				std::pair { Unsubscribed, Util::PlainTextString { tr ("%1 unsubscribed from us") } },
 			}) [event.Kind_];
 		SendNotification (event,
 				{
@@ -653,10 +653,10 @@ namespace Azoth
 					.IsAdvanced_ = false,
 				},
 				{
-					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ().UnsafeUnwrap ()),
+					.MessagefulTitle_ = pattern.Arg (conversation.GetEntryName ()),
 					.MessagefulContent_ = event.Message_,
 
-					.MessagelessTitle_ = tr ("Subscription change"),
+					.MessagelessTitle_ = Util::PlainTextString { tr ("Subscription change") },
 					.MessagelessContent_ = Util::PlainTextString { pattern }.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
@@ -665,8 +665,8 @@ namespace Azoth
 	{
 		using enum Notifications::OurSubscription::Kind;
 		const auto pattern = Util::MakeEnumArray ({
-				std::pair { Granted, tr ("%1 granted subscription") },
-				std::pair { Cancelled, tr ("%1 cancelled our subscription") },
+				std::pair { Granted, Util::PlainTextString { tr ("%1 granted subscription") } },
+				std::pair { Cancelled, Util::PlainTextString { tr ("%1 cancelled our subscription") } },
 			}) [event.Kind_];
 		SendNotification (event,
 				{
@@ -674,10 +674,10 @@ namespace Azoth
 					.IsAdvanced_ = false,
 				},
 				{
-					.MessagefulTitle_ = pattern.arg (conversation.GetEntryName ().UnsafeUnwrap ()),
+					.MessagefulTitle_ = pattern.Arg (conversation.GetEntryName ()),
 					.MessagefulContent_ = event.Message_,
 
-					.MessagelessTitle_ = tr ("Subscription change"),
+					.MessagelessTitle_ = Util::PlainTextString { tr ("Subscription change") },
 					.MessagelessContent_ = Util::PlainTextString { pattern }.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
