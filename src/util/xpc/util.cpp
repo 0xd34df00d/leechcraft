@@ -111,14 +111,12 @@ namespace LC::Util
 		return result;
 	}
 
-	Entity MakeNotification (const QString& header,
-			const QString& text, Priority priority)
+	Entity MakeNotification (const QString& header, const QString& text, Priority priority)
 	{
 		return MakeNotification (header, GuessFormat (text), priority);
 	}
 
-	Entity MakeNotification (const QString& header,
-			const RichTextString& text, Priority priority)
+	Entity MakeNotification (const QString& header, const RichTextString& text, Priority priority)
 	{
 		auto result = MakeEntity (header,
 				{},
@@ -127,6 +125,11 @@ namespace LC::Util
 		result.Additional_ [QStringLiteral ("Text")] = text.ToHtml ();
 		result.Additional_ [QStringLiteral ("Priority")] = QVariant::fromValue (priority);
 		return result;
+	}
+
+	Entity MakeNotification (const PlainTextString& header, const RichTextString& text, Priority priority)
+	{
+		return MakeNotification (header.GetPlainText (), text, priority);
 	}
 
 	Entity MakeNotificationClose (const QString& notificationId)

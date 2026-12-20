@@ -168,6 +168,10 @@ namespace LC::Util
 			const RichTextString& text,
 			Priority priority);
 
+	UTIL_XPC_API Entity MakeNotification (const PlainTextString& header,
+			const RichTextString& text,
+			Priority priority);
+
 	/** @brief Makes a request to close a notification.
 	 *
 	 * @param notificationId The `LC::EF::NotificationId` of the
