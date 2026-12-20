@@ -87,12 +87,11 @@ namespace Azoth
 
 		void HandleStatusChanged (ICLEntry*, const EntryStatus&, const QString&);
 		void HandleLocationChanged (ICLEntry&, const GeolocationInfo_t&);
+		void HandleAttentionDrawn (ICLEntry&, const Util::PlainTextString&);
 	private slots:
 		void handleTuneChanged (const QString&);
 		void handleActivityChanged (const QString&);
 		void handleMoodChanged (const QString&);
-
-		void handleAttentionDrawn (const QString&, const QString&);
 	signals:
 		void hookGotAuthRequest (LC::IHookProxy_ptr proxy,
 				QObject *entry,

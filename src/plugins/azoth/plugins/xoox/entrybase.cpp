@@ -595,7 +595,7 @@ namespace Xoox
 	void EntryBase::HandleAttentionMessage (const QXmppMessage& msg)
 	{
 		auto resource = ClientConnection::Split (msg.from ()).Resource_;
-		emit attentionDrawn (msg.body (), resource);
+		emit AttentionEmitter_.attentionDrawn (Util::PlainTextString { msg.body () }, resource);
 	}
 
 	void EntryBase::UpdateChatState (QXmppMessage::State state, const QString& variant)

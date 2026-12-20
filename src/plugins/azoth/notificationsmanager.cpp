@@ -342,11 +342,14 @@ namespace Azoth
 				this,
 				std::bind_front (&NotificationsManager::HandleStatusChanged, this, &entry));
 
-		if (qobject_cast<IHaveAttention*> (entryObj))
-			connect (entryObj,
-					SIGNAL (attentionDrawn (const QString&, const QString&)),
+		if (const auto iha = qobject_cast<IHaveAttention*> (entryObj))
+			connect (&iha->GetAttentionEmitter (),
+					&Emitters::Attention::attentionDrawn,
 					this,
-					SLOT (handleAttentionDrawn (const QString&, const QString&)));
+					[this, &entry] (const Util::PlainTextString& text)
+					{
+						HandleAttentionDrawn (entry, text);
+					});
 
 		if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entryObj))
 			connect (&ihcl->GetContactLocationEmitter (),
@@ -973,20 +976,18 @@ namespace Azoth
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "LocationChangeEvent"_qs });
 	}
 
-	void NotificationsManager::handleAttentionDrawn (const QString& text, const QString&)
+	void NotificationsManager::HandleAttentionDrawn (ICLEntry& entry, const Util::PlainTextString& text)
 	{
-		auto& entry = qobject_ref_cast<ICLEntry> (*sender ());
-
 		const auto& name = Util::Name (entry.GetEntryName ());
-		const auto& str = text.isEmpty () ?
+		const auto& str = text.IsEmpty () ?
 				Util::PlainTextString { tr ("%1 requests your attention.") }.Arg (name) :
 				Util::PlainTextString { tr ("%1 requests your attention: %2.") }
-						.Arg (name, Util::PlainTextString { text });
+						.Arg (name, text);
 
 		auto e = Util::MakeNotification (EventTitle, str, Priority::Info);
 		e.Additional_ [AN::EF::DeltaCount] = 1;
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMAttention;
-		e.Additional_ [Fields::Msg] = text;
+		e.Additional_ [Fields::Msg] = text.GetPlainText ();
 
 		const auto nh = new Util::NotificationActionHandler { e };
 		nh->AddFunction (tr ("Open chat"), [&] { TabsMgr_.OpenChat (entry, true); });

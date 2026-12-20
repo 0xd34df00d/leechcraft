@@ -148,11 +148,11 @@ namespace Azoth
 					this,
 					[this] (const MucEvents::ParticipantPermsChange& event) { RedisplayTooltip (&event.Participant_); });
 
-		if (qobject_cast<IHaveAttention*> (entryObj))
-			connect (entryObj,
-					SIGNAL (attentionDrawn (const QString&, const QString&)),
+		if (const auto iha = qobject_cast<IHaveAttention*> (entryObj))
+			connect (&iha->GetAttentionEmitter (),
+					&Emitters::Attention::attentionDrawn,
 					this,
-					SLOT (redisplayTooltipForSender ()));
+					redisplay);
 
 		if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entryObj))
 			connect (&ihcl->GetContactLocationEmitter (),

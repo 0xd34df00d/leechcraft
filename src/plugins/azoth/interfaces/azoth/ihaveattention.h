@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include <QObject>
+#include <util/azoth/emitters/attention.h>
 
 namespace LC
 {
@@ -23,8 +23,12 @@ namespace Azoth
 	 */
 	class IHaveAttention
 	{
+	protected:
+		Emitters::Attention AttentionEmitter_;
+
+		virtual ~IHaveAttention () = default;
 	public:
-		virtual ~IHaveAttention () {}
+		Emitters::Attention& GetAttentionEmitter () { return AttentionEmitter_; }
 
 		/** @brief Requests attention of the user behind this entry.
 		 *
@@ -39,27 +43,9 @@ namespace Azoth
 		 * @param[in] variant The entry variant to buzz, or a null
 		 * string for variant with highest priority.
 		 *
-		 * @sa attentionDrawn()
+		 * @sa Emitters::Attention::attentionDrawn()
 		 */
 		virtual void DrawAttention (const QString& text, const QString& variant) = 0;
-	protected:
-		/** @brief Notifies about attention request from this entry.
-		 *
-		 * This signal should be emitted by the entry whenever the user
-		 * behind the entry decides to request our own attention.
-		 *
-		 * Depending on Azoth settings, the request may be displayed in
-		 * some way or ignored completely.
-		 *
-		 * @note This function is expected to be a signal.
-		 *
-		 * @param[out] text Optional accompanying text.
-		 * @param[out] variant Source variant of the entry that has
-		 * requested our attention.
-		 *
-		 * @sa DrawAttention()
-		 */
-		virtual void attentionDrawn (const QString& text, const QString& variant) = 0;
 	};
 }
 }

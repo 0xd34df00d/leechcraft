@@ -28,6 +28,7 @@ add_util_library (azoth-util
 	SRCS
 		util/azoth/emitters/core/entriesmanager.cpp
 		util/azoth/emitters/account.cpp
+		util/azoth/emitters/attention.cpp
 		util/azoth/emitters/clentry.cpp
 		util/azoth/emitters/contactlocation.cpp
 		util/azoth/emitters/mediacall.cpp
