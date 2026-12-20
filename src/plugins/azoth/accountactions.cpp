@@ -223,11 +223,7 @@ namespace LC::Azoth::Actions
 						{
 							LocationDialog dia { GetDialogParent () };
 							InitSelfDialog (iesi, &IHaveContactLocation::GetUserLocation,
-									[&dia] (const GeolocationInfo_t& info)
-									{
-										if (!info.isEmpty ())
-											dia.SetInfo (info);
-									});
+									[&dia] (const GeolocationInfo_t& info) { dia.SetInfo (info); });
 							if (dia.exec () == QDialog::Accepted)
 								isg->SetGeolocationInfo (dia.GetInfo ());
 						});

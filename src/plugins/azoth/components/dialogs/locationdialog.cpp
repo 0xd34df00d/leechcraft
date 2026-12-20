@@ -75,22 +75,16 @@ namespace Azoth
 
 	void LocationDialog::SetInfo (const GeolocationInfo_t& info)
 	{
-		if (info.contains ("accuracy"))
-			Ui_.Accuracy_->setValue (info ["accuracy"].toDouble ());
-		else
-			Ui_.SetAccuracy_->setCheckState (Qt::Unchecked);
+		Ui_.SetAccuracy_->setChecked (info.contains ("accuracy"));
+		Ui_.Accuracy_->setValue (info ["accuracy"].toDouble ());
 
-		if (info.contains ("alt"))
-			Ui_.Altitude_->setValue (info ["alt"].toDouble ());
-		else
-			Ui_.SetAltitude_->setCheckState (Qt::Unchecked);
+		Ui_.SetAltitude_->setChecked (info.contains ("alt"));
+		Ui_.Altitude_->setValue (info ["alt"].toDouble ());
 
 		Ui_.Area_->setText (info ["area"].toString ());
 
-		if (info.contains ("bearing"))
-			Ui_.Bearing_->setValue (info ["bearing"].toDouble ());
-		else
-			Ui_.SetBearing_->setCheckState (Qt::Unchecked);
+		Ui_.SetBearing_->setChecked (info.contains ("bearing"));
+		Ui_.Bearing_->setValue (info ["bearing"].toDouble ());
 
 		Ui_.Building_->setText (info ["building"].toString ());
 		Ui_.Country_->setText (info ["country"].toString ());
@@ -99,26 +93,20 @@ namespace Azoth
 		Ui_.Description_->setText (info ["description"].toString ());
 		Ui_.Floor_->setText (info ["floor"].toString ());
 
-		if (info.contains ("lat"))
-			Ui_.Latitude_->setValue (info ["lat"].toDouble ());
-		else
-			Ui_.SetLatitude_->setCheckState (Qt::Unchecked);
+		Ui_.SetLatitude_->setChecked (info.contains ("lat"));
+		Ui_.Latitude_->setValue (info ["lat"].toDouble ());
 
 		Ui_.Locality_->setText (info ["locality"].toString ());
 
-		if (info.contains ("lon"))
-			Ui_.Longitude_->setValue (info ["lon"].toDouble ());
-		else
-			Ui_.SetLongitude_->setCheckState (Qt::Unchecked);
+		Ui_.SetLongitude_->setChecked (info.contains ("lon"));
+		Ui_.Longitude_->setValue (info ["lon"].toDouble ());
 
 		Ui_.PostalCode_->setText (info ["postalcode"].toString ());
 		Ui_.Region_->setText (info ["region"].toString ());
 		Ui_.Room_->setText (info ["room"].toString ());
 
-		if (info.contains ("speed"))
-			Ui_.Speed_->setValue (info ["speed"].toDouble ());
-		else
-			Ui_.SetSpeed_->setCheckState (Qt::Unchecked);
+		Ui_.SetSpeed_->setChecked (info.contains ("speed"));
+		Ui_.Speed_->setValue (info ["speed"].toDouble ());
 
 		Ui_.Street_->setText (info ["street"].toString ());
 
