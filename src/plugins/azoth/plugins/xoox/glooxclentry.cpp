@@ -127,7 +127,7 @@ namespace LC::Azoth::Xoox
 	EntryStatus GlooxCLEntry::GetStatus (const QString& variant) const
 	{
 		if (AuthRequested_)
-			return EntryStatus (SOnline, QString ());
+			return EntryStatus (SOnline, {});
 
 		return EntryBase::GetStatus (variant);
 	}

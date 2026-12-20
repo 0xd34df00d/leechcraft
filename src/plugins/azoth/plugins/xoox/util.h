@@ -11,6 +11,7 @@
 #include <QString>
 #include <QXmppMucIq.h>
 #include <QXmppDiscoveryIq.h>
+#include <util/sll/richtextstring.h>
 #include <interfaces/azoth/azothcommon.h>
 
 class QDomElement;
@@ -68,7 +69,7 @@ namespace XooxUtil
 
 	EntryStatus PresenceToStatus (const QXmppPresence& pres);
 
-	QXmppPresence StatusToPresence (State, const QString&, int);
+	QXmppPresence StatusToPresence (State, const Util::PlainTextString&, int);
 
 	QString GetBareJid (const QString& entryId, GlooxAccount *acc);
 }

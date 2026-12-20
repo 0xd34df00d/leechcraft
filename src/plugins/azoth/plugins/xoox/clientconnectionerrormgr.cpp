@@ -187,7 +187,7 @@ namespace Xoox
 			GlooxAccountState state =
 			{
 				SOffline,
-				QString (),
+				{},
 				0
 			};
 			ClientConn_->SetState (state);

@@ -117,7 +117,7 @@ namespace LC::Azoth::Sarin
 				[] (const Offline& offline)
 				{
 					const auto& sinceStr = Util::GetLocale ().toString (offline.Since_);
-					return EntryStatus { SOffline, tr ("Offline since %1.").arg (sinceStr) };
+					return EntryStatus { SOffline, Util::PlainTextString { tr ("Offline since %1.").arg (sinceStr) } };
 				});
 	}
 

@@ -66,7 +66,8 @@ namespace LC::Azoth::Sarin
 		if (!Tox_)
 			return true;
 
-		if (const auto res = WithErrorUnwrapping (&tox_self_set_status_message, Tox_.get (), status.StatusString_.toUtf8 ());
+		if (const auto res = WithErrorUnwrapping (&tox_self_set_status_message,
+				Tox_.get (), status.StatusString_.GetPlainText ().toUtf8 ());
 			res.IsLeft ())
 		{
 			qWarning () <<  "unable to set status message" << res.GetLeft ();
@@ -170,13 +171,16 @@ namespace LC::Azoth::Sarin
 			const auto& statusMsg = co_await QueryToxString (&tox_friend_get_status_message_size,
 					&tox_friend_get_status_message,
 					tox, id);
-			co_return EntryStatus { ToxStatus2State (status), statusMsg };
+			co_return EntryStatus { ToxStatus2State (status), Util::PlainTextString { statusMsg } };
 		}
 
 		EntryStatus GetFriendStatus (Tox *tox, uint32_t id)
 		{
 			return GetFriendStatusEither (tox, id)
-					.ToRight ([] (const auto& error) { return EntryStatus { SError, error.Message_ }; });
+					.ToRight ([] (const auto& error)
+					{
+						return EntryStatus { SError, Util::PlainTextString { error.Message_ } };
+					});
 		}
 	}
 

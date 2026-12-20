@@ -128,10 +128,10 @@ namespace Autoidler
 		EntryStatus status;
 		if (mins == XmlSettingsManager::Instance ().property ("AwayTimeout").toInt ())
 			status = EntryStatus (SAway,
-					XmlSettingsManager::Instance ().property ("AwayText").toString ());
+					Util::PlainTextString { XmlSettingsManager::Instance ().property ("AwayText").toString () });
 		else if (mins == XmlSettingsManager::Instance ().property ("NATimeout").toInt ())
 			status = EntryStatus (SXA,
-					XmlSettingsManager::Instance ().property ("NAText").toString ());
+					Util::PlainTextString { XmlSettingsManager::Instance ().property ("NAText").toString () });
 		else
 			return;
 

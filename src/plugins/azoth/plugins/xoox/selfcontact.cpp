@@ -129,7 +129,7 @@ namespace Xoox
 		Status2Prio_.remove (resource);
 		Variants_.remove (resource);
 
-		EntryBase::SetStatus (EntryStatus (SOffline, QString ()),
+		EntryBase::SetStatus (EntryStatus (SOffline, {}),
 				resource,
 				QXmppPresence (QXmppPresence::Unavailable));
 	}

@@ -9,6 +9,7 @@
 #ifndef PLUGINS_AZOTH_SETSTATUSDIALOG_H
 #define PLUGINS_AZOTH_SETSTATUSDIALOG_H
 #include <QDialog>
+#include <util/sll/richtextstring.h>
 #include "interfaces/azoth/azothcommon.h"
 #include "ui_setstatusdialog.h"
 
@@ -32,7 +33,7 @@ namespace Azoth
 		SetStatusDialog (const QString& context, QWidget* = 0);
 
 		State GetState () const;
-		QString GetStatusText () const;
+		Util::PlainTextString GetStatusText () const;
 	private slots:
 		void save ();
 		void on_StatusBox__currentIndexChanged ();

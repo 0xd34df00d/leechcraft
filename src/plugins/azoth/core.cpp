@@ -1307,7 +1307,7 @@ namespace LC::Azoth
 					continue;
 
 				SavedStatus_ [acc] = state;
-				acc->ChangeState ({SOffline, tr ("Client went to sleep")});
+				acc->ChangeState ({SOffline, Util::PlainTextString { tr ("Client went to sleep") }});
 			}
 		else if (e.Entity_ == PowerState::WokeUp)
 		{

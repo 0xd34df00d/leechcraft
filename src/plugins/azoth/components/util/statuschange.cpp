@@ -105,7 +105,7 @@ namespace LC::Azoth::StatusChange
 	{
 		EntryStatus status;
 		if (state != SInvalid)
-			status = EntryStatus { state, GetStatusText (state, text) };
+			status = EntryStatus { state, Util::PlainTextString { GetStatusText (state, text) } };
 		else
 		{
 			SetStatusDialog ssd { "global", GetProxyHolder ()->GetRootWindowsManager ()->GetPreferredWindow () };

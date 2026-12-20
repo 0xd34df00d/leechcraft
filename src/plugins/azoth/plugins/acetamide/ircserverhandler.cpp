@@ -727,7 +727,7 @@ namespace LC::Azoth::Acetamide
 				{
 					ServerConnectionState_ = Connected;
 					Account_->GetClientConnection ()->serverConnected (ServerId_);
-					ServerCLEntry_->SetStatus (EntryStatus (SOnline, QString ()));
+					ServerCLEntry_->SetStatus (EntryStatus (SOnline, {}));
 					IrcParser_->AuthCommand ();
 
 					for (const auto& handler : GetChannelHandlers ())
@@ -739,7 +739,7 @@ namespace LC::Azoth::Acetamide
 				[this, socket = Socket_.get ()]
 				{
 					ServerConnectionState_ = NotConnected;
-					ServerCLEntry_->SetStatus (EntryStatus (SOffline, QString ()));
+					ServerCLEntry_->SetStatus (EntryStatus (SOffline, {}));
 					socket->Close ();
 					Account_->GetClientConnection ()->serverDisconnected (ServerId_);
 				});
@@ -750,7 +750,7 @@ namespace LC::Azoth::Acetamide
 				[this] (QAbstractSocket::SocketError, const QString& errorString)
 				{
 					ServerConnectionState_ = NotConnected;
-					ServerCLEntry_->SetStatus (EntryStatus (SError, errorString));
+					ServerCLEntry_->SetStatus (EntryStatus (SError, Util::PlainTextString { errorString }));
 
 					const auto& e = Util::MakeNotification (Lits::AzothAcetamide,
 							Util::PlainTextString { errorString },
@@ -763,7 +763,7 @@ namespace LC::Azoth::Acetamide
 				[this] (QAbstractSocket::SocketError, const QString& errorString)
 				{
 					ServerConnectionState_ = NotConnected;
-					ServerCLEntry_->SetStatus (EntryStatus (SError, errorString));
+					ServerCLEntry_->SetStatus (EntryStatus (SError, Util::PlainTextString { errorString }));
 
 					const auto& e = Util::MakeNotification (Lits::AzothAcetamide,
 							Util::PlainTextString { errorString },
@@ -778,7 +778,7 @@ namespace LC::Azoth::Acetamide
 
 	void IrcServerHandler::DisconnectFromServer ()
 	{
-		Account_->ChangeState (EntryStatus (SOffline, QString ()));
+		Account_->ChangeState (EntryStatus (SOffline, {}));
 		ChannelsManager_->CloseAllChannels ();
 
 		const auto& entries = Util::Map (Nick2Entry_, [] (const auto& entry) -> ICLEntry* { return entry.get (); });
@@ -881,7 +881,7 @@ namespace LC::Azoth::Acetamide
 	{
 		auto entry = std::make_shared<ServerParticipantEntry> (nick, this, Account_);
 		emit Account_->GetAccountEmitter ().gotCLItems ({ entry.get () });
-		entry->SetStatus (EntryStatus (SOnline, QString ()));
+		entry->SetStatus (EntryStatus (SOnline, {}));
 		return entry;
 	}
 
@@ -984,8 +984,8 @@ namespace LC::Azoth::Acetamide
 	void IrcServerHandler::ChangeAway (bool away, const QString& message)
 	{
 		away ?
-			Account_->SetState (EntryStatus (SAway, message)) :
-			Account_->SetState (EntryStatus (SOnline, QString ()));
+			Account_->SetState (EntryStatus (SAway, Util::PlainTextString { message })) :
+			Account_->SetState (EntryStatus (SOnline, {}));
 		autoWhoRequest ();
 	}
 

@@ -275,7 +275,7 @@ namespace Xoox
 		if (!IsConnected_ &&
 				state.State_ != SOffline)
 		{
-			emit statusChanged (EntryStatus (SConnecting, QString ()));
+			emit statusChanged (EntryStatus (SConnecting, {}));
 			if (FirstTimeConnect_)
 				emit needPassword ();
 

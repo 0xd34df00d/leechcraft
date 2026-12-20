@@ -14,6 +14,7 @@
 #include <QIcon>
 #include <QXmppRosterIq.h>
 #include <QXmppBookmarkSet.h>
+#include <util/sll/richtextstring.h>
 #include <interfaces/azoth/iaccount.h>
 #include <interfaces/azoth/iextselfinfoaccount.h>
 #include <interfaces/azoth/ihaveservicediscovery.h>
@@ -49,7 +50,7 @@ namespace Xoox
 	struct GlooxAccountState
 	{
 		State State_ = SOffline;
-		QString Status_ = {};
+		Util::PlainTextString Status_ = {};
 		int Priority_ = 0;
 	};
 

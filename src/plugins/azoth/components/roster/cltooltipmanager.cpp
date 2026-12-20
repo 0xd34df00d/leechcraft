@@ -101,7 +101,7 @@ namespace Azoth
 		QString Status2Str (const EntryStatus& status)
 		{
 			auto result = "<table><tr><td valign='middle'>" + StateToString (status.State_);
-			const QString& statusString = status.StatusString_.toHtmlEscaped ();
+			const QString& statusString = status.StatusString_.GetPlainText ().toHtmlEscaped ();
 			if (!statusString.isEmpty ())
 				result += " (" + statusString + ")";
 

@@ -347,9 +347,9 @@ namespace LC::Azoth
 	void ChatEventsAdapter::EmitStatusEventImpl (const Util::PlainTextString& displayName, const EntryStatus& status)
 	{
 		const Util::PlainTextString stateStr { StateToString (status.State_) };
-		const auto& statusText = status.StatusString_.isEmpty () ?
+		const auto& statusText = status.StatusString_.IsEmpty () ?
 				stateStr :
-				"%1 (%2)"_pts.Arg (stateStr, Util::PlainTextString { status.StatusString_ });
+				"%1 (%2)"_pts.Arg (stateStr, status.StatusString_);
 		emit gotEvent ({ .Text_ { Util::PlainTextString { tr ("%1 is now %2") }.Arg (displayName, statusText) } });
 	}
 }

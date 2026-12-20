@@ -11,6 +11,7 @@
 #include <variant>
 #include <QHashFunctions>
 #include <QMetaType>
+#include <util/sll/richtextstring.h>
 #include <interfaces/azoth/imessage.h>
 
 namespace LC::Azoth
@@ -272,7 +273,7 @@ namespace LC::Azoth
 
 		/** @brief The string of the entry accompanying its state.
 		 */
-		QString StatusString_ {};
+		Util::PlainTextString StatusString_ {};
 
 		bool operator== (const EntryStatus& es2) const = default;
 	};

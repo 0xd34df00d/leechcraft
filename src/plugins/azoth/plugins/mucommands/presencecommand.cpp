@@ -223,7 +223,7 @@ namespace MuCommands
 
 			StatusMangler_f operator() (const FullState_t& fullState) const
 			{
-				const auto& statusStr = QString::fromUtf8 (fullState.second.c_str ());
+				const Util::PlainTextString statusStr { QString::fromUtf8 (fullState.second.c_str ()) };
 				const EntryStatus status { fullState.first, statusStr };
 				return [status] (const EntryStatus&) { return status; };
 			}
@@ -252,7 +252,8 @@ namespace MuCommands
 							throw CommandException { QObject::tr ("Cannot find custom status %1.")
 										.arg ("<em>" + stateNameStr + "</em>") };
 
-						const EntryStatus status { customStatus->State_, customStatus->Text_ };
+						const Util::PlainTextString text { customStatus->Text_ };
+						const EntryStatus status { customStatus->State_, text };
 						return [status] (const EntryStatus&) { return status; };
 					}
 				};
@@ -266,7 +267,7 @@ namespace MuCommands
 
 			StatusMangler_f operator() (const std::string& msg) const
 			{
-				const auto& msgStr = QString::fromUtf8 (msg.c_str ());
+				const Util::PlainTextString msgStr { QString::fromUtf8 (msg.c_str ()) };
 				return [msgStr] (const EntryStatus& status) { return EntryStatus { status.State_, msgStr }; };
 			}
 		};

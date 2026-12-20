@@ -288,13 +288,14 @@ namespace XooxUtil
 
 	EntryStatus PresenceToStatus (const QXmppPresence& pres)
 	{
-		EntryStatus st (static_cast<State> (pres.availableStatusType () + 1), pres.statusText ());
+		EntryStatus st (static_cast<State> (pres.availableStatusType () + 1),
+				Util::PlainTextString { pres.statusText () });
 		if (pres.type () == QXmppPresence::Unavailable)
 			st.State_ = SOffline;
 		return st;
 	}
 
-	QXmppPresence StatusToPresence (State state, const QString& text, int prio)
+	QXmppPresence StatusToPresence (State state, const Util::PlainTextString& text, int prio)
 	{
 		QXmppPresence::Type presType = state == SOffline ?
 				QXmppPresence::Unavailable :
@@ -303,7 +304,7 @@ namespace XooxUtil
 		QXmppPresence pres (presType);
 		if (state != SOffline && state <= SInvisible)
 			pres.setAvailableStatusType (static_cast<QXmppPresence::AvailableStatusType> (state - 1));
-		pres.setStatusText (text);
+		pres.setStatusText (text.GetPlainText ());
 		pres.setPriority (prio);
 
 		return pres;

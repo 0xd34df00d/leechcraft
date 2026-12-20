@@ -762,18 +762,18 @@ namespace Azoth
 	namespace
 	{
 		Util::RichTextString GetStatusChangeText (const ICLEntry *entry,
-				const EntryStatus& entrySt, const QString& variant, QString status)
+				const EntryStatus& entrySt, const QString& variant, Util::PlainTextString status)
 		{
-			if (!entrySt.StatusString_.isEmpty ())
-				status += " (" + entrySt.StatusString_ + ")";
+			if (!entrySt.StatusString_.IsEmpty ())
+				status = "%1 (%2)"_pts.Arg (status, entrySt.StatusString_);
 
 			const auto& name = entry->GetEntryName ();
 			const auto parent = entry->GetParentCLEntry ();
 			if (!variant.isEmpty () || !parent)
 				return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
-						.Arg (Util::Name (variant.isEmpty () ? name : name + '/' + Util::PlainTextString { variant }), Util::PlainTextString { status });
+						.Arg (Util::Name (variant.isEmpty () ? name : name + '/' + Util::PlainTextString { variant }), status);
 			return Util::PlainTextString { NotificationsManager::tr ("%1 in room %2 is now %3.") }
-					.Arg (Util::Name (name), Util::Name (parent->GetEntryName ()), Util::PlainTextString { status });
+					.Arg (Util::Name (name), Util::Name (parent->GetEntryName ()), status);
 		}
 	}
 
@@ -790,14 +790,15 @@ namespace Azoth
 				extAcc->GetSelfContact () == entry->GetQObject ())
 			return;
 
-		const auto& text = GetStatusChangeText (entry, entrySt, variant, StateToString (entrySt.State_));
+		const auto& text = GetStatusChangeText (entry, entrySt, variant,
+				Util::PlainTextString { StateToString (entrySt.State_) });
 
 		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
 		e.Mime_ += "+advanced";
 
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMStatusChange;
 		e.Additional_ [AN::EF::Count] = 1;
-		e.Additional_ [Fields::Msg] = entrySt.StatusString_;
+		e.Additional_ [Fields::Msg] = entrySt.StatusString_.GetPlainText ();
 		e.Additional_ [Fields::NewStatus] = StateToId (entrySt.State_);
 
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "StatusChangeEvent"_qs });

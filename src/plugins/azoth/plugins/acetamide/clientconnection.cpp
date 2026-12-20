@@ -273,8 +273,8 @@ namespace LC::Azoth::Acetamide
 	{
 		if (Account_->GetState ().State_ == SOffline)
 		{
-			Account_->ChangeState (EntryStatus (SOnline, QString ()));
-			Account_->SetState (EntryStatus (SOnline, QString ()));
+			Account_->ChangeState (EntryStatus (SOnline, {}));
+			Account_->SetState (EntryStatus (SOnline, {}));
 		}
 	}
 
@@ -289,8 +289,7 @@ namespace LC::Azoth::Acetamide
 		entry->deleteLater ();
 
 		if (ServerHandlers_.isEmpty ())
-			Account_->SetState (EntryStatus (SOffline,
-					QString ()));
+			Account_->SetState (EntryStatus (SOffline, {}));
 	}
 
 	void ClientConnection::HandleLog (IMessage::Direction type, const QString& msg)

@@ -56,7 +56,7 @@ namespace LC::Azoth
 			constexpr quint8 version = 1;
 			out << version
 				<< static_cast<quint8> (status.State_)
-				<< status.StatusString_;
+				<< status.StatusString_.Serialize ();
 			return out;
 		}
 
@@ -66,9 +66,11 @@ namespace LC::Azoth
 				return in;
 
 			quint8 state;
+			QString statusString;
 			in >> state
-				>> status.StatusString_;
+				>> statusString;
 			status.State_ = static_cast<State> (state);
+			status.StatusString_ = Util::PlainTextString::Deserialize (statusString);
 			return in;
 		}
 

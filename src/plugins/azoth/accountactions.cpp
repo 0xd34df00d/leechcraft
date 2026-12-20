@@ -61,7 +61,7 @@ namespace LC::Azoth::Actions
 		{
 			EntryStatus status;
 			if (state != SInvalid)
-				status = EntryStatus { state, StatusChange::GetStatusText (state, text) };
+				status = EntryStatus { state, Util::PlainTextString { StatusChange::GetStatusText (state, text) } };
 			else
 			{
 				SetStatusDialog ssd { acc->GetAccountId ().ToString (), GetDialogParent () };

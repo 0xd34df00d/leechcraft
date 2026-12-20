@@ -138,7 +138,7 @@ namespace LC::Azoth::Acetamide
 			UserName_ != widget->GetUserName () ||
 			NickNames_ != widget->GetNickNames ()))
 		{
-			ChangeState (EntryStatus (SOffline, QString  ()));
+			ChangeState (EntryStatus (SOffline, {}));
 		}
 
 		RealName_ = widget->GetRealName ();
@@ -151,7 +151,7 @@ namespace LC::Azoth::Acetamide
 
 
 		if (lastState != SOffline)
-			ChangeState (EntryStatus (lastState, QString ()));
+			ChangeState (EntryStatus (lastState, {}));
 
 		emit accountSettingsChanged ();
 	}
@@ -308,7 +308,7 @@ namespace LC::Azoth::Acetamide
 					SetState (newStatus);
 			}
 			else if (newStatus.State_ == SAway)
-				ClientConnection_->SetAway (true, newStatus.StatusString_);
+				ClientConnection_->SetAway (true, newStatus.StatusString_.UnsafeUnwrap ());
 
 			if (autoJoin && ActiveChannels_.isEmpty ())
 				ActiveChannels_ << GetBookmarks ();

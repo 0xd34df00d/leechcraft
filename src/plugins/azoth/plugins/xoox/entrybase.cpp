@@ -621,7 +621,7 @@ namespace Xoox
 		for (const auto& var : Variants ())
 			SetStatus ({}, var, {});
 
-		SetStatus ({ SError, presence.error ().text () }, {}, {});
+		SetStatus ({ SError, Util::PlainTextString { presence.error ().text () } }, {}, {});
 	}
 
 	void EntryBase::SetOffline ()

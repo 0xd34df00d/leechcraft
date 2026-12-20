@@ -93,15 +93,15 @@ namespace Azoth
 		return Ui_.StatusBox_->itemData (idx, Roles::ItemState).value<State> ();
 	}
 
-	QString SetStatusDialog::GetStatusText () const
+	Util::PlainTextString SetStatusDialog::GetStatusText () const
 	{
-		return Ui_.StatusText_->toPlainText ();
+		return { Ui_.StatusText_->toPlainText () };
 	}
 
 	void SetStatusDialog::save ()
 	{
 		const auto& name = BuildSettingName (Context_, GetState ());
-		XmlSettingsManager::Instance ().setProperty (name, GetStatusText ());
+		XmlSettingsManager::Instance ().setProperty (name, GetStatusText ().Serialize ());
 	}
 
 	void SetStatusDialog::on_StatusBox__currentIndexChanged ()

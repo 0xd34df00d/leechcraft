@@ -201,7 +201,7 @@ namespace LC::Azoth::Acetamide
  			}
 
 		entry->SetRole (role);
-		entry->SetStatus (EntryStatus (SOnline, QString ()));
+		entry->SetStatus (EntryStatus (SOnline, {}));
 
 		if (!existed)
 			emit CM_->GetAccount ()->GetAccountEmitter ().gotCLItems ({ entry.get () });
@@ -546,8 +546,8 @@ namespace LC::Azoth::Acetamide
 			entry->SetHostName (message.Host_);
 			entry->SetRealName (message.RealName_);
 			entry->SetStatus (message.IsAway_ ?
-					EntryStatus (SAway, QString ()) :
-					EntryStatus (SOnline, QString ()));
+					EntryStatus (SAway, {}) :
+					EntryStatus (SOnline, {}));
 		}
 	}
 

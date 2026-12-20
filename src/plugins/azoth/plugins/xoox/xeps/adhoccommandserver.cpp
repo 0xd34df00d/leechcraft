@@ -268,7 +268,7 @@ namespace Xoox
 		QXmppDataForm::Field msgField (QXmppDataForm::Field::TextMultiField);
 		msgField.setLabel (tr ("Status message"));
 		msgField.setKey ("status-message");
-		msgField.setValue (state.Status_);
+		msgField.setValue (state.Status_.GetPlainText ());
 		fields << msgField;
 
 		QXmppDataForm form (QXmppDataForm::Form);
@@ -291,7 +291,7 @@ namespace Xoox
 			else if (field.key () == "status-priority")
 				newState.Priority_ = field.value ().toInt ();
 			else if (field.key () == "status-message")
-				newState.Status_ = field.value ().toString ();
+				newState.Status_ = Util::PlainTextString { field.value ().toString () };
 		}
 
 		if (newState == Conn_->GetLastState ())

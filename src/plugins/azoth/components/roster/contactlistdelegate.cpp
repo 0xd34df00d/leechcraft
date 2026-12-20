@@ -316,7 +316,7 @@ namespace Azoth
 
 		const QIcon& stateIcon = index.data (Qt::DecorationRole).value<QIcon> ();
 		QString name = index.data (Qt::DisplayRole).value<QString> ();
-		const QString status = entry->GetStatus ().StatusString_.replace ('\n', ' ');
+		const QString status = entry->GetStatus ().StatusString_.GetPlainText ().replace ('\n', ' ');
 		const QImage& avatarImg = ShowAvatars_ ?
 				RequestAvatar (Avatars_, entry->GetGlobalStrongestId (), View_, index, iconSize) :
 				QImage {};

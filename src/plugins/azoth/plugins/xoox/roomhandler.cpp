@@ -647,7 +647,7 @@ namespace Xoox
 
 		// TODO this will be unnecessary once messages become plain structs emitted from entries
 		if (entry->HasUnreadMsgs ())
-			entry->SetStatus (EntryStatus (SOffline, reason.UnsafeUnwrap ()),
+			entry->SetStatus (EntryStatus (SOffline, reason),
 					QString (), QXmppPresence (QXmppPresence::Unavailable));
 		else
 			RemoveEntry (entry.get ());
