@@ -7,6 +7,8 @@
  **********************************************************************/
 
 #include "advancedpermchangedialog.h"
+#include <util/gui/util.h>
+#include <util/sll/richtextstring.h>
 #include "interfaces/azoth/iclentry.h"
 #include "interfaces/azoth/imucperms.h"
 
@@ -20,15 +22,17 @@ namespace Azoth
 	{
 		Ui_.setupUi (this);
 
-		QStringList names;
+		QList<Util::RichTextString> names;
 		for (const auto entry : entries)
-			names << entry->GetEntryName ().UnsafeUnwrap ();
+			names << Util::Name (entry->GetEntryName ());
 
 		auto perms = qobject_cast<IMUCPerms*> (entries.front ()->GetParentCLEntryObject ());
-		Ui_.NameLabel_->setText (tr ("Set %1 to %2 for %3")
-					.arg (perms->GetUserString (permClass).UnsafeUnwrap ())
-					.arg (perms->GetUserString (perm).UnsafeUnwrap ())
-					.arg ("<em>" + names.join ("</em>; <em>") + "</em>"));
+		const auto& text = Util::PlainTextString { tr ("Set %1 to %2 for %3") }
+				.Arg (perms->GetUserString (permClass),
+						perms->GetUserString (perm),
+						Util::FormatHumanReadableList (names));
+		Ui_.NameLabel_->setTextFormat (Qt::RichText);
+		Ui_.NameLabel_->setText (text.ToHtml ());
 	}
 
 	QString AdvancedPermChangeDialog::GetReason () const
