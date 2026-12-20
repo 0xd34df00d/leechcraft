@@ -208,9 +208,9 @@ namespace Azoth
 
 		void FormatTune (QString& tip, const Media::AudioInfo& tuneInfo)
 		{
-			const auto& artist = tuneInfo.Artist_;
-			const auto& source = tuneInfo.Album_;
-			const auto& title = tuneInfo.Title_;
+			const auto artist = Util::SingleLine (Util::PlainTextString { tuneInfo.Artist_ }).ToHtml ();
+			const auto source = Util::SingleLine (Util::PlainTextString { tuneInfo.Album_ }).ToHtml ();
+			const auto title = Util::SingleLine (Util::PlainTextString { tuneInfo.Title_ }).ToHtml ();
 
 			if (artist.isEmpty () && title.isEmpty ())
 				return;
@@ -365,7 +365,7 @@ namespace Azoth
 			tip += "<hr />";
 			if (!variant.isEmpty ())
 			{
-				tip += "<strong>" + variant;
+				tip += "<strong>" + Util::SingleLine (Util::PlainTextString { variant }).ToHtml ();
 				if (info.contains ("priority"))
 					tip += " (" + QString::number (info.value ("priority").toInt ()) + ")";
 				tip += "</strong>";
