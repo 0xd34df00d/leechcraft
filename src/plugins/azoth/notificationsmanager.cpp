@@ -854,12 +854,12 @@ namespace Azoth
 
 			if (info.Specific_.isEmpty ())
 				return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
-						.Arg (Util::Name (entryName), Util::PlainTextString { ActivityDialog::ToHumanReadable (info.General_) });
+						.Arg (Util::Name (entryName), ActivityDialog::ToHumanReadable (info.General_));
 
 			return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2 (in particular, %3).") }
 					.Arg (Util::Name (entryName),
-							Util::PlainTextString { ActivityDialog::ToHumanReadable (info.General_) },
-							Util::PlainTextString { ActivityDialog::ToHumanReadable (info.Specific_) });
+							ActivityDialog::ToHumanReadable (info.General_),
+							ActivityDialog::ToHumanReadable (info.Specific_));
 		}
 	}
 
@@ -893,7 +893,7 @@ namespace Azoth
 						.Arg (Util::Name (entryName));
 
 			return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
-					.Arg (Util::Name (entryName), Util::PlainTextString { MoodDialog::ToHumanReadable (info.Mood_) });
+					.Arg (Util::Name (entryName), MoodDialog::ToHumanReadable (info.Mood_));
 		}
 	}
 

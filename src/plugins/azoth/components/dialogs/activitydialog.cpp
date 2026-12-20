@@ -152,9 +152,9 @@ namespace Azoth
 		return infos;
 	}
 
-	QString ActivityDialog::ToHumanReadable (const QString& str)
+	Util::PlainTextString ActivityDialog::ToHumanReadable (const QString& str)
 	{
-		return tr (str.toLatin1 ().constData ());
+		return Util::PlainTextString { tr (str.toLatin1 ().constData ()) };
 	}
 
 	ActivityDialog::ActivityDialog (QWidget *parent)

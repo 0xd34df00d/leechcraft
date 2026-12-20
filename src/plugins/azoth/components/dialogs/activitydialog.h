@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QDialog>
+#include <util/sll/richtextstring.h>
 #include "ui_activitydialog.h"
 
 namespace LC
@@ -26,7 +27,7 @@ namespace Azoth
 
 		static auto GetActivityInfos ();
 	public:
-		static QString ToHumanReadable (const QString&);
+		static Util::PlainTextString ToHumanReadable (const QString&);
 
 		ActivityDialog (QWidget* = nullptr);
 

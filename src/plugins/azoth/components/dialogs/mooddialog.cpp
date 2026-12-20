@@ -18,9 +18,9 @@ namespace LC
 {
 namespace Azoth
 {
-	QString MoodDialog::ToHumanReadable (const QString& str)
+	Util::PlainTextString MoodDialog::ToHumanReadable (const QString& str)
 	{
-		return tr (str.toLatin1 ().constData ());
+		return Util::PlainTextString { tr (str.toLatin1 ().constData ()) };
 	}
 
 	MoodDialog::MoodDialog (QWidget *parent)

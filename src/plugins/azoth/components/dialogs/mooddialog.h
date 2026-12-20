@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QDialog>
+#include <util/sll/richtextstring.h>
 #include "ui_mooddialog.h"
 
 namespace LC
@@ -23,7 +24,7 @@ namespace Azoth
 
 		Ui::MoodDialog Ui_;
 	public:
-		static QString ToHumanReadable (const QString&);
+		static Util::PlainTextString ToHumanReadable (const QString&);
 
 		MoodDialog (QWidget* = nullptr);
 		

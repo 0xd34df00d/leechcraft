@@ -187,7 +187,7 @@ namespace Azoth
 				return;
 
 			tip += "<br />" + Core::tr ("Mood:") + ' ';
-			tip += MoodDialog::ToHumanReadable (moodInfo.Mood_);
+			tip += Util::SingleLine (MoodDialog::ToHumanReadable (moodInfo.Mood_)).ToHtml ();
 			if (!moodInfo.Text_.IsEmpty ())
 				tip += " (" + Util::SingleLine (moodInfo.Text_).ToHtml () + ")";
 		}
@@ -198,10 +198,10 @@ namespace Azoth
 				return;
 
 			tip += "<br />" + Core::tr ("Activity:") + ' ';
-			tip += ActivityDialog::ToHumanReadable (actInfo.General_);
+			tip += Util::SingleLine (ActivityDialog::ToHumanReadable (actInfo.General_)).ToHtml ();
 			const auto& specific = ActivityDialog::ToHumanReadable (actInfo.Specific_);
-			if (!specific.isEmpty ())
-				tip += " (" + specific + ")";
+			if (!specific.IsEmpty ())
+				tip += " (" + Util::SingleLine (specific).ToHtml () + ")";
 			if (!actInfo.Text_.IsEmpty ())
 				tip += " (" + Util::SingleLine (actInfo.Text_).ToHtml () + ")";
 		}
