@@ -55,18 +55,19 @@ namespace MuCommands
 	{
 		const auto mucEntry = qobject_cast<IMUCEntry*> (entry->GetQObject ());
 
-		QStringList names;
+		QList<Util::PlainTextString> names;
 		for (const auto part : mucEntry->GetParticipants ())
 		{
 			const auto& name = part->GetEntryName ();
 			if (!name.IsEmpty ())
-				names << name.UnsafeUnwrap ();
+				names << name;
 		}
-		names.sort ();
+		std::ranges::sort (names);
 
-		const auto& contents = QObject::tr ("MUC's participants: ") + "<ul><li>" +
-				names.join ("</li><li>") + "</li></ul>";
-		InjectMessage (azothProxy, entry, contents);
+		const Util::PlainTextString header { QObject::tr ("MUC's participants: ") };
+		const QList<Util::RichTextString> items { names.begin (), names.end () };
+		const auto& contents = "%1%2"_pts.Arg (header, Util::List (items));
+		InjectMessage (azothProxy, entry, contents.ToHtml ());
 
 		return true;
 	}
