@@ -34,6 +34,7 @@
 #include "interfaces/azoth/imucprotocol.h"
 #include "interfaces/azoth/ihavecontactmood.h"
 #include "interfaces/azoth/ihavecontactactivity.h"
+#include "interfaces/azoth/ihavecontactlocation.h"
 #include "interfaces/azoth/moodinfo.h"
 #include "interfaces/azoth/activityinfo.h"
 #include "core.h"
@@ -218,9 +219,15 @@ namespace LC::Azoth::Actions
 			if (const auto isg = qobject_cast<ISupportGeolocation*> (accObj))
 				menu->addAction (AccountActions::tr ("Set location..."),
 						accObj,
-						[isg]
+						[isg, iesi]
 						{
 							LocationDialog dia { GetDialogParent () };
+							InitSelfDialog (iesi, &IHaveContactLocation::GetUserLocation,
+									[&dia] (const GeolocationInfo_t& info)
+									{
+										if (!info.isEmpty ())
+											dia.SetInfo (info);
+									});
 							if (dia.exec () == QDialog::Accepted)
 								isg->SetGeolocationInfo (dia.GetInfo ());
 						});
