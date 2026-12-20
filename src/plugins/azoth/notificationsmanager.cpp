@@ -953,8 +953,22 @@ namespace Azoth
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMEventLocationChange;
 		e.Additional_ [AN::EF::Count] = 1;
 
-		e.Additional_ [AN::Field::IMLocationLongitude] = location ["lon"].toDouble ();
-		e.Additional_ [AN::Field::IMLocationLatitude] = location ["lat"].toDouble ();
+		bool lonOk = false;
+		bool latOk = false;
+		const auto lon = location ["lon"].toDouble (&lonOk);
+		const auto lat = location ["lat"].toDouble (&latOk);
+		if (lonOk && latOk)
+		{
+			e.Additional_ [AN::Field::IMLocationLongitude] = lon;
+			e.Additional_ [AN::Field::IMLocationLatitude] = lat;
+		}
+
+		if (const auto& country = location ["country"].toString ();
+			!country.isEmpty ())
+			e.Additional_ [AN::Field::IMLocationCountry] = country;
+		if (const auto& locality = location ["locality"].toString ();
+			!locality.isEmpty ())
+			e.Additional_ [AN::Field::IMLocationLocality] = locality;
 
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "LocationChangeEvent"_qs });
 	}
