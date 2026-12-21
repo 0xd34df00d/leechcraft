@@ -126,6 +126,8 @@ namespace LC::Util
 	 */
 	UTIL_GUI_API QString FormatHumanReadableList (QStringList items);
 
+	UTIL_GUI_API PlainTextString FormatHumanReadableList (const QList<PlainTextString>& items);
+
 	UTIL_GUI_API RichTextString FormatHumanReadableList (const QList<RichTextString>& items);
 
 	/** @brief Builds a sentence about `items`, choosing its form by their count.

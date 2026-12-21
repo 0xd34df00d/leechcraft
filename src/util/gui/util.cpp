@@ -149,6 +149,22 @@ namespace LC::Util
 		}
 	}
 
+	PlainTextString FormatHumanReadableList (const QList<PlainTextString>& items)
+	{
+		switch (items.size ())
+		{
+		case 0:
+			return {};
+		case 1:
+			return items [0];
+		default:
+		{
+			const auto& head = Map (items.first (items.size () - 1), &PlainTextString::GetPlainText).join (u", "_qsv);
+			return PlainTextString { GetListConjunctionPattern () }.Arg (PlainTextString { head }, items.last ());
+		}
+		}
+	}
+
 	RichTextString FormatHumanReadableList (const QList<RichTextString>& items)
 	{
 		switch (items.size ())
