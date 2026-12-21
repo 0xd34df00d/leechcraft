@@ -523,6 +523,9 @@ namespace Azoth
 		QString AnTypeOf (const Notifications::AttentionRequest&) { return AN::TypeIMAttention; }
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 
+		template<Notifications::KnownEvent Event>
+		QString AnTypeOf (const Event&) = delete ("Don't forget to overload AnTypeOf for this event");
+
 		const auto SenderId = "org.LeechCraft.Azoth"_qba;
 
 		template<typename>
