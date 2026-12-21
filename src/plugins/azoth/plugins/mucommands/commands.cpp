@@ -248,7 +248,7 @@ namespace MuCommands
 			auto add = [&fields] (const QString& name, const QString& value)
 			{
 				if (!value.isEmpty ())
-					fields << "<strong>" + name + ":</strong> " + value;
+					fields << "<strong>" + name + ":</strong> " + Util::PlainTextString { value }.ToHtml ();
 			};
 
 			add (QObject::tr ("Type"), info ["client_type"].toString ());
@@ -274,10 +274,13 @@ namespace MuCommands
 				return;
 			}
 
-			auto body = QObject::tr ("Client information for %1:")
-					.arg (var.isEmpty () && target->Variants ().size () == 1 ?
-							name :
-							target->GetHumanReadableAddress () + '/' + var);
+			const Util::PlainTextString whose
+			{
+				var.isEmpty () && target->Variants ().size () == 1 ?
+						name :
+						target->GetHumanReadableAddress () + '/' + var
+			};
+			auto body = QObject::tr ("Client information for %1:").arg (whose.ToHtml ());
 			body += fields.isEmpty () ?
 					QObject::tr ("no information available.") :
 					"<ul><li>" + fields.join ("</li><li>") + "</li></ul>";
