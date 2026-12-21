@@ -98,18 +98,18 @@ namespace LC::Azoth
 			}
 		};
 
-		QStringList PermsToStrings (const IMUCPerms& perms, const MUCPerms_t& permsMap)
+		QList<Util::PlainTextString> PermsToStrings (const IMUCPerms& perms, const MUCPerms_t& permsMap)
 		{
-			QStringList permsStrings;
+			QList<Util::PlainTextString> permsStrings;
 			for (const auto& permsList : permsMap)
 				for (const auto& perm : permsList)
-					permsStrings << perms.GetUserString (perm).GetPlainText ();
+					permsStrings << perms.GetUserString (perm);
 			return permsStrings;
 		}
 
 		Util::PlainTextString FormatPerms (const IMUCPerms& perms, const MUCPerms_t& permsMap)
 		{
-			return Util::PlainTextString { Util::FormatHumanReadableList (PermsToStrings (perms, permsMap)) };
+			return Util::FormatHumanReadableList (PermsToStrings (perms, permsMap));
 		}
 
 		class MucAdapter : public ChatEventsAdapter
@@ -182,13 +182,14 @@ namespace LC::Azoth
 				}
 			}
 		private:
-			static Util::PlainTextString MakeJoinString (const ICLEntry& part, const QStringList& perms)
+			static Util::PlainTextString MakeJoinString (const ICLEntry& part,
+					const QList<Util::PlainTextString>& perms)
 			{
 				const auto& name = part.GetEntryName ();
 				return perms.isEmpty () ?
 						Util::PlainTextString { tr ("%1 has entered the room") }.Arg (name) :
 						Util::PlainTextString { tr ("%1 has entered the room as %2") }
-								.Arg (name, Util::PlainTextString { Util::FormatHumanReadableList (perms) });
+								.Arg (name, Util::FormatHumanReadableList (perms));
 			}
 
 			static Util::PlainTextString MakeActorReasonClause (const ICLEntry *actor,
@@ -271,20 +272,20 @@ namespace LC::Azoth
 				if (!CheckShow ("ShowJoinsLeaves"))
 					return;
 
-				QStringList permsStrings;
+				QList<Util::PlainTextString> permsStrings;
 				if (Perms_)
 					permsStrings = PermsToStrings (*Perms_, Perms_->GetPerms (part));
 				emit gotEvent ({ .Text_ { MakeJoinString (part, permsStrings) } });
 			}
 
-			static QString GetOutActionString (MucEvents::ParticipantForcedOut::Action action)
+			static Util::PlainTextString GetOutActionString (MucEvents::ParticipantForcedOut::Action action)
 			{
 				switch (action)
 				{
 				case MucEvents::ParticipantForcedOut::Action::Kicked:
-					return tr ("kicked");
+					return Util::PlainTextString { tr ("kicked") };
 				case MucEvents::ParticipantForcedOut::Action::Banned:
-					return tr ("banned");
+					return Util::PlainTextString { tr ("banned") };
 				}
 				std::unreachable ();
 			}
@@ -305,7 +306,7 @@ namespace LC::Azoth
 						},
 						[&name] (const MucEvents::ParticipantForcedOut& event)
 						{
-							const Util::PlainTextString action { GetOutActionString (event.Action_) };
+							const auto& action = GetOutActionString (event.Action_);
 							const auto& addendum = MakeActorReasonClause (event.Actor_, event.Reason_);
 							return addendum.IsEmpty () ?
 									Util::PlainTextString { tr ("%1 has been %2") }.Arg (name, action) :
