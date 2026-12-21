@@ -31,7 +31,7 @@ namespace LC::Azoth
 
 	struct InviteRefusal
 	{
-		QString Message_;
+		Util::PlainTextString Message_;
 	};
 
 	struct InvitePlan

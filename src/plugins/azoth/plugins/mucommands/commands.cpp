@@ -961,7 +961,7 @@ namespace MuCommands
 					},
 					[&] (IMUCEntry::CannotInvite why)
 					{
-						InjectMessage (azothProxy, entry, FormatInviteRefusal (invitee, muc, why));
+						InjectMessage (azothProxy, entry, FormatInviteRefusal (invitee, muc, why).UnsafeUnwrap ());
 					});
 		}
 	}

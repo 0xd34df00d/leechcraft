@@ -203,10 +203,12 @@ namespace LC::Azoth::DndUtil
 
 			const auto warnGuard = Util::MakeScopeGuard ([&]
 					{
-						if (!refusals.isEmpty ())
-							Util::Dialogs::Warning (parent,
-									Trs::tr ("Conference invitation"),
-									Util::Map (refusals, &InviteRefusal::Message_).join ('\n'));
+						if (refusals.isEmpty ())
+							return;
+
+						const auto& messages = Util::Map (refusals,
+								[] (const InviteRefusal& refusal) { return refusal.Message_.UnsafeUnwrap (); });
+						Util::Dialogs::Warning (parent, Trs::tr ("Conference invitation"), messages.join ('\n'));
 					});
 
 			if (plans.isEmpty ())

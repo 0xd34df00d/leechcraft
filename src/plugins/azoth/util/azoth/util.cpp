@@ -93,13 +93,15 @@ namespace LC::Azoth
 		return name + " ("_pts + address + ")"_pts;
 	}
 
-	QString FormatInviteRefusal (const ICLEntry& invitee, const IMUCEntry& muc, IMUCEntry::CannotInvite reason)
+	Util::PlainTextString FormatInviteRefusal (const ICLEntry& invitee,
+			const IMUCEntry& muc, IMUCEntry::CannotInvite reason)
 	{
 		using enum IMUCEntry::CannotInvite;
 
 		const auto& format = [&] (const QString& pattern)
 		{
-			return pattern.arg (FormatNameWithAddress (invitee).UnsafeUnwrap (), FormatNameWithAddress (muc.AsCLEntry ()).UnsafeUnwrap ());
+			return Util::PlainTextString { pattern }
+					.Arg (FormatNameWithAddress (invitee), FormatNameWithAddress (muc.AsCLEntry ()));
 		};
 
 		switch (reason)

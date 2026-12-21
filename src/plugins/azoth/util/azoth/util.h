@@ -26,7 +26,8 @@ namespace LC::Azoth
 	AZOTH_UTIL_API QString StateToId (State);
 
 	AZOTH_UTIL_API Util::PlainTextString FormatNameWithAddress (const ICLEntry&);
-	AZOTH_UTIL_API QString FormatInviteRefusal (const ICLEntry& invitee, const IMUCEntry& muc, IMUCEntry::CannotInvite reason);
+	AZOTH_UTIL_API Util::PlainTextString FormatInviteRefusal (const ICLEntry& invitee,
+			const IMUCEntry& muc, IMUCEntry::CannotInvite reason);
 
 	AZOTH_UTIL_API void RejoinMuc (const IMUCEntry& entry);
 	AZOTH_UTIL_API void RejoinMuc (IAccount& acc, const QVariantMap& identiyfingData);
