@@ -945,7 +945,9 @@ namespace MuCommands
 				return true;
 
 			InjectMessage (azothProxy, entry,
-					QObject::tr ("%1 does not support invitations.").arg (FormatNameWithAddress (muc.AsCLEntry ()).UnsafeUnwrap ()));
+					Util::PlainTextString { QObject::tr ("%1 does not support invitations.") }
+							.Arg (FormatNameWithAddress (muc.AsCLEntry ()))
+							.ToHtml ());
 			return false;
 		}
 
@@ -956,12 +958,14 @@ namespace MuCommands
 					[&] (IMUCEntry::MightInviteTag)
 					{
 						muc.InviteToMUC (invitee, reason);
-						InjectMessage (azothProxy, entry, QObject::tr ("Invited %1 to %2.")
-								.arg (FormatNameWithAddress (invitee).UnsafeUnwrap (), FormatNameWithAddress (muc.AsCLEntry ()).UnsafeUnwrap ()));
+						InjectMessage (azothProxy, entry,
+								Util::PlainTextString { QObject::tr ("Invited %1 to %2.") }
+										.Arg (FormatNameWithAddress (invitee), FormatNameWithAddress (muc.AsCLEntry ()))
+										.ToHtml ());
 					},
 					[&] (IMUCEntry::CannotInvite why)
 					{
-						InjectMessage (azothProxy, entry, FormatInviteRefusal (invitee, muc, why).UnsafeUnwrap ());
+						InjectMessage (azothProxy, entry, FormatInviteRefusal (invitee, muc, why).ToHtml ());
 					});
 		}
 	}
@@ -982,12 +986,20 @@ namespace MuCommands
 			else if (mucEntry->GetMUCFeatures () & IMUCEntry::MUCFCanInviteByAddress)
 			{
 				mucEntry->InviteToMUC (id, reason);
-				InjectMessage (azothProxy, entry, QObject::tr ("Invited %1 to %2.")
-						.arg (id, entry->GetEntryName ().UnsafeUnwrap ()));
+				InjectMessage (azothProxy, entry,
+						Util::PlainTextString { QObject::tr ("Invited %1 to %2.") }
+								.Arg (Util::PlainTextString { id }, entry->GetEntryName ())
+								.ToHtml ());
 			}
 			else
-				InjectMessage (azothProxy, entry, QObject::tr ("Unable to resolve %1, and %2 does not support inviting by address.")
-						.arg (id, entry->GetEntryName ().UnsafeUnwrap ()));
+			{
+				const auto& pattern = QObject::tr ("Unable to resolve %1, and %2 does not support "
+						"inviting by address.");
+				InjectMessage (azothProxy, entry,
+						Util::PlainTextString { pattern }
+								.Arg (Util::PlainTextString { id }, entry->GetEntryName ())
+								.ToHtml ());
+			}
 		}
 		else
 		{
@@ -995,7 +1007,9 @@ namespace MuCommands
 			if (!mucEntry)
 			{
 				InjectMessage (azothProxy, entry,
-						QObject::tr ("Unable to resolve multiuser chat for %1.").arg (id));
+						Util::PlainTextString { QObject::tr ("Unable to resolve multiuser chat for %1.") }
+								.Arg (Util::PlainTextString { id })
+								.ToHtml ());
 				return true;
 			}
 
@@ -1003,7 +1017,9 @@ namespace MuCommands
 			if (!mucIface)
 			{
 				InjectMessage (azothProxy, entry,
-						QObject::tr ("%1 is not a multiuser chat.").arg (id));
+						Util::PlainTextString { QObject::tr ("%1 is not a multiuser chat.") }
+								.Arg (Util::PlainTextString { id })
+								.ToHtml ());
 				return true;
 			}
 
