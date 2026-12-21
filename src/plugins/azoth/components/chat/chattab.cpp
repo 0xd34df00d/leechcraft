@@ -674,7 +674,7 @@ namespace Azoth
 			return;
 
 		Ui_.SubjEdit_->setReadOnly (!me->CanChangeSubject ());
-		Ui_.SubjEdit_->setText (me->GetMUCSubject ().UnsafeUnwrap ());
+		Ui_.SubjEdit_->setPlainText (me->GetMUCSubject ().GetPlainText ());
 	}
 
 	void ChatTab::on_SubjChange__released ()
