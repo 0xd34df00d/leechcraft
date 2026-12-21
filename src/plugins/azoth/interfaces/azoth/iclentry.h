@@ -93,6 +93,12 @@ namespace LC::Azoth
 			return const_cast<ICLEntry*> (this)->GetQObject ();
 		}
 
+		template<typename Iface>
+		Iface* GetAs ()
+		{
+			return qobject_cast<Iface*> (GetQObject ());
+		}
+
 		/** Returns the pointer to the parent account that this entry
 		 * belongs to.
 		 *
