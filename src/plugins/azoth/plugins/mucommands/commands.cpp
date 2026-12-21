@@ -132,7 +132,7 @@ namespace MuCommands
 					continue;
 
 				const auto& descr = Util::HandleQVariant (value,
-						[] (const QString& str) { return str; },
+						[] (const QString& str) { return Util::PlainTextString { str }.ToHtml (); },
 						[] (const QImage& image)
 						{
 							return image.isNull () ? QString {} : "<img src='" + Util::GetAsBase64Src (image) + "' alt=''/>";
@@ -143,14 +143,15 @@ namespace MuCommands
 						},
 						[] (const QStringList& list)
 						{
-							return list.isEmpty () ?
-									QString {} :
-									"<ul><li>"_qs + list.join ("</li><li>"_ql) + "</li></ul>"_qs;
+							QList<Util::RichTextString> items;
+							for (const auto& item : list)
+								items << Util::PlainTextString { item };
+							return Util::List (items).ToHtml ();
 						},
 						[&] { return "unhandled data type "_qs + QString::fromUtf8 (value.typeName ()); });
 
 				if (!descr.isEmpty ())
-					strings << "<strong>"_qs + field + ":</strong> "_qs + descr;
+					strings << "<strong>"_qs + Util::PlainTextString { field }.ToHtml () + ":</strong> "_qs + descr;
 			}
 
 			if (strings.isEmpty ())
@@ -207,15 +208,17 @@ namespace MuCommands
 					if (!imie)
 					{
 						InjectMessage (azothProxy, entry,
-								QObject::tr ("%1 doesn't support extended metainformation.").arg ("<em>" + name + "</em>"));
+								QObject::tr ("%1 doesn't support extended metainformation.")
+										.arg (Util::Name (name).ToHtml ()));
 						return;
 					}
 
+					const auto& nameHtml = Util::PlainTextString { name }.ToHtml ();
 					const auto& repr = FormatRepresentation (imie->GetVCardRepresentation ());
 					if (repr.isEmpty ())
 					{
 						InjectMessage (azothProxy, entry,
-								name + ": " + QObject::tr ("no information, would wait for next vcard update..."));
+								nameHtml + ": " + QObject::tr ("no information, would wait for next vcard update..."));
 
 						new Util::SlotClosure<Util::DeleteLaterPolicy>
 						{
@@ -226,7 +229,7 @@ namespace MuCommands
 						};
 					}
 					else
-						InjectMessage (azothProxy, entry, name + ":<br/>" + repr);
+						InjectMessage (azothProxy, entry, nameHtml + ":<br/>" + repr);
 				},
 				azothProxy, entry, text);
 
