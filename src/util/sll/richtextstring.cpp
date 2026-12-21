@@ -17,6 +17,13 @@ namespace LC::Util
 		return RichTextString { *this }.ToHtml ();
 	}
 
+	QString PlainTextString::ToActionText () const
+	{
+		auto text = Text_;
+		text.replace (u'&', "&&"_ql);
+		return text;
+	}
+
 	namespace
 	{
 		constexpr char16_t LineTabulation = u'\v';

@@ -57,6 +57,10 @@ namespace LC::Util
 
 		UTIL_SLL_API QString ToHtml () const;
 
+		/** @brief The text, for a receiver that reads `&` as a mnemonic marker.
+		 */
+		UTIL_SLL_API QString ToActionText () const;
+
 		template<std::convertible_to<RichTextString>... Args>
 		auto Arg (const Args&... args) const;
 
