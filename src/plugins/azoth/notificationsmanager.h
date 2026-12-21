@@ -42,6 +42,7 @@ namespace Azoth
 
 	struct EntryStatus;
 	struct IncomingMessageInfo;
+	struct MoodInfo;
 
 	class NotificationsManager : public QObject
 	{
@@ -93,9 +94,9 @@ namespace Azoth
 
 		void HandleStatusChanged (ICLEntry*, const EntryStatus&, const QString&);
 		void HandleTuneChanged (ICLEntry&, const Media::AudioInfo&);
+		void HandleMoodChanged (ICLEntry&, const MoodInfo&);
 	private slots:
 		void handleActivityChanged (const QString&);
-		void handleMoodChanged (const QString&);
 	signals:
 		void hookGotAuthRequest (LC::IHookProxy_ptr proxy,
 				QObject *entry,

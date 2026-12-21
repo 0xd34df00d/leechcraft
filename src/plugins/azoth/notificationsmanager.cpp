@@ -378,11 +378,14 @@ namespace Azoth
 						HandleTuneChanged (entry, ihct->GetUserTune (variant));
 					});
 
-		if (qobject_cast<IHaveContactMood*> (entryObj))
-			connect (entryObj,
-					SIGNAL (moodChanged (QString)),
+		if (const auto ihcm = qobject_cast<IHaveContactMood*> (entryObj))
+			connect (&ihcm->GetContactMoodEmitter (),
+					&Emitters::ContactMood::moodChanged,
 					this,
-					SLOT (handleMoodChanged (QString)));
+					[this, &entry, ihcm] (const QString& variant)
+					{
+						HandleMoodChanged (entry, ihcm->GetUserMood (variant));
+					});
 
 		if (qobject_cast<IHaveContactActivity*> (entryObj))
 			connect (entryObj,
@@ -974,9 +977,9 @@ namespace Azoth
 
 	namespace
 	{
-		Util::RichTextString GetMoodHRText (ICLEntry *entry, const MoodInfo& info)
+		Util::RichTextString GetMoodHRText (const ICLEntry& entry, const MoodInfo& info)
 		{
-			const auto& entryName = entry->GetEntryName ();
+			const auto& entryName = entry.GetEntryName ();
 			if (info.Mood_.isEmpty ())
 				return Util::PlainTextString { NotificationsManager::tr ("%1 is not in any particular mood anymore.") }
 						.Arg (Util::Name (entryName));
@@ -986,10 +989,8 @@ namespace Azoth
 		}
 	}
 
-	void NotificationsManager::handleMoodChanged (const QString& variant)
+	void NotificationsManager::HandleMoodChanged (ICLEntry& entry, const MoodInfo& info)
 	{
-		const auto entry = qobject_cast<ICLEntry*> (sender ());
-		const auto& info = qobject_cast<IHaveContactMood*> (sender ())->GetUserMood (variant);
 		const auto& text = GetMoodHRText (entry, info);
 
 		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
@@ -1001,7 +1002,7 @@ namespace Azoth
 		e.Additional_ [AN::Field::IMMoodGeneral] = info.Mood_;
 		e.Additional_ [AN::Field::IMMoodText] = info.Text_.GetPlainText ();
 
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "MoodChangeEvent"_qs });
+		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "MoodChangeEvent"_qs });
 	}
 
 	template void NotificationsManager::Cancel<Notifications::IncomingMessage> (const ICLEntry&);

@@ -238,7 +238,6 @@ namespace Xoox
 	signals:
 		void chatTabClosed ();
 
-		void moodChanged (const QString&);
 		void activityChanged (const QString&);
 
 		void gotRecentPosts (const QList<LC::Azoth::Post>&);

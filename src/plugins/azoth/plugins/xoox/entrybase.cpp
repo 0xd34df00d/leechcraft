@@ -854,7 +854,7 @@ namespace Xoox
 				newMood != varInfo.Mood_)
 			{
 				varInfo.Mood_ = std::move (newMood);
-				emit moodChanged (variant);
+				emit MoodEmitter_.moodChanged (variant);
 			}
 		});
 	}

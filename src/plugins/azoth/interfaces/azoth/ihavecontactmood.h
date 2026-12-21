@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include <QObject>
+#include <util/azoth/emitters/contactmood.h>
 
 class QString;
 
@@ -24,10 +24,10 @@ namespace Azoth
 	 * (ICLEntry objects) that support providing information about their
 	 * current mood.
 	 *
-	 * Different variants of an entry (as per ICLEntry::Variants()) can
-	 * have different moods, so exact variant is specified both when
-	 * announcing the mood change via the moodChanged() signal and when
-	 * retrieving the mood via the GetUserMood() function.
+	 * Different variants of an entry (as per `ICLEntry::Variants()`) can
+	 * have different moods, so the exact variant is specified both when
+	 * announcing the mood change via `Emitters::ContactMood::moodChanged()`
+	 * and when retrieving the mood via `GetUserMood()`.
 	 *
 	 * @sa ICLEntry
 	 * @sa IHaveContactActivity
@@ -36,8 +36,12 @@ namespace Azoth
 	 */
 	class IHaveContactMood
 	{
+	protected:
+		Emitters::ContactMood MoodEmitter_;
+
+		virtual ~IHaveContactMood () = default;
 	public:
-		virtual ~IHaveContactMood () {}
+		Emitters::ContactMood& GetContactMoodEmitter () { return MoodEmitter_; }
 
 		/** @brief Returns the user mood for the given \em variant.
 		 *
@@ -50,17 +54,6 @@ namespace Azoth
 		 * \em variant.
 		 */
 		virtual MoodInfo GetUserMood (const QString& variant) const = 0;
-	protected:
-		/** @brief Notifies that entry's user mood has changed.
-		 *
-		 * The actual mood is obtained via the GetUserMood() method.
-		 *
-		 * @note This function is expected to be a signal.
-		 *
-		 * @param[out] variant Variant of the entry whose mood has
-		 * changed.
-		 */
-		virtual void moodChanged (const QString& variant) = 0;
 	};
 }
 }

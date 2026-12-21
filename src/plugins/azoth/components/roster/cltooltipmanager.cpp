@@ -166,11 +166,11 @@ namespace Azoth
 					this,
 					redisplay);
 
-		if (qobject_cast<IHaveContactMood*> (entryObj))
-			connect (entryObj,
-					SIGNAL (moodChanged (QString)),
+		if (const auto ihcm = qobject_cast<IHaveContactMood*> (entryObj))
+			connect (&ihcm->GetContactMoodEmitter (),
+					&Emitters::ContactMood::moodChanged,
 					this,
-					SLOT (redisplayTooltipForSender ()));
+					redisplay);
 
 		if (qobject_cast<IHaveContactActivity*> (entryObj))
 			connect (entryObj,

@@ -31,6 +31,7 @@ add_util_library (azoth-util
 		util/azoth/emitters/attention.cpp
 		util/azoth/emitters/clentry.cpp
 		util/azoth/emitters/contactlocation.cpp
+		util/azoth/emitters/contactmood.cpp
 		util/azoth/emitters/contacttune.cpp
 		util/azoth/emitters/mediacall.cpp
 		util/azoth/emitters/mucentry.cpp
