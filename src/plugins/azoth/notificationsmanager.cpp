@@ -534,10 +534,11 @@ namespace Azoth
 
 		const auto SenderId = "org.LeechCraft.Azoth"_qba;
 
-		struct MustSpecialize {};
-
 		template<typename>
-		inline constexpr MustSpecialize EventId {};
+		struct MustSpecialize_EventId_For;
+
+		template<typename T>
+		inline constexpr MustSpecialize_EventId_For<T> EventId {};
 
 		template<> inline const QString EventId<Notifications::IncomingMessage> = "org.LC.Azoth.IncomingMessage";
 		template<> inline const QString EventId<Notifications::AuthRequest> = "org.LC.Azoth.AuthRequest";
