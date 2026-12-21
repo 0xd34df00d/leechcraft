@@ -50,6 +50,10 @@
 #include "interfaces/azoth/iresourceplugin.h"
 #include "interfaces/azoth/iurihandler.h"
 #include "interfaces/azoth/irichtextmessage.h"
+#include "interfaces/azoth/ihavecontactactivity.h"
+#include "interfaces/azoth/ihavecontactlocation.h"
+#include "interfaces/azoth/ihavecontactmood.h"
+#include "interfaces/azoth/ihavecontacttune.h"
 #include "interfaces/azoth/ihaveservicediscovery.h"
 #include "interfaces/azoth/iextselfinfoaccount.h"
 #include "interfaces/azoth/ihistoryplugin.h"
@@ -1102,6 +1106,32 @@ namespace LC::Azoth
 					for (auto item : Entry2Items_.value (entry))
 						item->model ()->dataChanged (item->index (), item->index ());
 				});
+
+		const auto updateItem = [this, entry] { UpdateItem (entry); };
+
+		if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entryObj))
+			connect (&ihcl->GetContactLocationEmitter (),
+					&Emitters::ContactLocation::locationChanged,
+					this,
+					updateItem);
+
+		if (const auto ihct = qobject_cast<IHaveContactTune*> (entryObj))
+			connect (&ihct->GetContactTuneEmitter (),
+					&Emitters::ContactTune::tuneChanged,
+					this,
+					updateItem);
+
+		if (const auto ihcm = qobject_cast<IHaveContactMood*> (entryObj))
+			connect (&ihcm->GetContactMoodEmitter (),
+					&Emitters::ContactMood::moodChanged,
+					this,
+					updateItem);
+
+		if (const auto ihca = qobject_cast<IHaveContactActivity*> (entryObj))
+			connect (&ihca->GetContactActivityEmitter (),
+					&Emitters::ContactActivity::activityChanged,
+					this,
+					updateItem);
 
 		if (const auto mucEntry = qobject_cast<IMUCEntry*> (entryObj))
 		{
