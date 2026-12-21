@@ -937,7 +937,7 @@ namespace LMP
 			if (url.isEmpty ())
 				url = QUrl::fromLocalFile (info.LocalPath_);
 
-			const Util::PlainTextString ruleName { nameTempl.arg (info.Title_).arg (info.Artist_) };
+			const Util::PlainTextString ruleName { nameTempl.arg (info.Title_, info.Artist_) };
 			const auto& e = Util::MakeANRule (ruleName,
 					"org.LeechCraft.LMP",
 					AN::CatMediaPlayer,
