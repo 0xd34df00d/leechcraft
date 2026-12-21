@@ -240,7 +240,6 @@ namespace Xoox
 
 		void moodChanged (const QString&);
 		void activityChanged (const QString&);
-		void tuneChanged (const QString&);
 
 		void gotRecentPosts (const QList<LC::Azoth::Post>&);
 		void gotNewPost (const LC::Azoth::Post&);

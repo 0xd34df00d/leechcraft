@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include <QObject>
+#include <util/azoth/emitters/contacttune.h>
 
 class QString;
 
@@ -27,10 +27,10 @@ namespace Azoth
 	 * (ICLEntry objects) that support providing information about their
 	 * current tune.
 	 *
-	 * Different variants of an entry (as per ICLEntry::Variants()) can
-	 * have different tunes, so exact variant is specified both when
-	 * announcing the tune change via the tuneChanged() signal and when
-	 * retrieving the tune via the GetUserTune() function.
+	 * Different variants of an entry (as per `ICLEntry::Variants()`) can
+	 * have different tunes, so the exact variant is specified both when
+	 * announcing the tune change via `Emitters::ContactTune::tuneChanged()`
+	 * and when retrieving the tune via `GetUserTune()`.
 	 *
 	 * @sa ICLEntry
 	 * @sa IHaveContactActivity
@@ -38,8 +38,12 @@ namespace Azoth
 	 */
 	class IHaveContactTune
 	{
+	protected:
+		Emitters::ContactTune TuneEmitter_;
+
+		virtual ~IHaveContactTune () = default;
 	public:
-		virtual ~IHaveContactTune () {}
+		Emitters::ContactTune& GetContactTuneEmitter () { return TuneEmitter_; }
 
 		/** @brief Returns the user tune for the given \em variant.
 		 *
@@ -51,17 +55,6 @@ namespace Azoth
 		 * \em variant.
 		 */
 		virtual Media::AudioInfo GetUserTune (const QString& variant) const = 0;
-	protected:
-		/** @brief Notifies that entry's current tune has changed.
-		 *
-		 * The actual tune is obtained via the GetUserTune() method.
-		 *
-		 * @note This function is expected to be a signal.
-		 *
-		 * @param[out] variant Variant of the entry whose tune has
-		 * changed.
-		 */
-		virtual void tuneChanged (const QString& variant) = 0;
 	};
 }
 }

@@ -867,7 +867,7 @@ namespace Xoox
 				newAudio != varInfo.Audio_)
 			{
 				varInfo.Audio_ = std::move (newAudio);
-				emit tuneChanged (variant);
+				emit TuneEmitter_.tuneChanged (variant);
 			}
 		});
 	}

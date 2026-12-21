@@ -160,11 +160,11 @@ namespace Azoth
 					this,
 					redisplay);
 
-		if (qobject_cast<IHaveContactTune*> (entryObj))
-			connect (entryObj,
-					SIGNAL (tuneChanged (QString)),
+		if (const auto ihct = qobject_cast<IHaveContactTune*> (entryObj))
+			connect (&ihct->GetContactTuneEmitter (),
+					&Emitters::ContactTune::tuneChanged,
 					this,
-					SLOT (redisplayTooltipForSender ()));
+					redisplay);
 
 		if (qobject_cast<IHaveContactMood*> (entryObj))
 			connect (entryObj,

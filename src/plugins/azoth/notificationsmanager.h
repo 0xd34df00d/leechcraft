@@ -21,6 +21,11 @@ namespace LC::AN
 
 class IEntityManager;
 
+namespace Media
+{
+	struct AudioInfo;
+}
+
 namespace LC
 {
 namespace Azoth
@@ -87,8 +92,8 @@ namespace Azoth
 		void SendNotification (const Event&, const EntryEvent& n, const PreparedData&);
 
 		void HandleStatusChanged (ICLEntry*, const EntryStatus&, const QString&);
+		void HandleTuneChanged (ICLEntry&, const Media::AudioInfo&);
 	private slots:
-		void handleTuneChanged (const QString&);
 		void handleActivityChanged (const QString&);
 		void handleMoodChanged (const QString&);
 	signals:

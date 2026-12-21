@@ -369,11 +369,14 @@ namespace Azoth
 				this,
 				std::bind_front (&NotificationsManager::HandleStatusChanged, this, &entry));
 
-		if (qobject_cast<IHaveContactTune*> (entryObj))
-			connect (entryObj,
-					SIGNAL (tuneChanged (QString)),
+		if (const auto ihct = qobject_cast<IHaveContactTune*> (entryObj))
+			connect (&ihct->GetContactTuneEmitter (),
+					&Emitters::ContactTune::tuneChanged,
 					this,
-					SLOT (handleTuneChanged (QString)));
+					[this, &entry, ihct] (const QString& variant)
+					{
+						HandleTuneChanged (entry, ihct->GetUserTune (variant));
+					});
 
 		if (qobject_cast<IHaveContactMood*> (entryObj))
 			connect (entryObj,
@@ -899,9 +902,9 @@ namespace Azoth
 
 	namespace
 	{
-		Util::RichTextString GetTuneHRText (ICLEntry *entry, const Media::AudioInfo& info)
+		Util::RichTextString GetTuneHRText (const ICLEntry& entry, const Media::AudioInfo& info)
 		{
-			const auto& entryName = entry->GetEntryName ();
+			const auto& entryName = entry.GetEntryName ();
 			return !info.Title_.isEmpty () ?
 					Util::PlainTextString { NotificationsManager::tr ("%1 is now listening to %2 by %3.") }
 							.Arg (Util::Name (entryName), Util::Name (info.Title_), Util::Name (info.Artist_)) :
@@ -910,11 +913,8 @@ namespace Azoth
 		}
 	}
 
-	void NotificationsManager::handleTuneChanged (const QString& variant)
+	void NotificationsManager::HandleTuneChanged (ICLEntry& entry, const Media::AudioInfo& info)
 	{
-		const auto entry = qobject_cast<ICLEntry*> (sender ());
-
-		const auto& info = qobject_cast<IHaveContactTune*> (sender ())->GetUserTune (variant);
 		const auto& text = GetTuneHRText (entry, info);
 
 		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
@@ -929,7 +929,7 @@ namespace Azoth
 		e.Additional_ [AN::Field::MediaTitle] = info.Title_;
 		e.Additional_ [AN::Field::MediaLength] = info.Length_;
 
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "TuneChangeEvent"_qs });
+		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "TuneChangeEvent"_qs });
 	}
 
 	namespace
