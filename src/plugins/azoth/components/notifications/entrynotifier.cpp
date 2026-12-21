@@ -8,6 +8,7 @@
 
 #include "entrynotifier.h"
 #include <util/sll/qobjectrefcast.h>
+#include "interfaces/azoth/ihaveattention.h"
 #include "components/managers/entriesmanager.h"
 #include "components/managers/messagesmanager.h"
 #include "notificationsmanager.h"
@@ -15,9 +16,10 @@
 
 namespace LC::Azoth::Notifications
 {
-	EntryNotifier::EntryNotifier (const EntriesManager&,
+	EntryNotifier::EntryNotifier (const EntriesManager& entries,
 			const MessagesManager& messages,
-			NotificationsManager& notifications, QObject* parent)
+			NotificationsManager& notifications,
+			QObject* parent)
 	: QObject { parent }
 	, Notifications_ { notifications }
 	{
@@ -25,6 +27,16 @@ namespace LC::Azoth::Notifications
 				&MessagesManager::receivedMessage,
 				this,
 				&EntryNotifier::HandleMessage);
+
+		entries.OnEachEntry (*this,
+				[this] (ICLEntry& entry)
+				{
+					if (const auto iha = entry.GetAs<IHaveAttention> ())
+						connect (&iha->GetAttentionEmitter (),
+								&Emitters::Attention::attentionDrawn,
+								this,
+								[&] (const auto& text) { Notifications_.Notify (entry, AttentionRequest { text }); });
+				});
 	}
 
 	namespace

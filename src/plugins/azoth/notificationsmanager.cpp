@@ -28,7 +28,6 @@
 #include "interfaces/azoth/iclentry.h"
 #include "interfaces/azoth/iaccount.h"
 #include "interfaces/azoth/imessage.h"
-#include "interfaces/azoth/ihaveattention.h"
 #include "interfaces/azoth/iextselfinfoaccount.h"
 #include "interfaces/azoth/isupportmood.h"
 #include "interfaces/azoth/isupportactivity.h"
@@ -342,15 +341,6 @@ namespace Azoth
 				this,
 				std::bind_front (&NotificationsManager::HandleStatusChanged, this, &entry));
 
-		if (const auto iha = qobject_cast<IHaveAttention*> (entryObj))
-			connect (&iha->GetAttentionEmitter (),
-					&Emitters::Attention::attentionDrawn,
-					this,
-					[this, &entry] (const Util::PlainTextString& text)
-					{
-						HandleAttentionDrawn (entry, text);
-					});
-
 		if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entryObj))
 			connect (&ihcl->GetContactLocationEmitter (),
 					&Emitters::ContactLocation::locationChanged,
@@ -514,7 +504,6 @@ namespace Azoth
 				}) [event.Kind_];
 		}
 		QString AnTypeOf (const Notifications::AuthRequest&) { return AN::TypeIMSubscrRequest; }
-		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 		QString AnTypeOf (const Notifications::TheirSubscription& event)
 		{
 			using enum Notifications::TheirSubscription::Kind;
@@ -531,6 +520,8 @@ namespace Azoth
 					std::pair { Cancelled, AN::TypeIMSubscrRevoke },
 				}) [event.Kind_];
 		}
+		QString AnTypeOf (const Notifications::AttentionRequest&) { return AN::TypeIMAttention; }
+		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 
 		const auto SenderId = "org.LeechCraft.Azoth"_qba;
 
@@ -544,6 +535,7 @@ namespace Azoth
 		template<> inline const QString EventId<Notifications::AuthRequest> = "org.LC.Azoth.AuthRequest";
 		template<> inline const QString EventId<Notifications::TheirSubscription> = "org.LC.Azoth.TheirSubscription";
 		template<> inline const QString EventId<Notifications::OurSubscription> = "org.LC.Azoth.OurSubscription";
+		template<> inline const QString EventId<Notifications::AttentionRequest> = "org.LC.Azoth.AttentionRequest";
 		template<> inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
 
 		template<Notifications::KnownEvent Event>
@@ -582,12 +574,6 @@ namespace Azoth
 	{
 		RunCancel (conversationStableId, Notifications::AllEvents {});
 	}
-
-	template void NotificationsManager::Cancel<Notifications::IncomingMessage> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::AuthRequest> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::OurSubscription> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::IncomingMessage& event)
 	{
@@ -701,6 +687,27 @@ namespace Azoth
 				{
 					.Body_ = Util::PlainTextString { tr ("%1 started composing a message to you.") }.Arg (conversation.GetEntryName ()),
 					.Message_ = {},
+				});
+	}
+
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::AttentionRequest& event)
+	{
+		const auto pattern = Util::PlainTextString { tr ("%1 has requested your attention") };
+
+		const auto openAction = [&] { TabsMgr_.OpenChat (conversation, true); };
+		SendNotification (event,
+				{
+					.Conversation_ = conversation,
+					.Actions_ = { { tr ("Open chat"), openAction } },
+					.Count_ = EntryEvent::Delta { 1 },
+					.IsAdvanced_ = false,
+				},
+				{
+					.MessagefulTitle_ = pattern.Arg (conversation.GetEntryName ()),
+					.MessagefulContent_ = event.Message_,
+
+					.MessagelessTitle_ = EventTitle,
+					.MessagelessContent_ = pattern.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
 
@@ -977,24 +984,11 @@ namespace Azoth
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "LocationChangeEvent"_qs });
 	}
 
-	void NotificationsManager::HandleAttentionDrawn (ICLEntry& entry, const Util::PlainTextString& text)
-	{
-		const auto& name = Util::Name (entry.GetEntryName ());
-		const auto& str = text.IsEmpty () ?
-				Util::PlainTextString { tr ("%1 requests your attention.") }.Arg (name) :
-				Util::PlainTextString { tr ("%1 requests your attention: %2.") }
-						.Arg (name, text);
-
-		auto e = Util::MakeNotification (EventTitle, str, Priority::Info);
-		e.Additional_ [AN::EF::DeltaCount] = 1;
-		e.Additional_ [AN::EF::EventType] = AN::TypeIMAttention;
-		e.Additional_ [Fields::Msg] = text.GetPlainText ();
-
-		const auto nh = new Util::NotificationActionHandler { e };
-		nh->AddFunction (tr ("Open chat"), [&] { TabsMgr_.OpenChat (entry, true); });
-		nh->AddDependentObject (entry.GetQObject ());
-
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "AttentionDrawnBy"_qs });
-	}
+	template void NotificationsManager::Cancel<Notifications::IncomingMessage> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::AuthRequest> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::OurSubscription> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::AttentionRequest> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
 }
 }

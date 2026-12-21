@@ -56,6 +56,11 @@ namespace LC::Azoth::Notifications
 		} Kind_;
 	};
 
+	struct AttentionRequest
+	{
+		Util::PlainTextString Message_;
+	};
+
 	struct Typing {};
 
 	using AllEvents = Util::Typelist<
@@ -63,6 +68,7 @@ namespace LC::Azoth::Notifications
 			AuthRequest,
 			TheirSubscription,
 			OurSubscription,
+			AttentionRequest,
 			Typing
 		>;
 

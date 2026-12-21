@@ -155,6 +155,7 @@ namespace LC::Azoth
 				{
 					handleClearUnreadMsgCount (entryObj);
 					NotificationsManager_->Cancel<Notifications::IncomingMessage> (qobject_ref_cast<ICLEntry> (entryObj));
+					NotificationsManager_->Cancel<Notifications::AttentionRequest> (qobject_ref_cast<ICLEntry> (entryObj));
 				});
 
 		connect (&Entries_,
