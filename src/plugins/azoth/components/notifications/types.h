@@ -61,6 +61,22 @@ namespace LC::Azoth::Notifications
 		Util::PlainTextString Message_;
 	};
 
+	struct LocationUpdate
+	{
+		struct GeoPos { double Lon_, Lat_; };
+		std::optional<GeoPos> GeoPos_ {};
+
+		std::optional<Util::PlainTextString> Country_ {};
+		std::optional<Util::PlainTextString> Region_ {};
+		std::optional<Util::PlainTextString> Locality_ {};
+
+		std::optional<Util::PlainTextString> Description_ {};
+		std::optional<Util::PlainTextString> Text_ {};
+	};
+	struct LocationClear {};
+
+	using LocationChange = std::variant<LocationUpdate, LocationClear>;
+
 	struct Typing {};
 
 	using AllEvents = Util::Typelist<
@@ -69,6 +85,7 @@ namespace LC::Azoth::Notifications
 			TheirSubscription,
 			OurSubscription,
 			AttentionRequest,
+			LocationChange,
 			Typing
 		>;
 

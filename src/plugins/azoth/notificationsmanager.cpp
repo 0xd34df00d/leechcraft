@@ -34,7 +34,6 @@
 #include "interfaces/azoth/ihavecontacttune.h"
 #include "interfaces/azoth/ihavecontactmood.h"
 #include "interfaces/azoth/ihavecontactactivity.h"
-#include "interfaces/azoth/ihavecontactlocation.h"
 #include "interfaces/azoth/moodinfo.h"
 #include "interfaces/azoth/activityinfo.h"
 #include "util/azoth/anconstants.h"
@@ -236,6 +235,26 @@ namespace Azoth
 		{
 			return {};
 		}
+
+		QVariantMap EventFields (const Notifications::LocationChange& change)
+		{
+			return Util::Visit (change,
+					[] (const Notifications::LocationClear&) { return QVariantMap {}; },
+					[] (const Notifications::LocationUpdate& location)
+					{
+						QVariantMap result;
+						if (location.GeoPos_)
+						{
+							result.insert (AN::Field::IMLocationLongitude, location.GeoPos_->Lon_);
+							result.insert (AN::Field::IMLocationLatitude, location.GeoPos_->Lat_);
+						}
+						if (location.Country_)
+							result.insert (AN::Field::IMLocationCountry, location.Country_->GetPlainText ());
+						if (location.Locality_)
+							result.insert (AN::Field::IMLocationLocality, location.Locality_->GetPlainText ());
+						return result;
+					});
+		}
 	}
 
 	NotificationsManager::NotificationsManager (AvatarsManager *am,
@@ -349,15 +368,6 @@ namespace Azoth
 				&Emitters::CLEntry::statusChanged,
 				this,
 				std::bind_front (&NotificationsManager::HandleStatusChanged, this, &entry));
-
-		if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entryObj))
-			connect (&ihcl->GetContactLocationEmitter (),
-					&Emitters::ContactLocation::locationChanged,
-					this,
-					[this, &entry, ihcl] (const QString& variant)
-					{
-						HandleLocationChanged (entry, ihcl->GetUserLocation (variant));
-					});
 
 		if (qobject_cast<IHaveContactTune*> (entryObj))
 			connect (entryObj,
@@ -530,6 +540,7 @@ namespace Azoth
 				}) [event.Kind_];
 		}
 		QString AnTypeOf (const Notifications::AttentionRequest&) { return AN::TypeIMAttention; }
+		QString AnTypeOf (const Notifications::LocationChange&) { return AN::TypeIMEventLocationChange; }
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 
 		template<Notifications::KnownEvent Event>
@@ -548,6 +559,7 @@ namespace Azoth
 		template<> inline const QString EventId<Notifications::TheirSubscription> = "org.LC.Azoth.TheirSubscription";
 		template<> inline const QString EventId<Notifications::OurSubscription> = "org.LC.Azoth.OurSubscription";
 		template<> inline const QString EventId<Notifications::AttentionRequest> = "org.LC.Azoth.AttentionRequest";
+		template<> inline const QString EventId<Notifications::LocationChange> = "org.LC.Azoth.LocationChange";
 		template<> inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
 
 		template<Notifications::KnownEvent Event>
@@ -684,6 +696,53 @@ namespace Azoth
 
 					.MessagelessTitle_ = Util::PlainTextString { tr ("Subscription change") },
 					.MessagelessContent_ = pattern.Arg (FormatNameWithAddress (conversation)),
+				});
+	}
+
+	namespace
+	{
+		std::optional<Util::PlainTextString> GetHumanReadableLocation (const Notifications::LocationUpdate& update)
+		{
+			QList parts { update.Locality_, update.Region_, update.Country_ };
+			parts.removeAll ({});
+			if (parts.isEmpty ())
+				return {};
+
+			const auto& unwrapped = Util::Map (parts, [] (const auto& elem) { return elem->GetPlainText (); });
+			return Util::PlainTextString { unwrapped.join (u", "_qsv) };
+		}
+
+		Util::RichTextString MakeBody (const ICLEntry& entry, const Notifications::LocationChange& event)
+		{
+			const auto entryName = Util::Name (entry.GetEntryName ());
+
+			return Util::Visit (event,
+					[&] (const Notifications::LocationClear&)
+					{
+						return Util::PlainTextString { NotificationsManager::tr ("%1's location is not known.") }.Arg (entryName);
+					},
+					[&] (const Notifications::LocationUpdate& update)
+					{
+						return Util::UnlinesMaybe ({
+									Util::PlainTextString { NotificationsManager::tr ("Location update from %1") }.Arg (entryName),
+									GetHumanReadableLocation (update),
+									update.Description_,
+									update.Text_,
+								});
+					});
+		}
+	}
+
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::LocationChange& event)
+	{
+		SendNotification (event,
+				{
+					.Conversation_ = conversation,
+					.IsAdvanced_ = true,
+				},
+				{
+					.Body_ = MakeBody (conversation, event),
+					.Message_ = {},
 				});
 	}
 
@@ -940,69 +999,12 @@ namespace Azoth
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "MoodChangeEvent"_qs });
 	}
 
-	namespace
-	{
-		Util::RichTextString GetHRLocationText (ICLEntry *entry, const GeolocationInfo_t& location)
-		{
-			const auto& entryName = entry->GetEntryName ();
-			if (location.isEmpty ())
-				return Util::PlainTextString { NotificationsManager::tr ("%1's location is not known.") }
-						.Arg (Util::Name (entryName));
-
-			const auto& country = location ["country"].toString ();
-			const auto& locality = location ["locality"].toString ();
-			const bool hasCountry = !country.isEmpty ();
-			const bool hasLocality = !locality.isEmpty ();
-			if (hasCountry && hasLocality)
-				return Util::PlainTextString { NotificationsManager::tr ("%1 is now in %2 (%3).") }
-						.Arg (Util::Name (entryName),
-								Util::PlainTextString { locality },
-								Util::PlainTextString { country });
-
-			if (hasCountry || hasLocality)
-				return Util::PlainTextString { NotificationsManager::tr ("%1 is now in %2.") }
-						.Arg (Util::Name (entryName), Util::PlainTextString { hasCountry ? country : locality });
-
-			return Util::PlainTextString { NotificationsManager::tr ("%1's location updated.") }
-					.Arg (Util::Name (entryName));
-		}
-	}
-
-	void NotificationsManager::HandleLocationChanged (ICLEntry& entry, const GeolocationInfo_t& location)
-	{
-		const auto& text = GetHRLocationText (&entry, location);
-
-		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
-		e.Mime_ += "+advanced";
-
-		e.Additional_ [AN::EF::EventType] = AN::TypeIMEventLocationChange;
-		e.Additional_ [AN::EF::Count] = 1;
-
-		bool lonOk = false;
-		bool latOk = false;
-		const auto lon = location ["lon"].toDouble (&lonOk);
-		const auto lat = location ["lat"].toDouble (&latOk);
-		if (lonOk && latOk)
-		{
-			e.Additional_ [AN::Field::IMLocationLongitude] = lon;
-			e.Additional_ [AN::Field::IMLocationLatitude] = lat;
-		}
-
-		if (const auto& country = location ["country"].toString ();
-			!country.isEmpty ())
-			e.Additional_ [AN::Field::IMLocationCountry] = country;
-		if (const auto& locality = location ["locality"].toString ();
-			!locality.isEmpty ())
-			e.Additional_ [AN::Field::IMLocationLocality] = locality;
-
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "LocationChangeEvent"_qs });
-	}
-
 	template void NotificationsManager::Cancel<Notifications::IncomingMessage> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::AuthRequest> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::OurSubscription> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::AttentionRequest> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::LocationChange> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
 }
 }

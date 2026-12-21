@@ -8,7 +8,9 @@
 
 #include "entrynotifier.h"
 #include <util/sll/qobjectrefcast.h>
+#include <util/sll/qtutil.h>
 #include "interfaces/azoth/ihaveattention.h"
+#include "interfaces/azoth/ihavecontactlocation.h"
 #include "components/managers/entriesmanager.h"
 #include "components/managers/messagesmanager.h"
 #include "notificationsmanager.h"
@@ -16,6 +18,39 @@
 
 namespace LC::Azoth::Notifications
 {
+	namespace
+	{
+		LocationChange MakeEvent (const GeolocationInfo_t& location)
+		{
+			if (location.isEmpty ())
+				return LocationClear {};
+
+			LocationUpdate result {};
+
+			bool lonOk = false;
+			bool latOk = false;
+			const auto lon = location ["lon"].toDouble (&lonOk);
+			const auto lat = location ["lat"].toDouble (&latOk);
+			if (lonOk && latOk)
+				result.GeoPos_ = LocationUpdate::GeoPos { .Lon_ = lon, .Lat_ = lat };
+
+			const std::array fields
+			{
+				std::pair { "country"_qs, &LocationUpdate::Country_ },
+				std::pair { "region"_qs, &LocationUpdate::Region_ },
+				std::pair { "locality"_qs, &LocationUpdate::Locality_ },
+				std::pair { "description"_qs, &LocationUpdate::Description_ },
+				std::pair { "text"_qs, &LocationUpdate::Text_ },
+			};
+			for (const auto& [name, ptr] : fields)
+				if (const auto& value = location [name].toString ();
+					!value.isEmpty ())
+					result.*ptr = Util::PlainTextString { value };
+
+			return result;
+		}
+	}
+
 	EntryNotifier::EntryNotifier (const EntriesManager& entries,
 			const MessagesManager& messages,
 			NotificationsManager& notifications,
@@ -36,6 +71,12 @@ namespace LC::Azoth::Notifications
 								&Emitters::Attention::attentionDrawn,
 								this,
 								[&] (const auto& text) { Notifications_.Notify (entry, AttentionRequest { text }); });
+
+					if (const auto ihcl = entry.GetAs<IHaveContactLocation> ())
+						connect (&ihcl->GetContactLocationEmitter (),
+								&Emitters::ContactLocation::locationChanged,
+								this,
+								[&, ihcl] (const QString& variant) { Notifications_.Notify (entry, MakeEvent (ihcl->GetUserLocation (variant))); });
 				});
 	}
 
