@@ -1145,7 +1145,7 @@ namespace Azoth
 				const auto& possible = perms->GetPossiblePerms ();
 				for (const QByteArray& permClass : possible.keys ())
 				{
-					QMenu *changeClass = new QMenu (perms->GetUserString (permClass).UnsafeUnwrap ());
+					QMenu *changeClass = new QMenu (perms->GetUserString (permClass).ToActionText ());
 					Entry2Actions_ [entry] [permClass] = changeClass->menuAction ();
 					Action2Areas_ [changeClass->menuAction ()] << CLEAAContactListCtxtMenu
 							<< CLEAAChatCtxtMenu
@@ -1157,7 +1157,7 @@ namespace Azoth
 					{
 						for (const QByteArray& perm : possibles)
 						{
-							QAction *permAct = menu->addAction (perms->GetUserString (perm).UnsafeUnwrap (),
+							QAction *permAct = menu->addAction (perms->GetUserString (perm).ToActionText (),
 									this,
 									SLOT (handleActoredActionTriggered ()));
 							permAct->setParent (entry->GetQObject ());
