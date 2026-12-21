@@ -140,7 +140,7 @@ namespace LC::Azoth
 	{
 		// TODO de-Core-ification: this should be stack-owned after all the args instead of `QObject`-owned
 		new Notifications::AccountNotifier { Accounts_, *NotificationsManager_, this };
-		new Notifications::EntryNotifier { Entries_, Messages_, *NotificationsManager_, this };
+		new Notifications::EntryNotifier { Accounts_, Entries_, Messages_, *NotificationsManager_, this };
 		new Notifications::TypingNotifier { Entries_, *NotificationsManager_, this };
 
 		connect (&Messages_,

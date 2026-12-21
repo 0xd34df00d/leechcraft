@@ -53,8 +53,6 @@ namespace Azoth
 		AvatarsManager * const AvatarsMgr_;
 		const EntriesManager& EntriesMgr_;
 		ChatTabsManager& TabsMgr_;
-
-		QHash<IAccount*, QDateTime> LastAccountStatusChange_;
 	public:
 		static QList<AN::FieldData> GetANFields ();
 		static QVariantMap SourceFields (const ICLEntry&);
@@ -79,6 +77,7 @@ namespace Azoth
 		void Notify (ICLEntry& conversation, const Notifications::OurSubscription& event);
 		void Notify (ICLEntry& conversation, const Notifications::AttentionRequest& event);
 		void Notify (ICLEntry& conversation, const Notifications::LocationChange& event);
+		void Notify (ICLEntry& conversation, const Notifications::StatusChange& event);
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
 		void AddAccount (IAccount&);
@@ -93,7 +92,6 @@ namespace Azoth
 		template<Notifications::KnownEvent Event>
 		void SendNotification (const Event&, const EntryEvent& n, const PreparedData&);
 
-		void HandleStatusChanged (ICLEntry*, const EntryStatus&, const QString&);
 		void HandleTuneChanged (ICLEntry&, const Media::AudioInfo&);
 		void HandleMoodChanged (ICLEntry&, const MoodInfo&);
 		void HandleActivityChanged (ICLEntry&, const ActivityInfo&);

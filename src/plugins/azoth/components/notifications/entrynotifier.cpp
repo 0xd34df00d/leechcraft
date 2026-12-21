@@ -9,8 +9,10 @@
 #include "entrynotifier.h"
 #include <util/sll/qobjectrefcast.h>
 #include <util/sll/qtutil.h>
+#include "interfaces/azoth/iextselfinfoaccount.h"
 #include "interfaces/azoth/ihaveattention.h"
 #include "interfaces/azoth/ihavecontactlocation.h"
+#include "components/managers/accountsmanager.h"
 #include "components/managers/entriesmanager.h"
 #include "components/managers/messagesmanager.h"
 #include "notificationsmanager.h"
@@ -51,7 +53,8 @@ namespace LC::Azoth::Notifications
 		}
 	}
 
-	EntryNotifier::EntryNotifier (const EntriesManager& entries,
+	EntryNotifier::EntryNotifier (const AccountsManager& accounts,
+			const EntriesManager& entries,
 			const MessagesManager& messages,
 			NotificationsManager& notifications,
 			QObject* parent)
@@ -63,9 +66,37 @@ namespace LC::Azoth::Notifications
 				this,
 				&EntryNotifier::HandleMessage);
 
+		accounts.OnEachAccount (*this,
+				[this] (IAccount& acc)
+				{
+					connect (&acc.GetAccountEmitter (),
+							&Emitters::Account::statusChanged,
+							this,
+							[&] (const EntryStatus& status)
+							{
+								if (status.State_ == SOffline)
+									LastAccountStatusChange_.remove (&acc);
+								else if (!LastAccountStatusChange_.contains (&acc))
+									LastAccountStatusChange_ [&acc] = QDateTime::currentDateTime ();
+							});
+				});
+		connect (&accounts,
+				&AccountsManager::accountRemoved,
+				this,
+				[this] (IAccount& acc) { LastAccountStatusChange_.remove (&acc); });
+
 		entries.OnEachEntry (*this,
 				[this] (ICLEntry& entry)
 				{
+					const auto& emitter = entry.GetCLEntryEmitter ();
+					connect (&emitter,
+							&Emitters::CLEntry::statusChanged,
+							this,
+							std::bind_front (&EntryNotifier::HandleStatus, this, std::ref (entry)));
+					if (const auto status = entry.GetStatus ();
+						status.State_ != SOffline)
+						HandleStatus (entry, status, entry.Variants ().value (0));
+
 					if (const auto iha = entry.GetAs<IHaveAttention> ())
 						connect (&iha->GetAttentionEmitter (),
 								&Emitters::Attention::attentionDrawn,
@@ -109,6 +140,26 @@ namespace LC::Azoth::Notifications
 					.Actor_ = qobject_ref_cast<ICLEntry> (msg.OtherPart ()),
 					.Message_ = Util::PlainTextString { msg.GetBody () },
 					.Kind_ = GetMessageKind (msg, info),
+				});
+	}
+
+	void EntryNotifier::HandleStatus (ICLEntry& entry, const EntryStatus& status, const QString& variant)
+	{
+		const auto acc = entry.GetParentAccount ();
+		if (!LastAccountStatusChange_.contains (acc) ||
+				LastAccountStatusChange_ [acc].secsTo (QDateTime::currentDateTime ()) < 5)
+			return;
+
+		if (const auto extAcc = qobject_cast<IExtSelfInfoAccount*> (entry.GetParentAccount ()->GetQObject ());
+			extAcc && extAcc->GetSelfContact () == entry.GetQObject ())
+			return;
+
+		Notifications_.Notify (entry,
+				StatusChange
+				{
+					.Variant_ = variant,
+					.Message_ = status.StatusString_,
+					.State_ = status.State_,
 				});
 	}
 }

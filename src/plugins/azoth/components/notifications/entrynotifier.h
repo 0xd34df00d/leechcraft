@@ -12,6 +12,9 @@
 
 namespace LC::Azoth
 {
+	class IAccount;
+
+	class AccountsManager;
 	class EntriesManager;
 	class MessagesManager;
 	class NotificationsManager;
@@ -24,9 +27,11 @@ namespace LC::Azoth::Notifications
 	class EntryNotifier : public QObject
 	{
 		NotificationsManager& Notifications_;
+		QHash<IAccount*, QDateTime> LastAccountStatusChange_;
 	public:
-		explicit EntryNotifier (const EntriesManager&, const MessagesManager&, NotificationsManager&, QObject* = nullptr);
+		explicit EntryNotifier (const AccountsManager&, const EntriesManager&, const MessagesManager&, NotificationsManager&, QObject* = nullptr);
 	private:
 		void HandleMessage (const IMessage&, const IncomingMessageInfo&);
+		void HandleStatus (ICLEntry& entry, const EntryStatus& status, const QString& variant);
 	};
 }

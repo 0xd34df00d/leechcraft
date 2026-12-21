@@ -28,7 +28,6 @@
 #include "interfaces/azoth/iclentry.h"
 #include "interfaces/azoth/iaccount.h"
 #include "interfaces/azoth/imessage.h"
-#include "interfaces/azoth/iextselfinfoaccount.h"
 #include "interfaces/azoth/isupportmood.h"
 #include "interfaces/azoth/isupportactivity.h"
 #include "interfaces/azoth/ihavecontacttune.h"
@@ -255,6 +254,11 @@ namespace Azoth
 						return result;
 					});
 		}
+
+		QVariantMap EventFields (const Notifications::StatusChange& change)
+		{
+			return { { Fields::NewStatus, StateToId (change.State_) } };
+		}
 	}
 
 	NotificationsManager::NotificationsManager (AvatarsManager *am,
@@ -347,27 +351,11 @@ namespace Azoth
 				&Emitters::Account::mucInvitationReceived,
 				this,
 				std::bind_front (&HandleMUCInvitation, std::ref (acc)));
-
-		connect (&emitter,
-				&Emitters::Account::statusChanged,
-				this,
-				[this, &acc] (const EntryStatus& status)
-				{
-					if (status.State_ == SOffline)
-						LastAccountStatusChange_.remove (&acc);
-					else if (!LastAccountStatusChange_.contains (&acc))
-						LastAccountStatusChange_ [&acc] = QDateTime::currentDateTime ();
-				});
 	}
 
 	void NotificationsManager::AddCLEntry (QObject *entryObj)
 	{
 		auto& entry = qobject_ref_cast<ICLEntry> (entryObj);
-		auto& emitter = entry.GetCLEntryEmitter ();
-		connect (&emitter,
-				&Emitters::CLEntry::statusChanged,
-				this,
-				std::bind_front (&NotificationsManager::HandleStatusChanged, this, &entry));
 
 		if (const auto ihct = qobject_cast<IHaveContactTune*> (entryObj))
 			connect (&ihct->GetContactTuneEmitter (),
@@ -395,10 +383,6 @@ namespace Azoth
 					{
 						HandleActivityChanged (entry, ihca->GetUserActivity (variant));
 					});
-
-		const auto status = entry.GetStatus ();
-		if (status.State_ != SOffline)
-			HandleStatusChanged (&entry, status, entry.Variants ().value (0));
 	}
 
 	namespace
@@ -555,6 +539,7 @@ namespace Azoth
 		}
 		QString AnTypeOf (const Notifications::AttentionRequest&) { return AN::TypeIMAttention; }
 		QString AnTypeOf (const Notifications::LocationChange&) { return AN::TypeIMEventLocationChange; }
+		QString AnTypeOf (const Notifications::StatusChange&) { return AN::TypeIMStatusChange; }
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 
 		template<Notifications::KnownEvent Event>
@@ -574,6 +559,7 @@ namespace Azoth
 		template<> inline const QString EventId<Notifications::OurSubscription> = "org.LC.Azoth.OurSubscription";
 		template<> inline const QString EventId<Notifications::AttentionRequest> = "org.LC.Azoth.AttentionRequest";
 		template<> inline const QString EventId<Notifications::LocationChange> = "org.LC.Azoth.LocationChange";
+		template<> inline const QString EventId<Notifications::StatusChange> = "org.LC.Azoth.StatusChange";
 		template<> inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
 
 		template<Notifications::KnownEvent Event>
@@ -760,6 +746,35 @@ namespace Azoth
 				});
 	}
 
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::StatusChange& event)
+	{
+		const auto& name = event.Variant_.isEmpty () ?
+				conversation.GetEntryName () :
+				conversation.GetEntryName () + '/' + Util::PlainTextString { event.Variant_ };
+		const auto& status = Util::PlainTextString { StateToString (event.State_) };
+		const auto shortString = Util::PlainTextString { tr ("%1 is now %2") }.Arg (name, status);
+
+		std::optional<Util::PlainTextString> fullString;
+		if (conversation.GetEntryType () == ICLEntry::EntryType::PrivateChat)
+		{
+			const auto& parentName = conversation.GetParentCLEntry ()->GetEntryName ();
+			fullString = Util::PlainTextString { tr ("%1 in %2 is now %3") }.Arg (name, parentName, status);
+		}
+
+		SendNotification (event,
+				{
+					.Conversation_ = conversation,
+					.IsAdvanced_ = true,
+				},
+				{
+					.MessagefulTitle_ = shortString,
+					.MessagefulContent_ = Util::UnlinesMaybe ({ fullString, event.Message_ }),
+
+					.MessagelessTitle_ = EventTitle,
+					.MessagelessContent_ = fullString ? *fullString : shortString,
+				});
+	}
+
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::Typing& event)
 	{
 		const auto openAction = [&] { TabsMgr_.OpenChat (conversation, true); };
@@ -859,52 +874,6 @@ namespace Azoth
 
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}
-
-	namespace
-	{
-		Util::RichTextString GetStatusChangeText (const ICLEntry *entry,
-				const EntryStatus& entrySt, const QString& variant, Util::PlainTextString status)
-		{
-			if (!entrySt.StatusString_.IsEmpty ())
-				status = "%1 (%2)"_pts.Arg (status, entrySt.StatusString_);
-
-			const auto& name = entry->GetEntryName ();
-			const auto parent = entry->GetParentCLEntry ();
-			if (!variant.isEmpty () || !parent)
-				return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
-						.Arg (Util::Name (variant.isEmpty () ? name : name + '/' + Util::PlainTextString { variant }), status);
-			return Util::PlainTextString { NotificationsManager::tr ("%1 in room %2 is now %3.") }
-					.Arg (Util::Name (name), Util::Name (parent->GetEntryName ()), status);
-		}
-	}
-
-	void NotificationsManager::HandleStatusChanged (ICLEntry *entry,
-			const EntryStatus& entrySt, const QString& variant)
-	{
-		const auto acc = entry->GetParentAccount ();
-		if (!LastAccountStatusChange_.contains (acc) ||
-				LastAccountStatusChange_ [acc].secsTo (QDateTime::currentDateTime ()) < 5)
-			return;
-
-		const auto extAcc = qobject_cast<IExtSelfInfoAccount*> (entry->GetParentAccount ()->GetQObject ());
-		if (extAcc &&
-				extAcc->GetSelfContact () == entry->GetQObject ())
-			return;
-
-		const auto& text = GetStatusChangeText (entry, entrySt, variant,
-				Util::PlainTextString { StateToString (entrySt.State_) });
-
-		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
-		e.Mime_ += "+advanced";
-
-		e.Additional_ [AN::EF::EventType] = AN::TypeIMStatusChange;
-		e.Additional_ [AN::EF::Count] = 1;
-		e.Additional_ [Fields::Msg] = entrySt.StatusString_.GetPlainText ();
-		e.Additional_ [Fields::NewStatus] = StateToId (entrySt.State_);
-
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "StatusChangeEvent"_qs });
-	}
-
 
 	namespace
 	{
@@ -1011,6 +980,7 @@ namespace Azoth
 	template void NotificationsManager::Cancel<Notifications::OurSubscription> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::AttentionRequest> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::LocationChange> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::StatusChange> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
 }
 }
