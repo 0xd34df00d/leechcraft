@@ -229,6 +229,15 @@ namespace Azoth
 				Room::Internal::GlobalStrongestId);
 	}
 
+	namespace
+	{
+		template<Notifications::KnownEvent Event>
+		QVariantMap EventFields (const Event&)
+		{
+			return {};
+		}
+	}
+
 	NotificationsManager::NotificationsManager (AvatarsManager *am,
 			const AccountsManager& accounts,
 			const EntriesManager& entries,
@@ -768,6 +777,8 @@ namespace Azoth
 		e.Additional_.insert (SourceFields (n.Actor_));
 		if (const auto room = RoomOf (n.Actor_))
 			e.Additional_.insert (RoomFields (*room));
+
+		e.Additional_.insert (EventFields (event));
 
 		const auto srcId = n.Actor_.GetGlobalStrongestId ();
 		const auto& avatarGetter = [srcId, &avatars = *AvatarsMgr_] { return avatars.GetAvatarImage (srcId, IAvatarsManager::NotificationSize); };
