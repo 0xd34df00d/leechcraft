@@ -841,7 +841,7 @@ namespace Xoox
 				newActivity != varInfo.Activity_)
 			{
 				varInfo.Activity_ = std::move (newActivity);
-				emit activityChanged (variant);
+				emit ActivityEmitter_.activityChanged (variant);
 			}
 		});
 	}

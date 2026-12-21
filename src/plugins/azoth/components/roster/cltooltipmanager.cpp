@@ -172,11 +172,11 @@ namespace Azoth
 					this,
 					redisplay);
 
-		if (qobject_cast<IHaveContactActivity*> (entryObj))
-			connect (entryObj,
-					SIGNAL (activityChanged (const QString&)),
+		if (const auto ihca = qobject_cast<IHaveContactActivity*> (entryObj))
+			connect (&ihca->GetContactActivityEmitter (),
+					&Emitters::ContactActivity::activityChanged,
 					this,
-					SLOT (redisplayTooltipForSender ()));
+					redisplay);
 	}
 
 	namespace

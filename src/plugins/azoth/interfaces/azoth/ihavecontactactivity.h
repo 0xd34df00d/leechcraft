@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include <QObject>
+#include <util/azoth/emitters/contactactivity.h>
 
 namespace LC
 {
@@ -22,11 +22,10 @@ namespace Azoth
 	 * (ICLEntry objects) that support providing information about their
 	 * current activity.
 	 *
-	 * Different variants of an entry (as per ICLEntry::Variants()) can
-	 * have different activities, so exact variant is specified both when
-	 * announcing the activity change via the activityChanged() signal
-	 * and when retrieving the activity via the GetUserActivity()
-	 * function.
+	 * Different variants of an entry (as per `ICLEntry::Variants()`) can
+	 * have different activities, so the exact variant is specified both when
+	 * announcing the activity change via `Emitters::ContactActivity::activityChanged()`
+	 * and when retrieving the activity via `GetUserActivity()`.
 	 *
 	 * @sa ICLEntry
 	 * @sa IHaveContactMood
@@ -35,8 +34,12 @@ namespace Azoth
 	 */
 	class IHaveContactActivity
 	{
+	protected:
+		Emitters::ContactActivity ActivityEmitter_;
+
+		virtual ~IHaveContactActivity () = default;
 	public:
-		virtual ~IHaveContactActivity () {}
+		Emitters::ContactActivity& GetContactActivityEmitter () { return ActivityEmitter_; }
 
 		/** @brief Returns the user activity at the given \em variant.
 		 *
@@ -49,18 +52,6 @@ namespace Azoth
 		 * \em variant.
 		 */
 		virtual ActivityInfo GetUserActivity (const QString& variant) const = 0;
-	protected:
-		/** @brief Notifies that entry's user activity has changed.
-		 *
-		 * The actual activity is obtained via the GetUserActivity()
-		 * method
-		 *
-		 * @note This function is expected to be a signal.
-		 *
-		 * @param[out] variant Variant of the entry whose activity has
-		 * changed.
-		 */
-		virtual void activityChanged (const QString& variant) = 0;
 	};
 }
 }

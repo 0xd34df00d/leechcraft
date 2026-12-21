@@ -387,11 +387,14 @@ namespace Azoth
 						HandleMoodChanged (entry, ihcm->GetUserMood (variant));
 					});
 
-		if (qobject_cast<IHaveContactActivity*> (entryObj))
-			connect (entryObj,
-					SIGNAL (activityChanged (QString)),
+		if (const auto ihca = qobject_cast<IHaveContactActivity*> (entryObj))
+			connect (&ihca->GetContactActivityEmitter (),
+					&Emitters::ContactActivity::activityChanged,
 					this,
-					SLOT (handleActivityChanged (QString)));
+					[this, &entry, ihca] (const QString& variant)
+					{
+						HandleActivityChanged (entry, ihca->GetUserActivity (variant));
+					});
 
 		const auto status = entry.GetStatus ();
 		if (status.State_ != SOffline)
@@ -937,9 +940,9 @@ namespace Azoth
 
 	namespace
 	{
-		Util::RichTextString GetActivityHRText (ICLEntry *entry, const ActivityInfo& info)
+		Util::RichTextString GetActivityHRText (const ICLEntry& entry, const ActivityInfo& info)
 		{
-			const auto& entryName = entry->GetEntryName ();
+			const auto& entryName = entry.GetEntryName ();
 			if (info.General_.isEmpty ())
 				return Util::PlainTextString { NotificationsManager::tr ("%1 is not doing anything anymore.") }
 						.Arg (Util::Name (entryName));
@@ -955,11 +958,8 @@ namespace Azoth
 		}
 	}
 
-	void NotificationsManager::handleActivityChanged (const QString& variant)
+	void NotificationsManager::HandleActivityChanged (ICLEntry& entry, const ActivityInfo& info)
 	{
-		const auto entry = qobject_cast<ICLEntry*> (sender ());
-		const auto ihca = qobject_cast<IHaveContactActivity*> (sender ());
-		const auto& info = ihca->GetUserActivity (variant);
 		const auto& text = GetActivityHRText (entry, info);
 
 		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
@@ -972,7 +972,7 @@ namespace Azoth
 		e.Additional_ [AN::Field::IMActivitySpecific] = info.Specific_;
 		e.Additional_ [AN::Field::IMActivityText] = info.Text_.GetPlainText ();
 
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = *entry, .EventId_ = "ActivityChangeEvent"_qs });
+		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "ActivityChangeEvent"_qs });
 	}
 
 	namespace
