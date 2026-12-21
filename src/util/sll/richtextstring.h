@@ -10,6 +10,7 @@
 
 #include <compare>
 #include <concepts>
+#include <optional>
 #include <string_view>
 #include <utility>
 #include <QList>
@@ -138,6 +139,7 @@ namespace LC::Util
 	UTIL_SLL_API RichTextString List (const QList<RichTextString>& items, ListKind kind = ListKind::Unordered);
 
 	UTIL_SLL_API RichTextString Unlines (const QList<RichTextString>& lines);
+	UTIL_SLL_API RichTextString UnlinesMaybe (const QList<std::optional<RichTextString>>& lines);
 
 	namespace detail
 	{

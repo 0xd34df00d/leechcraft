@@ -110,4 +110,13 @@ namespace LC::Util
 				html += "<div>"_qs + line.ToHtml () + "</div>"_qs;
 		return RichTextString { html };
 	}
+
+	RichTextString UnlinesMaybe (const QList<std::optional<RichTextString>>& lines)
+	{
+		QList<RichTextString> nonEmptyLines;
+		for (const auto& line : lines)
+			if (line)
+				nonEmptyLines << *line;
+		return Unlines (nonEmptyLines);
+	}
 }
