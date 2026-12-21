@@ -60,7 +60,7 @@ namespace LC::Util
 		return e;
 	}
 
-	Entity MakeANRule (const QString& title, const QByteArray& senderID,
+	Entity MakeANRule (const PlainTextString& title, const QByteArray& senderID,
 			const QString& cat, const QStringList& types, AN::NotifyFlags flags,
 			bool openConfiguration, const QList<std::pair<QString, AN::ValueMatcher>>& fields)
 	{

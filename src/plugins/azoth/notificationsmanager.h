@@ -59,7 +59,7 @@ namespace Azoth
 
 		void CreateChangesStateRule (const ICLEntry&);
 		void CreateBecomesOnlineRule (const ICLEntry&);
-		void CreateParticipantEnterRule (const IMUCEntry&, const QString& nick);
+		void CreateParticipantEnterRule (const IMUCEntry&, const Util::PlainTextString& nick);
 
 		template<Notifications::KnownEvent Event>
 		void Cancel (const ICLEntry& conversation);

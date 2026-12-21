@@ -409,7 +409,9 @@ namespace Azoth
 
 	void NotificationsManager::CreateChangesStateRule (const ICLEntry& entry)
 	{
-		const auto& e = Util::MakeANRule (tr ("Notify when %1 changes state").arg (FormatNameWithAddress (entry).UnsafeUnwrap ()),
+		const auto& ruleName = Util::PlainTextString { tr ("Notify when %1 changes state") }
+				.Arg (FormatNameWithAddress (entry));
+		const auto& e = Util::MakeANRule (ruleName,
 				"org.LeechCraft.Azoth",
 				AN::CatIM,
 				{ AN::TypeIMStatusChange },
@@ -421,7 +423,9 @@ namespace Azoth
 
 	void NotificationsManager::CreateBecomesOnlineRule (const ICLEntry& entry)
 	{
-		const auto& e = Util::MakeANRule (tr ("Notify when %1 becomes online").arg (FormatNameWithAddress (entry).UnsafeUnwrap ()),
+		const auto& ruleName = Util::PlainTextString { tr ("Notify when %1 becomes online") }
+				.Arg (FormatNameWithAddress (entry));
+		const auto& e = Util::MakeANRule (ruleName,
 				"org.LeechCraft.Azoth",
 				AN::CatIM,
 				{ AN::TypeIMStatusChange },
@@ -431,10 +435,11 @@ namespace Azoth
 		EntityMgr_.HandleEntity (e);
 	}
 
-	void NotificationsManager::CreateParticipantEnterRule (const IMUCEntry& mucEntry, const QString& nick)
+	void NotificationsManager::CreateParticipantEnterRule (const IMUCEntry& mucEntry, const Util::PlainTextString& nick)
 	{
 		const auto& mucCLEntry = mucEntry.AsCLEntry ();
-		const auto& ruleName = tr ("Notify when %1 joins %2").arg (nick, FormatNameWithAddress (mucCLEntry).UnsafeUnwrap ());
+		const auto& ruleName = Util::PlainTextString { tr ("Notify when %1 joins %2") }
+				.Arg (nick, FormatNameWithAddress (mucCLEntry));
 		const auto& e = Util::MakeANRule (ruleName,
 				"org.LeechCraft.Azoth",
 				AN::CatIM,
@@ -442,7 +447,7 @@ namespace Azoth
 				AN::NotifyPersistent | AN::NotifyTransient | AN::NotifySingleShot,
 				false,
 				{
-					{ Fields::SourceName, AN::StringValueMatcher { nick } },
+					{ Fields::SourceName, AN::StringValueMatcher { nick.GetPlainText () } },
 					MatcherFor (Source::AccountId, mucCLEntry),
 					MatcherFor (Room::HumanReadableAddress, mucCLEntry),
 				});

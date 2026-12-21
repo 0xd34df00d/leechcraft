@@ -94,7 +94,7 @@ namespace LC::Util
 	 *
 	 * @sa MakeAN()
 	 */
-	UTIL_XPC_API Entity MakeANRule (const QString& title,
+	UTIL_XPC_API Entity MakeANRule (const PlainTextString& title,
 			const QByteArray& senderID,
 			const QString& category,
 			const QStringList& types,

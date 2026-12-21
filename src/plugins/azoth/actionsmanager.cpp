@@ -1094,10 +1094,10 @@ namespace Azoth
 					[this, entry]
 					{
 						QPointer entryGuard { entry->GetQObject () };
-						const auto& nick = QInputDialog::getText (nullptr,
+						const Util::PlainTextString nick { QInputDialog::getText (nullptr,
 								"LeechCraft",
-								tr ("Enter the nick of the participant to alert for:"));
-						if (!nick.isEmpty () && entryGuard)
+								tr ("Enter the nick of the participant to alert for:")) };
+						if (!nick.IsEmpty () && entryGuard)
 							NotificationsManager_.CreateParticipantEnterRule (qobject_ref_cast<IMUCEntry> (entry->GetQObject ()), nick);
 					});
 
