@@ -61,7 +61,7 @@ Rectangle {
             Item {
                 id: eventPicAndText
 
-                height: Math.max(eventPic.height, eventTitle.height + eventText.height)
+                height: Math.max(eventPic.height, eventTitle.height + eventTextArea.height)
                 anchors.left: parent.left
                 anchors.leftMargin: 12
                 anchors.right: dismissButton.left
@@ -107,25 +107,48 @@ Rectangle {
                     font.bold: true
 
                     anchors.top: parent.top
-                    anchors.right: eventText.right
+                    anchors.right: eventTextArea.right
                 }
 
-                Text {
-                    id: eventText
+                FontMetrics {
+                    id: eventTextMetrics
+
+                    font: eventText.font
+                }
+
+                Flickable {
+                    id: eventTextArea
 
                     width: parent.width - eventPic.width - eventPic.anchors.leftMargin - anchors.leftMargin - dismissButton.width - 10
-
-                    text: model.modelData.text
-                    textFormat: Text.StyledText
-                    color: colorProxy.color_TextBox_TextColor
-
-                    wrapMode: Text.Wrap
-                    elide: Text.ElideRight
-                    maximumLineCount: 4
+                    height: Math.min(contentHeight, Math.ceil(eventTextMetrics.height) * 4)
+                    contentHeight: eventText.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
 
                     anchors.top: eventTitle.bottom
                     anchors.left: eventPic.right
                     anchors.leftMargin: 4
+
+                    ScrollBar.vertical: ScrollBar {
+                        parent: eventTextArea.parent
+                        policy: eventTextArea.contentHeight > eventTextArea.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+
+                        anchors.top: eventTextArea.top
+                        anchors.bottom: eventTextArea.bottom
+                        anchors.left: eventTextArea.right
+                    }
+
+                    Text {
+                        id: eventText
+
+                        width: eventTextArea.width
+
+                        text: model.modelData.text
+                        textFormat: Text.RichText
+                        color: colorProxy.color_TextBox_TextColor
+
+                        wrapMode: Text.Wrap
+                    }
                 }
             }
 
