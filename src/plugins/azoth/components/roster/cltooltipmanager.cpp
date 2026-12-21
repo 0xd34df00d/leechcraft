@@ -11,7 +11,6 @@
 #include <QUrlQuery>
 #include <util/util.h>
 #include <util/sll/prelude.h>
-#include <util/sll/qobjectrefcast.h>
 #include <util/sll/qtutil.h>
 #include <util/sll/visitor.h>
 #include <util/xpc/defaulthookproxy.h>
@@ -442,11 +441,6 @@ namespace Azoth
 	void CLTooltipManager::RedisplayTooltip (ICLEntry *entry)
 	{
 		emit redisplayTooltip (entry->GetGlobalStrongestId ());
-	}
-
-	void CLTooltipManager::redisplayTooltipForSender ()
-	{
-		RedisplayTooltip (&qobject_ref_cast<ICLEntry> (sender ()));
 	}
 }
 }

@@ -33,8 +33,6 @@ namespace LC::Azoth
 		QString GetTooltip (ICLEntry*);
 	private:
 		void RedisplayTooltip (ICLEntry*);
-	private slots:
-		void redisplayTooltipForSender ();
 	signals:
 		void hookTooltipBeforeVariants (LC::IHookProxy_ptr proxy,
 				QObject *entry) const;
