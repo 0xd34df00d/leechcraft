@@ -394,8 +394,9 @@ namespace MuCommands
 		if (!ihsd)
 		{
 			InjectMessage (azothProxy, entry,
-					QObject::tr ("%1's account does not support service discovery.")
-							.arg (entry->GetEntryName ().UnsafeUnwrap ()));
+					Util::PlainTextString { QObject::tr ("%1's account does not support service discovery.") }
+							.Arg (entry->GetEntryName ())
+							.ToHtml ());
 			return true;
 		}
 
@@ -406,8 +407,9 @@ namespace MuCommands
 			if (!session)
 			{
 				InjectMessage (azothProxy, entry,
-						QObject::tr ("Unable to create service discovery session for %1.")
-								.arg ("<em>" + query + "</em>"));
+						Util::PlainTextString { QObject::tr ("Unable to create service discovery session for %1.") }
+								.Arg (Util::Name (query))
+								.ToHtml ());
 				return;
 			}
 
