@@ -193,7 +193,7 @@ namespace MuCommands
 					[azothProxy, entry] (const QString& name)
 					{
 						InjectMessage (azothProxy, entry,
-								QObject::tr ("Unable to resolve %1.").arg ("<em>" + name + "</em>"));
+								QObject::tr ("Unable to resolve %1.").arg (Util::Name (name).ToHtml ()));
 					},
 					entry, text);
 		}
