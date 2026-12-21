@@ -643,7 +643,7 @@ namespace Azoth
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = Util::PlainTextString { tr ("Authorization request") },
-					.MessagelessContent_ = Util::PlainTextString { pattern }.Arg (FormatNameWithAddress (conversation)),
+					.MessagelessContent_ = pattern.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
 
@@ -664,7 +664,7 @@ namespace Azoth
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = Util::PlainTextString { tr ("Subscription change") },
-					.MessagelessContent_ = Util::PlainTextString { pattern }.Arg (FormatNameWithAddress (conversation)),
+					.MessagelessContent_ = pattern.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
 
@@ -685,7 +685,7 @@ namespace Azoth
 					.MessagefulContent_ = event.Message_,
 
 					.MessagelessTitle_ = Util::PlainTextString { tr ("Subscription change") },
-					.MessagelessContent_ = Util::PlainTextString { pattern }.Arg (FormatNameWithAddress (conversation)),
+					.MessagelessContent_ = pattern.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
 
