@@ -75,7 +75,7 @@ namespace LC::AN
 
 		const QString TerminalActive { QStringLiteral (CAT_TERMINAL ".Fields.Active") };
 
-		const QString IMChatIsActive { QStringLiteral (CAT_IM ".Fields.Chat.IsActive") };
+		const QString IMChatIsAttended { QStringLiteral (CAT_IM ".Fields.Chat.IsAttended") };
 		const QString IMChatIsOpen { QStringLiteral (CAT_IM ".Fields.Chat.IsOpen") };
 		const QString IMChatHasBeenOpened { QStringLiteral (CAT_IM ".Fields.Chat.HasBeenOpened") };
 

@@ -22,9 +22,9 @@ namespace LC::Util
 				AN::CatIM,
 				{
 					{
-						AN::Field::IMChatIsActive,
-						QObject::tr ("Chat is active"),
-						QObject::tr ("Whether the corresponding chat is currently open, and its tab and its window are in the foreground."),
+						AN::Field::IMChatIsAttended,
+						QObject::tr ("Chat is attended"),
+						QObject::tr ("Whether the corresponding chat is the one you are interacting with right now."),
 						QMetaType::Bool,
 						{},
 					},

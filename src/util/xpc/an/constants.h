@@ -294,7 +294,7 @@ namespace LC::AN
 
 		/** @brief Is the corresponding chat the one the user is interacting with right now? (bool).
 		 */
-		UTIL_XPC_API extern const QString IMChatIsActive;
+		UTIL_XPC_API extern const QString IMChatIsAttended;
 
 		/** @brief Is the corresponding chat open (perhaps in the background)? (bool).
 		 */
