@@ -475,7 +475,7 @@ namespace Azoth
 	{
 		Util::PlainTextString Title_ = EventTitle;
 		Util::RichTextString Body_;
-		std::optional<Util::PlainTextString> Message_;
+		Util::PlainTextString Message_;
 	};
 
 	namespace
@@ -811,16 +811,29 @@ namespace Azoth
 				});
 	}
 
+	namespace
+	{
+		template<Notifications::KnownEvent Event>
+		Util::PlainTextString GetMessage (const Event& event) requires requires { { event.Message_ }; }
+		{
+			return event.Message_;
+		}
+
+		template<Notifications::KnownEvent Event>
+		Util::PlainTextString GetMessage (const Event&) = delete ("Overload GetMessage for this event type");
+	}
+
 	template<Notifications::KnownEvent Event>
 	void NotificationsManager::SendNotification (const Event& event, const EntryEvent& n, const MessageData& msg)
 	{
 		const auto showMsg = XmlSettingsManager::Instance ().property ("ShowMsgInNotifications").toBool ();
-		const auto hasMessage = showMsg && !event.Message_.IsEmpty ();
+		const auto& message = GetMessage (event);
+		const auto hasMessage = showMsg && !message.IsEmpty ();
 		SendNotification (event, n,
 				{
 					.Title_ = hasMessage ? msg.MessagefulTitle_ : msg.MessagelessTitle_,
 					.Body_ = hasMessage ? msg.MessagefulContent_ : msg.MessagelessContent_,
-					.Message_ = event.Message_,
+					.Message_ = message,
 				});
 	}
 
@@ -858,9 +871,7 @@ namespace Azoth
 		e.Additional_ [AN::Field::IMChatIsActive] = TabsMgr_.IsAttendedChat (&n.Conversation_);
 		e.Additional_ [AN::Field::IMChatIsOpen] = static_cast<bool> (TabsMgr_.GetChatTab (convId));
 		e.Additional_ [AN::Field::IMChatHasBeenOpened] = TabsMgr_.HasChatBeenOpened (convId);
-
-		if (data.Message_)
-			e.Additional_ [Fields::Msg] = data.Message_->GetPlainText ();
+		e.Additional_ [Fields::Msg] = data.Message_.GetPlainText ();
 
 		e.Additional_.insert (SourceFields (n.Actor_));
 		if (const auto room = RoomOf (n.Actor_))
