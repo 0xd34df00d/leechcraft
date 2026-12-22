@@ -289,8 +289,6 @@ namespace LC::Azoth
 
 	void ChatTabsManager::MergeTabs (const GlobalStrongestId& oldId, const GlobalStrongestId& newId)
 	{
-		const auto wasCurrent = ActiveEntryTracker_.IsCurrent (newId);
-
 		emit tabsIdsAboutToChange (oldId, newId);
 
 		const auto surviving = Entry2Tab_.take (oldId);
@@ -320,12 +318,13 @@ namespace LC::Azoth
 
 		surviving->ResyncLogs ();
 
-		if (wasCurrent)
+		if (const auto detachedState = detached->GetInteractionState ();
+			detachedState >= ChatTab::InteractionState::Current)
 		{
 			if (const auto itw = GetProxyHolder ()->GetRootWindowsManager ()->GetTabWidgetForTab (surviving))
 				itw->SetCurrentTab (surviving);
 
-			if (detached->isActiveWindow ())
+			if (detachedState >= ChatTab::InteractionState::Active)
 				emit surviving->raiseTab ();
 		}
 
