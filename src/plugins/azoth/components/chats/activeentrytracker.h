@@ -25,8 +25,6 @@ namespace LC::Azoth
 	public:
 		explicit ActiveEntryTracker (const ChatTabsManager&, const EntriesManager&, QObject* = nullptr);
 
-		bool IsCurrent (const GlobalStrongestId&) const;
-
 		std::optional<GlobalStrongestId> GetMostRelevantEntryId () const;
 	private:
 		template<typename F>

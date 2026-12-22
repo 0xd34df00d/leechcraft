@@ -87,11 +87,6 @@ namespace LC::Azoth
 				});
 	}
 
-	bool ActiveEntryTracker::IsCurrent (const GlobalStrongestId& id) const
-	{
-		return LastActiveEntry_ == id || CurrentEntries_.contains (id);
-	}
-
 	std::optional<GlobalStrongestId> ActiveEntryTracker::GetMostRelevantEntryId () const
 	{
 		if (LastActiveEntry_)
