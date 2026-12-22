@@ -920,6 +920,7 @@ namespace Azoth
 				[&] (EntryEvent::Delta delta) { e.Additional_ [AN::EF::DeltaCount] = delta.Delta_; });
 
 		e.Additional_ [AN::Field::IMChatIsAttended] = TabsMgr_.IsAttendedChat (&n.Conversation_);
+		e.Additional_ [AN::Field::IMChatIsCurrent] = TabsMgr_.IsCurrentChat (convId);
 		e.Additional_ [AN::Field::IMChatIsOpen] = static_cast<bool> (TabsMgr_.GetChatTab (convId));
 		e.Additional_ [AN::Field::IMChatHasBeenOpened] = TabsMgr_.HasChatBeenOpened (convId);
 		e.Additional_ [Fields::Msg] = data.Message_.GetPlainText ();

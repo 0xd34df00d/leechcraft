@@ -235,6 +235,12 @@ namespace LC::Azoth
 		return tab && tab->GetInteractionState () >= ChatTab::InteractionState::Attended;
 	}
 
+	bool ChatTabsManager::IsCurrentChat (const GlobalStrongestId& id) const
+	{
+		const auto tab = Entry2Tab_.value (id);
+		return tab && tab->GetInteractionState () >= ChatTab::InteractionState::Current;
+	}
+
 	bool ChatTabsManager::HasChatBeenOpened (const GlobalStrongestId& id) const
 	{
 		return EverOpened_.contains (id);

@@ -29,6 +29,13 @@ namespace LC::Util
 						{},
 					},
 					{
+						AN::Field::IMChatIsCurrent,
+						QObject::tr ("Chat is current"),
+						QObject::tr ("Whether the corresponding chat is the selected tab in its window, even if that window is in the background."),
+						QMetaType::Bool,
+						{},
+					},
+					{
 						AN::Field::IMChatIsOpen,
 						QObject::tr ("Chat is open"),
 						QObject::tr ("Whether the corresponding chat is currently open, perhaps in the background."),

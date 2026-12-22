@@ -296,6 +296,10 @@ namespace LC::AN
 		 */
 		UTIL_XPC_API extern const QString IMChatIsAttended;
 
+		/** @brief Is the corresponding chat the selected tab of its window (which may be in the background)? (bool).
+		 */
+		UTIL_XPC_API extern const QString IMChatIsCurrent;
+
 		/** @brief Is the corresponding chat open (perhaps in the background)? (bool).
 		 */
 		UTIL_XPC_API extern const QString IMChatIsOpen;
