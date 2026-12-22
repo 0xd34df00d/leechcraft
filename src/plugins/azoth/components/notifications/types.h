@@ -75,7 +75,7 @@ namespace LC::Azoth::Notifications
 		std::optional<Util::PlainTextString> Text_ {};
 	};
 	struct LocationClear {};
-	using LocationChange = std::variant<LocationUpdate, LocationClear>;
+	using LocationChange = std::variant<LocationClear, LocationUpdate>;
 
 	struct StatusChange
 	{
