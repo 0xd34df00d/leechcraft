@@ -112,9 +112,9 @@ namespace LC::Azoth::Notifications
 								{
 									if (const auto& activity = ihca->GetUserActivity (variant);
 										!activity.General_.isEmpty ())
-										Notifications_.Notify (entry, ActivityUpdate { variant, activity });
+										Notifications_.Notify (entry, ActivityUpdate { activity });
 									else
-										Notifications_.Notify (entry, ActivityClear { variant });
+										Notifications_.Notify (entry, ActivityClear {});
 								});
 
 					if (const auto ihcl = entry.GetAs<IHaveContactLocation> ())

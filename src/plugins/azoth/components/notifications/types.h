@@ -86,13 +86,9 @@ namespace LC::Azoth::Notifications
 
 	struct ActivityUpdate
 	{
-		QString Variant_;
 		ActivityInfo Activity_;
 	};
-	struct ActivityClear
-	{
-		QString Variant_;
-	};
+	struct ActivityClear {};
 	using ActivityChange = std::variant<ActivityClear, ActivityUpdate>;
 
 	struct Typing {};
