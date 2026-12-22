@@ -11,6 +11,7 @@
 #include <util/sll/qtutil.h>
 #include "interfaces/azoth/iextselfinfoaccount.h"
 #include "interfaces/azoth/ihaveattention.h"
+#include "interfaces/azoth/ihavecontactactivity.h"
 #include "interfaces/azoth/ihavecontactlocation.h"
 #include "components/managers/accountsmanager.h"
 #include "components/managers/entriesmanager.h"
@@ -102,6 +103,19 @@ namespace LC::Azoth::Notifications
 								&Emitters::Attention::attentionDrawn,
 								this,
 								[&] (const auto& text) { Notifications_.Notify (entry, AttentionRequest { text }); });
+
+					if (const auto ihca = entry.GetAs<IHaveContactActivity> ())
+						connect (&ihca->GetContactActivityEmitter (),
+								&Emitters::ContactActivity::activityChanged,
+								this,
+								[&, ihca] (const QString& variant)
+								{
+									if (const auto& activity = ihca->GetUserActivity (variant);
+										!activity.General_.isEmpty ())
+										Notifications_.Notify (entry, ActivityUpdate { variant, activity });
+									else
+										Notifications_.Notify (entry, ActivityClear { variant });
+								});
 
 					if (const auto ihcl = entry.GetAs<IHaveContactLocation> ())
 						connect (&ihcl->GetContactLocationEmitter (),

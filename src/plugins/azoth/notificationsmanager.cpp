@@ -32,7 +32,6 @@
 #include "interfaces/azoth/isupportactivity.h"
 #include "interfaces/azoth/ihavecontacttune.h"
 #include "interfaces/azoth/ihavecontactmood.h"
-#include "interfaces/azoth/ihavecontactactivity.h"
 #include "interfaces/azoth/moodinfo.h"
 #include "interfaces/azoth/activityinfo.h"
 #include "util/azoth/anconstants.h"
@@ -259,6 +258,19 @@ namespace Azoth
 		{
 			return { { Fields::NewStatus, StateToId (change.State_) } };
 		}
+
+		QVariantMap EventFields (const Notifications::ActivityChange& change)
+		{
+			const auto activity = Util::Visit (change,
+					[] (const Notifications::ActivityClear&) { return ActivityInfo {}; },
+					[] (const Notifications::ActivityUpdate& update) { return update.Activity_; });
+			return
+			{
+				{ AN::Field::IMActivityGeneral, activity.General_ },
+				{ AN::Field::IMActivitySpecific, activity.Specific_ },
+				{ AN::Field::IMActivityText, activity.Text_.GetPlainText () },
+			};
+		}
 	}
 
 	NotificationsManager::NotificationsManager (AvatarsManager *am,
@@ -373,15 +385,6 @@ namespace Azoth
 					[this, &entry, ihcm] (const QString& variant)
 					{
 						HandleMoodChanged (entry, ihcm->GetUserMood (variant));
-					});
-
-		if (const auto ihca = qobject_cast<IHaveContactActivity*> (entryObj))
-			connect (&ihca->GetContactActivityEmitter (),
-					&Emitters::ContactActivity::activityChanged,
-					this,
-					[this, &entry, ihca] (const QString& variant)
-					{
-						HandleActivityChanged (entry, ihca->GetUserActivity (variant));
 					});
 	}
 
@@ -540,6 +543,7 @@ namespace Azoth
 		QString AnTypeOf (const Notifications::AttentionRequest&) { return AN::TypeIMAttention; }
 		QString AnTypeOf (const Notifications::LocationChange&) { return AN::TypeIMEventLocationChange; }
 		QString AnTypeOf (const Notifications::StatusChange&) { return AN::TypeIMStatusChange; }
+		QString AnTypeOf (const Notifications::ActivityChange&) { return AN::TypeIMEventActivityChange; }
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 
 		template<Notifications::KnownEvent Event>
@@ -560,6 +564,7 @@ namespace Azoth
 		template<> inline const QString EventId<Notifications::AttentionRequest> = "org.LC.Azoth.AttentionRequest";
 		template<> inline const QString EventId<Notifications::LocationChange> = "org.LC.Azoth.LocationChange";
 		template<> inline const QString EventId<Notifications::StatusChange> = "org.LC.Azoth.StatusChange";
+		template<> inline const QString EventId<Notifications::ActivityChange> = "org.LC.Azoth.ActivityChange";
 		template<> inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
 
 		template<Notifications::KnownEvent Event>
@@ -775,6 +780,45 @@ namespace Azoth
 				});
 	}
 
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::ActivityChange& event)
+	{
+		const auto& name = conversation.GetEntryName ();
+
+		Util::Visit (event,
+				[&] (const Notifications::ActivityClear&)
+				{
+					SendNotification (event,
+							{
+								.Conversation_ = conversation,
+								.IsAdvanced_ = true,
+							},
+							{
+								.Body_ = Util::PlainTextString { tr ("%1 is not doing anything anymore.") }.Arg (conversation.GetEntryName ()),
+								.Message_ = {},
+							});
+				},
+				[&] (const Notifications::ActivityUpdate& update)
+				{
+					const auto& generalStr = ActivityDialog::ToHumanReadable (update.Activity_.General_);
+					const auto& specificStr = ActivityDialog::ToHumanReadable (update.Activity_.Specific_);
+					const auto& shortString = update.Activity_.Specific_.isEmpty () ?
+							Util::PlainTextString { tr ("%1 is now %2") }.Arg (name, generalStr) :
+							Util::PlainTextString { tr ("%1 is now %2 (%3)") }.Arg (name, generalStr, specificStr);
+					SendNotification (event,
+							{
+								.Conversation_ = conversation,
+								.IsAdvanced_ = true,
+							},
+							{
+								.MessagefulTitle_ = shortString,
+								.MessagefulContent_ = update.Activity_.Text_,
+
+								.MessagelessTitle_ = EventTitle,
+								.MessagelessContent_ = shortString,
+							});
+				});
+	}
+
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::Typing& event)
 	{
 		const auto openAction = [&] { TabsMgr_.OpenChat (conversation, true); };
@@ -821,6 +865,13 @@ namespace Azoth
 
 		template<Notifications::KnownEvent Event>
 		Util::PlainTextString GetMessage (const Event&) = delete ("Overload GetMessage for this event type");
+
+		Util::PlainTextString GetMessage (const Notifications::ActivityChange& event)
+		{
+			return Util::Visit (event,
+					[] (const Notifications::ActivityClear&) { return Util::PlainTextString {}; },
+					[] (const Notifications::ActivityUpdate& update) { return update.Activity_.Text_; });
+		}
 	}
 
 	template<Notifications::KnownEvent Event>
@@ -920,43 +971,6 @@ namespace Azoth
 
 	namespace
 	{
-		Util::RichTextString GetActivityHRText (const ICLEntry& entry, const ActivityInfo& info)
-		{
-			const auto& entryName = entry.GetEntryName ();
-			if (info.General_.isEmpty ())
-				return Util::PlainTextString { NotificationsManager::tr ("%1 is not doing anything anymore.") }
-						.Arg (Util::Name (entryName));
-
-			if (info.Specific_.isEmpty ())
-				return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
-						.Arg (Util::Name (entryName), ActivityDialog::ToHumanReadable (info.General_));
-
-			return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2 (in particular, %3).") }
-					.Arg (Util::Name (entryName),
-							ActivityDialog::ToHumanReadable (info.General_),
-							ActivityDialog::ToHumanReadable (info.Specific_));
-		}
-	}
-
-	void NotificationsManager::HandleActivityChanged (ICLEntry& entry, const ActivityInfo& info)
-	{
-		const auto& text = GetActivityHRText (entry, info);
-
-		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
-		e.Mime_ += "+advanced";
-
-		e.Additional_ [AN::EF::EventType] = AN::TypeIMEventActivityChange;
-		e.Additional_ [AN::EF::Count] = 1;
-
-		e.Additional_ [AN::Field::IMActivityGeneral] = info.General_;
-		e.Additional_ [AN::Field::IMActivitySpecific] = info.Specific_;
-		e.Additional_ [AN::Field::IMActivityText] = info.Text_.GetPlainText ();
-
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "ActivityChangeEvent"_qs });
-	}
-
-	namespace
-	{
 		Util::RichTextString GetMoodHRText (const ICLEntry& entry, const MoodInfo& info)
 		{
 			const auto& entryName = entry.GetEntryName ();
@@ -992,6 +1006,7 @@ namespace Azoth
 	template void NotificationsManager::Cancel<Notifications::AttentionRequest> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::LocationChange> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::StatusChange> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::ActivityChange> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
 }
 }

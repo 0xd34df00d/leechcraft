@@ -40,7 +40,6 @@ namespace Azoth
 	class ChatTabsManager;
 	class EntriesManager;
 
-	struct ActivityInfo;
 	struct EntryStatus;
 	struct IncomingMessageInfo;
 	struct MoodInfo;
@@ -78,6 +77,7 @@ namespace Azoth
 		void Notify (ICLEntry& conversation, const Notifications::AttentionRequest& event);
 		void Notify (ICLEntry& conversation, const Notifications::LocationChange& event);
 		void Notify (ICLEntry& conversation, const Notifications::StatusChange& event);
+		void Notify (ICLEntry& conversation, const Notifications::ActivityChange& event);
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
 		void AddAccount (IAccount&);
@@ -94,7 +94,6 @@ namespace Azoth
 
 		void HandleTuneChanged (ICLEntry&, const Media::AudioInfo&);
 		void HandleMoodChanged (ICLEntry&, const MoodInfo&);
-		void HandleActivityChanged (ICLEntry&, const ActivityInfo&);
 	signals:
 		void hookGotAuthRequest (LC::IHookProxy_ptr proxy,
 				QObject *entry,

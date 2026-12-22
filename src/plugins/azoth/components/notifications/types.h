@@ -11,6 +11,7 @@
 #include <QString>
 #include <util/sll/richtextstring.h>
 #include <util/sll/typelist.h>
+#include <interfaces/azoth/activityinfo.h>
 #include <interfaces/azoth/iclentry.h>
 
 namespace LC::Azoth::Notifications
@@ -83,6 +84,17 @@ namespace LC::Azoth::Notifications
 		State State_;
 	};
 
+	struct ActivityUpdate
+	{
+		QString Variant_;
+		ActivityInfo Activity_;
+	};
+	struct ActivityClear
+	{
+		QString Variant_;
+	};
+	using ActivityChange = std::variant<ActivityClear, ActivityUpdate>;
+
 	struct Typing {};
 
 	using AllEvents = Util::Typelist<
@@ -93,6 +105,7 @@ namespace LC::Azoth::Notifications
 			AttentionRequest,
 			LocationChange,
 			StatusChange,
+			ActivityChange,
 			Typing
 		>;
 
