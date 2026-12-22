@@ -84,12 +84,19 @@ namespace LC::Azoth::Notifications
 		State State_;
 	};
 
-	struct ActivityUpdate
+	template<typename T>
+	struct PepUpdate
 	{
-		ActivityInfo Activity_;
+		T Info_;
 	};
-	struct ActivityClear {};
-	using ActivityChange = std::variant<ActivityClear, ActivityUpdate>;
+	template<typename>
+	struct PepClear {};
+	template<typename T>
+	using PepChange = std::variant<PepClear<T>, PepUpdate<T>>;
+
+	using ActivityClear = PepClear<ActivityInfo>;
+	using ActivityUpdate = PepUpdate<ActivityInfo>;
+	using ActivityChange = PepChange<ActivityInfo>;
 
 	struct Typing {};
 

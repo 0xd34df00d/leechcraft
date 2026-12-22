@@ -263,7 +263,7 @@ namespace Azoth
 		{
 			const auto activity = Util::Visit (change,
 					[] (const Notifications::ActivityClear&) { return ActivityInfo {}; },
-					[] (const Notifications::ActivityUpdate& update) { return update.Activity_; });
+					[] (const Notifications::ActivityUpdate& update) { return update.Info_; });
 			return
 			{
 				{ AN::Field::IMActivityGeneral, activity.General_ },
@@ -799,9 +799,9 @@ namespace Azoth
 				},
 				[&] (const Notifications::ActivityUpdate& update)
 				{
-					const auto& generalStr = ActivityDialog::ToHumanReadable (update.Activity_.General_);
-					const auto& specificStr = ActivityDialog::ToHumanReadable (update.Activity_.Specific_);
-					const auto& shortString = update.Activity_.Specific_.isEmpty () ?
+					const auto& generalStr = ActivityDialog::ToHumanReadable (update.Info_.General_);
+					const auto& specificStr = ActivityDialog::ToHumanReadable (update.Info_.Specific_);
+					const auto& shortString = update.Info_.Specific_.isEmpty () ?
 							Util::PlainTextString { tr ("%1 is now %2") }.Arg (name, generalStr) :
 							Util::PlainTextString { tr ("%1 is now %2 (%3)") }.Arg (name, generalStr, specificStr);
 					SendNotification (event,
@@ -811,7 +811,7 @@ namespace Azoth
 							},
 							{
 								.MessagefulTitle_ = shortString,
-								.MessagefulContent_ = update.Activity_.Text_,
+								.MessagefulContent_ = update.Info_.Text_,
 
 								.MessagelessTitle_ = EventTitle,
 								.MessagelessContent_ = shortString,
@@ -866,11 +866,12 @@ namespace Azoth
 		template<Notifications::KnownEvent Event>
 		Util::PlainTextString GetMessage (const Event&) = delete ("Overload GetMessage for this event type");
 
-		Util::PlainTextString GetMessage (const Notifications::ActivityChange& event)
+		template<typename T>
+		Util::PlainTextString GetMessage (const Notifications::PepChange<T>& event)
 		{
 			return Util::Visit (event,
-					[] (const Notifications::ActivityClear&) { return Util::PlainTextString {}; },
-					[] (const Notifications::ActivityUpdate& update) { return update.Activity_.Text_; });
+					[] (const Notifications::PepClear<T>&) { return Util::PlainTextString {}; },
+					[] (const Notifications::PepUpdate<T>& update) { return update.Info_.Text_; });
 		}
 	}
 
