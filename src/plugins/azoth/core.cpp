@@ -772,6 +772,14 @@ namespace LC::Azoth
 			const auto intensity = XmlSettingsManager::Instance ()
 					.property ("HighlightNicksInBodyAlphaReduction").toInt ();
 
+			struct Occurrence
+			{
+				qsizetype Begin_;
+				qsizetype End_;
+				QString Color_;
+			};
+			QList<Occurrence> occurrences;
+
 			for (const auto part : entry->GetParticipants ())
 			{
 				const auto& name = part->GetEntryName ();
@@ -808,13 +816,21 @@ namespace LC::Azoth
 						(nickEnd < body.size () && !isGoodChar (body.at (nickEnd))))
 						continue;
 
-					const auto& startStr = "<span style='color: " + nickColor + "'>";
-					const QString endStr { "</span>" };
-					body.insert (nickEnd, endStr);
-					body.insert (pos, startStr);
-
-					pos += startStr.size () + endStr.size ();
+					occurrences.append ({ .Begin_ = pos, .End_ = nickEnd, .Color_ = nickColor });
 				}
+			}
+
+			std::ranges::sort (occurrences, std::greater {}, [] (const Occurrence& occ) { return std::pair { occ.End_, -occ.Begin_ }; });
+
+			auto prevBegin = body.size ();
+			for (const auto& occ : occurrences)
+			{
+				if (occ.End_ > prevBegin)
+					continue;
+				prevBegin = occ.Begin_;
+
+				body.insert (occ.End_, "</span>");
+				body.insert (occ.Begin_, "<span style='color: " + occ.Color_ + "'>");
 			}
 		}
 
