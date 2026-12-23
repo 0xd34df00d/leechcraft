@@ -10,6 +10,7 @@
 #define PLUGINS_AZOTH_INTERFACES_IMUCENTRY_H
 #include <QFlags>
 #include <QVariant>
+#include <util/sll/richtextstring.h>
 #include <util/azoth/emitters/mucentry.h>
 #include "iclentry.h"
 
