@@ -318,17 +318,26 @@ namespace LC::Azoth
 
 		surviving->ResyncLogs ();
 
-		if (const auto detachedState = detached->GetInteractionState ();
-			detachedState >= ChatTab::InteractionState::Current)
+		const auto detachedState = detached->GetInteractionState ();
+		const auto wasCurrent = detachedState >= ChatTab::InteractionState::Current;
+		const auto wasActive = detachedState >= ChatTab::InteractionState::Active;
+
+		const auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
+		const auto sameWindow = rootWM->GetWindowForTab (surviving) == rootWM->GetWindowForTab (detached);
+		const auto keepsForeground = sameWindow || !surviving->isActiveWindow ();
+		if (wasActive || (wasCurrent && keepsForeground))
 		{
-			if (const auto itw = GetProxyHolder ()->GetRootWindowsManager ()->GetTabWidgetForTab (surviving))
+			if (const auto itw = rootWM->GetTabWidgetForTab (surviving))
 				itw->SetCurrentTab (surviving);
 
-			if (detachedState >= ChatTab::InteractionState::Active)
+			if (wasActive)
 				emit surviving->raiseTab ();
 		}
 
 		CloseChatTab (detached, false);
+
+		if (wasCurrent && surviving->GetInteractionState () < ChatTab::InteractionState::Current)
+			emit entryLostCurrent (newId);
 	}
 
 	void ChatTabsManager::chatWindowStyleChanged ()
