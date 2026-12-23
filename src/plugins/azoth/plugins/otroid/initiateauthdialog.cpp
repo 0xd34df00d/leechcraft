@@ -8,6 +8,7 @@
 
 #include "initiateauthdialog.h"
 #include <QtDebug>
+#include <util/sll/richtextstring.h>
 #include <interfaces/azoth/iclentry.h>
 #include <util/azoth/util.h>
 #include "authenticator.h"
@@ -21,8 +22,10 @@ namespace OTRoid
 	InitiateAuthDialog::InitiateAuthDialog (ICLEntry *entry)
 	{
 		Ui_.setupUi (this);
-		Ui_.TextLabel_->setText (tr ("Choose authentication method for %1:")
-					.arg (FormatNameWithAddress (*entry).UnsafeUnwrap ()));
+		Ui_.TextLabel_->setTextFormat (Qt::PlainText);
+		Ui_.TextLabel_->setText (Util::PlainTextString { tr ("Choose authentication method for %1:") }
+				.Arg (FormatNameWithAddress (*entry))
+				.GetPlainText ());
 	}
 
 	SmpMethod InitiateAuthDialog::GetMethod () const
