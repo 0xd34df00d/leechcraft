@@ -327,6 +327,9 @@ namespace LC::Azoth
 		const auto keepsForeground = sameWindow || !surviving->isActiveWindow ();
 		if (wasActive || (wasCurrent && keepsForeground))
 		{
+			if (detachedState == ChatTab::InteractionState::Active && sameWindow)
+				surviving->SkipNextActivation ();
+
 			if (const auto itw = rootWM->GetTabWidgetForTab (surviving))
 				itw->SetCurrentTab (surviving);
 
