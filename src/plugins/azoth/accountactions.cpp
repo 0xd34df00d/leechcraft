@@ -185,6 +185,14 @@ namespace LC::Azoth::Actions
 				act ((iface->*getter) ({}));
 		}
 
+		template<typename R, typename C, typename F>
+		void InitSelfDialog (IExtSelfInfoAccount *iesi, R (C::*getter) () const, F act)
+		{
+			const auto selfContact = iesi ? iesi->GetSelfContact () : nullptr;
+			if (const auto iface = qobject_cast<C*> (selfContact))
+				act ((iface->*getter) ());
+		}
+
 		void AddExtendedStatusIcons (QMenu *menu, QObject *accObj)
 		{
 			const auto itm = GetProxyHolder ()->GetIconThemeManager ();
