@@ -8,6 +8,7 @@
 
 #include "acceptriexdialog.h"
 #include <QStandardItemModel>
+#include <util/sll/richtextstring.h>
 #include <util/tags/util.h>
 #include "interfaces/azoth/iclentry.h"
 #include "util/azoth/util.h"
@@ -62,15 +63,15 @@ namespace Azoth
 		Ui_.ItemsTree_->setModel (Model_);
 
 		ICLEntry *entry = qobject_cast<ICLEntry*> (entryObj);
-		const auto& id = FormatNameWithAddress (*entry).UnsafeUnwrap ();
+		const auto& id = FormatNameWithAddress (*entry);
 
-		const QString& text = message.isEmpty () ?
-				tr ("%1 has suggested to modify your contact list:")
-					.arg (id) :
-				tr ("%1 has suggested to modify your contact list:\n%2")
-					.arg (id)
-					.arg (message);
-		Ui_.MessageLabel_->setText (text);
+		const auto& text = message.isEmpty () ?
+				Util::PlainTextString { tr ("%1 has suggested to modify your contact list:") }
+					.Arg (id) :
+				Util::PlainTextString { tr ("%1 has suggested to modify your contact list:\n%2") }
+					.Arg (id, Util::PlainTextString { message });
+		Ui_.MessageLabel_->setTextFormat (Qt::PlainText);
+		Ui_.MessageLabel_->setText (text.GetPlainText ());
 	}
 
 	QList<RIEXItem> AcceptRIEXDialog::GetSelectedItems () const

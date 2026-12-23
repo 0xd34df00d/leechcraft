@@ -9,6 +9,7 @@
 #include "shareriexdialog.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
+#include <util/sll/richtextstring.h>
 #include "interfaces/azoth/iclentry.h"
 #include "interfaces/azoth/iaccount.h"
 #include "interfaces/azoth/iprotocol.h"
@@ -25,8 +26,10 @@ namespace Azoth
 	{
 		Ui_.setupUi (this);
 
-		Ui_.MessageLabel_->setText (tr ("Select items to be shared with %1:")
-					.arg (FormatNameWithAddress (*entry).UnsafeUnwrap ()));
+		Ui_.MessageLabel_->setTextFormat (Qt::PlainText);
+		Ui_.MessageLabel_->setText (Util::PlainTextString { tr ("Select items to be shared with %1:") }
+				.Arg (FormatNameWithAddress (*entry))
+				.GetPlainText ());
 
 		connect (Ui_.AllAccountsBox_,
 				SIGNAL (toggled (bool)),
