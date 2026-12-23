@@ -386,10 +386,17 @@ namespace Azoth
 
 		cleanupBR ();
 
+		const auto iHaveLocation = qobject_cast<IHaveContactLocation*> (entry->GetQObject ());
+
+		if (IsOnline (entry->GetStatus ().State_))
+		{
+			if (const auto iHaveActivity = qobject_cast<IHaveContactActivity*> (entry->GetQObject ()))
+				FormatActivity (tip, iHaveActivity->GetUserActivity ());
+		}
+
 		const auto iHaveTune = qobject_cast<IHaveContactTune*> (entry->GetQObject ());
 		const auto iHaveMood = qobject_cast<IHaveContactMood*> (entry->GetQObject ());
-		const auto iHaveActivity = qobject_cast<IHaveContactActivity*> (entry->GetQObject ());
-		const auto iHaveLocation = qobject_cast<IHaveContactLocation*> (entry->GetQObject ());
+
 		for (const auto& variant : variants)
 		{
 			const auto& info = entry->GetClientInfo (variant);
@@ -414,8 +421,6 @@ namespace Azoth
 				tip += "<br />" + tr ("Client time:") + ' ' + dateStr;
 			}
 
-			if (iHaveActivity)
-				FormatActivity (tip, iHaveActivity->GetUserActivity (variant));
 			if (iHaveMood)
 				FormatMood (tip, iHaveMood->GetUserMood (variant));
 			if (iHaveTune)

@@ -11,6 +11,11 @@
 #include <QObject>
 #include "../azothutilconfig.h"
 
+namespace LC::Azoth
+{
+	struct ActivityInfo;
+}
+
 namespace LC::Azoth::Emitters
 {
 	class AZOTH_UTIL_API ContactActivity final : public QObject
@@ -19,10 +24,15 @@ namespace LC::Azoth::Emitters
 	public:
 		using QObject::QObject;
 	signals:
-		/** @brief Notifies that the activity of the given `variant` has changed.
+		/** @brief Notifies that the activity of the contact has changed.
 		 *
-		 * The new activity is returned by `IHaveContactActivity::GetUserActivity()`.
+		 * This signal is only emitted iff the protocol learns of a
+		 * genuinely new activity advertised by the contact.
+		 *
+		 * This signal is _not_ emitted when the activity changes
+		 * because of our own status or connectivity change (i.e. if we
+		 * go offline).
 		 */
-		void activityChanged (const QString& variant);
+		void activityChanged (const ActivityInfo& activity);
 	};
 }

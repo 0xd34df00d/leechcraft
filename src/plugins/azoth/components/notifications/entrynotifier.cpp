@@ -13,6 +13,7 @@
 #include "interfaces/azoth/ihaveattention.h"
 #include "interfaces/azoth/ihavecontactactivity.h"
 #include "interfaces/azoth/ihavecontactlocation.h"
+#include "util/azoth/util.h"
 #include "components/managers/accountsmanager.h"
 #include "components/managers/entriesmanager.h"
 #include "components/managers/messagesmanager.h"
@@ -108,10 +109,12 @@ namespace LC::Azoth::Notifications
 						connect (&ihca->GetContactActivityEmitter (),
 								&Emitters::ContactActivity::activityChanged,
 								this,
-								[&, ihca] (const QString& variant)
+								[&] (const ActivityInfo& activity)
 								{
-									if (const auto& activity = ihca->GetUserActivity (variant);
-										!activity.General_.isEmpty ())
+									if (!IsOnline (entry.GetStatus ().State_))
+										return;
+
+									if (!activity.General_.isEmpty ())
 										Notifications_.Notify (entry, ActivityUpdate { activity });
 									else
 										Notifications_.Notify (entry, ActivityClear {});

@@ -30,6 +30,7 @@
 #include "interfaces/azoth/ihavecontactlocation.h"
 #include "interfaces/azoth/moodinfo.h"
 #include "interfaces/azoth/activityinfo.h"
+#include "util/azoth/util.h"
 #include "components/util/gui.h"
 #include "core.h"
 #include "xmlsettingsmanager.h"
@@ -427,22 +428,19 @@ namespace Azoth
 			clientIcons.prepend (ResourcesManager::Instance ().GetAffIcon (aff));
 		}
 
-		if (!vars.isEmpty ())
+		if (IsOnline (entry->GetStatus ().State_))
 		{
 			if (const auto ihca = qobject_cast<IHaveContactActivity*> (entry->GetQObject ()))
 			{
-				QString iconName;
-				for (const auto& var : vars)
-				{
-					const auto& info = ihca->GetUserActivity (var);
-					iconName = GetActivityIconName (info.General_, info.Specific_);
-					if (!iconName.isEmpty ())
-						break;
-				}
-
-				if (!iconName.isEmpty ())
+				const auto& info = ihca->GetUserActivity ();
+				if (const auto iconName = GetActivityIconName (info.General_, info.Specific_);
+					!iconName.isEmpty ())
 					clientIcons << LoadIcon (ActivityIconCache_, ResourcesManager::RLTActivityIconLoader, ActivityIconset_, iconName);
 			}
+		}
+
+		if (!vars.isEmpty ())
+		{
 			if (const auto ihcm = qobject_cast<IHaveContactMood*> (entry->GetQObject ()))
 			{
 				QString iconName;

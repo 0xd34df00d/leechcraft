@@ -463,9 +463,9 @@ namespace Xoox
 		return Variants_ [GetVariantOrHighest (variant)].Mood_.value_or (MoodInfo {});
 	}
 
-	ActivityInfo EntryBase::GetUserActivity (const QString& variant) const
+	ActivityInfo EntryBase::GetUserActivity () const
 	{
-		return Variants_ [GetVariantOrHighest (variant)].Activity_.value_or (ActivityInfo {});
+		return Activity_.value_or (ActivityInfo {});
 	}
 
 	GeolocationInfo_t EntryBase::GetUserLocation (const QString& variant) const
@@ -564,7 +564,7 @@ namespace Xoox
 			variant = vars.first ();
 
 		if (const auto activity = dynamic_cast<UserActivity*> (event))
-			return HandleUserActivity (activity, variant);
+			return HandleUserActivity (activity);
 		if (const auto mood = dynamic_cast<UserMood*> (event))
 			return HandleUserMood (mood, variant);
 		if (const auto tune = dynamic_cast<UserTune*> (event))
@@ -833,17 +833,14 @@ namespace Xoox
 		}
 	}
 
-	void EntryBase::HandleUserActivity (const UserActivity *activity, const QString& variant)
+	void EntryBase::HandleUserActivity (const UserActivity *activity)
 	{
-		OnVariant (variant, [&, this] (VariantInfo& varInfo)
+		if (auto newActivity = GetActivityInfo (*activity);
+			newActivity != Activity_)
 		{
-			if (auto newActivity = GetActivityInfo (*activity);
-				newActivity != varInfo.Activity_)
-			{
-				varInfo.Activity_ = std::move (newActivity);
-				emit ActivityEmitter_.activityChanged (variant);
-			}
-		});
+			Activity_ = std::move (newActivity);
+			emit ActivityEmitter_.activityChanged (GetUserActivity ());
+		}
 	}
 
 	void EntryBase::HandleUserMood (const UserMood *mood, const QString& variant)

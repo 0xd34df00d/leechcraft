@@ -22,11 +22,6 @@ namespace Azoth
 	 * (ICLEntry objects) that support providing information about their
 	 * current activity.
 	 *
-	 * Different variants of an entry (as per `ICLEntry::Variants()`) can
-	 * have different activities, so the exact variant is specified both when
-	 * announcing the activity change via `Emitters::ContactActivity::activityChanged()`
-	 * and when retrieving the activity via `GetUserActivity()`.
-	 *
 	 * @sa ICLEntry
 	 * @sa IHaveContactMood
 	 * @sa IHaveContactTune
@@ -41,22 +36,16 @@ namespace Azoth
 	public:
 		Emitters::ContactActivity& GetContactActivityEmitter () { return ActivityEmitter_; }
 
-		/** @brief Returns the user activity at the given \em variant.
+		/** @brief Returns the user activity.
 		 *
-		 * If the contact does not announce any activity on this
-		 * \em variant, an empty ActivityInfo structure is returned, that
-		 * is, with empty ActivityInfo::General_ field.
-		 *
-		 * @param[in] variant The variant to query
-		 * @return The information about the activity of the given
-		 * \em variant.
+		 * What is returned when the contact is offline is undefined.
+		 * It might be an empty activity, or it might be the last known
+		 * one.
 		 */
-		virtual ActivityInfo GetUserActivity (const QString& variant) const = 0;
+		virtual ActivityInfo GetUserActivity () const = 0;
 	};
 }
 }
 
 Q_DECLARE_INTERFACE (LC::Azoth::IHaveContactActivity,
 		"org.LeechCraft.Azoth.IHaveContactActivity/1.0")
-
-
