@@ -8,6 +8,7 @@
 
 #include "tracksharedialog.h"
 #include <QFileInfo>
+#include <util/sll/richtextstring.h>
 #include <util/util.h>
 #include <interfaces/azoth/iclentry.h>
 
@@ -22,10 +23,12 @@ namespace LC::Azoth::Xtazy
 		auto entry = qobject_cast<ICLEntry*> (entryObj);
 
 		QFileInfo info (path);
-		Ui_.FileLabel_->setText (Ui_.FileLabel_->text ()
-					.arg (info.fileName (),
-					      Util::MakePrettySize (info.size ()),
-					      entry->GetEntryName ().UnsafeUnwrap ()));
+		Ui_.FileLabel_->setTextFormat (Qt::PlainText);
+		Ui_.FileLabel_->setText (Util::PlainTextString { Ui_.FileLabel_->text () }
+				.Arg (Util::PlainTextString { info.fileName () },
+						Util::PlainTextString { Util::MakePrettySize (info.size ()) },
+						entry->GetEntryName ())
+				.GetPlainText ());
 
 		Ui_.Services_->addItems (services);
 	}
