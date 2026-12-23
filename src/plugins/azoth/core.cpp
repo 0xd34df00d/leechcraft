@@ -805,7 +805,7 @@ namespace LC::Azoth
 						continue;
 
 					if ((pos > 0 && !isGoodChar (body.at (pos - 1))) ||
-						(nickEnd + 1 < body.size () && !isGoodChar (body.at (nickEnd))))
+						(nickEnd < body.size () && !isGoodChar (body.at (nickEnd))))
 						continue;
 
 					const auto& startStr = "<span style='color: " + nickColor + "'>";
