@@ -801,7 +801,7 @@ namespace LC::Azoth
 							.arg (intensity / 100.);
 				}
 
-				auto isGoodChar = [] (const QChar& c) { return c.isSpace () || c.isPunct (); };
+				auto isGoodChar = [] (const QChar& c) { return c.isSpace () || c.isPunct () || c.isSymbol (); };
 
 				int pos = 0;
 				while ((pos = body.indexOf (nickHtml, pos)) >= 0)
