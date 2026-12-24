@@ -453,9 +453,9 @@ namespace Xoox
 		co_return co_await iface.future ();
 	}
 
-	Media::AudioInfo EntryBase::GetUserTune (const QString& variant) const
+	Media::AudioInfo EntryBase::GetUserTune () const
 	{
-		return Variants_ [GetVariantOrHighest (variant)].Audio_.value_or (Media::AudioInfo {});
+		return Audio_.value_or (Media::AudioInfo {});
 	}
 
 	MoodInfo EntryBase::GetUserMood () const
@@ -568,7 +568,7 @@ namespace Xoox
 		if (const auto mood = dynamic_cast<UserMood*> (event))
 			return HandleUserMood (mood);
 		if (const auto tune = dynamic_cast<UserTune*> (event))
-			return HandleUserTune (tune, variant);
+			return HandleUserTune (tune);
 
 		if (const auto location = dynamic_cast<UserLocation*> (event))
 			return OnVariant (variant, [&, this] (VariantInfo& varInfo)
@@ -853,17 +853,14 @@ namespace Xoox
 		}
 	}
 
-	void EntryBase::HandleUserTune (const UserTune *tune, const QString& variant)
+	void EntryBase::HandleUserTune (const UserTune *tune)
 	{
-		OnVariant (variant, [&, this] (VariantInfo& varInfo)
+		if (auto newAudio = GetAudioInfo (*tune);
+			newAudio != Audio_)
 		{
-			if (auto newAudio = GetAudioInfo (*tune);
-				newAudio != varInfo.Audio_)
-			{
-				varInfo.Audio_ = std::move (newAudio);
-				emit TuneEmitter_.tuneChanged (variant);
-			}
-		});
+			Audio_ = std::move (newAudio);
+			emit TuneEmitter_.tuneChanged (GetUserTune ());
+		}
 	}
 
 	void EntryBase::CheckVCardUpdate (const QXmppPresence& pres)

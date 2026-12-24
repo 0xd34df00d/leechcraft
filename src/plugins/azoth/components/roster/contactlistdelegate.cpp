@@ -443,21 +443,16 @@ namespace Azoth
 					!iconName.isEmpty ())
 					clientIcons << LoadIcon (MoodIconCache_, ResourcesManager::RLTMoodIconLoader, MoodIconset_, iconName);
 			}
+			if (const auto ihct = qobject_cast<IHaveContactTune*> (entry->GetQObject ()))
+			{
+				if (const auto& info = ihct->GetUserTune ();
+					!info.Artist_.isEmpty () || !info.Album_.isEmpty ())
+					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "notification_roster_tune"_qs);
+			}
 		}
 
 		if (!vars.isEmpty ())
 		{
-			if (const auto ihct = qobject_cast<IHaveContactTune*> (entry->GetQObject ()))
-			{
-				if (std::ranges::any_of (vars,
-						[ihct] (const QString& var)
-						{
-							const auto& info = ihct->GetUserTune (var);
-							return !info.Artist_.isEmpty () || !info.Album_.isEmpty ();
-						}))
-					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "notification_roster_tune"_qs);
-			}
-
 			if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entry->GetQObject ()))
 			{
 				if (!ihcl->GetUserLocation (vars.value (0)).isEmpty ())

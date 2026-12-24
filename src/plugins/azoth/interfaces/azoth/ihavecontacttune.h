@@ -10,8 +10,6 @@
 
 #include <util/azoth/emitters/contacttune.h>
 
-class QString;
-
 namespace Media
 {
 	struct AudioInfo;
@@ -27,11 +25,6 @@ namespace Azoth
 	 * (ICLEntry objects) that support providing information about their
 	 * current tune.
 	 *
-	 * Different variants of an entry (as per `ICLEntry::Variants()`) can
-	 * have different tunes, so the exact variant is specified both when
-	 * announcing the tune change via `Emitters::ContactTune::tuneChanged()`
-	 * and when retrieving the tune via `GetUserTune()`.
-	 *
 	 * @sa ICLEntry
 	 * @sa IHaveContactActivity
 	 * @sa IHaveContactMood
@@ -45,16 +38,16 @@ namespace Azoth
 	public:
 		Emitters::ContactTune& GetContactTuneEmitter () { return TuneEmitter_; }
 
-		/** @brief Returns the user tune for the given \em variant.
+		/** @brief Returns the user tune.
 		 *
-		 * If the contact does not announce any tune on this \em variant,
-		 * an empty Media::AudioInfo structure is returned.
+		 * If the contact does not announce any tune, an empty
+		 * `Media::AudioInfo` is returned.
 		 *
-		 * @param[in] variant The variant to query
-		 * @return The information about the tune of the given
-		 * \em variant.
+		 * What is returned when the contact is offline is undefined.
+		 * It might be an empty tune, or it might be the last known
+		 * one.
 		 */
-		virtual Media::AudioInfo GetUserTune (const QString& variant) const = 0;
+		virtual Media::AudioInfo GetUserTune () const = 0;
 	};
 }
 }

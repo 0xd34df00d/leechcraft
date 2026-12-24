@@ -11,6 +11,11 @@
 #include <QObject>
 #include "../azothutilconfig.h"
 
+namespace Media
+{
+	struct AudioInfo;
+}
+
 namespace LC::Azoth::Emitters
 {
 	class AZOTH_UTIL_API ContactTune final : public QObject
@@ -19,10 +24,15 @@ namespace LC::Azoth::Emitters
 	public:
 		using QObject::QObject;
 	signals:
-		/** @brief Notifies that the tune of the given `variant` has changed.
+		/** @brief Notifies that the tune of the contact has changed.
 		 *
-		 * The new tune is returned by `IHaveContactTune::GetUserTune()`.
+		 * This signal is only emitted iff the protocol learns of a
+		 * genuinely new tune advertised by the contact.
+		 *
+		 * This signal is _not_ emitted when the tune changes
+		 * because of our own status or connectivity change (i.e. if we
+		 * go offline).
 		 */
-		void tuneChanged (const QString& variant);
+		void tuneChanged (const Media::AudioInfo& tune);
 	};
 }

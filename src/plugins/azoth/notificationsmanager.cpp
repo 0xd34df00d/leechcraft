@@ -373,9 +373,10 @@ namespace Azoth
 			connect (&ihct->GetContactTuneEmitter (),
 					&Emitters::ContactTune::tuneChanged,
 					this,
-					[this, &entry, ihct] (const QString& variant)
+					[this, &entry] (const Media::AudioInfo& tune)
 					{
-						HandleTuneChanged (entry, ihct->GetUserTune (variant));
+						if (IsOnline (entry.GetStatus ().State_))
+							HandleTuneChanged (entry, tune);
 					});
 
 		if (const auto ihcm = qobject_cast<IHaveContactMood*> (entryObj))

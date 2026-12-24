@@ -117,7 +117,6 @@ namespace Xoox
 			QByteArray VerString_;
 			QXmppVersionIq Version_;
 			QList<QXmppDiscoIdentity> Identities_;
-			std::optional<Media::AudioInfo> Audio_;
 			std::optional<EntityTimeInfo> SecsDiff_;
 		};
 		QHash<QString, VariantInfo> Variants_;
@@ -127,6 +126,7 @@ namespace Xoox
 
 		mutable std::optional<QByteArray> VCardPhotoHash_;
 
+		std::optional<Media::AudioInfo> Audio_;
 		std::optional<MoodInfo> Mood_;
 		std::optional<ActivityInfo> Activity_;
 
@@ -169,7 +169,7 @@ namespace Xoox
 		Util::ContextTask<FetchResult_t> FetchAvatar ();
 
 		// IHaveContactTune
-		Media::AudioInfo GetUserTune (const QString&) const;
+		Media::AudioInfo GetUserTune () const;
 
 		// IHaveContactMood
 		MoodInfo GetUserMood () const;
@@ -223,7 +223,7 @@ namespace Xoox
 
 		void HandleUserActivity (const UserActivity*);
 		void HandleUserMood (const UserMood*);
-		void HandleUserTune (const UserTune*, const QString&);
+		void HandleUserTune (const UserTune*);
 
 		void CheckVCardUpdate (const QXmppPresence&);
 		void SetNickFromVCard (const QXmppVCardIq&);
