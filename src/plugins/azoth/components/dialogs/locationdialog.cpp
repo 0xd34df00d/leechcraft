@@ -63,6 +63,7 @@ namespace Azoth
 			.Room_ = GetText (Ui_.Room_),
 			.Speed_ = GetNumber (Ui_.SetSpeed_, Ui_.Speed_),
 			.Street_ = GetText (Ui_.Street_),
+			.Text_ = GetText (Ui_.Text_),
 			.Timestamp_ = Ui_.SetTimestamp_->isChecked () ? std::optional { Ui_.Timestamp_->dateTime () } : std::nullopt,
 			.Uri_ = QUrl::fromUserInput (Ui_.URL_->text ()),
 		};
@@ -88,6 +89,7 @@ namespace Azoth
 		Ui_.Room_->setText (info.Room_.GetPlainText ());
 		SetNumber (Ui_.SetSpeed_, Ui_.Speed_, info.Speed_);
 		Ui_.Street_->setText (info.Street_.GetPlainText ());
+		Ui_.Text_->setText (info.Text_.GetPlainText ());
 		Ui_.URL_->setText (info.Uri_.toString ());
 	}
 }
