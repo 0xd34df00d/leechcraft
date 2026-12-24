@@ -118,7 +118,6 @@ namespace Xoox
 			QXmppVersionIq Version_;
 			QList<QXmppDiscoIdentity> Identities_;
 			std::optional<Media::AudioInfo> Audio_;
-			std::optional<MoodInfo> Mood_;
 			std::optional<EntityTimeInfo> SecsDiff_;
 		};
 		QHash<QString, VariantInfo> Variants_;
@@ -128,6 +127,7 @@ namespace Xoox
 
 		mutable std::optional<QByteArray> VCardPhotoHash_;
 
+		std::optional<MoodInfo> Mood_;
 		std::optional<ActivityInfo> Activity_;
 
 		QDateTime LastEntityTimeRequest_;
@@ -172,7 +172,7 @@ namespace Xoox
 		Media::AudioInfo GetUserTune (const QString&) const;
 
 		// IHaveContactMood
-		MoodInfo GetUserMood (const QString&) const;
+		MoodInfo GetUserMood () const;
 
 		// IHaveContactActivity
 		ActivityInfo GetUserActivity () const;
@@ -222,7 +222,7 @@ namespace Xoox
 		void CheckTopVariantInvalidation (const EntryStatus&, const QString&, int);
 
 		void HandleUserActivity (const UserActivity*);
-		void HandleUserMood (const UserMood*, const QString&);
+		void HandleUserMood (const UserMood*);
 		void HandleUserTune (const UserTune*, const QString&);
 
 		void CheckVCardUpdate (const QXmppPresence&);

@@ -10,8 +10,6 @@
 
 #include <util/azoth/emitters/contactmood.h>
 
-class QString;
-
 namespace LC
 {
 namespace Azoth
@@ -23,11 +21,6 @@ namespace Azoth
 	 * This interface should be implemented by those contact list entries
 	 * (ICLEntry objects) that support providing information about their
 	 * current mood.
-	 *
-	 * Different variants of an entry (as per `ICLEntry::Variants()`) can
-	 * have different moods, so the exact variant is specified both when
-	 * announcing the mood change via `Emitters::ContactMood::moodChanged()`
-	 * and when retrieving the mood via `GetUserMood()`.
 	 *
 	 * @sa ICLEntry
 	 * @sa IHaveContactActivity
@@ -43,17 +36,13 @@ namespace Azoth
 	public:
 		Emitters::ContactMood& GetContactMoodEmitter () { return MoodEmitter_; }
 
-		/** @brief Returns the user mood for the given \em variant.
+		/** @brief Returns the user mood.
 		 *
-		 * If the contact does not announce any mood on this \em variant,
-		 * an empty MoodInfo structure is returned, that is, with empty
-		 * MoodInfo::General_ field.
-		 *
-		 * @param[in] variant The variant to query
-		 * @return The information about the mood of the given
-		 * \em variant.
+		 * What is returned when the contact is offline is undefined.
+		 * It might be an empty mood, or it might be the last known
+		 * one.
 		 */
-		virtual MoodInfo GetUserMood (const QString& variant) const = 0;
+		virtual MoodInfo GetUserMood () const = 0;
 	};
 }
 }

@@ -392,10 +392,11 @@ namespace Azoth
 		{
 			if (const auto iHaveActivity = qobject_cast<IHaveContactActivity*> (entry->GetQObject ()))
 				FormatActivity (tip, iHaveActivity->GetUserActivity ());
+			if (const auto iHaveMood = qobject_cast<IHaveContactMood*> (entry->GetQObject ()))
+				FormatMood (tip, iHaveMood->GetUserMood ());
 		}
 
 		const auto iHaveTune = qobject_cast<IHaveContactTune*> (entry->GetQObject ());
-		const auto iHaveMood = qobject_cast<IHaveContactMood*> (entry->GetQObject ());
 
 		for (const auto& variant : variants)
 		{
@@ -421,8 +422,6 @@ namespace Azoth
 				tip += "<br />" + tr ("Client time:") + ' ' + dateStr;
 			}
 
-			if (iHaveMood)
-				FormatMood (tip, iHaveMood->GetUserMood (variant));
 			if (iHaveTune)
 				FormatTune (tip, iHaveTune->GetUserTune (variant));
 			if (iHaveLocation)

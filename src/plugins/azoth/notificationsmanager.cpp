@@ -382,9 +382,10 @@ namespace Azoth
 			connect (&ihcm->GetContactMoodEmitter (),
 					&Emitters::ContactMood::moodChanged,
 					this,
-					[this, &entry, ihcm] (const QString& variant)
+					[this, &entry] (const MoodInfo& mood)
 					{
-						HandleMoodChanged (entry, ihcm->GetUserMood (variant));
+						if (IsOnline (entry.GetStatus ().State_))
+							HandleMoodChanged (entry, mood);
 					});
 	}
 

@@ -458,9 +458,9 @@ namespace Xoox
 		return Variants_ [GetVariantOrHighest (variant)].Audio_.value_or (Media::AudioInfo {});
 	}
 
-	MoodInfo EntryBase::GetUserMood (const QString& variant) const
+	MoodInfo EntryBase::GetUserMood () const
 	{
-		return Variants_ [GetVariantOrHighest (variant)].Mood_.value_or (MoodInfo {});
+		return Mood_.value_or (MoodInfo {});
 	}
 
 	ActivityInfo EntryBase::GetUserActivity () const
@@ -566,7 +566,7 @@ namespace Xoox
 		if (const auto activity = dynamic_cast<UserActivity*> (event))
 			return HandleUserActivity (activity);
 		if (const auto mood = dynamic_cast<UserMood*> (event))
-			return HandleUserMood (mood, variant);
+			return HandleUserMood (mood);
 		if (const auto tune = dynamic_cast<UserTune*> (event))
 			return HandleUserTune (tune, variant);
 
@@ -843,17 +843,14 @@ namespace Xoox
 		}
 	}
 
-	void EntryBase::HandleUserMood (const UserMood *mood, const QString& variant)
+	void EntryBase::HandleUserMood (const UserMood *mood)
 	{
-		OnVariant (variant, [&, this] (VariantInfo& varInfo)
+		if (auto newMood = GetMoodInfo (*mood);
+			newMood != Mood_)
 		{
-			if (auto newMood = GetMoodInfo (*mood);
-				newMood != varInfo.Mood_)
-			{
-				varInfo.Mood_ = std::move (newMood);
-				emit MoodEmitter_.moodChanged (variant);
-			}
-		});
+			Mood_ = std::move (newMood);
+			emit MoodEmitter_.moodChanged (GetUserMood ());
+		}
 	}
 
 	void EntryBase::HandleUserTune (const UserTune *tune, const QString& variant)

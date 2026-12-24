@@ -437,22 +437,16 @@ namespace Azoth
 					!iconName.isEmpty ())
 					clientIcons << LoadIcon (ActivityIconCache_, ResourcesManager::RLTActivityIconLoader, ActivityIconset_, iconName);
 			}
+			if (const auto ihcm = qobject_cast<IHaveContactMood*> (entry->GetQObject ()))
+			{
+				if (const auto iconName = ihcm->GetUserMood ().Mood_;
+					!iconName.isEmpty ())
+					clientIcons << LoadIcon (MoodIconCache_, ResourcesManager::RLTMoodIconLoader, MoodIconset_, iconName);
+			}
 		}
 
 		if (!vars.isEmpty ())
 		{
-			if (const auto ihcm = qobject_cast<IHaveContactMood*> (entry->GetQObject ()))
-			{
-				QString iconName;
-				for (const auto& var : vars)
-				{
-					iconName = ihcm->GetUserMood (var).Mood_;
-					if (!iconName.isEmpty ())
-						break;
-				}
-				if (!iconName.isEmpty ())
-					clientIcons << LoadIcon (MoodIconCache_, ResourcesManager::RLTMoodIconLoader, MoodIconset_, iconName);
-			}
 			if (const auto ihct = qobject_cast<IHaveContactTune*> (entry->GetQObject ()))
 			{
 				if (std::ranges::any_of (vars,

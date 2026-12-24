@@ -11,6 +11,11 @@
 #include <QObject>
 #include "../azothutilconfig.h"
 
+namespace LC::Azoth
+{
+	struct MoodInfo;
+}
+
 namespace LC::Azoth::Emitters
 {
 	class AZOTH_UTIL_API ContactMood final : public QObject
@@ -19,10 +24,15 @@ namespace LC::Azoth::Emitters
 	public:
 		using QObject::QObject;
 	signals:
-		/** @brief Notifies that the mood of the given `variant` has changed.
+		/** @brief Notifies that the mood of the contact has changed.
 		 *
-		 * The new mood is returned by `IHaveContactMood::GetUserMood()`.
+		 * This signal is only emitted iff the protocol learns of a
+		 * genuinely new mood advertised by the contact.
+		 *
+		 * This signal is _not_ emitted when the mood changes
+		 * because of our own status or connectivity change (i.e. if we
+		 * go offline).
 		 */
-		void moodChanged (const QString& variant);
+		void moodChanged (const MoodInfo& mood);
 	};
 }
