@@ -468,9 +468,9 @@ namespace Xoox
 		return Activity_.value_or (ActivityInfo {});
 	}
 
-	LocationInfo EntryBase::GetUserLocation (const QString& variant) const
+	LocationInfo EntryBase::GetUserLocation () const
 	{
-		return Variants_ [GetVariantOrHighest (variant)].Location_;
+		return Location_;
 	}
 
 	void EntryBase::UpdateEntityTime ()
@@ -571,14 +571,15 @@ namespace Xoox
 			return HandleUserTune (tune);
 
 		if (const auto location = dynamic_cast<UserLocation*> (event))
-			return OnVariant (variant, [&, this] (VariantInfo& varInfo)
+		{
+			if (auto newLocation = location->GetInfo ();
+				newLocation != Location_)
 			{
-				if (varInfo.Location_ != location->GetInfo ())
-				{
-					varInfo.Location_ = location->GetInfo ();
-					emit LocationEmitter_.locationChanged (variant);
-				}
-			});
+				Location_ = std::move (newLocation);
+				emit LocationEmitter_.locationChanged (Location_);
+			}
+			return;
+		}
 
 		if (const auto microblog = dynamic_cast<PEPMicroblog*> (event))
 		{

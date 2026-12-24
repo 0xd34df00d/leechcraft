@@ -11,6 +11,11 @@
 #include <QObject>
 #include "../azothutilconfig.h"
 
+namespace LC::Azoth
+{
+	struct LocationInfo;
+}
+
 namespace LC::Azoth::Emitters
 {
 	class AZOTH_UTIL_API ContactLocation final : public QObject
@@ -19,10 +24,15 @@ namespace LC::Azoth::Emitters
 	public:
 		using QObject::QObject;
 	signals:
-		/** @brief Notifies that the location of the given `variant` has changed.
+		/** @brief Notifies that the location of the contact has changed.
 		 *
-		 * The new location is returned by `IHaveContactLocation::GetUserLocation()`.
+		 * This signal is only emitted iff the protocol learns of a
+		 * genuinely new location advertised by the contact.
+		 *
+		 * This signal is _not_ emitted when the location changes
+		 * because of our own status or connectivity change (i.e. if we
+		 * go offline).
 		 */
-		void locationChanged (const QString& variant);
+		void locationChanged (const LocationInfo& location);
 	};
 }

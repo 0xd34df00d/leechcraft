@@ -450,13 +450,9 @@ namespace Azoth
 					!info.Artist_.isEmpty () || !info.Album_.isEmpty ())
 					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "notification_roster_tune"_qs);
 			}
-		}
-
-		if (!vars.isEmpty ())
-		{
 			if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entry->GetQObject ()))
 			{
-				if (!ihcl->GetUserLocation (vars.value (0)).IsEmpty ())
+				if (!ihcl->GetUserLocation ().IsEmpty ())
 					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "geolocation"_qs);
 			}
 		}

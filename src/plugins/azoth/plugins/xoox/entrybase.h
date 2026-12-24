@@ -112,7 +112,6 @@ namespace Xoox
 		{
 			EntryStatus CurrentStatus_;
 			int Priority_ = 0;
-			LocationInfo Location_;
 			QMap<QString, QVariant> ClientInfo_;
 			QByteArray VerString_;
 			QXmppVersionIq Version_;
@@ -129,6 +128,7 @@ namespace Xoox
 		std::optional<Media::AudioInfo> Audio_;
 		std::optional<MoodInfo> Mood_;
 		std::optional<ActivityInfo> Activity_;
+		LocationInfo Location_;
 
 		QDateTime LastEntityTimeRequest_;
 
@@ -178,7 +178,7 @@ namespace Xoox
 		ActivityInfo GetUserActivity () const;
 
 		// IHaveContactLocation
-		LocationInfo GetUserLocation (const QString&) const;
+		LocationInfo GetUserLocation () const;
 
 		// IHaveEntityTime
 		void UpdateEntityTime ();

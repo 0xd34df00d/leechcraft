@@ -20,11 +20,6 @@ namespace LC::Azoth
 	 * (`ICLEntry` objects) that support providing information about their
 	 * current location.
 	 *
-	 * Different variants of an entry (as per `ICLEntry::Variants()`) can
-	 * have different locations, so the exact variant is specified both when
-	 * announcing the location change via `Emitters::ContactLocation::locationChanged()`
-	 * and when retrieving the location via `GetUserLocation()`.
-	 *
 	 * @sa ICLEntry
 	 * @sa IHaveContactActivity
 	 * @sa IHaveContactMood
@@ -40,12 +35,13 @@ namespace LC::Azoth
 	public:
 		Emitters::ContactLocation& GetContactLocationEmitter () { return LocationEmitter_; }
 
-		/** @brief Returns the user location at the given `variant`.
+		/** @brief Returns the user location.
 		 *
-		 * If the contact does not announce any location at this `variant`,
-		 * an empty `LocationInfo` is returned.
+		 * What is returned when the contact is offline is undefined.
+		 * It might be an empty location, or it might be the last known
+		 * one.
 		 */
-		virtual LocationInfo GetUserLocation (const QString& variant) const = 0;
+		virtual LocationInfo GetUserLocation () const = 0;
 	};
 }
 

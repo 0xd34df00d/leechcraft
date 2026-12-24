@@ -383,8 +383,6 @@ namespace Azoth
 
 		cleanupBR ();
 
-		const auto iHaveLocation = qobject_cast<IHaveContactLocation*> (entry->GetQObject ());
-
 		if (IsOnline (entry->GetStatus ().State_))
 		{
 			if (const auto iHaveActivity = qobject_cast<IHaveContactActivity*> (entry->GetQObject ()))
@@ -393,6 +391,8 @@ namespace Azoth
 				FormatMood (tip, iHaveMood->GetUserMood ());
 			if (const auto iHaveTune = qobject_cast<IHaveContactTune*> (entry->GetQObject ()))
 				FormatTune (tip, iHaveTune->GetUserTune ());
+			if (const auto iHaveLocation = qobject_cast<IHaveContactLocation*> (entry->GetQObject ()))
+				FormatLocation (tip, iHaveLocation->GetUserLocation ());
 		}
 
 		for (const auto& variant : variants)
@@ -418,9 +418,6 @@ namespace Azoth
 				const auto& dateStr = Util::GetLocale ().toString (datetime);
 				tip += "<br />" + tr ("Client time:") + ' ' + dateStr;
 			}
-
-			if (iHaveLocation)
-				FormatLocation (tip, iHaveLocation->GetUserLocation (variant));
 
 			if (info.contains ("custom_user_visible_map"))
 			{

@@ -121,7 +121,11 @@ namespace LC::Azoth::Notifications
 						connect (&ihcl->GetContactLocationEmitter (),
 								&Emitters::ContactLocation::locationChanged,
 								this,
-								[&, ihcl] (const QString& variant) { Notifications_.Notify (entry, MakeEvent (ihcl->GetUserLocation (variant))); });
+								[&] (const LocationInfo& location)
+								{
+									if (IsOnline (entry.GetStatus ().State_))
+										Notifications_.Notify (entry, MakeEvent (location));
+								});
 				});
 	}
 
