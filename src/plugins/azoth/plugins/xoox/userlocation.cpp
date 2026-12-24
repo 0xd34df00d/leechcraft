@@ -8,6 +8,7 @@
 
 #include "userlocation.h"
 #include <array>
+#include <cmath>
 #include <variant>
 #include <QUrl>
 #include <QDateTime>
@@ -85,7 +86,10 @@ namespace Xoox
 
 		void SetFromText (std::optional<double>& field, const QString& text)
 		{
-			field = text.toDouble ();
+			bool ok = false;
+			if (const auto value = text.toDouble (&ok);
+				ok && std::isfinite (value))
+				field = value;
 		}
 
 		void SetFromText (Util::PlainTextString& field, const QString& text)
