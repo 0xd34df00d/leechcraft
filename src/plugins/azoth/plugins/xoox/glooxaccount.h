@@ -179,7 +179,7 @@ namespace Xoox
 		void SetActivity (const ActivityInfo&) override;
 
 		// ISupportGeolocation
-		void SetGeolocationInfo (const GeolocationInfo_t&) override;
+		void SetGeolocationInfo (const LocationInfo&) override;
 
 #ifdef ENABLE_MEDIACALLS
 		// ISupportMediaCalls

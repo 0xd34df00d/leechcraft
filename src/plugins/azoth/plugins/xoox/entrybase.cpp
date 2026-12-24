@@ -468,7 +468,7 @@ namespace Xoox
 		return Activity_.value_or (ActivityInfo {});
 	}
 
-	GeolocationInfo_t EntryBase::GetUserLocation (const QString& variant) const
+	LocationInfo EntryBase::GetUserLocation (const QString& variant) const
 	{
 		return Variants_ [GetVariantOrHighest (variant)].Location_;
 	}

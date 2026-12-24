@@ -7,12 +7,14 @@
  **********************************************************************/
 
 #include "userlocation.h"
+#include <array>
+#include <variant>
 #include <QUrl>
 #include <QDateTime>
 #include <QDomElement>
-#include <QtDebug>
 #include <QXmppElement.h>
 #include <util/sll/qtutil.h>
+#include <util/sll/visitor.h>
 
 namespace LC
 {
@@ -27,26 +29,98 @@ namespace Xoox
 		return NsLocationNode;
 	}
 
+	namespace
+	{
+		using Field = std::variant<
+				std::optional<double> LocationInfo::*,
+				Util::PlainTextString LocationInfo::*,
+				std::optional<QDateTime> LocationInfo::*,
+				QUrl LocationInfo::*
+			>;
+
+		const std::array<std::pair<QString, Field>, 21> FieldsInSchemaOrder
+		{{
+			{ "accuracy"_qs, &LocationInfo::Accuracy_ },
+			{ "alt"_qs, &LocationInfo::Altitude_ },
+			{ "area"_qs, &LocationInfo::Area_ },
+			{ "bearing"_qs, &LocationInfo::Bearing_ },
+			{ "building"_qs, &LocationInfo::Building_ },
+			{ "country"_qs, &LocationInfo::Country_ },
+			{ "countrycode"_qs, &LocationInfo::CountryCode_ },
+			{ "datum"_qs, &LocationInfo::Datum_ },
+			{ "description"_qs, &LocationInfo::Description_ },
+			{ "floor"_qs, &LocationInfo::Floor_ },
+			{ "lat"_qs, &LocationInfo::Latitude_ },
+			{ "locality"_qs, &LocationInfo::Locality_ },
+			{ "lon"_qs, &LocationInfo::Longitude_ },
+			{ "postalcode"_qs, &LocationInfo::PostalCode_ },
+			{ "region"_qs, &LocationInfo::Region_ },
+			{ "room"_qs, &LocationInfo::Room_ },
+			{ "speed"_qs, &LocationInfo::Speed_ },
+			{ "street"_qs, &LocationInfo::Street_ },
+			{ "text"_qs, &LocationInfo::Text_ },
+			{ "timestamp"_qs, &LocationInfo::Timestamp_ },
+			{ "uri"_qs, &LocationInfo::Uri_ },
+		}};
+
+		QString ToText (const std::optional<double>& value)
+		{
+			return value ? QString::number (*value, 'g', QLocale::FloatingPointShortest) : QString {};
+		}
+
+		QString ToText (const Util::PlainTextString& value)
+		{
+			return value.GetPlainText ();
+		}
+
+		QString ToText (const std::optional<QDateTime>& value)
+		{
+			return value ? value->toString (Qt::ISODate) : QString {};
+		}
+
+		QString ToText (const QUrl& value)
+		{
+			return value.toString (QUrl::FullyEncoded);
+		}
+
+		void SetFromText (std::optional<double>& field, const QString& text)
+		{
+			field = text.toDouble ();
+		}
+
+		void SetFromText (Util::PlainTextString& field, const QString& text)
+		{
+			field = Util::PlainTextString { text };
+		}
+
+		void SetFromText (std::optional<QDateTime>& field, const QString& text)
+		{
+			if (const auto& dateTime = QDateTime::fromString (text, Qt::ISODate);
+				dateTime.isValid ())
+				field = dateTime;
+		}
+
+		void SetFromText (QUrl& field, const QString& text)
+		{
+			field = QUrl::fromEncoded (text.toUtf8 ());
+		}
+	}
+
 	QXmppElement UserLocation::ToXML () const
 	{
 		QXmppElement geoloc;
 		geoloc.setTagName ("geoloc");
 		geoloc.setAttribute ("xmlns", NsLocationNode);
 
-		for (const auto& [key, val] : Info_.asKeyValueRange ())
-		{
-			QXmppElement elem;
-			elem.setTagName (key);
-
-			if (val.typeId () == QMetaType::QDateTime)
-				elem.setValue (val.toDateTime ().toString (Qt::ISODate));
-			else if (val.typeId () == QMetaType::QUrl)
-				elem.setValue (val.toUrl ().toString (QUrl::FullyEncoded));
-			else
-				elem.setValue (val.toString ());
-
-			geoloc.appendChild (elem);
-		}
+		for (const auto& [name, field] : FieldsInSchemaOrder)
+			if (const auto& text = Util::Visit (field, [this] (auto member) { return ToText (Info_.*member); });
+				!text.isEmpty ())
+			{
+				QXmppElement elem;
+				elem.setTagName (name);
+				elem.setValue (text);
+				geoloc.appendChild (elem);
+			}
 
 		QXmppElement result;
 		result.setTagName ("item");
@@ -54,109 +128,18 @@ namespace Xoox
 		return result;
 	}
 
-	namespace
-	{
-		template<typename T>
-		struct Converter;
-
-		template<>
-		struct Converter<QString>
-		{
-			QString operator() (const QString& str) const
-			{
-				return str;
-			}
-		};
-
-		template<>
-		struct Converter<double>
-		{
-			double operator() (const QString& str) const
-			{
-				return str.toDouble ();
-			}
-		};
-
-		template<>
-		struct Converter<QUrl>
-		{
-			QUrl operator() (const QString& str) const
-			{
-				return QUrl::fromEncoded (str.toUtf8 ());
-			}
-		};
-
-		template<>
-		struct Converter<QDateTime>
-		{
-			QDateTime operator() (const QString& str) const
-			{
-				return QDateTime::fromString (str, Qt::ISODate);
-			}
-		};
-
-		template<typename T>
-		struct ParseElem
-		{
-			const QDomElement& R_;
-			GeolocationInfo_t& I_;
-
-			ParseElem (const QDomElement& root, GeolocationInfo_t& info)
-			: R_ (root)
-			, I_ (info)
-			{
-			}
-
-			ParseElem operator() (const char *elemName)
-			{
-				const auto& name = QString::fromUtf8 (elemName);
-				const QDomElement& child = R_.firstChildElement (name);
-				if (!child.isNull ())
-					I_ [name] = Converter<T> () (child.text ());
-				return *this;
-			}
-
-			template<typename U>
-			ParseElem<U> operator() (const U&)
-			{
-				return ParseElem<U> (R_, I_);
-			}
-		};
-	}
-
 	void UserLocation::Parse (const QDomElement& elem)
 	{
-		Info_.clear ();
+		Info_ = {};
 
 		const QDomElement& geolocElem = elem.firstChildElement ("geoloc");
 		if (geolocElem.namespaceURI () != NsLocationNode)
 			return;
 
-		ParseElem<double> (geolocElem, Info_)
-			("accuracy")
-			("alt")
-			("bearing")
-			("lat")
-			("lon")
-			("speed")
-			(QString ())
-			("area")
-			("building")
-			("country")
-			("countrycode")
-			("datum")
-			("description")
-			("floor")
-			("locality")
-			("postalcode")
-			("region")
-			("room")
-			("street")
-			("text")
-			(QDateTime ())
-			("timestamp")
-			(QUrl ())
-			("uri");
+		for (const auto& [name, field] : FieldsInSchemaOrder)
+			if (const auto& child = geolocElem.firstChildElement (name);
+				!child.isNull ())
+				Util::Visit (field, [&] (auto member) { SetFromText (Info_.*member, child.text ()); });
 	}
 
 	QString UserLocation::Node () const
@@ -169,12 +152,12 @@ namespace Xoox
 		return new UserLocation (*this);
 	}
 
-	GeolocationInfo_t UserLocation::GetInfo () const
+	LocationInfo UserLocation::GetInfo () const
 	{
 		return Info_;
 	}
 
-	void UserLocation::SetInfo (const GeolocationInfo_t& info)
+	void UserLocation::SetInfo (const LocationInfo& info)
 	{
 		Info_ = info;
 	}

@@ -13,6 +13,7 @@
 #include "interfaces/azoth/ihaveattention.h"
 #include "interfaces/azoth/ihavecontactactivity.h"
 #include "interfaces/azoth/ihavecontactlocation.h"
+#include "interfaces/azoth/locationinfo.h"
 #include "util/azoth/util.h"
 #include "components/managers/accountsmanager.h"
 #include "components/managers/entriesmanager.h"
@@ -24,32 +25,28 @@ namespace LC::Azoth::Notifications
 {
 	namespace
 	{
-		LocationChange MakeEvent (const GeolocationInfo_t& location)
+		LocationChange MakeEvent (const LocationInfo& location)
 		{
-			if (location.isEmpty ())
+			if (location.IsEmpty ())
 				return LocationClear {};
 
 			LocationUpdate result {};
 
-			bool lonOk = false;
-			bool latOk = false;
-			const auto lon = location ["lon"].toDouble (&lonOk);
-			const auto lat = location ["lat"].toDouble (&latOk);
-			if (lonOk && latOk)
-				result.GeoPos_ = LocationUpdate::GeoPos { .Lon_ = lon, .Lat_ = lat };
+			if (location.Longitude_ && location.Latitude_)
+				result.GeoPos_ = LocationUpdate::GeoPos { .Lon_ = *location.Longitude_, .Lat_ = *location.Latitude_ };
 
 			const std::array fields
 			{
-				std::pair { "country"_qs, &LocationUpdate::Country_ },
-				std::pair { "region"_qs, &LocationUpdate::Region_ },
-				std::pair { "locality"_qs, &LocationUpdate::Locality_ },
-				std::pair { "description"_qs, &LocationUpdate::Description_ },
-				std::pair { "text"_qs, &LocationUpdate::Text_ },
+				std::pair { &LocationInfo::Country_, &LocationUpdate::Country_ },
+				std::pair { &LocationInfo::Region_, &LocationUpdate::Region_ },
+				std::pair { &LocationInfo::Locality_, &LocationUpdate::Locality_ },
+				std::pair { &LocationInfo::Description_, &LocationUpdate::Description_ },
+				std::pair { &LocationInfo::Text_, &LocationUpdate::Text_ },
 			};
-			for (const auto& [name, ptr] : fields)
-				if (const auto& value = location [name].toString ();
-					!value.isEmpty ())
-					result.*ptr = Util::PlainTextString { value };
+			for (const auto& [source, target] : fields)
+				if (const auto& value = location.*source;
+					!value.IsEmpty ())
+					result.*target = value;
 
 			return result;
 		}

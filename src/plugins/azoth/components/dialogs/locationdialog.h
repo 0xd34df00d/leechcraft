@@ -9,7 +9,7 @@
 #ifndef PLUGINS_AZOTH_LOCATIONDIALOG_H
 #define PLUGINS_AZOTH_LOCATIONDIALOG_H
 #include <QDialog>
-#include "interfaces/azoth/isupportgeolocation.h"
+#include "interfaces/azoth/locationinfo.h"
 #include "ui_locationdialog.h"
 
 namespace LC
@@ -22,8 +22,8 @@ namespace Azoth
 	public:
 		LocationDialog (QWidget* = 0);
 		
-		void SetInfo (const GeolocationInfo_t&);
-		GeolocationInfo_t GetInfo () const;
+		void SetInfo (const LocationInfo&);
+		LocationInfo GetInfo () const;
 	};
 }
 }

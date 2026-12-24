@@ -451,7 +451,7 @@ namespace Xoox
 		ClientConnection_->GetPubSubManager ()->PublishEvent (&activity);
 	}
 
-	void GlooxAccount::SetGeolocationInfo (const GeolocationInfo_t& info)
+	void GlooxAccount::SetGeolocationInfo (const LocationInfo& info)
 	{
 		UserLocation location;
 		location.SetInfo (info);

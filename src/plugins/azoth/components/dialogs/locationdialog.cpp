@@ -22,95 +22,73 @@ namespace Azoth
 		Ui_.Timestamp_->setDateTime (QDateTime::currentDateTime ());
 	}
 
-	GeolocationInfo_t LocationDialog::GetInfo () const
+	namespace
 	{
-		GeolocationInfo_t result;
+		std::optional<double> GetNumber (const QCheckBox *isSet, const QDoubleSpinBox *box)
+		{
+			return isSet->isChecked () ? std::optional { box->value () } : std::nullopt;
+		}
 
-		if (Ui_.SetAccuracy_->checkState () == Qt::Checked)
-			result ["accuracy"] = Ui_.Accuracy_->value ();
+		Util::PlainTextString GetText (const QLineEdit *edit)
+		{
+			return Util::PlainTextString { edit->text () };
+		}
 
-		if (Ui_.SetAltitude_->checkState () == Qt::Checked)
-			result ["alt"] = Ui_.Altitude_->value ();
-
-		result ["area"] = Ui_.Area_->text ();
-
-		if (Ui_.SetBearing_->checkState () == Qt::Checked)
-			result ["bearing"] = Ui_.Bearing_->value ();
-
-		result ["building"] = Ui_.Building_->text ();
-		result ["country"] = Ui_.Country_->text ();
-		result ["countrycode"] = Ui_.CountryCode_->text ();
-		result ["datum"] = Ui_.Datum_->text ();
-		result ["description"] = Ui_.Description_->text ();
-		result ["floor"] = Ui_.Floor_->text ();
-
-		if (Ui_.SetLatitude_->checkState () == Qt::Checked)
-			result ["lat"] = Ui_.Latitude_->value ();
-
-		result ["locality"] = Ui_.Locality_->text ();
-
-		if (Ui_.SetLongitude_->checkState () == Qt::Checked)
-			result ["lon"] = Ui_.Longitude_->value ();
-
-		result ["postalcode"] = Ui_.PostalCode_->text ();
-		result ["region"] = Ui_.Region_->text ();
-		result ["room"] = Ui_.Room_->text ();
-
-		if (Ui_.SetSpeed_->checkState () == Qt::Checked)
-			result ["speed"] = Ui_.Speed_->value ();
-
-		result ["street"] = Ui_.Street_->text ();
-
-		if (Ui_.SetTimestamp_->checkState () == Qt::Checked)
-			result ["timestamp"] = Ui_.Timestamp_->dateTime ().toString (Qt::ISODate);
-
-		if (!Ui_.URL_->text ().isEmpty ())
-			result ["uri"] = QUrl::fromUserInput (Ui_.URL_->text ());
-
-		for (const auto& key : result.keys ({}) + result.keys (""))
-			result.remove (key);
-
-		return result;
+		void SetNumber (QCheckBox *isSet, QDoubleSpinBox *box, const std::optional<double>& value)
+		{
+			isSet->setChecked (value.has_value ());
+			box->setValue (value.value_or (0));
+		}
 	}
 
-	void LocationDialog::SetInfo (const GeolocationInfo_t& info)
+	LocationInfo LocationDialog::GetInfo () const
 	{
-		Ui_.SetAccuracy_->setChecked (info.contains ("accuracy"));
-		Ui_.Accuracy_->setValue (info ["accuracy"].toDouble ());
+		return
+		{
+			.Accuracy_ = GetNumber (Ui_.SetAccuracy_, Ui_.Accuracy_),
+			.Altitude_ = GetNumber (Ui_.SetAltitude_, Ui_.Altitude_),
+			.Area_ = GetText (Ui_.Area_),
+			.Bearing_ = GetNumber (Ui_.SetBearing_, Ui_.Bearing_),
+			.Building_ = GetText (Ui_.Building_),
+			.Country_ = GetText (Ui_.Country_),
+			.CountryCode_ = GetText (Ui_.CountryCode_),
+			.Datum_ = GetText (Ui_.Datum_),
+			.Description_ = GetText (Ui_.Description_),
+			.Floor_ = GetText (Ui_.Floor_),
+			.Latitude_ = GetNumber (Ui_.SetLatitude_, Ui_.Latitude_),
+			.Locality_ = GetText (Ui_.Locality_),
+			.Longitude_ = GetNumber (Ui_.SetLongitude_, Ui_.Longitude_),
+			.PostalCode_ = GetText (Ui_.PostalCode_),
+			.Region_ = GetText (Ui_.Region_),
+			.Room_ = GetText (Ui_.Room_),
+			.Speed_ = GetNumber (Ui_.SetSpeed_, Ui_.Speed_),
+			.Street_ = GetText (Ui_.Street_),
+			.Timestamp_ = Ui_.SetTimestamp_->isChecked () ? std::optional { Ui_.Timestamp_->dateTime () } : std::nullopt,
+			.Uri_ = QUrl::fromUserInput (Ui_.URL_->text ()),
+		};
+	}
 
-		Ui_.SetAltitude_->setChecked (info.contains ("alt"));
-		Ui_.Altitude_->setValue (info ["alt"].toDouble ());
-
-		Ui_.Area_->setText (info ["area"].toString ());
-
-		Ui_.SetBearing_->setChecked (info.contains ("bearing"));
-		Ui_.Bearing_->setValue (info ["bearing"].toDouble ());
-
-		Ui_.Building_->setText (info ["building"].toString ());
-		Ui_.Country_->setText (info ["country"].toString ());
-		Ui_.CountryCode_->setText (info ["countrycode"].toString ());
-		Ui_.Datum_->setText (info ["datum"].toString ());
-		Ui_.Description_->setText (info ["description"].toString ());
-		Ui_.Floor_->setText (info ["floor"].toString ());
-
-		Ui_.SetLatitude_->setChecked (info.contains ("lat"));
-		Ui_.Latitude_->setValue (info ["lat"].toDouble ());
-
-		Ui_.Locality_->setText (info ["locality"].toString ());
-
-		Ui_.SetLongitude_->setChecked (info.contains ("lon"));
-		Ui_.Longitude_->setValue (info ["lon"].toDouble ());
-
-		Ui_.PostalCode_->setText (info ["postalcode"].toString ());
-		Ui_.Region_->setText (info ["region"].toString ());
-		Ui_.Room_->setText (info ["room"].toString ());
-
-		Ui_.SetSpeed_->setChecked (info.contains ("speed"));
-		Ui_.Speed_->setValue (info ["speed"].toDouble ());
-
-		Ui_.Street_->setText (info ["street"].toString ());
-
-		Ui_.URL_->setText (info ["uri"].toUrl ().toString ());
+	void LocationDialog::SetInfo (const LocationInfo& info)
+	{
+		SetNumber (Ui_.SetAccuracy_, Ui_.Accuracy_, info.Accuracy_);
+		SetNumber (Ui_.SetAltitude_, Ui_.Altitude_, info.Altitude_);
+		Ui_.Area_->setText (info.Area_.GetPlainText ());
+		SetNumber (Ui_.SetBearing_, Ui_.Bearing_, info.Bearing_);
+		Ui_.Building_->setText (info.Building_.GetPlainText ());
+		Ui_.Country_->setText (info.Country_.GetPlainText ());
+		Ui_.CountryCode_->setText (info.CountryCode_.GetPlainText ());
+		Ui_.Datum_->setText (info.Datum_.GetPlainText ());
+		Ui_.Description_->setText (info.Description_.GetPlainText ());
+		Ui_.Floor_->setText (info.Floor_.GetPlainText ());
+		SetNumber (Ui_.SetLatitude_, Ui_.Latitude_, info.Latitude_);
+		Ui_.Locality_->setText (info.Locality_.GetPlainText ());
+		SetNumber (Ui_.SetLongitude_, Ui_.Longitude_, info.Longitude_);
+		Ui_.PostalCode_->setText (info.PostalCode_.GetPlainText ());
+		Ui_.Region_->setText (info.Region_.GetPlainText ());
+		Ui_.Room_->setText (info.Room_.GetPlainText ());
+		SetNumber (Ui_.SetSpeed_, Ui_.Speed_, info.Speed_);
+		Ui_.Street_->setText (info.Street_.GetPlainText ());
+		Ui_.URL_->setText (info.Uri_.toString ());
 	}
 }
 }

@@ -9,7 +9,7 @@
 #ifndef PLUGINS_AZOTH_PLUGINS_XOOX_USERLOCATION_H
 #define PLUGINS_AZOTH_PLUGINS_XOOX_USERLOCATION_H
 #include <QString>
-#include <interfaces/azoth/isupportgeolocation.h>
+#include <interfaces/azoth/locationinfo.h>
 #include "pepeventbase.h"
 
 namespace LC
@@ -20,7 +20,7 @@ namespace Xoox
 {
 	class UserLocation : public PEPEventBase
 	{
-		GeolocationInfo_t Info_;
+		LocationInfo Info_;
 	public:
 		static QString GetNodeString ();
 		
@@ -30,8 +30,8 @@ namespace Xoox
 		
 		PEPEventBase* Clone () const override;
 		
-		GeolocationInfo_t GetInfo () const;
-		void SetInfo (const GeolocationInfo_t&);
+		LocationInfo GetInfo () const;
+		void SetInfo (const LocationInfo&);
 	};
 }
 }

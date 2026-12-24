@@ -9,10 +9,11 @@
 #pragma once
 
 #include <util/azoth/emitters/contactlocation.h>
-#include "isupportgeolocation.h"
 
 namespace LC::Azoth
 {
+	struct LocationInfo;
+
 	/** @brief Interface for contacts announcing their current location.
 	 *
 	 * This interface should be implemented by those contact list entries
@@ -28,7 +29,7 @@ namespace LC::Azoth
 	 * @sa IHaveContactActivity
 	 * @sa IHaveContactMood
 	 * @sa IHaveContactTune
-	 * @sa GeolocationInfo_t
+	 * @sa LocationInfo
 	 */
 	class IHaveContactLocation
 	{
@@ -42,9 +43,9 @@ namespace LC::Azoth
 		/** @brief Returns the user location at the given `variant`.
 		 *
 		 * If the contact does not announce any location at this `variant`,
-		 * an empty map is returned.
+		 * an empty `LocationInfo` is returned.
 		 */
-		virtual GeolocationInfo_t GetUserLocation (const QString& variant) const = 0;
+		virtual LocationInfo GetUserLocation (const QString& variant) const = 0;
 	};
 }
 

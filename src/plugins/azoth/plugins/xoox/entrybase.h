@@ -23,7 +23,6 @@
 #include <interfaces/azoth/ihaveattention.h>
 #include <interfaces/azoth/imetainfoentry.h>
 #include <interfaces/azoth/ihavedirectedstatus.h>
-#include <interfaces/azoth/isupportgeolocation.h>
 #include <interfaces/azoth/isupportmicroblogs.h>
 #include <interfaces/azoth/ihaveentitytime.h>
 #include <interfaces/azoth/ihavepings.h>
@@ -35,6 +34,7 @@
 #include <interfaces/azoth/ihaveavatars.h>
 #include <interfaces/azoth/moodinfo.h>
 #include <interfaces/azoth/activityinfo.h>
+#include <interfaces/azoth/locationinfo.h>
 #include "glooxaccount.h"
 
 class QXmppPresence;
@@ -112,7 +112,7 @@ namespace Xoox
 		{
 			EntryStatus CurrentStatus_;
 			int Priority_ = 0;
-			GeolocationInfo_t Location_;
+			LocationInfo Location_;
 			QMap<QString, QVariant> ClientInfo_;
 			QByteArray VerString_;
 			QXmppVersionIq Version_;
@@ -178,7 +178,7 @@ namespace Xoox
 		ActivityInfo GetUserActivity () const;
 
 		// IHaveContactLocation
-		GeolocationInfo_t GetUserLocation (const QString&) const;
+		LocationInfo GetUserLocation (const QString&) const;
 
 		// IHaveEntityTime
 		void UpdateEntityTime ();

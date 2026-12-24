@@ -26,6 +26,7 @@
 #include "interfaces/azoth/ihavecontactlocation.h"
 #include "interfaces/azoth/moodinfo.h"
 #include "interfaces/azoth/activityinfo.h"
+#include "interfaces/azoth/locationinfo.h"
 #include "util/azoth/entryidops.h"
 #include "util/azoth/util.h"
 #include "components/dialogs/activitydialog.h"
@@ -232,32 +233,28 @@ namespace Azoth
 				tip += " (" + Util::MakeTimeFromLong (tuneInfo.Length_) + ")";
 		}
 
-		Util::PlainTextString DescribeLocation (const GeolocationInfo_t& location)
+		Util::PlainTextString DescribeLocation (const LocationInfo& location)
 		{
-			QStringList place;
-			for (const auto& key : { "locality"_qs, "region"_qs, "country"_qs })
-				if (const auto& part = location [key].toString ();
-					!part.isEmpty ())
-					place << part;
-			if (!place.isEmpty ())
-				return Util::PlainTextString { place.join (", ") };
+			Util::PlainTextString place;
+			for (const auto field : { &LocationInfo::Locality_, &LocationInfo::Region_, &LocationInfo::Country_ })
+				if (const auto& part = location.*field;
+					!part.IsEmpty ())
+					place = place.IsEmpty () ? part : place + ", "_pts + part;
+			if (!place.IsEmpty ())
+				return place;
 
-			for (const auto& key : { "description"_qs, "text"_qs })
-				if (const auto& text = location [key].toString ();
-					!text.isEmpty ())
-					return Util::PlainTextString { text };
+			for (const auto field : { &LocationInfo::Description_, &LocationInfo::Text_ })
+				if (const auto& text = location.*field;
+					!text.IsEmpty ())
+					return text;
 
-			bool latOk = false;
-			bool lonOk = false;
-			const auto lat = location ["lat"].toDouble (&latOk);
-			const auto lon = location ["lon"].toDouble (&lonOk);
-			if (latOk && lonOk)
-				return Util::PlainTextString { QString::number (lat, 'f', 5) + ", " + QString::number (lon, 'f', 5) };
+			if (location.Latitude_ && location.Longitude_)
+				return Util::PlainTextString { QString::number (*location.Latitude_, 'f', 5) + ", " + QString::number (*location.Longitude_, 'f', 5) };
 
 			return {};
 		}
 
-		void FormatLocation (QString& tip, const GeolocationInfo_t& location)
+		void FormatLocation (QString& tip, const LocationInfo& location)
 		{
 			const auto& description = DescribeLocation (location);
 			if (!description.IsEmpty ())

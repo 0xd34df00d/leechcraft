@@ -30,6 +30,7 @@
 #include "interfaces/azoth/ihavecontactlocation.h"
 #include "interfaces/azoth/moodinfo.h"
 #include "interfaces/azoth/activityinfo.h"
+#include "interfaces/azoth/locationinfo.h"
 #include "util/azoth/util.h"
 #include "components/util/gui.h"
 #include "core.h"
@@ -455,7 +456,7 @@ namespace Azoth
 		{
 			if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entry->GetQObject ()))
 			{
-				if (!ihcl->GetUserLocation (vars.value (0)).isEmpty ())
+				if (!ihcl->GetUserLocation (vars.value (0)).IsEmpty ())
 					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "geolocation"_qs);
 			}
 		}
