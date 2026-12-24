@@ -11,6 +11,7 @@
 #include <optional>
 #include <QDateTime>
 #include <QUrl>
+#include <util/sll/irrelevant.h>
 #include <util/sll/richtextstring.h>
 
 namespace LC::Azoth
@@ -21,8 +22,8 @@ namespace LC::Azoth
 	 * https://xmpp.org/extensions/xep-0080.html for more information.
 	 *
 	 * Every field is optional: an empty text, URL or `std::optional`
-	 * means that this piece of information is not published. If no
-	 * field is set, no location is published at all.
+	 * means that this piece of information is not published. If nothing
+	 * but the timestamp is set, no location is published at all.
 	 */
 	struct LocationInfo
 	{
@@ -106,14 +107,18 @@ namespace LC::Azoth
 		Util::PlainTextString Text_ {};
 
 		/** @brief The moment when the reading was taken.
+		 *
+		 * Locations differing only in this are equal.
 		 */
-		std::optional<QDateTime> Timestamp_ {};
+		Util::Irrelevant<std::optional<QDateTime>> Timestamp_ {};
 
 		/** @brief A URI or URL pointing to information about the location.
 		 */
 		QUrl Uri_ {};
 
-		/** @brief Checks whether no field is set.
+		/** @brief Checks whether there is no location information.
+		 *
+		 * The timestamp alone does not count as such.
 		 */
 		bool IsEmpty () const { return *this == LocationInfo {}; }
 

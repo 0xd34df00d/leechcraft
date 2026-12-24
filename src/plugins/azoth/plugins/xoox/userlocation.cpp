@@ -35,7 +35,7 @@ namespace Xoox
 		using Field = std::variant<
 				std::optional<double> LocationInfo::*,
 				Util::PlainTextString LocationInfo::*,
-				std::optional<QDateTime> LocationInfo::*,
+				Util::Irrelevant<std::optional<QDateTime>> LocationInfo::*,
 				QUrl LocationInfo::*
 			>;
 
@@ -107,6 +107,18 @@ namespace Xoox
 		void SetFromText (QUrl& field, const QString& text)
 		{
 			field = QUrl::fromEncoded (text.toUtf8 ());
+		}
+
+		template<typename T>
+		QString ToText (const Util::Irrelevant<T>& value)
+		{
+			return ToText (value.Value_);
+		}
+
+		template<typename T>
+		void SetFromText (Util::Irrelevant<T>& field, const QString& text)
+		{
+			SetFromText (field.Value_, text);
 		}
 	}
 

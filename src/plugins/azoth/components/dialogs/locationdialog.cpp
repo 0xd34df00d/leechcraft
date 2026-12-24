@@ -64,7 +64,7 @@ namespace Azoth
 			.Speed_ = GetNumber (Ui_.SetSpeed_, Ui_.Speed_),
 			.Street_ = GetText (Ui_.Street_),
 			.Text_ = GetText (Ui_.Text_),
-			.Timestamp_ = Ui_.SetTimestamp_->isChecked () ? std::optional { Ui_.Timestamp_->dateTime () } : std::nullopt,
+			.Timestamp_ = { Ui_.SetTimestamp_->isChecked () ? std::optional { Ui_.Timestamp_->dateTime () } : std::nullopt },
 			.Uri_ = QUrl::fromUserInput (Ui_.URL_->text ()),
 		};
 	}

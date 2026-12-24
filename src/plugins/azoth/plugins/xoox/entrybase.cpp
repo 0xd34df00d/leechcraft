@@ -572,12 +572,9 @@ namespace Xoox
 
 		if (const auto location = dynamic_cast<UserLocation*> (event))
 		{
-			if (auto newLocation = location->GetInfo ();
-				newLocation != Location_)
-			{
-				Location_ = std::move (newLocation);
+			if (const auto oldLocation = std::exchange (Location_, location->GetInfo ());
+				Location_ != oldLocation)
 				emit LocationEmitter_.locationChanged (Location_);
-			}
 			return;
 		}
 
