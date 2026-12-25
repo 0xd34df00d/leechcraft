@@ -178,14 +178,6 @@ namespace LC::Azoth::Actions
 		}
 
 		template<typename R, typename C, typename F>
-		void InitSelfDialog (IExtSelfInfoAccount *iesi, R (C::*getter) (const QString&) const, F act)
-		{
-			const auto selfContact = iesi ? iesi->GetSelfContact () : nullptr;
-			if (const auto iface = qobject_cast<C*> (selfContact))
-				act ((iface->*getter) ({}));
-		}
-
-		template<typename R, typename C, typename F>
 		void InitSelfDialog (IExtSelfInfoAccount *iesi, R (C::*getter) () const, F act)
 		{
 			const auto selfContact = iesi ? iesi->GetSelfContact () : nullptr;
