@@ -556,13 +556,8 @@ namespace Xoox
 		emit Emitter_.gotMessage (msg);
 	}
 
-	void EntryBase::HandlePEPEvent (QString variant, PEPEventBase *event)
+	void EntryBase::HandlePEPEvent (PEPEventBase *event)
 	{
-		const auto& vars = Variants ();
-		if (!vars.isEmpty () &&
-				(!vars.contains (variant) || variant.isEmpty ()))
-			variant = vars.first ();
-
 		if (const auto activity = dynamic_cast<UserActivity*> (event))
 			return HandleUserActivity (activity);
 		if (const auto mood = dynamic_cast<UserMood*> (event))

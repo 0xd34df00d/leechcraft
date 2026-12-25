@@ -196,7 +196,7 @@ namespace Xoox
 		virtual void HandlePresence (const QXmppPresence&, const QString&);
 
 		void HandleMessage (GlooxMessage*);
-		void HandlePEPEvent (QString, PEPEventBase*);
+		void HandlePEPEvent (PEPEventBase*);
 		void HandleAttentionMessage (const QXmppMessage&);
 		void UpdateChatState (QXmppMessage::State, const QString&);
 		void SetErrorPresence (const QString&, const QXmppPresence&);

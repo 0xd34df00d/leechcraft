@@ -926,10 +926,10 @@ namespace Xoox
 
 	void ClientConnection::handlePEPEvent (const QString& from, PEPEventBase *event)
 	{
-		auto [bare, resource] = Split (from);
+		const auto& bare = Split (from).Bare_;
 
 		if (bare == OurBareJid_)
-			SelfContact_->HandlePEPEvent (resource, event);
+			SelfContact_->HandlePEPEvent (event);
 		else if (!Jid2CLEntry_.contains (bare))
 		{
 			if (Jid2CLEntry_.isEmpty ())
@@ -943,12 +943,12 @@ namespace Xoox
 						<< Jid2CLEntry_.size ();
 		}
 		else
-			Jid2CLEntry_ [bare]->HandlePEPEvent (resource, event);
+			Jid2CLEntry_ [bare]->HandlePEPEvent (event);
 	}
 
 	void ClientConnection::handlePEPAvatarUpdated (const QString& from)
 	{
-		auto [bare, resource] = Split (from);
+		const auto& bare = Split (from).Bare_;
 
 		if (bare == OurBareJid_)
 		{
