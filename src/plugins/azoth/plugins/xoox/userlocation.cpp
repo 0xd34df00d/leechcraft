@@ -175,7 +175,7 @@ namespace Xoox
 
 	void UserLocation::SetInfo (const LocationInfo& info)
 	{
-		Info_ = info;
+		Info_ = info.IsEmpty () ? LocationInfo {} : info;
 	}
 }
 }

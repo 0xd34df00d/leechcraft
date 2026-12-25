@@ -35,8 +35,8 @@ namespace Azoth
 
 		/** @brief Publishes the given geolocation info.
 		 *
-		 * If the info is empty, geolocation info publishing should
-		 * be effectively canceled.
+		 * If the info is empty as per `LocationInfo::IsEmpty()`,
+		 * geolocation info publishing should be effectively canceled.
 		 *
 		 * @param[in] info The geolocation info to publish.
 		 */
