@@ -65,6 +65,8 @@ namespace Azoth
 			AN::TypeIMSubscrRevoke,
 			AN::TypeIMSubscrRequest,
 			AN::TypeIMStatusChange,
+			AN::TypeIMEventMoodChange,
+			AN::TypeIMEventActivityChange,
 		};
 
 		const QStringList havingSourceFields
@@ -268,7 +270,6 @@ namespace Azoth
 			{
 				{ AN::Field::IMActivityGeneral, activity.General_ },
 				{ AN::Field::IMActivitySpecific, activity.Specific_ },
-				{ AN::Field::IMActivityText, activity.Text_.GetPlainText () },
 			};
 		}
 	}
@@ -998,7 +999,7 @@ namespace Azoth
 		e.Additional_ [AN::EF::Count] = 1;
 
 		e.Additional_ [AN::Field::IMMoodGeneral] = info.Mood_;
-		e.Additional_ [AN::Field::IMMoodText] = info.Text_.GetPlainText ();
+		e.Additional_ [Fields::Msg] = info.Text_.GetPlainText ();
 
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "MoodChangeEvent"_qs });
 	}

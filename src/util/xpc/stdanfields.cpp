@@ -112,15 +112,6 @@ namespace LC::Util
 						{
 							AN::TypeIMEventActivityChange
 						}
-					},
-					{
-						AN::Field::IMActivityText,
-						QObject::tr ("Activity text"),
-						QObject::tr ("The comment set by the contact."),
-						QMetaType::QString,
-						{
-							AN::TypeIMEventActivityChange
-						}
 					}
 				}
 			},
@@ -131,15 +122,6 @@ namespace LC::Util
 						AN::Field::IMMoodGeneral,
 						QObject::tr ("Mood"),
 						QObject::tr ("The mood of the contact."),
-						QMetaType::QString,
-						{
-							AN::TypeIMEventMoodChange
-						}
-					},
-					{
-						AN::Field::IMMoodText,
-						QObject::tr ("Mood explanation text"),
-						QObject::tr ("The text accompanying the mood set by the contact."),
 						QMetaType::QString,
 						{
 							AN::TypeIMEventMoodChange

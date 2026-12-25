@@ -82,9 +82,7 @@ namespace LC::AN
 
 		const QString IMActivityGeneral { QStringLiteral (CAT_IM ".Fields.Activity.General") };
 		const QString IMActivitySpecific { QStringLiteral (CAT_IM ".Fields.Activity.Specific") };
-		const QString IMActivityText { QStringLiteral (CAT_IM ".Fields.Activity.Text") };
 		const QString IMMoodGeneral { QStringLiteral (CAT_IM ".Fields.Mood.General") };
-		const QString IMMoodText { QStringLiteral (CAT_IM ".Fields.Mood.Text") };
 		const QString IMLocationLongitude { QStringLiteral (CAT_IM ".Fields.Location.Longitude") };
 		const QString IMLocationLatitude { QStringLiteral (CAT_IM ".Fields.Location.Latitude") };
 		const QString IMLocationCountry { QStringLiteral (CAT_IM ".Fields.Location.Country") };

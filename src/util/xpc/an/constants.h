@@ -263,17 +263,9 @@ namespace LC::AN
 		 */
 		UTIL_XPC_API extern const QString IMActivitySpecific;
 
-		/** @brief Accompanying activity text entered by a contact (QString).
-		 */
-		UTIL_XPC_API extern const QString IMActivityText;
-
 		/** @brief General mood name of a contact (QString).
 		 */
 		UTIL_XPC_API extern const QString IMMoodGeneral;
-
-		/** @brief Accompanying mood text entered by a contact (QString).
-		 */
-		UTIL_XPC_API extern const QString IMMoodText;
 
 		/** @brief Longitude of a contact's position (double).
 		 */
