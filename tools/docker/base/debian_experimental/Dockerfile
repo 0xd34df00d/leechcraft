@@ -1,4 +1,5 @@
 FROM debian:experimental AS qxmpp
+COPY gcc-defaults.pref /etc/apt/preferences.d/
 # the packaging has its own repository; buildimage.sh passes the commit tools/packaging.ref pins, and an empty
 # ref would silently fetch the default branch instead
 ARG PACKAGING_REF
@@ -11,6 +12,7 @@ COPY --from=qxmpp /out /
 
 FROM debian:experimental
 
+COPY gcc-defaults.pref /etc/apt/preferences.d/
 RUN --mount=type=bind,from=qxmpp,source=/out,target=/tmp/qxmpp \
     apt-get update && \
     apt-get install -q -y eatmydata && \

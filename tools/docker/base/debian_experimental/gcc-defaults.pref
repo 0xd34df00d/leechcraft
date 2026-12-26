@@ -1,0 +1,3 @@
+Package: src:gcc-defaults
+Pin: release a=experimental
+Pin-Priority: -1
