@@ -73,35 +73,22 @@ namespace LC::Azoth::Notifications
 								this,
 								[&] (const auto& text) { Notifications_.Notify (entry, AttentionRequest { text }); });
 
+					const auto notifyPepChange = [&]<typename T> (const std::optional<T>& info)
+					{
+						if (IsOnline (entry.GetStatus ().State_))
+							Notifications_.Notify (entry, info ? PepChange<T> { PepUpdate { *info } } : PepClear<T> {});
+					};
+
 					if (const auto ihca = entry.GetAs<IHaveContactActivity> ())
 						connect (&ihca->GetContactActivityEmitter (),
 								&Emitters::ContactActivity::activityChanged,
 								this,
-								[&] (const std::optional<ActivityInfo>& activity)
-								{
-									if (!IsOnline (entry.GetStatus ().State_))
-										return;
-
-									if (activity)
-										Notifications_.Notify (entry, ActivityUpdate { *activity });
-									else
-										Notifications_.Notify (entry, ActivityClear {});
-								});
-
+								notifyPepChange);
 					if (const auto ihcl = entry.GetAs<IHaveContactLocation> ())
 						connect (&ihcl->GetContactLocationEmitter (),
 								&Emitters::ContactLocation::locationChanged,
 								this,
-								[&] (const std::optional<LocationInfo>& location)
-								{
-									if (!IsOnline (entry.GetStatus ().State_))
-										return;
-
-									if (location)
-										Notifications_.Notify (entry, LocationUpdate { *location });
-									else
-										Notifications_.Notify (entry, LocationClear {});
-								});
+								notifyPepChange);
 				});
 	}
 
