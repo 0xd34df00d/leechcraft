@@ -14,6 +14,8 @@
 #include <util/sll/qtutil.h>
 #include <util/sll/visitor.h>
 #include <util/xpc/defaulthookproxy.h>
+#include <interfaces/core/icoreproxy.h>
+#include <interfaces/core/iiconthememanager.h>
 #include <interfaces/media/audiostructs.h>
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/imucperms.h>
@@ -59,12 +61,26 @@ namespace Azoth
 			return url;
 		}
 
-		std::optional<GlobalStrongestId> GetIdFromUrl (const QUrl& url)
-		{
-			if (url.scheme () != "azoth"_qs || url.host () != "tooltip.avatar"_qs)
-				return {};
+		constexpr auto PxSize = 16;
 
-			return Deserialize<GlobalStrongestId> (url.path (QUrl::FullyDecoded).mid (1));
+		struct Avatar { GlobalStrongestId Id_; };
+		struct ThemeIcon { QString Name_; };
+
+		using Resource = std::variant<Avatar, ThemeIcon>;
+
+		std::optional<Resource> GetIdFromUrl (const QUrl& url)
+		{
+			if (url.scheme () == "theme"_qs)
+				return ThemeIcon { url.path (QUrl::FullyDecoded).mid (1) };
+
+			if (url.scheme () == "azoth"_qs && url.host () == "tooltip.avatar"_qs)
+			{
+				const auto id = Deserialize<GlobalStrongestId> (url.path (QUrl::FullyDecoded).mid (1));
+				return id ? std::optional<Avatar> { *id } : std::nullopt;
+			}
+
+			qWarning () << "unknown url" << url;
+			return {};
 		}
 	}
 
@@ -72,28 +88,36 @@ namespace Azoth
 	: Avatars_ { am }
 	{
 		auto prevProv = QTextDocument::defaultResourceProvider ();
-		QTextDocument::setDefaultResourceProvider ([this, guard = QPointer { this }, prevProv] (const QUrl& url)
+		QTextDocument::setDefaultResourceProvider ([this, guard = QPointer { this }, prevProv] (const QUrl& url) -> QVariant
 		{
-			const auto entryId = GetIdFromUrl (url);
-			if (!guard || !entryId)
+			const auto resource = GetIdFromUrl (url);
+			if (!guard || !resource)
 				return prevProv ? prevProv (url) : QVariant {};
 
-			const auto size = XmlSettingsManager::Instance ().property ("CLAvatarsSize").toInt ();
-			auto img = Util::Visit (Avatars_.GetAvatarImageNow (*entryId, IAvatarsManager::Scaled { size }),
-					[] (const std::optional<QImage>& img) { return img.value_or ({}); },
-					[&] (const Util::ContextTask<std::optional<QImage>>& task)
+			return Util::Visit (*resource,
+					[&] (const ThemeIcon& icon)
 					{
-						[] (auto task, CLTooltipManager *mgr, GlobalStrongestId entryId) -> Util::ContextTask<void>
-						{
-							co_await Util::AddContext { mgr->CoroContext_ };
-							if (co_await task)
-								emit mgr->redisplayTooltip (entryId);
-						} (task, this, *entryId);
-						return QImage {};
+						return GetProxyHolder ()->GetIconThemeManager ()->GetIcon (icon.Name_).pixmap (PxSize, PxSize).toImage ();
+					},
+					[&] (const Avatar& avatar)
+					{
+						const auto size = XmlSettingsManager::Instance ().property ("CLAvatarsSize").toInt ();
+						auto img = Util::Visit (Avatars_.GetAvatarImageNow (avatar.Id_, IAvatarsManager::Scaled { size }),
+								[] (const std::optional<QImage>& img) { return img.value_or ({}); },
+								[&] (const Util::ContextTask<std::optional<QImage>>& task)
+								{
+									[=, this] (this auto) -> Util::ContextTask<void>
+									{
+										co_await Util::AddContext { CoroContext_ };
+										if (co_await task)
+											emit redisplayTooltip (avatar.Id_);
+									} ();
+									return QImage {};
+								});
+						if (img.isNull ())
+							img = ResourcesManager::Instance ().GetDefaultAvatar (size);
+						return img;
 					});
-			if (img.isNull ())
-				img = ResourcesManager::Instance ().GetDefaultAvatar (size);
-			return QVariant { img };
 		});
 	}
 
