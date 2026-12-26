@@ -172,7 +172,7 @@ namespace Xoox
 		Media::AudioInfo GetUserTune () const;
 
 		// IHaveContactMood
-		MoodInfo GetUserMood () const;
+		std::optional<MoodInfo> GetUserMood () const;
 
 		// IHaveContactActivity
 		std::optional<ActivityInfo> GetUserActivity () const;

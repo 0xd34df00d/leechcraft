@@ -384,10 +384,10 @@ namespace Azoth
 			connect (&ihcm->GetContactMoodEmitter (),
 					&Emitters::ContactMood::moodChanged,
 					this,
-					[this, &entry] (const MoodInfo& mood)
+					[this, &entry] (const std::optional<MoodInfo>& mood)
 					{
 						if (IsOnline (entry.GetStatus ().State_))
-							HandleMoodChanged (entry, mood);
+							HandleMoodChanged (entry, mood.value_or ({}));
 					});
 	}
 

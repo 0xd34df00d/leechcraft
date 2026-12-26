@@ -44,18 +44,25 @@ namespace Azoth
 		return { Ui_.Mood_->currentIndex ().data (Qt::UserRole).toString (), Util::PlainTextString { Ui_.Text_->text () } };
 	}
 
-	void MoodDialog::SetInfo (const MoodInfo& moodInfo)
+	void MoodDialog::SetInfo (const std::optional<MoodInfo>& moodInfo)
 	{
-		const auto& mood = moodInfo.Mood_;
+		if (!moodInfo)
+		{
+			Ui_.Mood_->setCurrentItem (Ui_.Mood_->topLevelItem (0));
+			Ui_.Text_->clear ();
+			return;
+		}
+
+		const auto& mood = moodInfo->Mood_;
 		const auto& list = BuildHumanReadableList ();
-		const auto pos = std::find_if (list.begin (), list.end (),
+		const auto pos = std::ranges::find_if (list,
 				[&mood] (const auto& pair) { return mood == pair.first; });
 		const auto idx = pos == list.end () ?
 				0 :
 				std::distance (list.begin (), pos) + 1;
 		Ui_.Mood_->setCurrentItem (Ui_.Mood_->topLevelItem (idx));
 
-		Ui_.Text_->setText (moodInfo.Text_.GetPlainText ());
+		Ui_.Text_->setText (moodInfo->Text_.GetPlainText ());
 	}
 
 	QMap<QString, std::pair<QVariant, QIcon>> MoodDialog::BuildHumanReadableList ()

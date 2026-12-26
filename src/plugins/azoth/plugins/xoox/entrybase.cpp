@@ -458,9 +458,9 @@ namespace Xoox
 		return Audio_.value_or (Media::AudioInfo {});
 	}
 
-	MoodInfo EntryBase::GetUserMood () const
+	std::optional<MoodInfo> EntryBase::GetUserMood () const
 	{
-		return Mood_.value_or (MoodInfo {});
+		return Mood_;
 	}
 
 	std::optional<ActivityInfo> EntryBase::GetUserActivity () const

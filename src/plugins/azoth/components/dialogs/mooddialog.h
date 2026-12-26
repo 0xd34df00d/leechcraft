@@ -27,9 +27,9 @@ namespace Azoth
 		static Util::PlainTextString ToHumanReadable (const QString&);
 
 		MoodDialog (QWidget* = nullptr);
-		
+
 		MoodInfo GetInfo () const;
-		void SetInfo (const MoodInfo&);
+		void SetInfo (const std::optional<MoodInfo>&);
 	private:
 		static QMap<QString, std::pair<QVariant, QIcon>> BuildHumanReadableList ();
 	};

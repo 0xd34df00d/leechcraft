@@ -436,11 +436,9 @@ namespace Azoth
 					clientIcons << LoadIcon (ActivityIconCache_, ResourcesManager::RLTActivityIconLoader, ActivityIconset_, GetActivityIconName (*info));
 
 			if (const auto ihcm = qobject_cast<IHaveContactMood*> (entry->GetQObject ()))
-			{
-				if (const auto iconName = ihcm->GetUserMood ().Mood_;
-					!iconName.isEmpty ())
-					clientIcons << LoadIcon (MoodIconCache_, ResourcesManager::RLTMoodIconLoader, MoodIconset_, iconName);
-			}
+				if (const auto mood = ihcm->GetUserMood ())
+					clientIcons << LoadIcon (MoodIconCache_, ResourcesManager::RLTMoodIconLoader, MoodIconset_, mood->Mood_);
+
 			if (const auto ihct = qobject_cast<IHaveContactTune*> (entry->GetQObject ()))
 			{
 				if (const auto& info = ihct->GetUserTune ();

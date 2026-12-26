@@ -42,7 +42,7 @@ namespace Azoth
 		 * It might be an empty mood, or it might be the last known
 		 * one.
 		 */
-		virtual MoodInfo GetUserMood () const = 0;
+		virtual std::optional<MoodInfo> GetUserMood () const = 0;
 	};
 }
 }

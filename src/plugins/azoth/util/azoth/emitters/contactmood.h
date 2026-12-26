@@ -10,11 +10,7 @@
 
 #include <QObject>
 #include "../azothutilconfig.h"
-
-namespace LC::Azoth
-{
-	struct MoodInfo;
-}
+#include <interfaces/azoth/moodinfo.h>
 
 namespace LC::Azoth::Emitters
 {
@@ -33,6 +29,6 @@ namespace LC::Azoth::Emitters
 		 * because of our own status or connectivity change (i.e. if we
 		 * go offline).
 		 */
-		void moodChanged (const MoodInfo& mood);
+		void moodChanged (const std::optional<MoodInfo>& mood);
 	};
 }

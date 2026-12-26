@@ -181,15 +181,15 @@ namespace Azoth
 
 	namespace
 	{
-		void FormatMood (QString& tip, const MoodInfo& moodInfo)
+		void FormatMood (QString& tip, const std::optional<MoodInfo>& moodInfo)
 		{
-			if (moodInfo.Mood_.isEmpty ())
+			if (!moodInfo)
 				return;
 
 			tip += "<br />" + Core::tr ("Mood:") + ' ';
-			tip += Util::SingleLine (MoodDialog::ToHumanReadable (moodInfo.Mood_)).ToHtml ();
-			if (!moodInfo.Text_.IsEmpty ())
-				tip += " (" + Util::SingleLine (moodInfo.Text_).ToHtml () + ")";
+			tip += Util::SingleLine (MoodDialog::ToHumanReadable (moodInfo->Mood_)).ToHtml ();
+			if (!moodInfo->Text_.IsEmpty ())
+				tip += " (" + Util::SingleLine (moodInfo->Text_).ToHtml () + ")";
 		}
 
 		void FormatActivity (QString& tip, const std::optional<ActivityInfo>& actInfo)

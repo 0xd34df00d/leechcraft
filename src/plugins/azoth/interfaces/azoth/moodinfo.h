@@ -23,9 +23,6 @@ namespace Azoth
 	struct MoodInfo
 	{
 		/** @brief Mood name as per XEP-0107.
-		 *
-		 * If this field is empty, the entry is considered to have stopped
-		 * publishing mood information.
 		 */
 		QString Mood_;
 
