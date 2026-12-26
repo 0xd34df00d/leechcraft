@@ -476,7 +476,7 @@ namespace Azoth
 		Util::RichTextString MessagefulContent_;
 
 		Util::PlainTextString MessagelessTitle_;
-		Util::PlainTextString MessagelessContent_;
+		Util::RichTextString MessagelessContent_;
 	};
 
 	struct NotificationsManager::PreparedData
