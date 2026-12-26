@@ -12,6 +12,7 @@
 #include <util/sll/richtextstring.h>
 #include <util/sll/typelist.h>
 #include <interfaces/azoth/activityinfo.h>
+#include <interfaces/azoth/locationinfo.h>
 #include <interfaces/azoth/iclentry.h>
 
 namespace LC::Azoth::Notifications
@@ -62,21 +63,6 @@ namespace LC::Azoth::Notifications
 		Util::PlainTextString Message_;
 	};
 
-	struct LocationUpdate
-	{
-		struct GeoPos { double Lon_, Lat_; };
-		std::optional<GeoPos> GeoPos_ {};
-
-		std::optional<Util::PlainTextString> Country_ {};
-		std::optional<Util::PlainTextString> Region_ {};
-		std::optional<Util::PlainTextString> Locality_ {};
-
-		std::optional<Util::PlainTextString> Description_ {};
-		std::optional<Util::PlainTextString> Text_ {};
-	};
-	struct LocationClear {};
-	using LocationChange = std::variant<LocationClear, LocationUpdate>;
-
 	struct StatusChange
 	{
 		QString Variant_;
@@ -97,6 +83,10 @@ namespace LC::Azoth::Notifications
 	using ActivityClear = PepClear<ActivityInfo>;
 	using ActivityUpdate = PepUpdate<ActivityInfo>;
 	using ActivityChange = PepChange<ActivityInfo>;
+
+	using LocationUpdate = PepUpdate<LocationInfo>;
+	using LocationClear = PepClear<LocationInfo>;
+	using LocationChange = PepChange<LocationInfo>;
 
 	struct Typing {};
 

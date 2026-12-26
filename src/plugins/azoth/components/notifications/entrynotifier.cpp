@@ -23,35 +23,6 @@
 
 namespace LC::Azoth::Notifications
 {
-	namespace
-	{
-		LocationChange MakeEvent (const LocationInfo& location)
-		{
-			if (location.IsEmpty ())
-				return LocationClear {};
-
-			LocationUpdate result {};
-
-			if (location.Longitude_ && location.Latitude_)
-				result.GeoPos_ = LocationUpdate::GeoPos { .Lon_ = *location.Longitude_, .Lat_ = *location.Latitude_ };
-
-			const std::array fields
-			{
-				std::pair { &LocationInfo::Country_, &LocationUpdate::Country_ },
-				std::pair { &LocationInfo::Region_, &LocationUpdate::Region_ },
-				std::pair { &LocationInfo::Locality_, &LocationUpdate::Locality_ },
-				std::pair { &LocationInfo::Description_, &LocationUpdate::Description_ },
-				std::pair { &LocationInfo::Text_, &LocationUpdate::Text_ },
-			};
-			for (const auto& [source, target] : fields)
-				if (const auto& value = location.*source;
-					!value.IsEmpty ())
-					result.*target = value;
-
-			return result;
-		}
-	}
-
 	EntryNotifier::EntryNotifier (const AccountsManager& accounts,
 			const EntriesManager& entries,
 			const MessagesManager& messages,
@@ -123,8 +94,13 @@ namespace LC::Azoth::Notifications
 								this,
 								[&] (const std::optional<LocationInfo>& location)
 								{
-									if (IsOnline (entry.GetStatus ().State_))
-										Notifications_.Notify (entry, MakeEvent (location.value_or ({})));
+									if (!IsOnline (entry.GetStatus ().State_))
+										return;
+
+									if (location)
+										Notifications_.Notify (entry, LocationUpdate { *location });
+									else
+										Notifications_.Notify (entry, LocationClear {});
 								});
 				});
 	}

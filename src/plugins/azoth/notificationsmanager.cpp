@@ -240,18 +240,20 @@ namespace Azoth
 		{
 			return Util::Visit (change,
 					[] (const Notifications::LocationClear&) { return QVariantMap {}; },
-					[] (const Notifications::LocationUpdate& location)
+					[] (const Notifications::LocationUpdate& update)
 					{
+						const auto& location = update.Info_;
+
 						QVariantMap result;
-						if (location.GeoPos_)
+						if (location.Longitude_ && location.Latitude_)
 						{
-							result.insert (AN::Field::IMLocationLongitude, location.GeoPos_->Lon_);
-							result.insert (AN::Field::IMLocationLatitude, location.GeoPos_->Lat_);
+							result.insert (AN::Field::IMLocationLongitude, *location.Longitude_);
+							result.insert (AN::Field::IMLocationLatitude, *location.Latitude_);
 						}
-						if (location.Country_)
-							result.insert (AN::Field::IMLocationCountry, location.Country_->GetPlainText ());
-						if (location.Locality_)
-							result.insert (AN::Field::IMLocationLocality, location.Locality_->GetPlainText ());
+						if (!location.Country_.IsEmpty ())
+							result.insert (AN::Field::IMLocationCountry, location.Country_.GetPlainText ());
+						if (!location.Locality_.IsEmpty ())
+							result.insert (AN::Field::IMLocationLocality, location.Locality_.GetPlainText ());
 						return result;
 					});
 		}
@@ -711,12 +713,13 @@ namespace Azoth
 	{
 		std::optional<Util::PlainTextString> GetHumanReadableLocation (const Notifications::LocationUpdate& update)
 		{
-			QList parts { update.Locality_, update.Region_, update.Country_ };
+			const auto& location = update.Info_;
+			QList parts { location.Locality_, location.Region_, location.Country_ };
 			parts.removeAll ({});
 			if (parts.isEmpty ())
 				return {};
 
-			const auto& unwrapped = Util::Map (parts, [] (const auto& elem) { return elem->GetPlainText (); });
+			const auto& unwrapped = Util::Map (parts, &Util::PlainTextString::GetPlainText);
 			return Util::PlainTextString { unwrapped.join (u", "_qsv) };
 		}
 
@@ -734,8 +737,8 @@ namespace Azoth
 						return Util::UnlinesMaybe ({
 									Util::PlainTextString { NotificationsManager::tr ("Location update from %1") }.Arg (entryName),
 									GetHumanReadableLocation (update),
-									update.Description_,
-									update.Text_,
+									update.Info_.Description_,
+									update.Info_.Text_,
 								});
 					});
 		}
