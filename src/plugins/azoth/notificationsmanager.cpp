@@ -67,6 +67,7 @@ namespace Azoth
 			AN::TypeIMStatusChange,
 			AN::TypeIMEventMoodChange,
 			AN::TypeIMEventActivityChange,
+			AN::TypeIMEventLocationChange,
 		};
 
 		const QStringList havingSourceFields
@@ -709,54 +710,6 @@ namespace Azoth
 				});
 	}
 
-	namespace
-	{
-		std::optional<Util::PlainTextString> GetHumanReadableLocation (const Notifications::LocationUpdate& update)
-		{
-			const auto& location = update.Info_;
-			QList parts { location.Locality_, location.Region_, location.Country_ };
-			parts.removeAll ({});
-			if (parts.isEmpty ())
-				return {};
-
-			const auto& unwrapped = Util::Map (parts, &Util::PlainTextString::GetPlainText);
-			return Util::PlainTextString { unwrapped.join (u", "_qsv) };
-		}
-
-		Util::RichTextString MakeBody (const ICLEntry& entry, const Notifications::LocationChange& event)
-		{
-			const auto entryName = Util::Name (entry.GetEntryName ());
-
-			return Util::Visit (event,
-					[&] (const Notifications::LocationClear&)
-					{
-						return Util::PlainTextString { NotificationsManager::tr ("%1's location is not known.") }.Arg (entryName);
-					},
-					[&] (const Notifications::LocationUpdate& update)
-					{
-						return Util::UnlinesMaybe ({
-									Util::PlainTextString { NotificationsManager::tr ("Location update from %1") }.Arg (entryName),
-									GetHumanReadableLocation (update),
-									update.Info_.Description_,
-									update.Info_.Text_,
-								});
-					});
-		}
-	}
-
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::LocationChange& event)
-	{
-		SendNotification (event,
-				{
-					.Conversation_ = conversation,
-					.IsAdvanced_ = true,
-				},
-				{
-					.Body_ = MakeBody (conversation, event),
-					.Message_ = {},
-				});
-	}
-
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::StatusChange& event)
 	{
 		const auto& name = event.Variant_.isEmpty () ?
@@ -789,17 +742,14 @@ namespace Azoth
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::ActivityChange& event)
 	{
 		const auto& name = conversation.GetEntryName ();
+		const EntryEvent ee { .Conversation_ = conversation, .IsAdvanced_ = true };
 
 		Util::Visit (event,
 				[&] (const Notifications::ActivityClear&)
 				{
-					SendNotification (event,
+					SendNotification (event, ee,
 							{
-								.Conversation_ = conversation,
-								.IsAdvanced_ = true,
-							},
-							{
-								.Body_ = Util::PlainTextString { tr ("%1 is not doing anything anymore.") }.Arg (conversation.GetEntryName ()),
+								.Body_ = Util::PlainTextString { tr ("%1 is not doing anything anymore.") }.Arg (name),
 								.Message_ = {},
 							});
 				},
@@ -810,17 +760,56 @@ namespace Azoth
 					const auto& shortString = update.Info_.Specific_.isEmpty () ?
 							Util::PlainTextString { tr ("%1 is now %2") }.Arg (name, generalStr) :
 							Util::PlainTextString { tr ("%1 is now %2 (%3)") }.Arg (name, generalStr, specificStr);
-					SendNotification (event,
-							{
-								.Conversation_ = conversation,
-								.IsAdvanced_ = true,
-							},
+					SendNotification (event, ee,
 							{
 								.MessagefulTitle_ = shortString,
 								.MessagefulContent_ = update.Info_.Text_,
 
 								.MessagelessTitle_ = EventTitle,
 								.MessagelessContent_ = shortString,
+							});
+				});
+	}
+
+	namespace
+	{
+		std::optional<Util::PlainTextString> GetHumanReadableLocation (const LocationInfo& location)
+		{
+			QList parts { location.Description_, location.Locality_, location.Region_, location.Country_ };
+			parts.removeAll ({});
+			if (parts.isEmpty ())
+				return {};
+
+			const auto& unwrapped = Util::Map (parts, &Util::PlainTextString::GetPlainText);
+			return Util::PlainTextString { unwrapped.join (u", "_qsv) };
+		}
+	}
+
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::LocationChange& event)
+	{
+		const auto name = conversation.GetEntryName ();
+		const EntryEvent ee { .Conversation_ = conversation, .IsAdvanced_ = true };
+
+		Util::Visit (event,
+				[&] (const Notifications::PepClear<LocationInfo>&)
+				{
+					SendNotification (event, ee,
+							{
+								.Body_ = Util::PlainTextString { tr ("%1 is not sharing location anymore.") }.Arg (name),
+								.Message_ = {},
+							});
+				},
+				[&] (const Notifications::PepUpdate<LocationInfo>& update)
+				{
+					const auto& heading = Util::PlainTextString { tr ("Location update from %1") }.Arg (name);
+					const auto& place = GetHumanReadableLocation (update.Info_);
+					SendNotification (event, ee,
+							{
+								.MessagefulTitle_ = heading,
+								.MessagefulContent_ = Util::UnlinesMaybe ({ place, update.Info_.Text_ }),
+
+								.MessagelessTitle_ = EventTitle,
+								.MessagelessContent_ = Util::UnlinesMaybe ({ heading, place }),
 							});
 				});
 	}
