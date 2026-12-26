@@ -853,7 +853,8 @@ namespace Azoth
 	namespace
 	{
 		template<Notifications::KnownEvent Event>
-		Util::PlainTextString GetMessage (const Event& event) requires requires { { event.Message_ }; }
+			requires requires (Event event) { { event.Message_ }; }
+		Util::PlainTextString GetMessage (const Event& event)
 		{
 			return event.Message_;
 		}
@@ -862,6 +863,7 @@ namespace Azoth
 		Util::PlainTextString GetMessage (const Event&) = delete ("Overload GetMessage for this event type");
 
 		template<typename T>
+			requires requires (T info) { info.Text_; }
 		Util::PlainTextString GetMessage (const Notifications::PepChange<T>& event)
 		{
 			return Util::Visit (event,
