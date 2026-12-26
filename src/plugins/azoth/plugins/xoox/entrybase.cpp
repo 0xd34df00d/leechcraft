@@ -203,11 +203,11 @@ namespace Xoox
 
 		if (varInfo.SecsDiff_)
 		{
-			const auto& now = QDateTime::currentDateTime ();
+			const auto& now = QDateTime::currentDateTimeUtc ();
 			const auto& secsDiff = *varInfo.SecsDiff_;
 			res ["client_time"] = now
 					.addSecs (secsDiff.Diff_)
-					.addSecs (secsDiff.Tzo_);
+					.toOffsetFromUtc (secsDiff.Tzo_);
 			res ["client_tzo"] = secsDiff.Tzo_;
 		}
 
@@ -941,7 +941,7 @@ namespace Xoox
 		if (!from.startsWith (GetJid ()))
 			return;
 
-		const auto& thatTime = iq.utc ();
+		const auto& thatTime = iq.utc ().toOffsetFromUtc (iq.tzo ());
 		if (!thatTime.isValid ())
 			return;
 

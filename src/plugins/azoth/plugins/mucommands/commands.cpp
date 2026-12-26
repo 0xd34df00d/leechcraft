@@ -360,7 +360,7 @@ namespace MuCommands
 								.arg (FormatTzo (tzo));
 						field += "</li><li>";
 
-						const auto& utcTime = time.addSecs (-tzo);
+						const auto& utcTime = time.toUTC ();
 						field += QObject::tr ("UTC time: %1")
 								.arg (locale.toString (utcTime));
 
