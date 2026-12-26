@@ -80,14 +80,6 @@ namespace LC::Azoth::Notifications
 	template<typename T>
 	using PepChange = std::variant<PepClear<T>, PepUpdate<T>>;
 
-	using ActivityClear = PepClear<ActivityInfo>;
-	using ActivityUpdate = PepUpdate<ActivityInfo>;
-	using ActivityChange = PepChange<ActivityInfo>;
-
-	using LocationUpdate = PepUpdate<LocationInfo>;
-	using LocationClear = PepClear<LocationInfo>;
-	using LocationChange = PepChange<LocationInfo>;
-
 	struct Typing {};
 
 	using AllEvents = Util::Typelist<
@@ -96,9 +88,9 @@ namespace LC::Azoth::Notifications
 			TheirSubscription,
 			OurSubscription,
 			AttentionRequest,
-			LocationChange,
 			StatusChange,
-			ActivityChange,
+			PepChange<ActivityInfo>,
+			PepChange<LocationInfo>,
 			Typing
 		>;
 

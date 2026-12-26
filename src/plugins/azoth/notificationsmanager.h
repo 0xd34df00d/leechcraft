@@ -76,8 +76,8 @@ namespace Azoth
 		void Notify (ICLEntry& conversation, const Notifications::OurSubscription& event);
 		void Notify (ICLEntry& conversation, const Notifications::AttentionRequest& event);
 		void Notify (ICLEntry& conversation, const Notifications::StatusChange& event);
-		void Notify (ICLEntry& conversation, const Notifications::ActivityChange& event);
-		void Notify (ICLEntry& conversation, const Notifications::LocationChange& event);
+		void Notify (ICLEntry& conversation, const Notifications::PepChange<ActivityInfo>& event);
+		void Notify (ICLEntry& conversation, const Notifications::PepChange<LocationInfo>& event);
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
 		void AddAccount (IAccount&);

@@ -237,11 +237,11 @@ namespace Azoth
 			return {};
 		}
 
-		QVariantMap EventFields (const Notifications::LocationChange& change)
+		QVariantMap EventFields (const Notifications::PepChange<LocationInfo>& change)
 		{
 			return Util::Visit (change,
-					[] (const Notifications::LocationClear&) { return QVariantMap {}; },
-					[] (const Notifications::LocationUpdate& update)
+					[] (const Notifications::PepClear<LocationInfo>&) { return QVariantMap {}; },
+					[] (const Notifications::PepUpdate<LocationInfo>& update)
 					{
 						const auto& location = update.Info_;
 
@@ -264,11 +264,11 @@ namespace Azoth
 			return { { Fields::NewStatus, StateToId (change.State_) } };
 		}
 
-		QVariantMap EventFields (const Notifications::ActivityChange& change)
+		QVariantMap EventFields (const Notifications::PepChange<ActivityInfo>& change)
 		{
 			const auto activity = Util::Visit (change,
-					[] (const Notifications::ActivityClear&) { return ActivityInfo {}; },
-					[] (const Notifications::ActivityUpdate& update) { return update.Info_; });
+					[] (const Notifications::PepClear<ActivityInfo>&) { return ActivityInfo {}; },
+					[] (const Notifications::PepUpdate<ActivityInfo>& update) { return update.Info_; });
 			return
 			{
 				{ AN::Field::IMActivityGeneral, activity.General_ },
@@ -547,9 +547,9 @@ namespace Azoth
 				}) [event.Kind_];
 		}
 		QString AnTypeOf (const Notifications::AttentionRequest&) { return AN::TypeIMAttention; }
-		QString AnTypeOf (const Notifications::LocationChange&) { return AN::TypeIMEventLocationChange; }
 		QString AnTypeOf (const Notifications::StatusChange&) { return AN::TypeIMStatusChange; }
-		QString AnTypeOf (const Notifications::ActivityChange&) { return AN::TypeIMEventActivityChange; }
+		QString AnTypeOf (const Notifications::PepChange<ActivityInfo>&) { return AN::TypeIMEventActivityChange; }
+		QString AnTypeOf (const Notifications::PepChange<LocationInfo>&) { return AN::TypeIMEventLocationChange; }
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 
 		template<Notifications::KnownEvent Event>
@@ -568,9 +568,9 @@ namespace Azoth
 		template<> inline const QString EventId<Notifications::TheirSubscription> = "org.LC.Azoth.TheirSubscription";
 		template<> inline const QString EventId<Notifications::OurSubscription> = "org.LC.Azoth.OurSubscription";
 		template<> inline const QString EventId<Notifications::AttentionRequest> = "org.LC.Azoth.AttentionRequest";
-		template<> inline const QString EventId<Notifications::LocationChange> = "org.LC.Azoth.LocationChange";
 		template<> inline const QString EventId<Notifications::StatusChange> = "org.LC.Azoth.StatusChange";
-		template<> inline const QString EventId<Notifications::ActivityChange> = "org.LC.Azoth.ActivityChange";
+		template<> inline const QString EventId<Notifications::PepChange<ActivityInfo>> = "org.LC.Azoth.ActivityChange";
+		template<> inline const QString EventId<Notifications::PepChange<LocationInfo>> = "org.LC.Azoth.LocationChange";
 		template<> inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
 
 		template<Notifications::KnownEvent Event>
@@ -739,13 +739,13 @@ namespace Azoth
 				});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::ActivityChange& event)
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<ActivityInfo>& event)
 	{
 		const auto& name = conversation.GetEntryName ();
 		const EntryEvent ee { .Conversation_ = conversation, .IsAdvanced_ = true };
 
 		Util::Visit (event,
-				[&] (const Notifications::ActivityClear&)
+				[&] (const Notifications::PepClear<ActivityInfo>&)
 				{
 					SendNotification (event, ee,
 							{
@@ -753,7 +753,7 @@ namespace Azoth
 								.Message_ = {},
 							});
 				},
-				[&] (const Notifications::ActivityUpdate& update)
+				[&] (const Notifications::PepUpdate<ActivityInfo>& update)
 				{
 					const auto& generalStr = ActivityDialog::ToHumanReadable (update.Info_.General_);
 					const auto& specificStr = ActivityDialog::ToHumanReadable (update.Info_.Specific_);
@@ -785,7 +785,7 @@ namespace Azoth
 		}
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::LocationChange& event)
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<LocationInfo>& event)
 	{
 		const auto name = conversation.GetEntryName ();
 		const EntryEvent ee { .Conversation_ = conversation, .IsAdvanced_ = true };
@@ -1003,9 +1003,9 @@ namespace Azoth
 	template void NotificationsManager::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::OurSubscription> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::AttentionRequest> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::LocationChange> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::StatusChange> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::ActivityChange> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::PepChange<ActivityInfo>> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::PepChange<LocationInfo>> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
 }
 }
