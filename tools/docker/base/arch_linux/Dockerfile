@@ -22,7 +22,6 @@ RUN pacman -Syu --noconfirm && \
         libtorrent-rasterbar \
         libmaxminddb \
         qxmpp \
-        qca-qt6 \
         libotr \
         toxcore \
         hunspell \

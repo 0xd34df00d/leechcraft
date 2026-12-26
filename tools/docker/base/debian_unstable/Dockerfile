@@ -40,7 +40,6 @@ RUN --mount=type=bind,from=qxmpp,source=/out,target=/tmp/qxmpp \
         libtorrent-rasterbar-dev \
         libmaxminddb-dev \
         /tmp/qxmpp/*.deb \
-        libqca-qt6-dev \
         libotr5-dev \
         libtoxcore-dev \
         libhunspell-dev \

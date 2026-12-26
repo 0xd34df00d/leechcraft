@@ -21,7 +21,6 @@ RUN dnf install -y \
         rb_libtorrent-devel \
         libmaxminddb-devel \
         qxmpp-qt6-devel \
-        qca-qt6-devel \
         libotr-devel \
         toxcore-devel \
         hunspell-devel \

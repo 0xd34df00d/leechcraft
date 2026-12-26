@@ -42,7 +42,6 @@ RUN --mount=type=bind,from=portage,source=/var/db/repos/gentoo,target=/var/db/re
         net-libs/libtorrent-rasterbar \
         dev-libs/libmaxminddb \
         net-libs/qxmpp \
-        app-crypt/qca \
         net-libs/libotr \
         net-libs/tox \
         app-text/hunspell \

@@ -21,7 +21,6 @@ RUN apk add --no-cache \
         libtorrent-rasterbar-dev \
         libmaxminddb-dev \
         qxmpp-dev \
-        qca-qt6-dev \
         libotr-dev \
         toxcore-dev \
         hunspell-dev \
