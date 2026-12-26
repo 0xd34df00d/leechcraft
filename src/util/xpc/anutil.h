@@ -73,5 +73,10 @@ namespace LC::Util::AN
 	UTIL_XPC_API bool Matches (bool value, const LC::AN::BoolValueMatcher& matcher);
 	UTIL_XPC_API bool Matches (int value, const LC::AN::IntValueMatcher& matcher);
 
+	/** @brief Checks whether `var` of the `expected` type satisfies the `matcher`.
+	 *
+	 * An invalid `var` stands for a field without a value. It satisfies
+	 * the negated string matchers and no others.
+	 */
 	UTIL_XPC_API bool Matches (const QVariant& var, QMetaType::Type expected, const LC::AN::ValueMatcher& matcher);
 }

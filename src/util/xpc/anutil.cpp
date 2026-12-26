@@ -260,7 +260,9 @@ namespace LC::Util::AN
 	bool Matches (const QVariant& var, QMetaType::Type expected, const LC::AN::ValueMatcher& matcher)
 	{
 		if (!var.isValid ())
-			return false;
+			return Visit (matcher,
+					[] (const SVM& m) { return !m.Positive_; },
+					[] (const auto&) { return false; });
 
 		if (var.metaType ().id () != expected)
 		{
