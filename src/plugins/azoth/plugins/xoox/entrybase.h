@@ -169,7 +169,7 @@ namespace Xoox
 		Util::ContextTask<FetchResult_t> FetchAvatar ();
 
 		// IHaveContactTune
-		Media::AudioInfo GetUserTune () const;
+		std::optional<Media::AudioInfo> GetUserTune () const;
 
 		// IHaveContactMood
 		std::optional<MoodInfo> GetUserMood () const;

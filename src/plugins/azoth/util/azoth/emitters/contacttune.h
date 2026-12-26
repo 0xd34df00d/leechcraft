@@ -9,12 +9,8 @@
 #pragma once
 
 #include <QObject>
+#include <interfaces/media/audiostructs.h>
 #include "../azothutilconfig.h"
-
-namespace Media
-{
-	struct AudioInfo;
-}
 
 namespace LC::Azoth::Emitters
 {
@@ -33,6 +29,6 @@ namespace LC::Azoth::Emitters
 		 * because of our own status or connectivity change (i.e. if we
 		 * go offline).
 		 */
-		void tuneChanged (const Media::AudioInfo& tune);
+		void tuneChanged (const std::optional<Media::AudioInfo>& tune);
 	};
 }

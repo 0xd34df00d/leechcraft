@@ -10,11 +10,6 @@
 
 #include <util/azoth/emitters/contacttune.h>
 
-namespace Media
-{
-	struct AudioInfo;
-}
-
 namespace LC
 {
 namespace Azoth
@@ -47,7 +42,7 @@ namespace Azoth
 		 * It might be an empty tune, or it might be the last known
 		 * one.
 		 */
-		virtual Media::AudioInfo GetUserTune () const = 0;
+		virtual std::optional<Media::AudioInfo> GetUserTune () const = 0;
 	};
 }
 }

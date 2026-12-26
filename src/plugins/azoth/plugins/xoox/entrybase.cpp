@@ -453,9 +453,9 @@ namespace Xoox
 		co_return co_await iface.future ();
 	}
 
-	Media::AudioInfo EntryBase::GetUserTune () const
+	std::optional<Media::AudioInfo> EntryBase::GetUserTune () const
 	{
-		return Audio_.value_or (Media::AudioInfo {});
+		return Audio_;
 	}
 
 	std::optional<MoodInfo> EntryBase::GetUserMood () const

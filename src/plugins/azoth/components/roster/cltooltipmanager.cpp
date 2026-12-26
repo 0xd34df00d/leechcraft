@@ -206,14 +206,14 @@ namespace Azoth
 				tip += " (" + Util::SingleLine (actInfo->Text_).ToHtml () + ")";
 		}
 
-		void FormatTune (QString& tip, const Media::AudioInfo& tuneInfo)
+		void FormatTune (QString& tip, const std::optional<Media::AudioInfo>& tuneInfo)
 		{
-			const auto artist = Util::SingleLine (Util::PlainTextString { tuneInfo.Artist_ }).ToHtml ();
-			const auto source = Util::SingleLine (Util::PlainTextString { tuneInfo.Album_ }).ToHtml ();
-			const auto title = Util::SingleLine (Util::PlainTextString { tuneInfo.Title_ }).ToHtml ();
-
-			if (artist.isEmpty () && title.isEmpty ())
+			if (!tuneInfo)
 				return;
+
+			const auto artist = Util::SingleLine (Util::PlainTextString { tuneInfo->Artist_ }).ToHtml ();
+			const auto source = Util::SingleLine (Util::PlainTextString { tuneInfo->Album_ }).ToHtml ();
+			const auto title = Util::SingleLine (Util::PlainTextString { tuneInfo->Title_ }).ToHtml ();
 
 			tip += "<br />" + Core::tr ("Now listening to:") + ' ';
 			if (!artist.isEmpty () && !title.isEmpty ())
@@ -229,8 +229,8 @@ namespace Azoth
 				tip += ' ' + Core::tr ("from") +
 						" <em>" + source + "</em>";
 
-			if (tuneInfo.Length_)
-				tip += " (" + Util::MakeTimeFromLong (tuneInfo.Length_) + ")";
+			if (tuneInfo->Length_)
+				tip += " (" + Util::MakeTimeFromLong (tuneInfo->Length_) + ")";
 		}
 
 		Util::PlainTextString DescribeLocation (const LocationInfo& location)

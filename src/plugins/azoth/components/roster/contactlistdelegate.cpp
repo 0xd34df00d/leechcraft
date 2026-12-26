@@ -440,11 +440,8 @@ namespace Azoth
 					clientIcons << LoadIcon (MoodIconCache_, ResourcesManager::RLTMoodIconLoader, MoodIconset_, mood->Mood_);
 
 			if (const auto ihct = qobject_cast<IHaveContactTune*> (entry->GetQObject ()))
-			{
-				if (const auto& info = ihct->GetUserTune ();
-					!info.Artist_.isEmpty () || !info.Album_.isEmpty ())
+				if (ihct->GetUserTune ())
 					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "notification_roster_tune"_qs);
-			}
 
 			if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entry->GetQObject ()))
 				if (ihcl->GetUserLocation ())
