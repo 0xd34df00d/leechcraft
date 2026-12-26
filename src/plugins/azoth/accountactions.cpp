@@ -177,12 +177,12 @@ namespace LC::Azoth::Actions
 			menu->addSeparator ();
 		}
 
-		template<typename R, typename C, typename F>
-		void InitSelfDialog (IExtSelfInfoAccount *iesi, R (C::*getter) () const, F act)
+		template<typename R, typename C, typename Dia>
+		void InitSelfDialog (IExtSelfInfoAccount *iesi, R (C::*getter) () const, Dia& dia)
 		{
 			const auto selfContact = iesi ? iesi->GetSelfContact () : nullptr;
 			if (const auto iface = qobject_cast<C*> (selfContact))
-				act ((iface->*getter) ());
+				dia.SetInfo ((iface->*getter) ());
 		}
 
 		void AddExtendedStatusIcons (QMenu *menu, QObject *accObj)
@@ -197,8 +197,7 @@ namespace LC::Azoth::Actions
 						[=]
 						{
 							ActivityDialog dia { GetDialogParent () };
-							InitSelfDialog (iesi, &IHaveContactActivity::GetUserActivity,
-									std::bind_front (&ActivityDialog::SetInfo, &dia));
+							InitSelfDialog (iesi, &IHaveContactActivity::GetUserActivity, dia);
 							if (dia.exec () == QDialog::Accepted)
 								isa->SetActivity (dia.GetInfo ());
 						});
@@ -210,8 +209,7 @@ namespace LC::Azoth::Actions
 						[=]
 						{
 							MoodDialog dia { GetDialogParent () };
-							InitSelfDialog (iesi, &IHaveContactMood::GetUserMood,
-									[&dia] (const MoodInfo& info) { dia.SetInfo (info); });
+							InitSelfDialog (iesi, &IHaveContactMood::GetUserMood, dia);
 							if (dia.exec () == QDialog::Accepted)
 								ism->SetMood (dia.GetInfo ());
 						});
@@ -222,8 +220,7 @@ namespace LC::Azoth::Actions
 						[isg, iesi]
 						{
 							LocationDialog dia { GetDialogParent () };
-							InitSelfDialog (iesi, &IHaveContactLocation::GetUserLocation,
-									[&dia] (const LocationInfo& info) { dia.SetInfo (info); });
+							InitSelfDialog (iesi, &IHaveContactLocation::GetUserLocation, dia);
 							if (dia.exec () == QDialog::Accepted)
 								isg->SetGeolocationInfo (dia.GetInfo ());
 						});
