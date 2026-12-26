@@ -198,9 +198,9 @@ namespace LC::Azoth::Actions
 						{
 							ActivityDialog dia { GetDialogParent () };
 							InitSelfDialog (iesi, &IHaveContactActivity::GetUserActivity,
-									std::bind_front (&ActivityDialog::SetActivityInfo, &dia));
+									std::bind_front (&ActivityDialog::SetInfo, &dia));
 							if (dia.exec () == QDialog::Accepted)
-								isa->SetActivity (dia.GetActivityInfo ());
+								isa->SetActivity (dia.GetInfo ());
 						});
 
 			if (const auto ism = qobject_cast<ISupportMood*> (accObj))
@@ -211,9 +211,9 @@ namespace LC::Azoth::Actions
 						{
 							MoodDialog dia { GetDialogParent () };
 							InitSelfDialog (iesi, &IHaveContactMood::GetUserMood,
-									[&dia] (const MoodInfo& info) { dia.SetMood (info); });
+									[&dia] (const MoodInfo& info) { dia.SetInfo (info); });
 							if (dia.exec () == QDialog::Accepted)
-								ism->SetMood (dia.GetMood ());
+								ism->SetMood (dia.GetInfo ());
 						});
 
 			if (const auto isg = qobject_cast<ISupportGeolocation*> (accObj))

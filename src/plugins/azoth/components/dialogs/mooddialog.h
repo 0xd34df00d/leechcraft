@@ -28,8 +28,8 @@ namespace Azoth
 
 		MoodDialog (QWidget* = nullptr);
 		
-		MoodInfo GetMood () const;
-		void SetMood (const MoodInfo&);
+		MoodInfo GetInfo () const;
+		void SetInfo (const MoodInfo&);
 	private:
 		static QMap<QString, std::pair<QVariant, QIcon>> BuildHumanReadableList ();
 	};

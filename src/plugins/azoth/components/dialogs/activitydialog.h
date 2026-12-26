@@ -31,8 +31,8 @@ namespace Azoth
 
 		ActivityDialog (QWidget* = nullptr);
 
-		ActivityInfo GetActivityInfo () const;
-		void SetActivityInfo (const std::optional<ActivityInfo>&);
+		ActivityInfo GetInfo () const;
+		void SetInfo (const std::optional<ActivityInfo>&);
 	private:
 		void SetCurrentActivityItem (const ActivityInfo&);
 	};

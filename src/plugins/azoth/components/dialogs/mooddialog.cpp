@@ -39,12 +39,12 @@ namespace Azoth
 		}
 	}
 
-	MoodInfo MoodDialog::GetMood () const
+	MoodInfo MoodDialog::GetInfo () const
 	{
 		return { Ui_.Mood_->currentIndex ().data (Qt::UserRole).toString (), Util::PlainTextString { Ui_.Text_->text () } };
 	}
 
-	void MoodDialog::SetMood (const MoodInfo& moodInfo)
+	void MoodDialog::SetInfo (const MoodInfo& moodInfo)
 	{
 		const auto& mood = moodInfo.Mood_;
 		const auto& list = BuildHumanReadableList ();

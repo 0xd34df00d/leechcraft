@@ -185,14 +185,14 @@ namespace Azoth
 		Ui_.ActivityTree_->expandAll ();
 	}
 
-	ActivityInfo ActivityDialog::GetActivityInfo () const
+	ActivityInfo ActivityDialog::GetInfo () const
 	{
 		auto result = Ui_.ActivityTree_->currentIndex ().data (Qt::UserRole).value<ActivityInfo> ();
 		result.Text_ = Util::PlainTextString { Ui_.Text_->text () };
 		return result;
 	}
 
-	void ActivityDialog::SetActivityInfo (const std::optional<ActivityInfo>& info)
+	void ActivityDialog::SetInfo (const std::optional<ActivityInfo>& info)
 	{
 		if (!info)
 		{
