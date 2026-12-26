@@ -69,8 +69,10 @@ namespace Azoth
 		};
 	}
 
-	void LocationDialog::SetInfo (const LocationInfo& info)
+	void LocationDialog::SetInfo (const std::optional<LocationInfo>& maybeInfo)
 	{
+		const auto info = maybeInfo.value_or ({});
+
 		SetNumber (Ui_.SetAccuracy_, Ui_.Accuracy_, info.Accuracy_);
 		SetNumber (Ui_.SetAltitude_, Ui_.Altitude_, info.Altitude_);
 		Ui_.Area_->setText (info.Area_.GetPlainText ());

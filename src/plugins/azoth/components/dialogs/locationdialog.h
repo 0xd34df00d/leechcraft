@@ -21,8 +21,8 @@ namespace Azoth
 		Ui::LocationDialog Ui_;
 	public:
 		LocationDialog (QWidget* = 0);
-		
-		void SetInfo (const LocationInfo&);
+
+		void SetInfo (const std::optional<LocationInfo>&);
 		LocationInfo GetInfo () const;
 	};
 }

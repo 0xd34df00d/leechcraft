@@ -10,11 +10,7 @@
 
 #include <QObject>
 #include "../azothutilconfig.h"
-
-namespace LC::Azoth
-{
-	struct LocationInfo;
-}
+#include <interfaces/azoth/locationinfo.h>
 
 namespace LC::Azoth::Emitters
 {
@@ -33,6 +29,6 @@ namespace LC::Azoth::Emitters
 		 * because of our own status or connectivity change (i.e. if we
 		 * go offline).
 		 */
-		void locationChanged (const LocationInfo& location);
+		void locationChanged (const std::optional<LocationInfo>& location);
 	};
 }

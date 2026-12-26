@@ -445,11 +445,10 @@ namespace Azoth
 					!info.Artist_.isEmpty () || !info.Album_.isEmpty ())
 					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "notification_roster_tune"_qs);
 			}
+
 			if (const auto ihcl = qobject_cast<IHaveContactLocation*> (entry->GetQObject ()))
-			{
-				if (!ihcl->GetUserLocation ().IsEmpty ())
+				if (ihcl->GetUserLocation ())
 					clientIcons << LoadIcon (SystemIconCache_, ResourcesManager::RLTSystemIconLoader, SystemIconset_, "geolocation"_qs);
-			}
 		}
 
 		const bool isMUC = entry->GetEntryType () == ICLEntry::EntryType::MUC;

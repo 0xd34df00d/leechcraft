@@ -254,10 +254,13 @@ namespace Azoth
 			return {};
 		}
 
-		void FormatLocation (QString& tip, const LocationInfo& location)
+		void FormatLocation (QString& tip, const std::optional<LocationInfo>& location)
 		{
-			const auto& description = DescribeLocation (location);
-			if (!description.IsEmpty ())
+			if (!location)
+				return;
+
+			if (const auto& description = DescribeLocation (*location);
+				!description.IsEmpty ())
 				tip += "<br />" + CLTooltipManager::tr ("Location:") + ' ' + Util::SingleLine (description).ToHtml ();
 		}
 

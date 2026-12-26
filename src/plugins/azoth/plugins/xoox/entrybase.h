@@ -128,7 +128,7 @@ namespace Xoox
 		std::optional<Media::AudioInfo> Audio_;
 		std::optional<MoodInfo> Mood_;
 		std::optional<ActivityInfo> Activity_;
-		LocationInfo Location_;
+		std::optional<LocationInfo> Location_;
 
 		QDateTime LastEntityTimeRequest_;
 
@@ -178,7 +178,7 @@ namespace Xoox
 		std::optional<ActivityInfo> GetUserActivity () const;
 
 		// IHaveContactLocation
-		LocationInfo GetUserLocation () const;
+		std::optional<LocationInfo> GetUserLocation () const;
 
 		// IHaveEntityTime
 		void UpdateEntityTime ();

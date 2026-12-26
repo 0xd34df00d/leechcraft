@@ -20,17 +20,17 @@ namespace Xoox
 {
 	class UserLocation : public PEPEventBase
 	{
-		LocationInfo Info_;
+		std::optional<LocationInfo> Info_;
 	public:
 		static QString GetNodeString ();
-		
+
 		QXmppElement ToXML () const override;
 		void Parse (const QDomElement&) override;
 		QString Node () const override;
-		
+
 		PEPEventBase* Clone () const override;
-		
-		LocationInfo GetInfo () const;
+
+		std::optional<LocationInfo> GetInfo () const;
 		void SetInfo (const LocationInfo&);
 	};
 }

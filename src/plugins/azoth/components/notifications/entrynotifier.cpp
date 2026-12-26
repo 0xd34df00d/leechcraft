@@ -121,10 +121,10 @@ namespace LC::Azoth::Notifications
 						connect (&ihcl->GetContactLocationEmitter (),
 								&Emitters::ContactLocation::locationChanged,
 								this,
-								[&] (const LocationInfo& location)
+								[&] (const std::optional<LocationInfo>& location)
 								{
 									if (IsOnline (entry.GetStatus ().State_))
-										Notifications_.Notify (entry, MakeEvent (location));
+										Notifications_.Notify (entry, MakeEvent (location.value_or ({})));
 								});
 				});
 	}

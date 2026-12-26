@@ -468,7 +468,7 @@ namespace Xoox
 		return Activity_;
 	}
 
-	LocationInfo EntryBase::GetUserLocation () const
+	std::optional<LocationInfo> EntryBase::GetUserLocation () const
 	{
 		return Location_;
 	}

@@ -41,7 +41,7 @@ namespace LC::Azoth
 		 * It might be an empty location, or it might be the last known
 		 * one.
 		 */
-		virtual LocationInfo GetUserLocation () const = 0;
+		virtual std::optional<LocationInfo> GetUserLocation () const = 0;
 	};
 }
 

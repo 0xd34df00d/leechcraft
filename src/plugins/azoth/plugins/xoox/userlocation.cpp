@@ -128,15 +128,16 @@ namespace Xoox
 		geoloc.setTagName ("geoloc");
 		geoloc.setAttribute ("xmlns", NsLocationNode);
 
-		for (const auto& [name, field] : FieldsInSchemaOrder)
-			if (const auto& text = Util::Visit (field, [this] (auto member) { return ToText (Info_.*member); });
-				!text.isEmpty ())
-			{
-				QXmppElement elem;
-				elem.setTagName (name);
-				elem.setValue (text);
-				geoloc.appendChild (elem);
-			}
+		if (Info_)
+			for (const auto& [name, field] : FieldsInSchemaOrder)
+				if (const auto& text = Util::Visit (field, [this] (auto member) { return ToText (*Info_.*member); });
+					!text.isEmpty ())
+				{
+					QXmppElement elem;
+					elem.setTagName (name);
+					elem.setValue (text);
+					geoloc.appendChild (elem);
+				}
 
 		QXmppElement result;
 		result.setTagName ("item");
@@ -146,16 +147,20 @@ namespace Xoox
 
 	void UserLocation::Parse (const QDomElement& elem)
 	{
-		Info_ = {};
+		Info_.reset ();
 
 		const QDomElement& geolocElem = elem.firstChildElement ("geoloc");
 		if (geolocElem.namespaceURI () != NsLocationNode)
 			return;
 
+		LocationInfo info;
 		for (const auto& [name, field] : FieldsInSchemaOrder)
 			if (const auto& child = geolocElem.firstChildElement (name);
 				!child.isNull ())
-				Util::Visit (field, [&] (auto member) { SetFromText (Info_.*member, child.text ()); });
+				Util::Visit (field, [&] (auto member) { SetFromText (info.*member, child.text ()); });
+
+		if (!info.IsEmpty ())
+			Info_ = info;
 	}
 
 	QString UserLocation::Node () const
@@ -168,14 +173,14 @@ namespace Xoox
 		return new UserLocation (*this);
 	}
 
-	LocationInfo UserLocation::GetInfo () const
+	std::optional<LocationInfo> UserLocation::GetInfo () const
 	{
 		return Info_;
 	}
 
 	void UserLocation::SetInfo (const LocationInfo& info)
 	{
-		Info_ = info.IsEmpty () ? LocationInfo {} : info;
+		Info_ = info.IsEmpty () ? std::nullopt : std::optional { info };
 	}
 }
 }
