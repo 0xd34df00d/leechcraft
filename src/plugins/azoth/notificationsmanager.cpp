@@ -241,7 +241,7 @@ namespace Azoth
 		{
 			return Util::Visit (change,
 					[] (const Notifications::PepClear<LocationInfo>&) { return QVariantMap {}; },
-					[] (const Notifications::PepUpdate<LocationInfo>& update)
+					[] (const Notifications::PepSet<LocationInfo>& update)
 					{
 						const auto& location = update.Info_;
 
@@ -268,7 +268,7 @@ namespace Azoth
 		{
 			const auto activity = Util::Visit (change,
 					[] (const Notifications::PepClear<ActivityInfo>&) { return ActivityInfo {}; },
-					[] (const Notifications::PepUpdate<ActivityInfo>& update) { return update.Info_; });
+					[] (const Notifications::PepSet<ActivityInfo>& update) { return update.Info_; });
 			return
 			{
 				{ AN::Field::IMActivityGeneral, activity.General_ },
@@ -753,7 +753,7 @@ namespace Azoth
 								.Message_ = {},
 							});
 				},
-				[&] (const Notifications::PepUpdate<ActivityInfo>& update)
+				[&] (const Notifications::PepSet<ActivityInfo>& update)
 				{
 					const auto& generalStr = ActivityDialog::ToHumanReadable (update.Info_.General_);
 					const auto& specificStr = ActivityDialog::ToHumanReadable (update.Info_.Specific_);
@@ -799,7 +799,7 @@ namespace Azoth
 								.Message_ = {},
 							});
 				},
-				[&] (const Notifications::PepUpdate<LocationInfo>& update)
+				[&] (const Notifications::PepSet<LocationInfo>& update)
 				{
 					const auto& heading = Util::PlainTextString { tr ("Location update from %1") }.Arg (name);
 					const auto& place = GetHumanReadableLocation (update.Info_);
@@ -868,7 +868,7 @@ namespace Azoth
 		{
 			return Util::Visit (event,
 					[] (const Notifications::PepClear<T>&) { return Util::PlainTextString {}; },
-					[] (const Notifications::PepUpdate<T>& update) { return update.Info_.Text_; });
+					[] (const Notifications::PepSet<T>& update) { return update.Info_.Text_; });
 		}
 	}
 

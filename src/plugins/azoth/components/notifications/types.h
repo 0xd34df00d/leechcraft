@@ -71,14 +71,14 @@ namespace LC::Azoth::Notifications
 	};
 
 	template<typename T>
-	struct PepUpdate
+	struct PepSet
 	{
 		T Info_;
 	};
 	template<typename>
 	struct PepClear {};
 	template<typename T>
-	using PepChange = std::variant<PepClear<T>, PepUpdate<T>>;
+	using PepChange = std::variant<PepClear<T>, PepSet<T>>;
 
 	struct Typing {};
 

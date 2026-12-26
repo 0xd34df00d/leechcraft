@@ -76,7 +76,7 @@ namespace LC::Azoth::Notifications
 					const auto notifyPepChange = [&]<typename T> (const std::optional<T>& info)
 					{
 						if (IsOnline (entry.GetStatus ().State_))
-							Notifications_.Notify (entry, info ? PepChange<T> { PepUpdate { *info } } : PepClear<T> {});
+							Notifications_.Notify (entry, info ? PepChange<T> { PepSet { *info } } : PepClear<T> {});
 					};
 
 					if (const auto ihca = entry.GetAs<IHaveContactActivity> ())
