@@ -211,10 +211,11 @@ namespace Azoth
 			if (!moodInfo)
 				return;
 
-			tip += "<br />" + Core::tr ("Mood:") + ' ';
+			tip += "<div>" + Core::tr ("Mood:") + ' ';
 			tip += Util::SingleLine (MoodDialog::ToHumanReadable (moodInfo->Mood_)).ToHtml ();
 			if (!moodInfo->Text_.IsEmpty ())
 				tip += " (" + Util::SingleLine (moodInfo->Text_).ToHtml () + ")";
+			tip += "</div>";
 		}
 
 		void FormatActivity (QString& tip, const std::optional<ActivityInfo>& actInfo)
@@ -222,13 +223,14 @@ namespace Azoth
 			if (!actInfo)
 				return;
 
-			tip += "<br />" + Core::tr ("Activity:") + ' ';
+			tip += "<div>" + Core::tr ("Activity:") + ' ';
 			tip += Util::SingleLine (ActivityDialog::ToHumanReadable (actInfo->General_)).ToHtml ();
 			const auto& specific = ActivityDialog::ToHumanReadable (actInfo->Specific_);
 			if (!specific.IsEmpty ())
 				tip += " (" + Util::SingleLine (specific).ToHtml () + ")";
 			if (!actInfo->Text_.IsEmpty ())
 				tip += " (" + Util::SingleLine (actInfo->Text_).ToHtml () + ")";
+			tip += "</div>";
 		}
 
 		QString FormatWith (const QString& field, std::integral auto additional, auto formatter)
@@ -268,10 +270,10 @@ namespace Azoth
 			parts.removeAll ({});
 
 			if (!parts.isEmpty ())
-				tip += "<br/>"_qs + Core::tr ("Now listening to:") +
+				tip += "<div>"_qs + Core::tr ("Now listening to:") +
 						"<table cellspacing='0' cellpadding='0' style='margin-left: %1px;'>"_qs.arg (PxSizeStr) +
 						parts.join (QString {}) +
-						"</table>"_qs;
+						"</table></div>"_qs;
 		}
 
 		Util::PlainTextString DescribeLocation (const LocationInfo& location)
@@ -302,7 +304,7 @@ namespace Azoth
 
 			if (const auto& description = DescribeLocation (*location);
 				!description.IsEmpty ())
-				tip += "<br />" + CLTooltipManager::tr ("Location:") + ' ' + Util::SingleLine (description).ToHtml ();
+				tip += "<div>" + CLTooltipManager::tr ("Location:") + ' ' + Util::SingleLine (description).ToHtml () + "</div>";
 		}
 
 		void FormatMucPerms (QString& tip, IMUCPerms *mucPerms, ICLEntry& entry)
