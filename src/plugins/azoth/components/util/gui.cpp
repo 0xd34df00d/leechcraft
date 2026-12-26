@@ -13,6 +13,7 @@
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/irootwindowsmanager.h>
 #include "../../xmlsettingsmanager.h"
+#include "interfaces/azoth/activityinfo.h"
 
 namespace LC::Azoth
 {
@@ -92,8 +93,8 @@ namespace LC::Azoth
 		return GetProxyHolder ()->GetRootWindowsManager ()->GetPreferredWindow ();
 	}
 
-	QString GetActivityIconName (const QString& general, const QString& specific)
+	QString GetActivityIconName (const ActivityInfo& info)
 	{
-		return (general + ' ' + specific).trimmed ().replace (' ', '_');
+		return (info.General_ + ' ' + info.Specific_).trimmed ().replace (' ', '_');
 	}
 }

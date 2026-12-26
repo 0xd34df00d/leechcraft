@@ -463,9 +463,9 @@ namespace Xoox
 		return Mood_.value_or (MoodInfo {});
 	}
 
-	ActivityInfo EntryBase::GetUserActivity () const
+	std::optional<ActivityInfo> EntryBase::GetUserActivity () const
 	{
-		return Activity_.value_or (ActivityInfo {});
+		return Activity_;
 	}
 
 	LocationInfo EntryBase::GetUserLocation () const

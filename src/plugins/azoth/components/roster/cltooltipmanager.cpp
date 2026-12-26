@@ -192,18 +192,18 @@ namespace Azoth
 				tip += " (" + Util::SingleLine (moodInfo.Text_).ToHtml () + ")";
 		}
 
-		void FormatActivity (QString& tip, const ActivityInfo& actInfo)
+		void FormatActivity (QString& tip, const std::optional<ActivityInfo>& actInfo)
 		{
-			if (actInfo.General_.isEmpty ())
+			if (!actInfo)
 				return;
 
 			tip += "<br />" + Core::tr ("Activity:") + ' ';
-			tip += Util::SingleLine (ActivityDialog::ToHumanReadable (actInfo.General_)).ToHtml ();
-			const auto& specific = ActivityDialog::ToHumanReadable (actInfo.Specific_);
+			tip += Util::SingleLine (ActivityDialog::ToHumanReadable (actInfo->General_)).ToHtml ();
+			const auto& specific = ActivityDialog::ToHumanReadable (actInfo->Specific_);
 			if (!specific.IsEmpty ())
 				tip += " (" + Util::SingleLine (specific).ToHtml () + ")";
-			if (!actInfo.Text_.IsEmpty ())
-				tip += " (" + Util::SingleLine (actInfo.Text_).ToHtml () + ")";
+			if (!actInfo->Text_.IsEmpty ())
+				tip += " (" + Util::SingleLine (actInfo->Text_).ToHtml () + ")";
 		}
 
 		void FormatTune (QString& tip, const Media::AudioInfo& tuneInfo)

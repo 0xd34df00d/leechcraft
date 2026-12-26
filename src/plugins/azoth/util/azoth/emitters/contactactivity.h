@@ -9,12 +9,8 @@
 #pragma once
 
 #include <QObject>
+#include <interfaces/azoth/activityinfo.h>
 #include "../azothutilconfig.h"
-
-namespace LC::Azoth
-{
-	struct ActivityInfo;
-}
 
 namespace LC::Azoth::Emitters
 {
@@ -33,6 +29,6 @@ namespace LC::Azoth::Emitters
 		 * because of our own status or connectivity change (i.e. if we
 		 * go offline).
 		 */
-		void activityChanged (const ActivityInfo& activity);
+		void activityChanged (const std::optional<ActivityInfo>& activity);
 	};
 }

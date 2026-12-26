@@ -23,9 +23,6 @@ namespace Azoth
 	struct ActivityInfo
 	{
 		/** @brief General activity name as per XEP-0108.
-		 *
-		 * If this field is empty, the entry is considered to have stopped
-		 * publishing activity information.
 		 */
 		QString General_;
 

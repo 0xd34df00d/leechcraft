@@ -198,7 +198,7 @@ namespace LC::Azoth::Actions
 						{
 							ActivityDialog dia { GetDialogParent () };
 							InitSelfDialog (iesi, &IHaveContactActivity::GetUserActivity,
-									[&dia] (const ActivityInfo& info) { dia.SetActivityInfo (info); });
+									std::bind_front (&ActivityDialog::SetActivityInfo, &dia));
 							if (dia.exec () == QDialog::Accepted)
 								isa->SetActivity (dia.GetActivityInfo ());
 						});

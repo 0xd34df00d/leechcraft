@@ -175,7 +175,7 @@ namespace Xoox
 		MoodInfo GetUserMood () const;
 
 		// IHaveContactActivity
-		ActivityInfo GetUserActivity () const;
+		std::optional<ActivityInfo> GetUserActivity () const;
 
 		// IHaveContactLocation
 		LocationInfo GetUserLocation () const;

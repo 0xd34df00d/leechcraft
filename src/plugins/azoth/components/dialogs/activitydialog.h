@@ -21,7 +21,7 @@ namespace Azoth
 	class ActivityDialog : public QDialog
 	{
 		Q_OBJECT
-		
+
 		Ui::ActivityDialog Ui_;
 		QMap<QString, QStringList> Gen2Specific_;
 
@@ -32,7 +32,7 @@ namespace Azoth
 		ActivityDialog (QWidget* = nullptr);
 
 		ActivityInfo GetActivityInfo () const;
-		void SetActivityInfo (const ActivityInfo&);
+		void SetActivityInfo (const std::optional<ActivityInfo>&);
 	private:
 		void SetCurrentActivityItem (const ActivityInfo&);
 	};

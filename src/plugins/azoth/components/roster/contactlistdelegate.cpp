@@ -432,12 +432,9 @@ namespace Azoth
 		if (IsOnline (entry->GetStatus ().State_))
 		{
 			if (const auto ihca = qobject_cast<IHaveContactActivity*> (entry->GetQObject ()))
-			{
-				const auto& info = ihca->GetUserActivity ();
-				if (const auto iconName = GetActivityIconName (info.General_, info.Specific_);
-					!iconName.isEmpty ())
-					clientIcons << LoadIcon (ActivityIconCache_, ResourcesManager::RLTActivityIconLoader, ActivityIconset_, iconName);
-			}
+				if (const auto& info = ihca->GetUserActivity ())
+					clientIcons << LoadIcon (ActivityIconCache_, ResourcesManager::RLTActivityIconLoader, ActivityIconset_, GetActivityIconName (*info));
+
 			if (const auto ihcm = qobject_cast<IHaveContactMood*> (entry->GetQObject ()))
 			{
 				if (const auto iconName = ihcm->GetUserMood ().Mood_;

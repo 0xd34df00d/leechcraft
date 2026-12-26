@@ -192,10 +192,17 @@ namespace Azoth
 		return result;
 	}
 
-	void ActivityDialog::SetActivityInfo (const ActivityInfo& info)
+	void ActivityDialog::SetActivityInfo (const std::optional<ActivityInfo>& info)
 	{
-		SetCurrentActivityItem (info);
-		Ui_.Text_->setText (info.Text_.GetPlainText ());
+		if (!info)
+		{
+			Ui_.ActivityTree_->setCurrentItem (Ui_.ActivityTree_->topLevelItem (0));
+			Ui_.Text_->clear ();
+			return;
+		}
+
+		SetCurrentActivityItem (*info);
+		Ui_.Text_->setText (info->Text_.GetPlainText ());
 	}
 
 	void ActivityDialog::SetCurrentActivityItem (const ActivityInfo& info)

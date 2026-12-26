@@ -106,13 +106,13 @@ namespace LC::Azoth::Notifications
 						connect (&ihca->GetContactActivityEmitter (),
 								&Emitters::ContactActivity::activityChanged,
 								this,
-								[&] (const ActivityInfo& activity)
+								[&] (const std::optional<ActivityInfo>& activity)
 								{
 									if (!IsOnline (entry.GetStatus ().State_))
 										return;
 
-									if (!activity.General_.isEmpty ())
-										Notifications_.Notify (entry, ActivityUpdate { activity });
+									if (activity)
+										Notifications_.Notify (entry, ActivityUpdate { *activity });
 									else
 										Notifications_.Notify (entry, ActivityClear {});
 								});

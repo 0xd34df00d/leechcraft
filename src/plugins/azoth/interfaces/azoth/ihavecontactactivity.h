@@ -42,7 +42,7 @@ namespace Azoth
 		 * It might be an empty activity, or it might be the last known
 		 * one.
 		 */
-		virtual ActivityInfo GetUserActivity () const = 0;
+		virtual std::optional<ActivityInfo> GetUserActivity () const = 0;
 	};
 }
 }

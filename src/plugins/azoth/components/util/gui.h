@@ -16,9 +16,11 @@ class QWidget;
 
 namespace LC::Azoth
 {
+	struct ActivityInfo;
+
 	QList<QColor> GenerateColors (const QString& coloring, QColor);
 	QString GetNickColor (const QString& nick, const QList<QColor>& colors);
 
 	QWidget* GetDialogParent ();
-	QString GetActivityIconName (const QString&, const QString&);
+	QString GetActivityIconName (const ActivityInfo&);
 }
