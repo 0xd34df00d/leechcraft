@@ -237,43 +237,41 @@ namespace Azoth
 			return {};
 		}
 
-		QVariantMap EventFields (const Notifications::PepChange<LocationInfo>& change)
-		{
-			return Util::Visit (change,
-					[] (const Notifications::PepClear<LocationInfo>&) { return QVariantMap {}; },
-					[] (const Notifications::PepSet<LocationInfo>& update)
-					{
-						const auto& location = update.Info_;
-
-						QVariantMap result;
-						if (location.Longitude_ && location.Latitude_)
-						{
-							result.insert (AN::Field::IMLocationLongitude, *location.Longitude_);
-							result.insert (AN::Field::IMLocationLatitude, *location.Latitude_);
-						}
-						if (!location.Country_.IsEmpty ())
-							result.insert (AN::Field::IMLocationCountry, location.Country_.GetPlainText ());
-						if (!location.Locality_.IsEmpty ())
-							result.insert (AN::Field::IMLocationLocality, location.Locality_.GetPlainText ());
-						return result;
-					});
-		}
-
 		QVariantMap EventFields (const Notifications::StatusChange& change)
 		{
 			return { { Fields::NewStatus, StateToId (change.State_) } };
 		}
 
-		QVariantMap EventFields (const Notifications::PepChange<ActivityInfo>& change)
+		QVariantMap PepFields (const ActivityInfo& activity)
 		{
-			const auto activity = Util::Visit (change,
-					[] (const Notifications::PepClear<ActivityInfo>&) { return ActivityInfo {}; },
-					[] (const Notifications::PepSet<ActivityInfo>& update) { return update.Info_; });
 			return
 			{
 				{ AN::Field::IMActivityGeneral, activity.General_ },
 				{ AN::Field::IMActivitySpecific, activity.Specific_ },
 			};
+		}
+
+		QVariantMap PepFields (const LocationInfo& location)
+		{
+			QVariantMap result;
+			if (location.Longitude_ && location.Latitude_)
+			{
+				result.insert (AN::Field::IMLocationLongitude, *location.Longitude_);
+				result.insert (AN::Field::IMLocationLatitude, *location.Latitude_);
+			}
+			if (!location.Country_.IsEmpty ())
+				result.insert (AN::Field::IMLocationCountry, location.Country_.GetPlainText ());
+			if (!location.Locality_.IsEmpty ())
+				result.insert (AN::Field::IMLocationLocality, location.Locality_.GetPlainText ());
+			return result;
+		}
+
+		template<typename T>
+		QVariantMap EventFields (const Notifications::PepChange<T>& change)
+		{
+			return Util::Visit (change,
+					[] (const Notifications::PepClear<T>&) { return QVariantMap {}; },
+					[] (const Notifications::PepSet<T>& update) { return PepFields (update.Info_); });
 		}
 	}
 
