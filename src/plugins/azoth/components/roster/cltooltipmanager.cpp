@@ -62,6 +62,7 @@ namespace Azoth
 		}
 
 		constexpr auto PxSize = 16;
+		const auto PxSizeStr = QString::number (PxSize);
 
 		struct Avatar { GlobalStrongestId Id_; };
 		struct ThemeIcon { QString Name_; };
@@ -230,31 +231,47 @@ namespace Azoth
 				tip += " (" + Util::SingleLine (actInfo->Text_).ToHtml () + ")";
 		}
 
+		QString FormatWith (const QString& field, std::integral auto additional, auto formatter)
+		{
+			const auto base = Util::SingleLine (Util::PlainTextString { field }).ToHtml ();
+			if (base.isEmpty ())
+				return {};
+
+			return additional ?
+					base + " ("_qs + formatter (additional) + ')' :
+					base;
+		}
+
 		void FormatTune (QString& tip, const std::optional<Media::AudioInfo>& tuneInfo)
 		{
 			if (!tuneInfo)
 				return;
 
-			const auto artist = Util::SingleLine (Util::PlainTextString { tuneInfo->Artist_ }).ToHtml ();
-			const auto source = Util::SingleLine (Util::PlainTextString { tuneInfo->Album_ }).ToHtml ();
-			const auto title = Util::SingleLine (Util::PlainTextString { tuneInfo->Title_ }).ToHtml ();
+			auto row = [] (const QString& iconName, const QString& line)
+			{
+				if (line.isEmpty ())
+					return line;
+				return R"(
+					<tr>
+						<td valign='middle'><img src='theme:///%1' width='%2' height='%2' /></td>
+						<td valign='middle'>&nbsp;%3</td>
+					</tr>
+				)"_qs.arg (iconName, PxSizeStr, line);
+			};
 
-			tip += "<br />" + Core::tr ("Now listening to:") + ' ';
-			if (!artist.isEmpty () && !title.isEmpty ())
-				tip += "<em>" + artist + "</em>" +
-						QString::fromUtf8 (" — ") +
-						"<em>" + title + "</em>";
-			else if (!artist.isEmpty ())
-				tip += "<em>" + artist + "</em>";
-			else if (!title.isEmpty ())
-				tip += "<em>" + title + "</em>";
+			QStringList parts
+			{
+				row ("audio-input-microphone"_qs, Util::SingleLine (Util::PlainTextString { tuneInfo->Artist_ }).ToHtml ()),
+				row ("media-optical"_qs, FormatWith (tuneInfo->Album_, tuneInfo->Year_, [] (auto val) { return QString::number (val); })),
+				row ("audio-x-generic"_qs, FormatWith (tuneInfo->Title_, tuneInfo->Length_, &Util::MakeTimeFromLong)),
+			};
+			parts.removeAll ({});
 
-			if (!source.isEmpty ())
-				tip += ' ' + Core::tr ("from") +
-						" <em>" + source + "</em>";
-
-			if (tuneInfo->Length_)
-				tip += " (" + Util::MakeTimeFromLong (tuneInfo->Length_) + ")";
+			if (!parts.isEmpty ())
+				tip += "<br/>"_qs + Core::tr ("Now listening to:") +
+						"<table cellspacing='0' cellpadding='0' style='margin-left: %1px;'>"_qs.arg (PxSizeStr) +
+						parts.join (QString {}) +
+						"</table>"_qs;
 		}
 
 		Util::PlainTextString DescribeLocation (const LocationInfo& location)
