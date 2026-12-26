@@ -214,6 +214,7 @@ namespace Azoth
 			if (topLevelItem->data (0, Qt::UserRole).value<ActivityInfo> ().General_ != info.General_)
 				continue;
 
+			Ui_.ActivityTree_->setCurrentItem (topLevelItem);
 			for (int subRow = 0; subRow < topLevelItem->childCount (); ++subRow)
 			{
 				const auto childItem = topLevelItem->child (subRow);
