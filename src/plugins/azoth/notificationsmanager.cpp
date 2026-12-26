@@ -253,16 +253,16 @@ namespace Azoth
 
 		QVariantMap PepFields (const LocationInfo& location)
 		{
-			QVariantMap result;
+			QVariantMap result
+			{
+				{ AN::Field::IMLocationCountry, location.Country_.GetPlainText () },
+				{ AN::Field::IMLocationLocality, location.Locality_.GetPlainText () },
+			};
 			if (location.Longitude_ && location.Latitude_)
 			{
 				result.insert (AN::Field::IMLocationLongitude, *location.Longitude_);
 				result.insert (AN::Field::IMLocationLatitude, *location.Latitude_);
 			}
-			if (!location.Country_.IsEmpty ())
-				result.insert (AN::Field::IMLocationCountry, location.Country_.GetPlainText ());
-			if (!location.Locality_.IsEmpty ())
-				result.insert (AN::Field::IMLocationLocality, location.Locality_.GetPlainText ());
 			return result;
 		}
 
