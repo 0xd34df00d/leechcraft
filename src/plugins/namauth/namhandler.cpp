@@ -63,7 +63,9 @@ namespace LC::NamAuth
 
 	void NamHandler::DoCommonAuth (const QString& context, const Credentials& refused, QAuthenticator *authen)
 	{
-		const Site site { authen->realm (), context };
+		const auto& realm = authen->realm ();
+		// a null string is stored as SQL NULL, which no lookup matches
+		const Site site { realm.isNull () ? ""_qs : realm, context };
 
 		if (const auto maybeKnown = GetCredentials (site);
 			maybeKnown && (maybeKnown->Login_ != refused.Login_ || maybeKnown->Password_ != refused.Password_))
