@@ -739,33 +739,23 @@ namespace Azoth
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<ActivityInfo>& event)
 	{
-		const auto& name = conversation.GetEntryName ();
-		const EntryEvent ee { .Conversation_ = conversation, .IsAdvanced_ = true };
-
-		Util::Visit (event,
-				[&] (const Notifications::PepClear<ActivityInfo>&)
+		NotifyPep (conversation, event, tr ("%1 is not doing anything anymore."),
+				[&] (const ActivityInfo& info)
 				{
-					SendNotification (event, ee,
-							{
-								.Body_ = Util::PlainTextString { tr ("%1 is not doing anything anymore.") }.Arg (name),
-								.Message_ = {},
-							});
-				},
-				[&] (const Notifications::PepSet<ActivityInfo>& update)
-				{
-					const auto& generalStr = ActivityDialog::ToHumanReadable (update.Info_.General_);
-					const auto& specificStr = ActivityDialog::ToHumanReadable (update.Info_.Specific_);
-					const auto& shortString = update.Info_.Specific_.isEmpty () ?
+					const auto& name = conversation.GetEntryName ();
+					const auto& generalStr = ActivityDialog::ToHumanReadable (info.General_);
+					const auto& specificStr = ActivityDialog::ToHumanReadable (info.Specific_);
+					const auto& shortString = info.Specific_.isEmpty () ?
 							Util::PlainTextString { tr ("%1 is now %2") }.Arg (name, generalStr) :
 							Util::PlainTextString { tr ("%1 is now %2 (%3)") }.Arg (name, generalStr, specificStr);
-					SendNotification (event, ee,
-							{
-								.MessagefulTitle_ = shortString,
-								.MessagefulContent_ = update.Info_.Text_,
+					return MessageData
+					{
+						.MessagefulTitle_ = shortString,
+						.MessagefulContent_ = info.Text_,
 
-								.MessagelessTitle_ = EventTitle,
-								.MessagelessContent_ = shortString,
-							});
+						.MessagelessTitle_ = EventTitle,
+						.MessagelessContent_ = shortString,
+					};
 				});
 	}
 
@@ -785,30 +775,42 @@ namespace Azoth
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<LocationInfo>& event)
 	{
-		const auto name = conversation.GetEntryName ();
-		const EntryEvent ee { .Conversation_ = conversation, .IsAdvanced_ = true };
+		NotifyPep (conversation, event, tr ("%1 is not sharing location anymore."),
+				[&] (const LocationInfo& info)
+				{
+					const auto name = conversation.GetEntryName ();
+					const auto& heading = Util::PlainTextString { tr ("Location update from %1") }.Arg (name);
+					const auto& place = GetHumanReadableLocation (info);
+					return MessageData
+					{
+						.MessagefulTitle_ = heading,
+						.MessagefulContent_ = Util::UnlinesMaybe ({ place, info.Text_ }),
 
+						.MessagelessTitle_ = EventTitle,
+						.MessagelessContent_ = Util::UnlinesMaybe ({ heading, place }),
+					};
+				});
+	}
+
+	template<typename T>
+	void NotificationsManager::NotifyPep (ICLEntry& conversation,
+			const Notifications::PepChange<T>& event,
+			const QString& pepClearMessage,
+			std::type_identity_t<std::move_only_function<MessageData (const T&)>> pepSetMessageData)
+	{
+		const EntryEvent ee { .Conversation_ = conversation, .IsAdvanced_ = true };
 		Util::Visit (event,
-				[&] (const Notifications::PepClear<LocationInfo>&)
+				[&] (const Notifications::PepClear<T>&)
 				{
 					SendNotification (event, ee,
 							{
-								.Body_ = Util::PlainTextString { tr ("%1 is not sharing location anymore.") }.Arg (name),
+								.Body_ = Util::PlainTextString { pepClearMessage }.Arg (conversation.GetEntryName ()),
 								.Message_ = {},
 							});
 				},
-				[&] (const Notifications::PepSet<LocationInfo>& update)
+				[&] (const Notifications::PepSet<T>& update)
 				{
-					const auto& heading = Util::PlainTextString { tr ("Location update from %1") }.Arg (name);
-					const auto& place = GetHumanReadableLocation (update.Info_);
-					SendNotification (event, ee,
-							{
-								.MessagefulTitle_ = heading,
-								.MessagefulContent_ = Util::UnlinesMaybe ({ place, update.Info_.Text_ }),
-
-								.MessagelessTitle_ = EventTitle,
-								.MessagelessContent_ = Util::UnlinesMaybe ({ heading, place }),
-							});
+					SendNotification (event, ee, pepSetMessageData (update.Info_));
 				});
 	}
 

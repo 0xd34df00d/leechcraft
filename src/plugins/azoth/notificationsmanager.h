@@ -10,6 +10,7 @@
 
 #include <QObject>
 #include <QVariantMap>
+#include <util/compat/functional.h>
 #include <interfaces/core/ihookproxy.h>
 #include "interfaces/azoth/azothcommon.h"
 #include "components/notifications/types.h"
@@ -85,6 +86,10 @@ namespace Azoth
 		struct EntryEvent;
 		struct MessageData;
 		struct PreparedData;
+
+		template<typename T>
+		void NotifyPep (ICLEntry&, const Notifications::PepChange<T>&, const QString&,
+				std::type_identity_t<std::move_only_function<MessageData (const T&)>>);
 
 		template<Notifications::KnownEvent Event>
 		void SendNotification (const Event&, const EntryEvent& n, const MessageData&);
