@@ -14,12 +14,15 @@
 
 namespace LC::Util
 {
-	constexpr auto Join (auto&&) noexcept
+	template<typename T>
+	concept CtStringLike = requires (T&& str) { CtString { str }; };
+
+	constexpr auto Join (CtStringLike auto&&) noexcept
 	{
 		return ""_ct;
 	}
 
-	constexpr auto Join (auto&& sep, auto&& first, auto&&... strings) noexcept
+	constexpr auto Join (CtStringLike auto&& sep, CtStringLike auto&& first, CtStringLike auto&&... strings) noexcept
 	{
 		if constexpr (sizeof... (strings))
 			return first + ((sep + strings) + ...);
