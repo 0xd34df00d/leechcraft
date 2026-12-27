@@ -266,6 +266,11 @@ namespace Azoth
 			return result;
 		}
 
+		QVariantMap PepFields (const MoodInfo& mood)
+		{
+			return { { AN::Field::IMMoodGeneral, mood.Mood_ } };
+		}
+
 		template<typename T>
 		QVariantMap EventFields (const Notifications::PepChange<T>& change)
 		{
@@ -379,16 +384,6 @@ namespace Azoth
 					{
 						if (IsOnline (entry.GetStatus ().State_))
 							HandleTuneChanged (entry, tune.value_or ({}));
-					});
-
-		if (const auto ihcm = qobject_cast<IHaveContactMood*> (entryObj))
-			connect (&ihcm->GetContactMoodEmitter (),
-					&Emitters::ContactMood::moodChanged,
-					this,
-					[this, &entry] (const std::optional<MoodInfo>& mood)
-					{
-						if (IsOnline (entry.GetStatus ().State_))
-							HandleMoodChanged (entry, mood.value_or ({}));
 					});
 	}
 
@@ -548,6 +543,7 @@ namespace Azoth
 		QString AnTypeOf (const Notifications::StatusChange&) { return AN::TypeIMStatusChange; }
 		QString AnTypeOf (const Notifications::PepChange<ActivityInfo>&) { return AN::TypeIMEventActivityChange; }
 		QString AnTypeOf (const Notifications::PepChange<LocationInfo>&) { return AN::TypeIMEventLocationChange; }
+		QString AnTypeOf (const Notifications::PepChange<MoodInfo>&) { return AN::TypeIMEventMoodChange; }
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 
 		template<Notifications::KnownEvent Event>
@@ -569,6 +565,7 @@ namespace Azoth
 		template<> inline const QString EventId<Notifications::StatusChange> = "org.LC.Azoth.StatusChange";
 		template<> inline const QString EventId<Notifications::PepChange<ActivityInfo>> = "org.LC.Azoth.ActivityChange";
 		template<> inline const QString EventId<Notifications::PepChange<LocationInfo>> = "org.LC.Azoth.LocationChange";
+		template<> inline const QString EventId<Notifications::PepChange<MoodInfo>> = "org.LC.Azoth.MoodChange";
 		template<> inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
 
 		template<Notifications::KnownEvent Event>
@@ -778,7 +775,7 @@ namespace Azoth
 		NotifyPep (conversation, event, Util::PlainTextString { tr ("%1 is not sharing location anymore.") },
 				[&] (const LocationInfo& info)
 				{
-					const auto name = conversation.GetEntryName ();
+					const auto& name = conversation.GetEntryName ();
 					const auto& heading = Util::PlainTextString { tr ("Location update from %1") }.Arg (name);
 					const auto& place = GetHumanReadableLocation (info);
 					return MessageData
@@ -788,6 +785,24 @@ namespace Azoth
 
 						.MessagelessTitle_ = EventTitle,
 						.MessagelessContent_ = Util::UnlinesMaybe ({ heading, place }),
+					};
+				});
+	}
+
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<MoodInfo>& event)
+	{
+		NotifyPep (conversation, event, Util::PlainTextString { tr ("%1 is not in any particular mood anymore.") },
+				[&] (const MoodInfo& info)
+				{
+					const auto& heading = Util::PlainTextString { tr ("%1 is now %2") }
+							.Arg (conversation.GetEntryName (), MoodDialog::ToHumanReadable (info.Mood_));
+					return MessageData
+					{
+						.MessagefulTitle_ = heading,
+						.MessagefulContent_ = info.Text_,
+
+						.MessagelessTitle_ = EventTitle,
+						.MessagelessContent_ = heading,
 					};
 				});
 	}
@@ -968,36 +983,6 @@ namespace Azoth
 		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "TuneChangeEvent"_qs });
 	}
 
-	namespace
-	{
-		Util::RichTextString GetMoodHRText (const ICLEntry& entry, const MoodInfo& info)
-		{
-			const auto& entryName = entry.GetEntryName ();
-			if (info.Mood_.isEmpty ())
-				return Util::PlainTextString { NotificationsManager::tr ("%1 is not in any particular mood anymore.") }
-						.Arg (Util::Name (entryName));
-
-			return Util::PlainTextString { NotificationsManager::tr ("%1 is now %2.") }
-					.Arg (Util::Name (entryName), MoodDialog::ToHumanReadable (info.Mood_));
-		}
-	}
-
-	void NotificationsManager::HandleMoodChanged (ICLEntry& entry, const MoodInfo& info)
-	{
-		const auto& text = GetMoodHRText (entry, info);
-
-		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
-		e.Mime_ += "+advanced";
-
-		e.Additional_ [AN::EF::EventType] = AN::TypeIMEventMoodChange;
-		e.Additional_ [AN::EF::Count] = 1;
-
-		e.Additional_ [AN::Field::IMMoodGeneral] = info.Mood_;
-		e.Additional_ [Fields::Msg] = info.Text_.GetPlainText ();
-
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "MoodChangeEvent"_qs });
-	}
-
 	template void NotificationsManager::Cancel<Notifications::IncomingMessage> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::AuthRequest> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
@@ -1006,6 +991,7 @@ namespace Azoth
 	template void NotificationsManager::Cancel<Notifications::StatusChange> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::PepChange<ActivityInfo>> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::PepChange<LocationInfo>> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::PepChange<MoodInfo>> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
 }
 }

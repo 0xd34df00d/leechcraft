@@ -79,6 +79,7 @@ namespace Azoth
 		void Notify (ICLEntry& conversation, const Notifications::StatusChange& event);
 		void Notify (ICLEntry& conversation, const Notifications::PepChange<ActivityInfo>& event);
 		void Notify (ICLEntry& conversation, const Notifications::PepChange<LocationInfo>& event);
+		void Notify (ICLEntry& conversation, const Notifications::PepChange<MoodInfo>& event);
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
 		void AddAccount (IAccount&);
@@ -98,7 +99,6 @@ namespace Azoth
 		void SendNotification (const Event&, const EntryEvent& n, const PreparedData&);
 
 		void HandleTuneChanged (ICLEntry&, const Media::AudioInfo&);
-		void HandleMoodChanged (ICLEntry&, const MoodInfo&);
 	signals:
 		void hookGotAuthRequest (LC::IHookProxy_ptr proxy,
 				QObject *entry,

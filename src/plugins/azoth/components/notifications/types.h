@@ -13,6 +13,7 @@
 #include <util/sll/typelist.h>
 #include <interfaces/azoth/activityinfo.h>
 #include <interfaces/azoth/locationinfo.h>
+#include <interfaces/azoth/moodinfo.h>
 #include <interfaces/azoth/iclentry.h>
 
 namespace LC::Azoth::Notifications
@@ -91,6 +92,7 @@ namespace LC::Azoth::Notifications
 			StatusChange,
 			PepChange<ActivityInfo>,
 			PepChange<LocationInfo>,
+			PepChange<MoodInfo>,
 			Typing
 		>;
 
