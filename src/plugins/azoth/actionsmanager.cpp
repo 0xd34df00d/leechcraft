@@ -56,6 +56,7 @@
 #include "components/dialogs/setstatusdialog.h"
 #include "components/dialogs/filesenddialog.h"
 #include "components/dialogs/advancedpermchangedialog.h"
+#include "components/notifications/notificationsmanager.h"
 #include "components/util/entries.h"
 #include "components/util/gui.h"
 #include "core.h"
@@ -64,7 +65,6 @@
 #include "proxyobject.h"
 #include "serverhistorywidget.h"
 #include "avatarsmanager.h"
-#include "notificationsmanager.h"
 
 using SingleEntryActor_f = std::function<void (LC::Azoth::ICLEntry*)> ;
 using MultiEntryActor_f = std::function<void (QList<LC::Azoth::ICLEntry*>)> ;

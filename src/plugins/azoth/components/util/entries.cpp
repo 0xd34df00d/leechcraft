@@ -16,8 +16,7 @@
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/imucentry.h>
 #include "util/azoth/util.h"
-#include "components/notifications/types.h"
-#include "../../notificationsmanager.h"
+#include "components/notifications/notificationsmanager.h"
 #include "../../core.h"
 
 namespace LC::Azoth

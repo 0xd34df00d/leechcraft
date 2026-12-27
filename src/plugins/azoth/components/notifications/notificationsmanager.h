@@ -13,7 +13,7 @@
 #include <util/compat/functional.h>
 #include <interfaces/core/ihookproxy.h>
 #include "interfaces/azoth/azothcommon.h"
-#include "components/notifications/types.h"
+#include "types.h"
 
 namespace LC::AN
 {

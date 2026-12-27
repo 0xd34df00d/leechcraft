@@ -24,13 +24,13 @@
 #include <interfaces/azoth/iregmanagedaccount.h>
 #include "components/chat/chattab.h"
 #include "components/dialogs/filesenddialog.h"
+#include "components/notifications/notificationsmanager.h"
 #include "components/transfers/transferjobmanager.h"
 #include "../../avatarsmanager.h"
 #include "../../addaccountwizardfirstpage.h"
 #include "../../core.h"
 #include "../../chattabsmanager.h"
 #include "../../hooksinstance.h"
-#include "../../notificationsmanager.h"
 
 namespace LC::Azoth
 {

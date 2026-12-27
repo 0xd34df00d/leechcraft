@@ -41,7 +41,6 @@
 #include "components/dialogs/mooddialog.h"
 #include "components/managers/entriesmanager.h"
 #include "components/util/entries.h"
-#include "components/util/misc.h"
 #include "xmlsettingsmanager.h"
 #include "core.h"
 #include "chattabsmanager.h"
