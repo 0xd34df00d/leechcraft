@@ -13,6 +13,7 @@
 #include <util/sll/unreachable.h>
 #include <util/sll/visitor.h>
 #include <util/xpc/util.h>
+#include "asyncdialogs.h"
 
 namespace LC::Util
 {
@@ -68,9 +69,7 @@ namespace LC::Util
 			return;
 		}
 
-		QMessageBox box { GetIcon (Priority_), Context_, text.ToHtml (), QMessageBox::Ok, Parent_ };
-		box.setTextFormat (Qt::RichText);
-		box.exec ();
+		Dialogs::ShowMessageBox (GetIcon (Priority_), Parent_, Context_, text);
 	}
 
 	bool ActionResultReporter::FocusChanged () const
