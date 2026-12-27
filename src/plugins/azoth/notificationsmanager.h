@@ -80,6 +80,7 @@ namespace Azoth
 		void Notify (ICLEntry& conversation, const Notifications::PepChange<ActivityInfo>& event);
 		void Notify (ICLEntry& conversation, const Notifications::PepChange<LocationInfo>& event);
 		void Notify (ICLEntry& conversation, const Notifications::PepChange<MoodInfo>& event);
+		void Notify (ICLEntry& conversation, const Notifications::PepChange<Media::AudioInfo>& event);
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
 		void AddAccount (IAccount&);
@@ -89,16 +90,13 @@ namespace Azoth
 		struct PreparedData;
 
 		template<typename T>
-		void NotifyPep (ICLEntry&, const Notifications::PepChange<T>&, const Util::PlainTextString&,
-				std::type_identity_t<std::move_only_function<MessageData (const T&)>>);
+		void NotifyPep (ICLEntry&, const Notifications::PepChange<T>&, const Util::PlainTextString&, std::invocable<const T&> auto);
 
 		template<Notifications::KnownEvent Event>
 		void SendNotification (const Event&, const EntryEvent& n, const MessageData&);
 
 		template<Notifications::KnownEvent Event>
 		void SendNotification (const Event&, const EntryEvent& n, const PreparedData&);
-
-		void HandleTuneChanged (ICLEntry&, const Media::AudioInfo&);
 	signals:
 		void hookGotAuthRequest (LC::IHookProxy_ptr proxy,
 				QObject *entry,

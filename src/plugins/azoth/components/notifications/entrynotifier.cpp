@@ -15,6 +15,7 @@
 #include "interfaces/azoth/ihavecontactlocation.h"
 #include "interfaces/azoth/locationinfo.h"
 #include "interfaces/azoth/ihavecontactmood.h"
+#include "interfaces/azoth/ihavecontacttune.h"
 #include "util/azoth/util.h"
 #include "components/managers/accountsmanager.h"
 #include "components/managers/entriesmanager.h"
@@ -93,6 +94,11 @@ namespace LC::Azoth::Notifications
 					if (const auto ihcl = entry.GetAs<IHaveContactMood> ())
 						connect (&ihcl->GetContactMoodEmitter (),
 								&Emitters::ContactMood::moodChanged,
+								this,
+								notifyPepChange);
+					if (const auto ihcl = entry.GetAs<IHaveContactTune> ())
+						connect (&ihcl->GetContactTuneEmitter (),
+								&Emitters::ContactTune::tuneChanged,
 								this,
 								notifyPepChange);
 				});

@@ -271,6 +271,18 @@ namespace Azoth
 			return { { AN::Field::IMMoodGeneral, mood.Mood_ } };
 		}
 
+		QVariantMap PepFields (const Media::AudioInfo& info)
+		{
+			return
+			{
+				{ AN::Field::MediaArtist, info.Artist_ },
+				{ AN::Field::MediaAlbum, info.Album_ },
+				{ AN::Field::MediaPlayerURL, info.Other_ ["URL"] },
+				{ AN::Field::MediaTitle, info.Title_ },
+				{ AN::Field::MediaLength, info.Length_ },
+			};
+		}
+
 		template<typename T>
 		QVariantMap EventFields (const Notifications::PepChange<T>& change)
 		{
@@ -372,19 +384,8 @@ namespace Azoth
 				std::bind_front (&HandleMUCInvitation, std::ref (acc)));
 	}
 
-	void NotificationsManager::AddCLEntry (QObject *entryObj)
+	void NotificationsManager::AddCLEntry (QObject*)
 	{
-		auto& entry = qobject_ref_cast<ICLEntry> (entryObj);
-
-		if (const auto ihct = qobject_cast<IHaveContactTune*> (entryObj))
-			connect (&ihct->GetContactTuneEmitter (),
-					&Emitters::ContactTune::tuneChanged,
-					this,
-					[this, &entry] (const std::optional<Media::AudioInfo>& tune)
-					{
-						if (IsOnline (entry.GetStatus ().State_))
-							HandleTuneChanged (entry, tune.value_or ({}));
-					});
 	}
 
 	namespace
@@ -544,6 +545,7 @@ namespace Azoth
 		QString AnTypeOf (const Notifications::PepChange<ActivityInfo>&) { return AN::TypeIMEventActivityChange; }
 		QString AnTypeOf (const Notifications::PepChange<LocationInfo>&) { return AN::TypeIMEventLocationChange; }
 		QString AnTypeOf (const Notifications::PepChange<MoodInfo>&) { return AN::TypeIMEventMoodChange; }
+		QString AnTypeOf (const Notifications::PepChange<Media::AudioInfo>&) { return AN::TypeIMEventTuneChange; }
 		QString AnTypeOf (const Notifications::Typing&) { return AN::TypeIMTyping; }
 
 		template<Notifications::KnownEvent Event>
@@ -566,6 +568,7 @@ namespace Azoth
 		template<> inline const QString EventId<Notifications::PepChange<ActivityInfo>> = "org.LC.Azoth.ActivityChange";
 		template<> inline const QString EventId<Notifications::PepChange<LocationInfo>> = "org.LC.Azoth.LocationChange";
 		template<> inline const QString EventId<Notifications::PepChange<MoodInfo>> = "org.LC.Azoth.MoodChange";
+		template<> inline const QString EventId<Notifications::PepChange<Media::AudioInfo>> = "org.LC.Azoth.TuneChange";
 		template<> inline const QString EventId<Notifications::Typing> = "org.LC.Azoth.Typing";
 
 		template<Notifications::KnownEvent Event>
@@ -807,11 +810,42 @@ namespace Azoth
 				});
 	}
 
+	namespace
+	{
+		Util::RichTextString FormatWith (const QString& field, const QString& pattern)
+		{
+			const auto& base = Util::Name (field);
+			return base.IsEmpty () ?
+					Util::RichTextString {} :
+					Util::PlainTextString { pattern }.Arg (base);
+		}
+	}
+
+	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<Media::AudioInfo>& event)
+	{
+		NotifyPep (conversation, event, Util::PlainTextString { tr ("%1 is not listening to anything anymore") },
+				[&] (const Media::AudioInfo& info)
+				{
+					const auto& title = Util::Name (info.Title_);
+					const auto& tuneDescr = Util::Join (" "_pts,
+							{
+								title.IsEmpty () ? Util::PlainTextString { tr ("a song") } : title,
+								FormatWith (info.Artist_, tr ("by %1")),
+								FormatWith (info.Album_, tr ("from %1")),
+							});
+					return PreparedData
+					{
+						.Body_ = Util::PlainTextString { tr ("%1 is now listening to %2") }.Arg (conversation.GetEntryName (), tuneDescr),
+						.Message_ = {},
+					};
+				});
+	}
+
 	template<typename T>
 	void NotificationsManager::NotifyPep (ICLEntry& conversation,
 			const Notifications::PepChange<T>& event,
 			const Util::PlainTextString& pepClearMessage,
-			std::type_identity_t<std::move_only_function<MessageData (const T&)>> pepSetMessageData)
+			std::invocable<const T&> auto pepSetMessageData)
 	{
 		const EntryEvent ee { .Conversation_ = conversation, .IsAdvanced_ = true };
 		Util::Visit (event,
@@ -951,38 +985,6 @@ namespace Azoth
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}
 
-	namespace
-	{
-		Util::RichTextString GetTuneHRText (const ICLEntry& entry, const Media::AudioInfo& info)
-		{
-			const auto& entryName = entry.GetEntryName ();
-			return !info.Title_.isEmpty () ?
-					Util::PlainTextString { NotificationsManager::tr ("%1 is now listening to %2 by %3.") }
-							.Arg (Util::Name (entryName), Util::Name (info.Title_), Util::Name (info.Artist_)) :
-					Util::PlainTextString { NotificationsManager::tr ("%1 stopped listening to music.") }
-							.Arg (Util::Name (entryName));
-		}
-	}
-
-	void NotificationsManager::HandleTuneChanged (ICLEntry& entry, const Media::AudioInfo& info)
-	{
-		const auto& text = GetTuneHRText (entry, info);
-
-		auto e = Util::MakeNotification (EventTitle, text, Priority::Info);
-		e.Mime_ += "+advanced";
-
-		e.Additional_ [AN::EF::EventType] = AN::TypeIMEventTuneChange;
-		e.Additional_ [AN::EF::Count] = 1;
-
-		e.Additional_ [AN::Field::MediaArtist] = info.Artist_;
-		e.Additional_ [AN::Field::MediaAlbum] = info.Album_;
-		e.Additional_ [AN::Field::MediaPlayerURL] = info.Other_ ["URL"];
-		e.Additional_ [AN::Field::MediaTitle] = info.Title_;
-		e.Additional_ [AN::Field::MediaLength] = info.Length_;
-
-		BuildAndSendNotification (e, { .Avatars_ = *AvatarsMgr_, .Conversation_ = entry, .EventId_ = "TuneChangeEvent"_qs });
-	}
-
 	template void NotificationsManager::Cancel<Notifications::IncomingMessage> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::AuthRequest> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
@@ -992,6 +994,7 @@ namespace Azoth
 	template void NotificationsManager::Cancel<Notifications::PepChange<ActivityInfo>> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::PepChange<LocationInfo>> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::PepChange<MoodInfo>> (const ICLEntry&);
+	template void NotificationsManager::Cancel<Notifications::PepChange<Media::AudioInfo>> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
 }
 }

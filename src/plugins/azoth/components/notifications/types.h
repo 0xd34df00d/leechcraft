@@ -11,6 +11,7 @@
 #include <QString>
 #include <util/sll/richtextstring.h>
 #include <util/sll/typelist.h>
+#include <interfaces/media/audiostructs.h>
 #include <interfaces/azoth/activityinfo.h>
 #include <interfaces/azoth/locationinfo.h>
 #include <interfaces/azoth/moodinfo.h>
@@ -93,6 +94,7 @@ namespace LC::Azoth::Notifications
 			PepChange<ActivityInfo>,
 			PepChange<LocationInfo>,
 			PepChange<MoodInfo>,
+			PepChange<Media::AudioInfo>,
 			Typing
 		>;
 
