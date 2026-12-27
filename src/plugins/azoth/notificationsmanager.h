@@ -88,7 +88,7 @@ namespace Azoth
 		struct PreparedData;
 
 		template<typename T>
-		void NotifyPep (ICLEntry&, const Notifications::PepChange<T>&, const QString&,
+		void NotifyPep (ICLEntry&, const Notifications::PepChange<T>&, const Util::PlainTextString&,
 				std::type_identity_t<std::move_only_function<MessageData (const T&)>>);
 
 		template<Notifications::KnownEvent Event>

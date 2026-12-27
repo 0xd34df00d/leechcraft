@@ -739,7 +739,7 @@ namespace Azoth
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<ActivityInfo>& event)
 	{
-		NotifyPep (conversation, event, tr ("%1 is not doing anything anymore."),
+		NotifyPep (conversation, event, Util::PlainTextString { tr ("%1 is not doing anything anymore.") },
 				[&] (const ActivityInfo& info)
 				{
 					const auto& name = conversation.GetEntryName ();
@@ -775,7 +775,7 @@ namespace Azoth
 
 	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<LocationInfo>& event)
 	{
-		NotifyPep (conversation, event, tr ("%1 is not sharing location anymore."),
+		NotifyPep (conversation, event, Util::PlainTextString { tr ("%1 is not sharing location anymore.") },
 				[&] (const LocationInfo& info)
 				{
 					const auto name = conversation.GetEntryName ();
@@ -795,7 +795,7 @@ namespace Azoth
 	template<typename T>
 	void NotificationsManager::NotifyPep (ICLEntry& conversation,
 			const Notifications::PepChange<T>& event,
-			const QString& pepClearMessage,
+			const Util::PlainTextString& pepClearMessage,
 			std::type_identity_t<std::move_only_function<MessageData (const T&)>> pepSetMessageData)
 	{
 		const EntryEvent ee { .Conversation_ = conversation, .IsAdvanced_ = true };
@@ -804,7 +804,7 @@ namespace Azoth
 				{
 					SendNotification (event, ee,
 							{
-								.Body_ = Util::PlainTextString { pepClearMessage }.Arg (conversation.GetEntryName ()),
+								.Body_ = pepClearMessage.Arg (conversation.GetEntryName ()),
 								.Message_ = {},
 							});
 				},
