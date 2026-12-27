@@ -384,10 +384,6 @@ namespace Azoth
 				std::bind_front (&HandleMUCInvitation, std::ref (acc)));
 	}
 
-	void NotificationsManager::AddCLEntry (QObject*)
-	{
-	}
-
 	namespace
 	{
 		QList<std::pair<QString, AN::ValueMatcher>> WithEntryIdent (const ICLEntry& entry,

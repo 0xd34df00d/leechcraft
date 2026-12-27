@@ -1209,8 +1209,6 @@ namespace LC::Azoth
 			}
 		}
 
-		NotificationsManager_->AddCLEntry (entryObj);
-
 		const auto& groups = GetDisplayGroups (entry);
 		for (const auto catItem : GetCategoriesItems (groups, accItem))
 		{

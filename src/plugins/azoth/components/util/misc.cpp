@@ -148,11 +148,6 @@ namespace LC::Azoth
 		return e;
 	}
 
-	void BuildAndSendNotification (Entity prefilled, NotificationInfo info)
-	{
-		GetProxyHolder ()->GetEntityManager ()->HandleEntity (BuildNotification (std::move (prefilled), info));
-	}
-
 	void InitiateAccountAddition (QWidget *parent)
 	{
 		QWizard *wizard = new QWizard (parent);

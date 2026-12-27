@@ -43,8 +43,6 @@ namespace LC::Azoth
 	[[nodiscard]]
 	Entity BuildNotification (Entity prefilled, NotificationInfo info);
 
-	void BuildAndSendNotification (Entity prefilled, NotificationInfo info);
-
 	void InitiateAccountAddition (QWidget *parent = nullptr);
 	void RemoveAccount (IAccount*);
 }

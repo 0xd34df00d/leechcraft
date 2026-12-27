@@ -60,8 +60,6 @@ namespace Azoth
 
 		NotificationsManager (AvatarsManager*, const AccountsManager&, const EntriesManager&, ChatTabsManager&, QObject* = nullptr);
 
-		void AddCLEntry (QObject*);
-
 		void CreateChangesStateRule (const ICLEntry&);
 		void CreateBecomesOnlineRule (const ICLEntry&);
 		void CreateParticipantEnterRule (const IMUCEntry&, const Util::PlainTextString& nick);
