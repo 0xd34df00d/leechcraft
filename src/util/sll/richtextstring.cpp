@@ -126,4 +126,13 @@ namespace LC::Util
 				nonEmptyLines << *line;
 		return Unlines (nonEmptyLines);
 	}
+
+	RichTextString Join (const RichTextString& separator, const QList<RichTextString>& parts)
+	{
+		QStringList htmls;
+		for (const auto& part : parts)
+			if (!part.IsEmpty ())
+				htmls << part.ToHtml ();
+		return RichTextString { htmls.join (separator.ToHtml ()) };
+	}
 }

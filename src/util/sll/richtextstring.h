@@ -145,6 +145,8 @@ namespace LC::Util
 	UTIL_SLL_API RichTextString Unlines (const QList<RichTextString>& lines);
 	UTIL_SLL_API RichTextString UnlinesMaybe (const QList<std::optional<RichTextString>>& lines);
 
+	UTIL_SLL_API RichTextString Join (const RichTextString& separator, const QList<RichTextString>& parts);
+
 	namespace detail
 	{
 		template<size_t N, typename Char>
