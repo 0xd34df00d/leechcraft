@@ -12,10 +12,6 @@
   <property name="windowTitle" >
    <string>Authentication required</string>
   </property>
-  <property name="windowIcon" >
-   <iconset resource="resources.qrc" >
-    <normaloff>:/resources/images/poshuku.png</normaloff>:/resources/images/poshuku.png</iconset>
-  </property>
   <layout class="QVBoxLayout" name="verticalLayout" >
    <item>
     <widget class="QLabel" name="Message_" >
@@ -68,9 +64,7 @@
    </item>
   </layout>
  </widget>
- <resources>
-  <include location="resources.qrc" />
- </resources>
+ <resources/>
  <connections>
   <connection>
    <sender>buttonBox</sender>

@@ -13,10 +13,6 @@
   <property name="windowTitle">
    <string>Source viewer</string>
   </property>
-  <property name="windowIcon">
-   <iconset resource="poshukuresources.qrc">
-    <normaloff>:/resources/images/poshuku.svg</normaloff>:/resources/images/poshuku.svg</iconset>
-  </property>
   <widget class="QWidget" name="CentralWidget_">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>

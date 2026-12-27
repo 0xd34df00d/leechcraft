@@ -13,10 +13,6 @@
   <property name="windowTitle">
    <string>SSL errors</string>
   </property>
-  <property name="windowIcon">
-   <iconset>
-    <normaloff>:/resources/images/poshuku.png</normaloff>:/resources/images/poshuku.png</iconset>
-  </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
     <widget class="QLabel" name="Description_">

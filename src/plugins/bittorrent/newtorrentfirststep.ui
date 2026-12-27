@@ -13,10 +13,6 @@
   <property name="windowTitle">
    <string>Main parameters</string>
   </property>
-  <property name="windowIcon">
-   <iconset>
-    <normaloff>:/resources/images/bittorrent.svg</normaloff>:/resources/images/bittorrent.svg</iconset>
-  </property>
   <layout class="QGridLayout" name="gridLayout">
    <item row="0" column="0">
     <widget class="QLabel" name="label_4">

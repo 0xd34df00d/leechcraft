@@ -13,10 +13,6 @@
   <property name="windowTitle">
    <string>Page shooter</string>
   </property>
-  <property name="windowIcon">
-   <iconset resource="poshukuresources.qrc">
-    <normaloff>:/resources/images/poshuku.svg</normaloff>:/resources/images/poshuku.svg</iconset>
-  </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
     <layout class="QFormLayout" name="formLayout">

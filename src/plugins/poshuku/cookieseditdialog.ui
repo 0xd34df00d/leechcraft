@@ -13,10 +13,6 @@
   <property name="windowTitle">
    <string>Cookies Editor</string>
   </property>
-  <property name="windowIcon">
-   <iconset resource="poshukuresources.qrc">
-    <normaloff>:/resources/images/poshuku.svg</normaloff>:/resources/images/poshuku.svg</iconset>
-  </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <item>
     <widget class="QLineEdit" name="FilterLine_"/>

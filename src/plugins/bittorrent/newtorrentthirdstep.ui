@@ -12,10 +12,6 @@
   <property name="windowTitle" >
    <string>Fine-tune parameters</string>
   </property>
-  <property name="windowIcon" >
-   <iconset>
-    <normaloff>:/resources/images/bittorrent.svg</normaloff>:/resources/images/bittorrent.svg</iconset>
-  </property>
   <layout class="QGridLayout" >
    <item row="0" column="0" >
     <widget class="QLabel" name="label" >
@@ -201,8 +197,6 @@
    </item>
   </layout>
  </widget>
- <resources>
-  <include location="resources.qrc" />
- </resources>
+ <resources/>
  <connections/>
 </ui>
