@@ -112,6 +112,16 @@ namespace LC::Util::Dialogs
 		return AwaitAnswer (box);
 	}
 
+	Task<QMessageBox::StandardButton> ShowMessageBox (QMessageBox::Icon icon,
+			QWidget *parent, const QString& title, const RichTextString& text,
+			QMessageBox::StandardButtons buttons, QMessageBox::StandardButton defaultButton)
+	{
+		const auto box = new QMessageBox { icon, title, text.ToHtml (), buttons, parent };
+		box->setTextFormat (Qt::RichText);
+		SetDefaultButton (*box, defaultButton);
+		return AwaitAnswer (box);
+	}
+
 	Task<QString> GetOpenFileName (const FileDialogParams& params)
 	{
 		return AwaitFileName (MakeFileDialog (params, QFileDialog::ExistingFile));

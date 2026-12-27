@@ -12,6 +12,7 @@
 #include <QFileDialog>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <util/sll/richtextstring.h>
 #include <util/threads/coro/task.h>
 #include "guiconfig.h"
 
@@ -64,6 +65,15 @@ namespace LC::Util::Dialogs
 	 */
 	UTIL_GUI_API Task<QMessageBox::StandardButton> ShowMessageBox (QMessageBox::Icon icon,
 			QWidget *parent, const QString& title, const QString& text,
+			QMessageBox::StandardButtons buttons = QMessageBox::Ok,
+			QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
+
+	/** @brief `ShowMessageBox()` for a typed text, which is shown as rich text.
+	 *
+	 * @ingroup GuiUtil
+	 */
+	UTIL_GUI_API Task<QMessageBox::StandardButton> ShowMessageBox (QMessageBox::Icon icon,
+			QWidget *parent, const QString& title, const RichTextString& text,
 			QMessageBox::StandardButtons buttons = QMessageBox::Ok,
 			QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
 
