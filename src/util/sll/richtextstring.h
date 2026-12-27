@@ -127,7 +127,7 @@ namespace LC::Util
 			return RichTextString { ToHtml ().arg (RichTextString { args }.ToHtml ()...) };
 	}
 
-	UTIL_SLL_API RichTextString Name (const QString& name);
+	UTIL_SLL_API RichTextString Name (QString name);
 	UTIL_SLL_API RichTextString Name (const PlainTextString& name);
 
 	UTIL_SLL_API RichTextString SingleLine (const PlainTextString& text);

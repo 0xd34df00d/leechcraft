@@ -75,9 +75,10 @@ namespace LC::Util
 	{
 	}
 
-	RichTextString Name (const QString& name)
+	RichTextString Name (QString name)
 	{
-		return RichTextString { "<i>"_qs + ToMarkup (name.simplified ()) + "</i>"_qs };
+		name = std::move (name).simplified ();
+		return name.isEmpty () ? RichTextString {} : RichTextString { "<i>"_qs + ToMarkup (name) + "</i>"_qs };
 	}
 
 	RichTextString Name (const PlainTextString& name)
