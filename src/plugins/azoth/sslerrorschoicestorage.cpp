@@ -10,11 +10,12 @@
 #include <stdexcept>
 #include <QDir>
 #include <QSqlError>
+#include <QSslCertificate>
 #include <util/sys/paths.h>
 #include <util/db/util.h>
 #include <util/db/dblock.h>
 #include <util/db/oral/oral.h>
-#include <util/db/oral/migrate.h>
+#include <util/sll/prelude.h>
 #include "util/azoth/entryidoral.h"
 
 namespace LC
@@ -25,13 +26,13 @@ namespace Azoth
 	{
 		AccountId AccountId_;
 		QSslError::SslError Error_;
-		SslErrorsChoiceStorage::Action Action_;
+		QByteArray Certificate_;
 
 		using Constraints = Util::oral::Constraints<
-				Util::oral::PrimaryKey<&Record::AccountId_, &Record::Error_>
+				Util::oral::PrimaryKey<&Record::AccountId_, &Record::Error_, &Record::Certificate_>
 			>;
 
-		constexpr static auto ClassName = "SslErrors"_ct;
+		constexpr static auto ClassName = "AcceptedSslErrors"_ct;
 	};
 }
 }
@@ -39,7 +40,7 @@ namespace Azoth
 ORAL_ADAPT_STRUCT (LC::Azoth::SslErrorsChoiceStorage::Record,
 		AccountId_,
 		Error_,
-		Action_)
+		Certificate_)
 
 namespace LC
 {
@@ -61,7 +62,9 @@ namespace Azoth
 		Util::RunTextQuery (DB_, "PRAGMA synchronous = NORMAL;");
 		Util::RunTextQuery (DB_, "PRAGMA journal_mode = WAL;");
 
-		Util::oral::Migrate<Record> (DB_);
+		// the choices of the earlier versions, remembered by the error's code alone
+		// TODO drop this Jun 2027
+		Util::RunTextQuery (DB_, "DROP TABLE IF EXISTS SslErrors;");
 
 		AdaptedRecord_ = Util::oral::AdaptPtr<Record> (DB_);
 	}
@@ -70,16 +73,30 @@ namespace Azoth
 
 	namespace sph = Util::oral::sph;
 
-	auto SslErrorsChoiceStorage::GetAction (const AccountId& id, QSslError::SslError err) const -> std::optional<Action>
+	namespace
 	{
-		return AdaptedRecord_->SelectOne (sph::fields<&Record::Action_>,
-				sph::f<&Record::AccountId_> == id && sph::f<&Record::Error_> == err);
+		// a null byte array is stored as NULL, and a primary key takes any number of equal rows with a NULL
+		QByteArray ToStoredDer (const QSslCertificate& cert)
+		{
+			const auto& der = cert.toDer ();
+			return der.isNull () ? QByteArray { "" } : der;
+		}
 	}
 
-	void SslErrorsChoiceStorage::SetAction (const AccountId& id, QSslError::SslError err, Action act)
+	QList<QSslError> SslErrorsChoiceStorage::GetAccepted (const AccountId& id) const
 	{
-		AdaptedRecord_->Insert ({ id, err, act },
-				Util::oral::InsertAction::Replace::Whole);
+		return Util::Map (AdaptedRecord_->Select (sph::f<&Record::AccountId_> == id),
+				[] (const Record& record)
+				{
+					return QSslError { record.Error_, QSslCertificate { record.Certificate_, QSsl::Der } };
+				});
+	}
+
+	void SslErrorsChoiceStorage::Accept (const AccountId& id, const QList<QSslError>& errors)
+	{
+		for (const auto& error : errors)
+			AdaptedRecord_->Insert ({ id, error.error (), ToStoredDer (error.certificate ()) },
+					Util::oral::InsertAction::Ignore);
 	}
 }
 }

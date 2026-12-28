@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "sslerrorsdialog.h"
+#include <QPushButton>
 #include <QSslError>
 #include <util/network/sslerror2treeitem.h>
 #include <util/sll/richtextstring.h>
@@ -40,11 +41,41 @@ namespace Azoth
 
 		Ui_.ErrorsTree_->expandAll ();
 		Ui_.ErrorsTree_->resizeColumnToContents (0);
+
+		const auto box = Ui_.ButtonBox_;
+		const auto answerWith = [this] (QPushButton *button, Acceptance acceptance)
+		{
+			connect (button,
+					&QPushButton::clicked,
+					this,
+					[this, acceptance]
+					{
+						Acceptance_ = acceptance;
+						accept ();
+					});
+		};
+		Util::Visit (context,
+				[&] (SslErrorsHandler::AccountRegistration)
+				{
+					answerWith (box->addButton (QDialogButtonBox::Yes), Acceptance::Temporary);
+				},
+				[&] (const SslErrorsHandler::Account&)
+				{
+					const auto role = QDialogButtonBox::YesRole;
+					answerWith (box->addButton (tr ("Yes, &permanently"), role), Acceptance::Permanent);
+					answerWith (box->addButton (tr ("Yes, &until restart"), role), Acceptance::Temporary);
+				});
+
+		box->button (QDialogButtonBox::No)->setDefault (true);
+		connect (box,
+				&QDialogButtonBox::rejected,
+				this,
+				&QDialog::reject);
 	}
 
-	bool SslErrorsDialog::ShouldRememberChoice () const
+	std::optional<SslErrorsDialog::Acceptance> SslErrorsDialog::GetAcceptance () const
 	{
-		return Ui_.RememberChoice_->checkState () == Qt::Checked;
+		return Acceptance_;
 	}
 }
 }

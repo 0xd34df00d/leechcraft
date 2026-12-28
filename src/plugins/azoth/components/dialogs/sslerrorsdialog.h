@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <optional>
 #include <QDialog>
 #include <QSslError>
 #include "ui_sslerrorsdialog.h"
@@ -23,12 +24,20 @@ namespace Azoth
 	class SslErrorsDialog : public QDialog
 	{
 		Q_DECLARE_TR_FUNCTIONS (SslErrorsDialog)
-
+	public:
+		enum class Acceptance
+		{
+			Temporary,
+			Permanent,
+		};
+	private:
 		Ui::SslErrorsDialog Ui_;
+
+		std::optional<Acceptance> Acceptance_;
 	public:
 		SslErrorsDialog (const SslErrorsHandler::Context_t&, const QList<QSslError>&, QWidget* = nullptr);
 
-		bool ShouldRememberChoice () const;
+		std::optional<Acceptance> GetAcceptance () const;
 	};
 }
 }

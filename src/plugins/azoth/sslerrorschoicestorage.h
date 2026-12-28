@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include <optional>
+#include <QList>
 #include <QSslError>
 #include <util/db/closingdb.h>
 #include <util/db/oral/oralfwd.h>
@@ -31,14 +31,8 @@ namespace Azoth
 		SslErrorsChoiceStorage ();
 		~SslErrorsChoiceStorage ();
 
-		enum class Action
-		{
-			Ignore,
-			Abort
-		};
-
-		std::optional<Action> GetAction (const AccountId&, QSslError::SslError) const;
-		void SetAction (const AccountId&, QSslError::SslError, Action);
+		QList<QSslError> GetAccepted (const AccountId&) const;
+		void Accept (const AccountId&, const QList<QSslError>&);
 	};
 }
 }

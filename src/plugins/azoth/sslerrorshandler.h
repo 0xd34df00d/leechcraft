@@ -33,6 +33,8 @@ namespace Azoth
 	private:
 		const Context_t Context_;
 		ICanHaveSslErrors * const ICHSE_;
+
+		QList<QSslError> Accepted_;
 	public:
 		SslErrorsHandler (const Context_t&, ICanHaveSslErrors*);
 	private slots:

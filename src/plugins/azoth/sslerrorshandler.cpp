@@ -7,11 +7,9 @@
  **********************************************************************/
 
 #include "sslerrorshandler.h"
+#include <algorithm>
 #include <QSslError>
-#include <QtDebug>
-#include <util/sll/slotclosure.h>
 #include <util/sll/visitor.h>
-#include <util/sll/prelude.h>
 #include "components/dialogs/sslerrorsdialog.h"
 #include "sslerrorschoicestorage.h"
 
@@ -19,10 +17,24 @@ namespace LC
 {
 namespace Azoth
 {
+	namespace
+	{
+		QList<QSslError> GetStoredAccepted (const SslErrorsHandler::Context_t& context)
+		{
+			return Util::Visit (context,
+					[] (SslErrorsHandler::AccountRegistration) { return QList<QSslError> {}; },
+					[] (const SslErrorsHandler::Account& acc)
+					{
+						return SslErrorsChoiceStorage {}.GetAccepted (acc.Id_);
+					});
+		}
+	}
+
 	SslErrorsHandler::SslErrorsHandler (const Context_t& context, ICanHaveSslErrors *ichse)
 	: QObject { ichse->GetQObject () }
 	, Context_ { context }
 	, ICHSE_ { ichse }
+	, Accepted_ { GetStoredAccepted (context) }
 	{
 		connect (ichse->GetQObject (),
 				SIGNAL (sslErrors (QList<QSslError>, ICanHaveSslErrors::ISslErrorsReaction_ptr)),
@@ -30,88 +42,33 @@ namespace Azoth
 				SLOT (sslErrors (QList<QSslError>, ICanHaveSslErrors::ISslErrorsReaction_ptr)));
 	}
 
-	namespace
-	{
-		bool CheckSavedChoice (SslErrorsChoiceStorage& storage,
-				const SslErrorsHandler::Context_t& context,
-				const QList<QSslError>& errors,
-				const ICanHaveSslErrors::ISslErrorsReaction_ptr& reaction)
-		{
-			return Util::Visit (context,
-					[] (SslErrorsHandler::AccountRegistration) { return false; },
-					[&] (const SslErrorsHandler::Account& acc)
-					{
-						const auto choices = Util::Map (errors,
-								[&] (QSslError err) { return storage.GetAction (acc.Id_, err.error ()); });
-
-						if (std::any_of (choices.begin (), choices.end (),
-								[] (const auto& choice) { return choice == SslErrorsChoiceStorage::Action::Abort; }))
-						{
-							reaction->Abort ();
-							return true;
-						}
-
-						if (std::all_of (choices.begin (), choices.end (),
-								[] (const auto& choice) { return choice == SslErrorsChoiceStorage::Action::Ignore; }))
-						{
-							reaction->Ignore ();
-							return true;
-						}
-
-						return false;
-					});
-		}
-	}
-
 	void SslErrorsHandler::sslErrors (const QList<QSslError>& errors,
 			const ICanHaveSslErrors::ISslErrorsReaction_ptr& reaction)
 	{
-		qDebug () << Q_FUNC_INFO;
-		for (const auto& error : errors)
-			qDebug () << error.errorString ();
-
-		auto storage = std::make_shared<SslErrorsChoiceStorage> ();
-		if (CheckSavedChoice (*storage, Context_, errors, reaction))
+		if (std::ranges::all_of (errors, [this] (const QSslError& error) { return Accepted_.contains (error); }))
+		{
+			reaction->Ignore ();
 			return;
+		}
 
-		auto rememberChoice = [storage, errors, ctx = Context_] (SslErrorsChoiceStorage::Action action)
+		SslErrorsDialog dia { Context_, errors };
+		dia.exec ();
+		const auto maybeAcceptance = dia.GetAcceptance ();
+		if (!maybeAcceptance)
 		{
-			Util::Visit (ctx,
-					[] (SslErrorsHandler::AccountRegistration) {},
-					[&] (const SslErrorsHandler::Account& acc)
-					{
-						for (const auto& error : errors)
-							storage->SetAction (acc.Id_, error.error (), action);
-					});
-		};
+			reaction->Abort ();
+			return;
+		}
 
-		auto dia = new SslErrorsDialog { Context_, errors };
-		dia->setAttribute (Qt::WA_DeleteOnClose);
-		new Util::SlotClosure<Util::DeleteLaterPolicy>
-		{
-			[dia, reaction, rememberChoice]
-			{
-				reaction->Ignore ();
-				if (dia->ShouldRememberChoice ())
-					rememberChoice (SslErrorsChoiceStorage::Action::Ignore);
-			},
-			dia,
-			SIGNAL (accepted ()),
-			dia
-		};
-		new Util::SlotClosure<Util::DeleteLaterPolicy>
-		{
-			[dia, reaction, rememberChoice]
-			{
-				reaction->Abort ();
-				if (dia->ShouldRememberChoice ())
-					rememberChoice (SslErrorsChoiceStorage::Action::Abort);
-			},
-			dia,
-			SIGNAL (rejected ()),
-			dia
-		};
-		dia->exec ();
+		for (const auto& error : errors)
+			if (!Accepted_.contains (error))
+				Accepted_ << error;
+		reaction->Ignore ();
+
+		if (*maybeAcceptance == SslErrorsDialog::Acceptance::Permanent)
+			Util::Visit (Context_,
+					[] (AccountRegistration) {},
+					[&] (const Account& acc) { SslErrorsChoiceStorage {}.Accept (acc.Id_, errors); });
 	}
 }
 }
