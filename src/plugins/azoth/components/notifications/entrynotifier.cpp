@@ -25,6 +25,18 @@
 
 namespace LC::Azoth::Notifications
 {
+	namespace
+	{
+		template<typename Event>
+		auto ForwardAs (NotificationsManager& notifications, typename Event::Kind kind)
+		{
+			return [&notifications, kind] (ICLEntry& entry, const QString& msg)
+			{
+				notifications.Notify (entry, Event { .Message_ = Util::PlainTextString { msg }, .Kind_ = kind });
+			};
+		}
+	}
+
 	EntryNotifier::EntryNotifier (const AccountsManager& accounts,
 			const EntriesManager& entries,
 			const MessagesManager& messages,
@@ -41,7 +53,8 @@ namespace LC::Azoth::Notifications
 		accounts.OnEachAccount (*this,
 				[this] (IAccount& acc)
 				{
-					connect (&acc.GetAccountEmitter (),
+					auto& emitter = acc.GetAccountEmitter ();
+					connect (&emitter,
 							&Emitters::Account::statusChanged,
 							this,
 							[&] (const EntryStatus& status)
@@ -51,6 +64,37 @@ namespace LC::Azoth::Notifications
 								else if (!LastAccountStatusChange_.contains (&acc))
 									LastAccountStatusChange_ [&acc] = QDateTime::currentDateTime ();
 							});
+
+					connect (&emitter,
+							&Emitters::Account::authorizationRequested,
+							this,
+							[this] (ICLEntry& entry, const QString& msg)
+							{
+								/* TODO go through new typed hooks
+								const auto& proxy = std::make_shared<Util::DefaultHookProxy> ();
+								emit hookGotAuthRequest (proxy, entryObj, msg);
+								if (proxy->IsCancelled ())
+									return;
+									*/
+								Notifications_.Notify (entry, AuthRequest { Util::PlainTextString { msg } });
+							});
+
+					connect (&emitter,
+							&Emitters::Account::itemSubscribed,
+							this,
+							ForwardAs<TheirSubscription> (Notifications_, TheirSubscription::Kind::Subscribed));
+					connect (&emitter,
+							qOverload<ICLEntry&, const QString&> (&Emitters::Account::itemUnsubscribed),
+							this,
+							ForwardAs<TheirSubscription> (Notifications_, TheirSubscription::Kind::Unsubscribed));
+					connect (&emitter,
+							&Emitters::Account::itemGrantedSubscription,
+							this,
+							ForwardAs<OurSubscription> (Notifications_, OurSubscription::Kind::Granted));
+					connect (&emitter,
+							&Emitters::Account::itemCancelledSubscription,
+							this,
+							ForwardAs<OurSubscription> (Notifications_, OurSubscription::Kind::Cancelled));
 				});
 		connect (&accounts,
 				&AccountsManager::accountRemoved,

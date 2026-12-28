@@ -139,7 +139,7 @@ namespace LC::Azoth
 	, HistorySyncer_ (std::make_shared<HistorySyncer> (Accounts_))
 	{
 		// TODO de-Core-ification: this should be stack-owned after all the args instead of `QObject`-owned
-		new Notifications::AccountNotifier { Accounts_, *NotificationsManager_, this };
+		new Notifications::AccountNotifier { Accounts_, this };
 		new Notifications::EntryNotifier { Accounts_, Entries_, Messages_, *NotificationsManager_, this };
 		new Notifications::TypingNotifier { Entries_, *NotificationsManager_, this };
 

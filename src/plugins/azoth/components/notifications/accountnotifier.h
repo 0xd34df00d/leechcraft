@@ -13,15 +13,13 @@
 namespace LC::Azoth
 {
 	class AccountsManager;
-	class NotificationsManager;
 }
 
 namespace LC::Azoth::Notifications
 {
 	class AccountNotifier : public QObject
 	{
-		NotificationsManager& Notifications_;
 	public:
-		explicit AccountNotifier (const AccountsManager&, NotificationsManager&, QObject *parent = nullptr);
+		explicit AccountNotifier (const AccountsManager&, QObject *parent = nullptr);
 	};
 }
