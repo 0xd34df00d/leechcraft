@@ -10,11 +10,12 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <QObject>
 #include <QHash>
+#include <QSslError>
 #include <QXmppClient.h>
 #include <interfaces/azoth/imessage.h>
-#include <interfaces/azoth/icanhavesslerrors.h>
 #include "glooxclentry.h"
 #include "glooxaccount.h"
 
@@ -49,6 +50,7 @@ namespace Xoox
 
 	class InfoRequestPolicyManager;
 	class ClientConnectionErrorMgr;
+	class SslErrorsHandler;
 	class ServerInfoStorage;
 
 	class DiscoManagerWrapper;
@@ -76,6 +78,7 @@ namespace Xoox
 		CarbonsManager *CarbonsManager_;
 
 		ClientConnectionErrorMgr *ErrorMgr_;
+		SslErrorsHandler *SslHandler_;
 
 		InfoRequestPolicyManager *InfoReqPolicyMgr_;
 
@@ -100,6 +103,7 @@ namespace Xoox
 
 		QHash<QString, RoomHandler*> RoomHandlers_;
 		GlooxAccountState LastState_;
+		std::optional<GlooxAccountState> StateBeforeSslRefusal_;
 		QString Password_;
 
 		FetchQueue *VCardQueue_;
@@ -122,6 +126,9 @@ namespace Xoox
 		void SetState (const GlooxAccountState&);
 		GlooxAccountState GetLastState () const;
 		bool IsConnected () const;
+
+		void SetAcceptedSslErrors (const QList<QSslError>&);
+		bool IsRefusingSslErrors () const;
 
 		void SetPassword (const QString&);
 
@@ -246,7 +253,7 @@ namespace Xoox
 
 		void connected ();
 
-		void sslErrors (const QList<QSslError>&, const ICanHaveSslErrors::ISslErrorsReaction_ptr&);
+		void sslErrors (const QList<QSslError>&);
 	};
 }
 }

@@ -8,13 +8,9 @@
 
 #pragma once
 
+#include <QList>
 #include <QObject>
-#include <interfaces/azoth/icanhavesslerrors.h>
-
-class QSslError;
-
-template<typename>
-class QList;
+#include <QSslError>
 
 class QXmppClient;
 
@@ -28,18 +24,31 @@ namespace Xoox
 	{
 		Q_OBJECT
 
-		QXmppClient * const Client_;
+		QXmppClient& Client_;
+
+		QList<QSslError> Accepted_;
+		QList<QSslError> Refused_;
+		bool IsRefusing_ = false;
 	public:
-		SslErrorsHandler (QXmppClient*);
+		explicit SslErrorsHandler (QXmppClient&);
 
-		void EmitAborted ();
-	private slots:
-		void handleSslErrors (const QList<QSslError>&);
+		void SetAccepted (const QList<QSslError>&);
+
+		/** @brief Whether a handshake has been refused and `refused()` is yet to be emitted for it.
+		 *
+		 * The client reports the socket error of that handshake meanwhile.
+		 */
+		bool IsRefusing () const;
+	private:
+		void HandleSslErrors (const QList<QSslError>&);
 	signals:
-		void sslErrors (const QList<QSslError>&,
-				const ICanHaveSslErrors::ISslErrorsReaction_ptr&);
+		/** @brief A handshake has been refused because of @p errors, and the client has been disconnected.
+		 */
+		void refused (const QList<QSslError>& errors);
 
-		void aborted ();
+		/** @brief The errors of the handshake refused last are all accepted now.
+		 */
+		void refusalLifted ();
 	};
 }
 }

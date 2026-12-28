@@ -8,7 +8,6 @@
 
 #pragma once
 
-#include <memory>
 #include <QObject>
 #include <QSslError>
 
@@ -19,25 +18,29 @@ namespace LC
 {
 namespace Azoth
 {
+	/** @brief An object whose connections can fail because of SSL errors.
+	 */
 	class ICanHaveSslErrors
 	{
 	protected:
 		virtual ~ICanHaveSslErrors () = default;
 	public:
-		class ISslErrorsReaction
-		{
-		protected:
-			virtual ~ISslErrorsReaction () = default;
-		public:
-			virtual void Ignore () = 0;
-			virtual void Abort () = 0;
-		};
-
-		using ISslErrorsReaction_ptr = std::shared_ptr<ISslErrorsReaction>;
-
 		virtual QObject* GetQObject () = 0;
+
+		/** @brief Sets the SSL errors that do not fail a connection.
+		 *
+		 * If the connection reported by the last `sslErrors()` had no
+		 * errors other than @p errors and is still wanted, the object
+		 * connects again.
+		 */
+		virtual void SetAcceptedSslErrors (const QList<QSslError>& errors) = 0;
 	protected:
-		virtual void sslErrors (const QList<QSslError>&, const ISslErrorsReaction_ptr&) = 0;
+		/** @brief Notifies about a connection refused because of SSL errors.
+		 *
+		 * Not all of @p errors are accepted. The object does not try to
+		 * connect again by itself.
+		 */
+		virtual void sslErrors (const QList<QSslError>& errors) = 0;
 	};
 }
 }

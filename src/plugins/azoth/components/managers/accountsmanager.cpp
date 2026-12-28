@@ -110,13 +110,13 @@ namespace LC::Azoth
 
 		emit accountAdded (acc);
 
-		if (const auto& s = LoadSavedStatus (acc))
-			acc.ChangeState (*s);
-
 		const auto& accountId = acc.GetAccountId ();
 		const auto& accountName = acc.GetAccountName ();
 		if (const auto ichse = qobject_cast<ICanHaveSslErrors*> (acc.GetQObject ()))
 			new SslErrorsHandler { SslErrorsHandler::Account { accountId, accountName }, ichse };
+
+		if (const auto& s = LoadSavedStatus (acc))
+			acc.ChangeState (*s);
 
 		connect (acc.GetQObject (),
 				&QObject::destroyed,

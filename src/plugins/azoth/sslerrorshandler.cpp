@@ -7,9 +7,11 @@
  **********************************************************************/
 
 #include "sslerrorshandler.h"
-#include <algorithm>
 #include <QSslError>
+#include <util/sll/util.h>
 #include <util/sll/visitor.h>
+#include <util/threads/coro/context.h>
+#include <util/threads/coro/signal.h>
 #include "components/dialogs/sslerrorsdialog.h"
 #include "sslerrorschoicestorage.h"
 
@@ -36,34 +38,39 @@ namespace Azoth
 	, ICHSE_ { ichse }
 	, Accepted_ { GetStoredAccepted (context) }
 	{
+		ICHSE_->SetAcceptedSslErrors (Accepted_);
+
 		connect (ichse->GetQObject (),
-				SIGNAL (sslErrors (QList<QSslError>, ICanHaveSslErrors::ISslErrorsReaction_ptr)),
+				SIGNAL (sslErrors (QList<QSslError>)),
 				this,
-				SLOT (sslErrors (QList<QSslError>, ICanHaveSslErrors::ISslErrorsReaction_ptr)));
+				SLOT (sslErrors (QList<QSslError>)));
 	}
 
-	void SslErrorsHandler::sslErrors (const QList<QSslError>& errors,
-			const ICanHaveSslErrors::ISslErrorsReaction_ptr& reaction)
+	void SslErrorsHandler::sslErrors (const QList<QSslError>& errors)
 	{
-		if (std::ranges::all_of (errors, [this] (const QSslError& error) { return Accepted_.contains (error); }))
-		{
-			reaction->Ignore ();
-			return;
-		}
+		if (!IsAsking_)
+			Ask (errors);
+	}
+
+	Util::ContextTask<void> SslErrorsHandler::Ask (QList<QSslError> errors)
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		IsAsking_ = true;
+		const auto guard = Util::MakeScopeGuard ([this] { IsAsking_ = false; });
 
 		SslErrorsDialog dia { Context_, errors };
-		dia.exec ();
+		dia.show ();
+		co_await Util::Signal { dia, &QDialog::finished };
+
 		const auto maybeAcceptance = dia.GetAcceptance ();
 		if (!maybeAcceptance)
-		{
-			reaction->Abort ();
-			return;
-		}
+			co_return;
 
 		for (const auto& error : errors)
 			if (!Accepted_.contains (error))
 				Accepted_ << error;
-		reaction->Ignore ();
+		ICHSE_->SetAcceptedSslErrors (Accepted_);
 
 		if (*maybeAcceptance == SslErrorsDialog::Acceptance::Permanent)
 			Util::Visit (Context_,

@@ -10,6 +10,7 @@
 #define PLUGINS_AZOTH_PLUGINS_ACETAMIDE_IRCSERVERHANDLER_H
 
 #include <QObject>
+#include <QSslError>
 #include <QTcpSocket>
 #include <interfaces/azoth/imessage.h>
 #include <util/azoth/emitters/mucentry.h>
@@ -66,6 +67,8 @@ namespace Acetamide
 		QTimer * const AutoWhoTimer_;
 
 		int LastNickIndex_ = 0;
+
+		QList<QSslError> RefusedSslErrors_;
 	public:
 		IrcServerHandler (const ServerOptions& server, IrcAccount* account);
 		~IrcServerHandler () override;
@@ -169,6 +172,7 @@ namespace Acetamide
 		void LeaveChannel (const QString& channel, const QString& msg);
 
 		void ConnectToServer ();
+		void ReconnectIfSslErrorsAccepted ();
 		void DisconnectFromServer ();
 
 		void SendCommand (const QString&) const;

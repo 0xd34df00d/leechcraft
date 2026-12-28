@@ -10,6 +10,8 @@
 
 #include <variant>
 #include <QObject>
+#include <util/threads/coro/taskfwd.h>
+#include <util/threads/coro/corocontext.h>
 #include <interfaces/azoth/azothcommon.h>
 #include <interfaces/azoth/icanhavesslerrors.h>
 
@@ -35,11 +37,15 @@ namespace Azoth
 		ICanHaveSslErrors * const ICHSE_;
 
 		QList<QSslError> Accepted_;
+		bool IsAsking_ = false;
 	public:
 		SslErrorsHandler (const Context_t&, ICanHaveSslErrors*);
 	private slots:
-		void sslErrors (const QList<QSslError>&,
-				const ICanHaveSslErrors::ISslErrorsReaction_ptr&);
+		void sslErrors (const QList<QSslError>&);
+	private:
+		Util::ContextTask<void> Ask (QList<QSslError>);
+
+		LC_CORO_CONTEXT
 	};
 }
 }

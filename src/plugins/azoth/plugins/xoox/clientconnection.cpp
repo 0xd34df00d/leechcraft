@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "clientconnection.h"
+#include <utility>
 #include <QTimer>
 #include <QDir>
 #include <QMimeDatabase>
@@ -86,6 +87,7 @@ namespace Xoox
 	, Xep0313Manager_ (new Xep0313Manager (*this))
 	, CarbonsManager_ (new CarbonsManager)
 	, ErrorMgr_ (new ClientConnectionErrorMgr (this))
+	, SslHandler_ (new SslErrorsHandler { *Client_ })
 	, InfoReqPolicyMgr_ (new InfoRequestPolicyManager (this))
 	, DiscoManagerWrapper_ (new DiscoManagerWrapper (DiscoveryManager_, this))
 	, ExtsMgr_ (std::make_unique<ClientConnectionExtensionsManager> (*this, *Client_))
@@ -242,11 +244,30 @@ namespace Xoox
 				this,
 				SLOT (handleMessageCarbonsSettingsChanged ()));
 
-		const auto sslHandler = new SslErrorsHandler { Client_ };
-		connect (sslHandler,
-				SIGNAL (sslErrors (QList<QSslError>, ICanHaveSslErrors::ISslErrorsReaction_ptr)),
+		connect (SslHandler_,
+				&SslErrorsHandler::refused,
 				this,
-				SIGNAL (sslErrors (QList<QSslError>, ICanHaveSslErrors::ISslErrorsReaction_ptr)));
+				[this] (const QList<QSslError>& errors)
+				{
+					if (LastState_.State_ == SOffline)
+						return;
+
+					const auto wanted = LastState_;
+					auto offline = wanted;
+					offline.State_ = SOffline;
+					SetState (offline);
+					StateBeforeSslRefusal_ = wanted;
+
+					emit sslErrors (errors);
+				});
+		connect (SslHandler_,
+				&SslErrorsHandler::refusalLifted,
+				this,
+				[this]
+				{
+					if (const auto state = std::exchange (StateBeforeSslRefusal_, {}))
+						SetState (*state);
+				});
 	}
 
 	ClientConnection::~ClientConnection ()
@@ -257,6 +278,7 @@ namespace Xoox
 	void ClientConnection::SetState (const GlooxAccountState& state)
 	{
 		LastState_ = state;
+		StateBeforeSslRefusal_.reset ();
 
 		auto pres = XooxUtil::StatusToPresence (state.State_, state.Status_, state.Priority_);
 		if (!Settings_->GetPhotoHash ().isEmpty ())
@@ -320,6 +342,16 @@ namespace Xoox
 	bool ClientConnection::IsConnected () const
 	{
 		return IsConnected_;
+	}
+
+	void ClientConnection::SetAcceptedSslErrors (const QList<QSslError>& errors)
+	{
+		SslHandler_->SetAccepted (errors);
+	}
+
+	bool ClientConnection::IsRefusingSslErrors () const
+	{
+		return SslHandler_->IsRefusing ();
 	}
 
 	void ClientConnection::SetPassword (const QString& pwd)

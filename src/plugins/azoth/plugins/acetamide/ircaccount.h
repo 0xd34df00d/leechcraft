@@ -56,6 +56,7 @@ namespace LC::Azoth::Acetamide
 		std::shared_ptr<ClientConnection> ClientConnection_;
 		bool IsFirstStart_ = true;
 		QList<IrcBookmark> ActiveChannels_;
+		QList<QSslError> AcceptedSslErrors_;
 	public:
 		IrcAccount (QString, IrcProtocol*);
 		~IrcAccount () override;
@@ -104,6 +105,10 @@ namespace LC::Azoth::Acetamide
 
 		PacketFormat GetPacketFormat () const override;
 		void SetConsoleEnabled (bool) override;
+
+		void SetAcceptedSslErrors (const QList<QSslError>&) override;
+		QList<QSslError> GetAcceptedSslErrors () const;
+
 		QByteArray Serialize () const;
 		static IrcAccount* Deserialize (const QByteArray&, IrcProtocol*);
 	private:
@@ -117,7 +122,7 @@ namespace LC::Azoth::Acetamide
 
 		void bookmarksChanged () override;
 
-		void sslErrors (const QList<QSslError>&, const ICanHaveSslErrors::ISslErrorsReaction_ptr&) override;
+		void sslErrors (const QList<QSslError>&) override;
 	};
 
 	using IrcAccount_ptr = std::shared_ptr<IrcAccount>;

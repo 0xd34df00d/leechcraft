@@ -10,7 +10,6 @@
 #include <QVBoxLayout>
 #include <util/network/socketerrorstrings.h>
 #include <util/util.h>
-#include <util/sll/slotclosure.h>
 #include "xeps/xmppbobmanager.h"
 #include "inbandaccountregfirstpage.h"
 #include "util.h"
@@ -42,6 +41,7 @@ namespace Xoox
 	, Client_ (MakeClient (this))
 	, RegForm_ (new RegFormHandlerWidget (Client_))
 	, FirstPage_ (first)
+	, SslHandler_ (new SslErrorsHandler { *Client_ })
 	{
 		setLayout (new QVBoxLayout);
 		layout ()->addWidget (RegForm_);
@@ -68,19 +68,18 @@ namespace Xoox
 				this,
 				SIGNAL (regError (QString)));
 
-		const auto sslHandler = new SslErrorsHandler { Client_ };
-		connect (sslHandler,
-				SIGNAL (sslErrors (QList<QSslError>, ICanHaveSslErrors::ISslErrorsReaction_ptr)),
+		connect (SslHandler_,
+				&SslErrorsHandler::refused,
 				this,
-				SIGNAL (sslErrors (QList<QSslError>, ICanHaveSslErrors::ISslErrorsReaction_ptr)));
-
-		new Util::SlotClosure<Util::NoDeletePolicy>
-		{
-			[this] { SslAborted_ = true; },
-			sslHandler,
-			SIGNAL (aborted ()),
-			sslHandler
-		};
+				&InBandAccountRegSecondPage::sslErrors);
+		connect (SslHandler_,
+				&SslErrorsHandler::refusalLifted,
+				this,
+				[this]
+				{
+					if (wizard ()->currentPage () == this)
+						Reinitialize ();
+				});
 	}
 
 	void InBandAccountRegSecondPage::Register ()
@@ -103,6 +102,11 @@ namespace Xoox
 		return this;
 	}
 
+	void InBandAccountRegSecondPage::SetAcceptedSslErrors (const QList<QSslError>& errors)
+	{
+		SslHandler_->SetAccepted (errors);
+	}
+
 	bool InBandAccountRegSecondPage::isComplete () const
 	{
 		return RegForm_->IsComplete ();
@@ -111,8 +115,6 @@ namespace Xoox
 	void InBandAccountRegSecondPage::initializePage ()
 	{
 		QWizardPage::initializePage ();
-
-		SslAborted_ = false;
 
 		Reinitialize ();
 	}
@@ -143,7 +145,7 @@ namespace Xoox
 				<< Client_->socketError ()
 				<< Client_->xmppStreamError ();
 
-		if (error == QXmppClient::SocketError && SslAborted_)
+		if (error == QXmppClient::SocketError && SslHandler_->IsRefusing ())
 			return;
 
 		if (error == QXmppClient::SocketError &&

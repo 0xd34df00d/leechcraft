@@ -20,6 +20,7 @@ namespace Xoox
 {
 	class InBandAccountRegFirstPage;
 	class RegFormHandlerWidget;
+	class SslErrorsHandler;
 
 	class InBandAccountRegSecondPage : public QWizardPage
 									 , public ICanHaveSslErrors
@@ -30,8 +31,7 @@ namespace Xoox
 		QXmppClient * const Client_;
 		RegFormHandlerWidget *RegForm_;
 		InBandAccountRegFirstPage *FirstPage_;
-
-		bool SslAborted_ = false;
+		SslErrorsHandler * const SslHandler_;
 	public:
 		InBandAccountRegSecondPage (InBandAccountRegFirstPage*, QWidget* = 0);
 
@@ -41,6 +41,7 @@ namespace Xoox
 		QString GetPassword () const;
 
 		QObject* GetQObject () override;
+		void SetAcceptedSslErrors (const QList<QSslError>&) override;
 
 		bool isComplete () const override;
 		void initializePage () override;
@@ -50,8 +51,7 @@ namespace Xoox
 		void handleConnected ();
 		void handleClientError (QXmppClient::Error);
 	signals:
-		void sslErrors (const QList<QSslError>&,
-				const ICanHaveSslErrors::ISslErrorsReaction_ptr&) override;
+		void sslErrors (const QList<QSslError>&) override;
 		void successfulReg ();
 		void regError (const QString&);
 	};

@@ -149,6 +149,7 @@ namespace Xoox
 	void GlooxAccount::Init ()
 	{
 		ClientConnection_ = std::make_shared<ClientConnection> (this);
+		ClientConnection_->SetAcceptedSslErrors (AcceptedSslErrors_);
 
 		connect (ClientConnection_.get (),
 				&ClientConnection::sslErrors,
@@ -629,6 +630,13 @@ namespace Xoox
 		allJids.removeDuplicates ();
 
 		new AddToBlockedRunner { allJids, ClientConnection_, this };
+	}
+
+	void GlooxAccount::SetAcceptedSslErrors (const QList<QSslError>& errors)
+	{
+		AcceptedSslErrors_ = errors;
+		if (ClientConnection_)
+			ClientConnection_->SetAcceptedSslErrors (errors);
 	}
 
 	QString GlooxAccount::GetNick () const

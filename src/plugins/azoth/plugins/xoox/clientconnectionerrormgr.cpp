@@ -215,6 +215,10 @@ namespace Xoox
 		switch (error)
 		{
 		case QXmppClient::SocketError:
+			// the account's SSL errors are reported on their own
+			if (ClientConn_->IsRefusingSslErrors ())
+				break;
+
 			if (SocketErrorAccumulator_ < ErrorLimit)
 			{
 				++SocketErrorAccumulator_;

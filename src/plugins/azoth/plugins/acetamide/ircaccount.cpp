@@ -363,6 +363,18 @@ namespace LC::Azoth::Acetamide
 		ClientConnection_->SetConsoleEnabled (enabled);
 	}
 
+	void IrcAccount::SetAcceptedSslErrors (const QList<QSslError>& errors)
+	{
+		AcceptedSslErrors_ = errors;
+		for (const auto ish : ClientConnection_->GetServerHandlers ())
+			ish->ReconnectIfSslErrorsAccepted ();
+	}
+
+	QList<QSslError> IrcAccount::GetAcceptedSslErrors () const
+	{
+		return AcceptedSslErrors_;
+	}
+
 	QByteArray IrcAccount::Serialize () const
 	{
 		quint16 version = 3;

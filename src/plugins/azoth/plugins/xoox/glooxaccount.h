@@ -113,6 +113,7 @@ namespace Xoox
 		AccountSettingsHolder *SettingsHolder_;
 
 		std::shared_ptr<ClientConnection> ClientConnection_;
+		QList<QSslError> AcceptedSslErrors_;
 
 		struct Managers;
 		std::shared_ptr<Managers> Managers_;
@@ -216,6 +217,9 @@ namespace Xoox
 		bool SupportsBlacklists () const override;
 		void SuggestToBlacklist (const QList<ICLEntry*>&) override;
 
+		// ICanHaveSslErrors
+		void SetAcceptedSslErrors (const QList<QSslError>&) override;
+
 		QString GetNick () const;
 		void JoinRoom (const QString& jid, const QString& nick, const QString& password);
 		void JoinRoom (const QString& room, const QString& server,
@@ -247,7 +251,7 @@ namespace Xoox
 
 		void serverHistoryFetched (const QModelIndex&, const QString&, const SrvHistMessages_t&) override;
 
-		void sslErrors (const QList<QSslError>&, const ICanHaveSslErrors::ISslErrorsReaction_ptr&) override;
+		void sslErrors (const QList<QSslError>&) override;
 
 #ifdef ENABLE_MEDIACALLS
 		void called (QObject*) override;

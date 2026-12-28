@@ -12,7 +12,7 @@
 #include <variant>
 #include <QObject>
 #include <QAbstractSocket>
-#include <interfaces/azoth/icanhavesslerrors.h>
+#include <QSslError>
 
 class QTcpSocket;
 class QSslSocket;
@@ -44,6 +44,7 @@ namespace LC::Azoth::Acetamide
 		int Port_ = 0;
 		int RetriesCount_ = 0;
 		QTimer * const RetryTimer_;
+		bool IsSslRefused_ = false;
 	public:
 		explicit IrcServerSocket (IrcServerHandler*);
 		~IrcServerSocket () override;
@@ -62,6 +63,6 @@ namespace LC::Azoth::Acetamide
 
 		void retriableSocketError (QAbstractSocket::SocketError, const QString&);
 		void finalSocketError (QAbstractSocket::SocketError, const QString&);
-		void sslErrors (const QList<QSslError>&, const ICanHaveSslErrors::ISslErrorsReaction_ptr&);
+		void sslErrors (const QList<QSslError>&);
 	};
 }

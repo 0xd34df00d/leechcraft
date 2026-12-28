@@ -7,10 +7,9 @@
  **********************************************************************/
 
 #include "sslerrorshandler.h"
+#include <algorithm>
 #include <QTimer>
-#include <QtDebug>
 #include <QXmppClient.h>
-#include <QPointer>
 
 namespace LC
 {
@@ -18,59 +17,65 @@ namespace Azoth
 {
 namespace Xoox
 {
-	SslErrorsHandler::SslErrorsHandler (QXmppClient *client)
-	: QObject { client }
+	SslErrorsHandler::SslErrorsHandler (QXmppClient& client)
+	: QObject { &client }
 	, Client_ { client }
 	{
-		Client_->configuration ().setIgnoreSslErrors (false);
-		connect (Client_,
-				SIGNAL (sslErrors (QList<QSslError>)),
+		connect (&client,
+				&QXmppClient::sslErrors,
 				this,
-				SLOT (handleSslErrors (QList<QSslError>)));
-	}
-
-	void SslErrorsHandler::EmitAborted ()
-	{
-		emit aborted ();
+				&SslErrorsHandler::HandleSslErrors);
+		connect (&client,
+				&QXmppClient::connected,
+				this,
+				[this] { Refused_.clear (); });
 	}
 
 	namespace
 	{
-		class SslErrorsReaction final : public ICanHaveSslErrors::ISslErrorsReaction
+		bool AreAllAccepted (const QList<QSslError>& errors, const QList<QSslError>& accepted)
 		{
-			QXmppClient * const Client_;
-
-			const QPointer<SslErrorsHandler> Handler_;
-		public:
-			SslErrorsReaction (QXmppClient *client, SslErrorsHandler *handler)
-			: Client_ { client }
-			, Handler_ { handler }
-			{
-			}
-
-			void Ignore () override
-			{
-				qDebug () << Q_FUNC_INFO;
-
-				Client_->configuration ().setIgnoreSslErrors (true);
-
-				QTimer::singleShot (0, [client = Client_] { client->configuration ().setIgnoreSslErrors (false); });
-			}
-
-			void Abort () override
-			{
-				qDebug () << Q_FUNC_INFO;
-
-				Client_->configuration ().setIgnoreSslErrors (false);
-				if (Handler_)
-					Handler_->EmitAborted ();
-			}
-		};
+			return std::ranges::all_of (errors, [&] (const QSslError& error) { return accepted.contains (error); });
+		}
 	}
 
-	void SslErrorsHandler::handleSslErrors (const QList<QSslError>& errors)
+	void SslErrorsHandler::SetAccepted (const QList<QSslError>& accepted)
 	{
-		emit sslErrors (errors, std::make_shared<SslErrorsReaction> (Client_, this));
+		Accepted_ = accepted;
+
+		if (Refused_.isEmpty () || !AreAllAccepted (Refused_, Accepted_))
+			return;
+
+		Refused_.clear ();
+		emit refusalLifted ();
+	}
+
+	bool SslErrorsHandler::IsRefusing () const
+	{
+		return IsRefusing_;
+	}
+
+	void SslErrorsHandler::HandleSslErrors (const QList<QSslError>& errors)
+	{
+		if (AreAllAccepted (errors, Accepted_))
+		{
+			// the client reads this once its signal returns
+			Client_.configuration ().setIgnoreSslErrors (true);
+			QTimer::singleShot (0, this, [this] { Client_.configuration ().setIgnoreSslErrors (false); });
+			return;
+		}
+
+		IsRefusing_ = true;
+		// the client emits `sslErrors` again when it is disconnected inside the signal
+		QTimer::singleShot (0,
+				this,
+				[this, errors]
+				{
+					IsRefusing_ = false;
+					Client_.disconnectFromServer ();
+					Refused_ = errors;
+					emit refused (errors);
+				});
 	}
 }
 }

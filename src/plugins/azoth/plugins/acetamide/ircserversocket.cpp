@@ -8,6 +8,7 @@
  **********************************************************************/
 
 #include "ircserversocket.h"
+#include <algorithm>
 #include <QSslSocket>
 #include <QTcpSocket>
 #include <QTimer>
@@ -18,6 +19,7 @@
 #include <util/sys/encodingconverter.h>
 #include "ircserverhandler.h"
 #include "clientconnection.h"
+#include "ircaccount.h"
 
 namespace LC::Azoth::Acetamide
 {
@@ -89,7 +91,7 @@ namespace LC::Azoth::Acetamide
 							<< error
 							<< "after" << RetriesCount_ << "retries;"
 							<< socket->errorString ();
-					if (++RetriesCount_ > MaxRetriesCount)
+					if (IsSslRefused_ || ++RetriesCount_ > MaxRetriesCount)
 					{
 						emit finalSocketError (error, socket->errorString ());
 						return;
@@ -178,33 +180,18 @@ namespace LC::Azoth::Acetamide
 				[] (const auto& ptr) -> QTcpSocket* { return ptr.get (); });
 	}
 
-	namespace
-	{
-		class SslErrorsReaction final : public ICanHaveSslErrors::ISslErrorsReaction
-		{
-			std::weak_ptr<QSslSocket> Sock_;
-		public:
-			explicit SslErrorsReaction (const std::shared_ptr<QSslSocket>& sock)
-			: Sock_ { sock }
-			{
-			}
-
-			void Ignore () override
-			{
-				if (const auto sock = Sock_.lock ())
-					sock->ignoreSslErrors ();
-			}
-
-			void Abort () override
-			{
-			}
-		};
-	}
-
 	void IrcServerSocket::HandleSslErrors (const QList<QSslError>& errors)
 	{
-		Util::Visit (Socket_,
-				[&] (const Ssl_ptr& s) { emit sslErrors (errors, std::make_shared<SslErrorsReaction> (s)); },
-				[] (auto) { qWarning () << Q_FUNC_INFO << "expected SSL socket"; });
+		const auto& accepted = ISH_->GetAccount ()->GetAcceptedSslErrors ();
+		if (std::ranges::all_of (errors, [&] (const QSslError& error) { return accepted.contains (error); }))
+		{
+			Util::Visit (Socket_,
+					[] (const Ssl_ptr& s) { s->ignoreSslErrors (); },
+					[] (auto) { qWarning () << Q_FUNC_INFO << "expected SSL socket"; });
+			return;
+		}
+
+		IsSslRefused_ = true;
+		emit sslErrors (errors);
 	}
 }

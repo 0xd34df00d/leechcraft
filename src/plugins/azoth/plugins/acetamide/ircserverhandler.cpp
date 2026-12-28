@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "ircserverhandler.h"
+#include <algorithm>
 #include <QTimer>
 #include <util/util.h>
 #include <util/sll/prelude.h>
@@ -772,8 +773,23 @@ namespace LC::Azoth::Acetamide
 				});
 		connect (Socket_.get (),
 				&IrcServerSocket::sslErrors,
-				Account_,
-				&IrcAccount::sslErrors);
+				this,
+				[this] (const QList<QSslError>& errors)
+				{
+					RefusedSslErrors_ = errors;
+					emit Account_->sslErrors (errors);
+				});
+	}
+
+	void IrcServerHandler::ReconnectIfSslErrorsAccepted ()
+	{
+		const auto& accepted = Account_->GetAcceptedSslErrors ();
+		const auto isAccepted = [&] (const QSslError& error) { return accepted.contains (error); };
+		if (RefusedSslErrors_.isEmpty () || !std::ranges::all_of (RefusedSslErrors_, isAccepted))
+			return;
+
+		RefusedSslErrors_.clear ();
+		ConnectToServer ();
 	}
 
 	void IrcServerHandler::DisconnectFromServer ()
