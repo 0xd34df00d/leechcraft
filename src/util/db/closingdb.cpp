@@ -7,19 +7,20 @@
  **********************************************************************/
 
 #include "closingdb.h"
-#include <QtDebug>
 
 namespace LC::Util
 {
 	ClosingDB::ClosingDB (const QString& driver, const QString& connName)
-	: DB_ { QSqlDatabase::contains (connName) ?
-				QSqlDatabase::database (connName) :
-				QSqlDatabase::addDatabase (driver, connName) }
+	: DB_ { QSqlDatabase::addDatabase (driver, connName) }
 	{
 	}
 
 	ClosingDB::~ClosingDB ()
 	{
+		const auto connName = DB_.connectionName ();
+		// Qt warns when a connection is removed while a handle to it is alive
+		DB_ = {};
+		QSqlDatabase::removeDatabase (connName);
 	}
 
 	ClosingDB::operator const QSqlDatabase& () const
