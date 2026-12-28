@@ -24,6 +24,7 @@
 #include <util/sll/prelude.h>
 #include <util/sll/qobjectrefcast.h>
 #include <util/sll/qtutil.h>
+#include <util/sll/trackingpointer.h>
 #include <util/sll/visitor.h>
 #include <util/sll/void.h>
 #include <util/sys/util.h>
@@ -66,13 +67,13 @@
 #include "serverhistorywidget.h"
 #include "avatarsmanager.h"
 
-using SingleEntryActor_f = std::function<void (LC::Azoth::ICLEntry*)> ;
-using MultiEntryActor_f = std::function<void (QList<LC::Azoth::ICLEntry*>)> ;
+using TrackedEntries_t = QList<LC::Util::TrackingPointer<LC::Azoth::ICLEntry>>;
+
+using SingleEntryActor_f = std::function<void (LC::Azoth::ICLEntry*)>;
+using MultiEntryActor_f = std::function<void (TrackedEntries_t)>;
 
 using EntryActor_f = std::variant<LC::Util::Void, SingleEntryActor_f, MultiEntryActor_f>;
 Q_DECLARE_METATYPE (EntryActor_f);
-
-using EntriesList_t = QList<LC::Azoth::ICLEntry*>;
 
 namespace LC
 {
@@ -80,6 +81,15 @@ namespace Azoth
 {
 	namespace
 	{
+		QList<ICLEntry*> GetAlive (const TrackedEntries_t& entries)
+		{
+			QList<ICLEntry*> result;
+			for (const auto& entry : entries)
+				if (const auto alive = entry.GetOrNull ())
+					result << alive;
+			return result;
+		}
+
 		void DrawAttention (ICLEntry *entry)
 		{
 			const auto iha = qobject_cast<IHaveAttention*> (entry->GetQObject ());
@@ -129,7 +139,7 @@ namespace Azoth
 			entry->SetEntryName (newName);
 		}
 
-		void ChangeGroups (QList<ICLEntry*> entries)
+		void ChangeGroups (TrackedEntries_t entries)
 		{
 			const auto& groups = entries.first ()->Groups ();
 			const auto& allGroups = Core::Instance ().GetChatGroups ();
@@ -155,7 +165,7 @@ namespace Azoth
 			return mucEntry ? mucEntry->GetRealId (*entry) : QString ();
 		}
 
-		void SendDirectedStatus (QList<ICLEntry*> entries)
+		void SendDirectedStatus (TrackedEntries_t entries)
 		{
 			QString variant;
 			if (entries.size () == 1)
@@ -192,7 +202,7 @@ namespace Azoth
 				return;
 
 			const EntryStatus st (dia.GetState (), dia.GetStatusText ());
-			for (const auto entry : entries)
+			for (const auto& entry : entries)
 			{
 				auto ihds = qobject_cast<IHaveDirectedStatus*> (entry->GetQObject ());
 				ihds->SendDirectedStatus (st, variant);
@@ -265,7 +275,7 @@ namespace Azoth
 			riex->SuggestItems (items, entry->GetQObject (), dia.GetShareMessage ());
 		}
 
-		void ChangeNick (const QList<ICLEntry*>& entries)
+		void ChangeNick (const TrackedEntries_t& entries)
 		{
 			auto mucEntry = qobject_cast<IMUCEntry*> (entries.at (0)->GetQObject ());
 			const auto& nick = mucEntry->GetNick ();
@@ -456,22 +466,22 @@ namespace Azoth
 		}
 
 		void ChangePermMulti (const TargetPerm& target,
-				const QList<ICLEntry*>& entries,
+				const TrackedEntries_t& entries,
 				const QString& text = QString (),
 				bool global = false)
 		{
-			for (const auto entry : entries)
+			for (const auto& entry : entries)
 				ChangePerm (target, *entry, text, global);
 		}
 
-		void ChangePermAdvanced (const TargetPerm& target, const QList<ICLEntry*>& entries)
+		void ChangePermAdvanced (const TargetPerm& target, const TrackedEntries_t& entries)
 		{
 			const auto& entry = entries.front ();
 
 			if (!qobject_cast<IMUCPerms*> (entry->GetParentCLEntryObject ()))
 				return;
 
-			AdvancedPermChangeDialog dia (entries, target.Class_, target.Perm_);
+			AdvancedPermChangeDialog dia (GetAlive (entries), target.Class_, target.Perm_);
 			if (dia.exec () != QDialog::Accepted)
 				return;
 
@@ -703,7 +713,10 @@ namespace Azoth
 
 	namespace
 	{
-		void DuplicateMenu (QAction *parentAction, QAction *refAction, QObject *receiver, const QList<ICLEntry*>& entries)
+		void DuplicateMenu (QAction *parentAction,
+				QAction *refAction,
+				QObject *receiver,
+				const TrackedEntries_t& entries)
 		{
 			auto menu = new QMenu (parentAction->text ());
 			parentAction->setMenu (menu);
@@ -743,8 +756,10 @@ namespace Azoth
 			UpdateActionsForEntry (entry);
 		}
 
+		const TrackedEntries_t tracked (entries.begin (), entries.end ());
+
 		QList<QAction*> result;
-		auto setter = [&result, &entries, parent, this] (const ActionsVector_t pairs) -> void
+		auto setter = [&result, &entries, &tracked, parent, this] (const ActionsVector_t pairs) -> void
 		{
 			for (auto pair : pairs)
 			{
@@ -766,7 +781,7 @@ namespace Azoth
 				if (!refAction->menu ())
 				{
 					action->setSeparator (refAction->isSeparator ());
-					action->setProperty ("Azoth/Entries", QVariant::fromValue (entries));
+					action->setProperty ("Azoth/Entries", QVariant::fromValue (tracked));
 					action->setProperty ("Azoth/EntryActor",
 							refActorVar.isNull () ?
 									QVariant::fromValue (pair.second) :
@@ -779,7 +794,7 @@ namespace Azoth
 							SLOT (handleActoredActionTriggered ()));
 				}
 				else
-					DuplicateMenu (action, refAction, this, entries);
+					DuplicateMenu (action, refAction, this, tracked);
 				result << action;
 			}
 		};
@@ -836,15 +851,16 @@ namespace Azoth
 						text);
 		}
 
-		void ManipulateAuth (const QString& text, const QList<ICLEntry*>& entries, bool withReason,
+		void ManipulateAuth (const QString& text, const TrackedEntries_t& entries, bool withReason,
 				std::function<void (IAuthable*, const QString&)> func)
 		{
-			const auto& authables = Util::Map (entries, [] (ICLEntry *entry) { return qobject_cast<IAuthable*> (entry->GetQObject ()); });
+			const auto& authables = Util::Map (GetAlive (entries),
+					[] (ICLEntry *entry) { return qobject_cast<IAuthable*> (entry->GetQObject ()); });
 			if (authables.isEmpty ())
 			{
 				qWarning () << Q_FUNC_INFO
 						<< "no authables in"
-						<< entries;
+						<< GetAlive (entries);
 				return;
 			}
 
@@ -965,7 +981,7 @@ namespace Azoth
 					this, SLOT (handleActoredActionTriggered ()));
 			grantAuth->setProperty ("Azoth/EntryActor",
 					QVariant::fromValue<EntryActor_f> ({
-						[] (const QList<ICLEntry*>& entries)
+						[] (const TrackedEntries_t& entries)
 						{
 							ManipulateAuth (tr ("Enter reason for granting authorization to %1:"),
 									entries,
@@ -978,7 +994,7 @@ namespace Azoth
 					this, SLOT (handleActoredActionTriggered ()));
 			grantAuthReason->setProperty ("Azoth/EntryActor",
 					QVariant::fromValue<EntryActor_f> ({
-						[] (const QList<ICLEntry*>& entries)
+						[] (const TrackedEntries_t& entries)
 						{
 							ManipulateAuth (tr ("Enter reason for granting authorization to %1:"),
 									entries,
@@ -991,7 +1007,7 @@ namespace Azoth
 					this, SLOT (handleActoredActionTriggered ()));
 			revokeAuth->setProperty ("Azoth/EntryActor",
 					QVariant::fromValue<EntryActor_f> ({
-						[] (const QList<ICLEntry*>& entries)
+						[] (const TrackedEntries_t& entries)
 						{
 							ManipulateAuth (tr ("Enter reason for revoking authorization from %1:"),
 									entries,
@@ -1004,7 +1020,7 @@ namespace Azoth
 					this, SLOT (handleActoredActionTriggered ()));
 			revokeAuthReason->setProperty ("Azoth/EntryActor",
 					QVariant::fromValue<EntryActor_f> ({
-						[] (const QList<ICLEntry*>& entries)
+						[] (const TrackedEntries_t& entries)
 						{
 							ManipulateAuth (tr ("Enter reason for revoking authorization from %1:"),
 									entries,
@@ -1017,7 +1033,7 @@ namespace Azoth
 					this, SLOT (handleActoredActionTriggered ()));
 			unsubscribe->setProperty ("Azoth/EntryActor",
 					QVariant::fromValue<EntryActor_f> ({
-						[] (const QList<ICLEntry*>& entries)
+						[] (const TrackedEntries_t& entries)
 						{
 							ManipulateAuth (tr ("Enter reason for unsubscribing from %1:"),
 									entries,
@@ -1030,7 +1046,7 @@ namespace Azoth
 					this, SLOT (handleActoredActionTriggered ()));
 			unsubscribeReason->setProperty ("Azoth/EntryActor",
 					QVariant::fromValue<EntryActor_f> ({
-						[] (const QList<ICLEntry*>& entries)
+						[] (const TrackedEntries_t& entries)
 						{
 							ManipulateAuth (tr ("Enter reason for unsubscribing from %1:"),
 									entries,
@@ -1043,7 +1059,7 @@ namespace Azoth
 					this, SLOT (handleActoredActionTriggered ()));
 			rerequest->setProperty ("Azoth/EntryActor",
 					QVariant::fromValue<EntryActor_f> ({
-						[] (const QList<ICLEntry*>& entries)
+						[] (const TrackedEntries_t& entries)
 						{
 							ManipulateAuth (tr ("Enter reason for rerequesting authorization from %1:"),
 									entries,
@@ -1056,7 +1072,7 @@ namespace Azoth
 					this, SLOT (handleActoredActionTriggered ()));
 			rerequestReason->setProperty ("Azoth/EntryActor",
 					QVariant::fromValue<EntryActor_f> ({
-						[] (const QList<ICLEntry*>& entries)
+						[] (const TrackedEntries_t& entries)
 						{
 							ManipulateAuth (tr ("Enter reason for rerequesting authorization from %1:"),
 									entries,
@@ -1075,8 +1091,8 @@ namespace Azoth
 				Action2Areas_ [block] << CLEAAContactListCtxtMenu;
 				block->setProperty ("Azoth/EntryActor",
 						QVariant::fromValue<EntryActor_f> ({
-							[ihb] (const QList<ICLEntry*>& entries)
-								{ ihb->SuggestToBlacklist (entries); }
+							[ihb] (const TrackedEntries_t& entries)
+								{ ihb->SuggestToBlacklist (GetAlive (entries)); }
 						}));
 			}
 
@@ -1170,7 +1186,7 @@ namespace Azoth
 							permAct->setProperty ("Azoth/TargetPerm", perm);
 
 							const TargetPerm target { .Class_ = permClass, .Perm_ = perm };
-							auto fixedActor = [actor, target] (const QList<ICLEntry*>& entries)
+							auto fixedActor = [actor, target] (const TrackedEntries_t& entries)
 									{ actor (entries, target); };
 							permAct->setProperty ("Azoth/EntryActor",
 									QVariant::fromValue<EntryActor_f> (MultiEntryActor_f (fixedActor)));
@@ -1183,7 +1199,7 @@ namespace Azoth
 					};
 
 					addPossible (changeClass,
-							[] (const QList<ICLEntry*>& es, const TargetPerm& target)
+							[] (const TrackedEntries_t& es, const TargetPerm& target)
 								{ ChangePermMulti (target, es); });
 
 					changeClass->addSeparator ();
@@ -1192,7 +1208,7 @@ namespace Azoth
 							"reason or global flag"));
 
 					addPossible (advanced,
-							[] (const QList<ICLEntry*>& es, const TargetPerm& target)
+							[] (const TrackedEntries_t& es, const TargetPerm& target)
 								{ ChangePermAdvanced (target, es); });
 				}
 
@@ -1384,14 +1400,18 @@ namespace Azoth
 
 	namespace
 	{
-		QList<ICLEntry*> GetEntriesFromAction (QAction *action)
+		TrackedEntries_t GetEntriesFromAction (QAction *action)
 		{
 			if (const auto entry = action->property ("Azoth/Entry").value<ICLEntry*> ())
 				return { entry };
 
 			const auto& entriesVar = action->property ("Azoth/Entries");
 			if (entriesVar.isValid ())
-				return entriesVar.value<EntriesList_t> ();
+			{
+				auto entries = entriesVar.value<TrackedEntries_t> ();
+				entries.removeIf ([] (const auto& entry) { return !entry; });
+				return entries;
+			}
 
 			qWarning () << Q_FUNC_INFO
 					<< "neither Entry nor Entries properties are set for"
@@ -1425,8 +1445,9 @@ namespace Azoth
 		Util::Visit (function,
 				[&entries] (const SingleEntryActor_f& actor)
 				{
-					for (const auto entry : entries)
-						actor (entry);
+					for (const auto& entry : entries)
+						if (const auto alive = entry.GetOrNull ())
+							actor (alive);
 				},
 				[&entries] (const MultiEntryActor_f& actor) { actor (entries); },
 				[action] (const Util::Void&)
