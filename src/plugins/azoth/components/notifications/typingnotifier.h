@@ -14,11 +14,12 @@
 namespace LC::Azoth
 {
 	class EntriesManager;
-	class EntryNotifier;
 }
 
 namespace LC::Azoth::Notifications
 {
+	class EntryNotifier;
+
 	class TypingNotifier : public QObject
 	{
 		EntryNotifier& Notifier_;

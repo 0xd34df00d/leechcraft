@@ -331,7 +331,7 @@ namespace Azoth
 
 	QList<AN::FieldData> Plugin::GetANFields () const
 	{
-		return EntryNotifier::GetANFields ();
+		return Notifications::EntryNotifier::GetANFields ();
 	}
 
 	void Plugin::InitTransfers ()

@@ -21,7 +21,7 @@
 
 namespace LC::Azoth
 {
-	void AuthorizeEntry (EntryNotifier& notifier, ICLEntry *entry)
+	void AuthorizeEntry (Notifications::EntryNotifier& notifier, ICLEntry *entry)
 	{
 		const auto account = entry->GetParentAccount ();
 		account->Authorize (entry->GetQObject ());
@@ -30,7 +30,7 @@ namespace LC::Azoth
 		notifier.Cancel<Notifications::AuthRequest> (*entry);
 	}
 
-	void DenyAuthForEntry (EntryNotifier& notifier, ICLEntry *entry)
+	void DenyAuthForEntry (Notifications::EntryNotifier& notifier, ICLEntry *entry)
 	{
 		const auto account = entry->GetParentAccount ();
 		account->DenyAuth (entry->GetQObject ());

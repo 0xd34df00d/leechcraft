@@ -15,15 +15,19 @@
 #include "interfaces/azoth/iclentry.h"
 #include "interfaces/azoth/imucentry.h"
 
+namespace LC::Azoth::Notifications
+{
+	class EntryNotifier;
+}
+
 namespace LC::Azoth
 {
 	class IAccount;
 
 	class EntriesManager;
-	class EntryNotifier;
 
-	void AuthorizeEntry (EntryNotifier&, ICLEntry*);
-	void DenyAuthForEntry (EntryNotifier&, ICLEntry*);
+	void AuthorizeEntry (Notifications::EntryNotifier&, ICLEntry*);
+	void DenyAuthForEntry (Notifications::EntryNotifier&, ICLEntry*);
 
 	QList<Util::PlainTextString> GetMucParticipants (const EntriesManager&, const GlobalPersistentId& mucEntryId);
 

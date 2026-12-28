@@ -17,13 +17,14 @@ namespace LC::Azoth
 	class AccountsManager;
 	class EntriesManager;
 	class MessagesManager;
-	class EntryNotifier;
 
 	struct IncomingMessageInfo;
 }
 
 namespace LC::Azoth::Notifications
 {
+	class EntryNotifier;
+
 	class EntryEvents : public QObject
 	{
 		EntryNotifier& Notifier_;

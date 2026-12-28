@@ -125,7 +125,7 @@ namespace LC::Azoth
 	, XferJobManager_ (new TransferJobManager { AvatarsManager_.get (), Accounts_ })
 	, CLModel_ (new CLModel (TooltipManager_, Entries_, *ChatTabsManager_, *XferJobManager_, this))
 	, CoreCommandsManager_ (new CoreCommandsManager (this))
-	, EntryNotifier_ (new EntryNotifier (AvatarsManager_.get (), Entries_, *ChatTabsManager_))
+	, EntryNotifier_ (new Notifications::EntryNotifier (AvatarsManager_.get (), Entries_, *ChatTabsManager_))
 	, ActionsManager_ (new ActionsManager (*EntryNotifier_, *AvatarsManager_, this))
 	, ItemIconManager_ (new AnimatedIconManager<QStandardItem*> ([] (QStandardItem *it, const QIcon& ic)
 						{ it->setIcon (ic); }))

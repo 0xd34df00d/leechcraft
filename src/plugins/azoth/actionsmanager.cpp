@@ -491,7 +491,7 @@ namespace Azoth
 		const ActionsVector_t BeforeRolesNames_;
 		const ActionsVector_t AfterRolesNames_;
 
-		ActionsVectors (EntryNotifier& notifier, AvatarsManager& am)
+		ActionsVectors (Notifications::EntryNotifier& notifier, AvatarsManager& am)
 		: BeforeRolesNames_
 		{
 			{
@@ -604,7 +604,7 @@ namespace Azoth
 		}
 	};
 
-	ActionsManager::ActionsManager (EntryNotifier& notifier, AvatarsManager& am, QObject *parent)
+	ActionsManager::ActionsManager (Notifications::EntryNotifier& notifier, AvatarsManager& am, QObject *parent)
 	: QObject { parent }
 	, AvatarsManager_ { am }
 	, EntryNotifier_ { notifier }

@@ -35,6 +35,11 @@ namespace LC::Util
 	class WkFontsWidget;
 }
 
+namespace LC::Azoth::Notifications
+{
+	class EntryNotifier;
+}
+
 namespace LC::Azoth
 {
 	class ICLEntry;
@@ -58,7 +63,6 @@ namespace LC::Azoth
 	class CustomChatStyleManager;
 	class CLTooltipManager;
 	class CoreCommandsManager;
-	class EntryNotifier;
 	class AvatarsManager;
 	class HistorySyncer;
 
@@ -94,7 +98,7 @@ namespace LC::Azoth
 		typedef QHash<ICLEntry*, QList<QStandardItem*>> Entry2Items_t;
 		Entry2Items_t Entry2Items_;
 
-		std::shared_ptr<EntryNotifier> EntryNotifier_;
+		std::shared_ptr<Notifications::EntryNotifier> EntryNotifier_;
 		ActionsManager *ActionsManager_;
 
 		AnimatedIconManager<QStandardItem*> *ItemIconManager_;

@@ -138,9 +138,9 @@ namespace LC::Azoth
 
 		e.Additional_ [AN::Field::IMChatHasBeenOpened] = Core::Instance ().GetChatTabsManager ()->HasChatBeenOpened (info.Conversation_.GetGlobalStrongestId ());
 
-		e.Additional_.insert (EntryNotifier::SourceFields (info.Actor_));
+		e.Additional_.insert (Notifications::EntryNotifier::SourceFields (info.Actor_));
 		if (const auto room = RoomOf (info.Actor_))
-			e.Additional_.insert (EntryNotifier::RoomFields (*room));
+			e.Additional_.insert (Notifications::EntryNotifier::RoomFields (*room));
 
 		const auto srcId = info.Actor_.GetGlobalStrongestId ();
 		const auto& avatarGetter = [srcId, &mgr = info.Avatars_] { return mgr.GetAvatarImage (srcId, IAvatarsManager::NotificationSize); };

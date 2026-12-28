@@ -40,7 +40,10 @@ namespace LC::Azoth
 	struct EntryStatus;
 	struct IncomingMessageInfo;
 	struct MoodInfo;
+}
 
+namespace LC::Azoth::Notifications
+{
 	class EntryNotifier : public QObject
 	{
 		Q_OBJECT
@@ -60,34 +63,34 @@ namespace LC::Azoth
 		void CreateBecomesOnlineRule (const ICLEntry&);
 		void CreateParticipantEnterRule (const IMUCEntry&, const Util::PlainTextString& nick);
 
-		template<Notifications::KnownEvent Event>
+		template<KnownEvent Event>
 		void Cancel (const ICLEntry& conversation);
 
 		void CancelAll (quint64 conversationStableId);
 
-		void Notify (ICLEntry& conversation, const Notifications::IncomingMessage& event);
-		void Notify (ICLEntry& conversation, const Notifications::AuthRequest& event);
-		void Notify (ICLEntry& conversation, const Notifications::TheirSubscription& event);
-		void Notify (ICLEntry& conversation, const Notifications::OurSubscription& event);
-		void Notify (ICLEntry& conversation, const Notifications::AttentionRequest& event);
-		void Notify (ICLEntry& conversation, const Notifications::StatusChange& event);
-		void Notify (ICLEntry& conversation, const Notifications::PepChange<ActivityInfo>& event);
-		void Notify (ICLEntry& conversation, const Notifications::PepChange<LocationInfo>& event);
-		void Notify (ICLEntry& conversation, const Notifications::PepChange<MoodInfo>& event);
-		void Notify (ICLEntry& conversation, const Notifications::PepChange<Media::AudioInfo>& event);
-		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
+		void Notify (ICLEntry& conversation, const IncomingMessage& event);
+		void Notify (ICLEntry& conversation, const AuthRequest& event);
+		void Notify (ICLEntry& conversation, const TheirSubscription& event);
+		void Notify (ICLEntry& conversation, const OurSubscription& event);
+		void Notify (ICLEntry& conversation, const AttentionRequest& event);
+		void Notify (ICLEntry& conversation, const StatusChange& event);
+		void Notify (ICLEntry& conversation, const PepChange<ActivityInfo>& event);
+		void Notify (ICLEntry& conversation, const PepChange<LocationInfo>& event);
+		void Notify (ICLEntry& conversation, const PepChange<MoodInfo>& event);
+		void Notify (ICLEntry& conversation, const PepChange<Media::AudioInfo>& event);
+		void Notify (ICLEntry& conversation, const Typing& event);
 	private:
 		struct EntryEvent;
 		struct MessageData;
 		struct PreparedData;
 
 		template<typename T>
-		void NotifyPep (ICLEntry&, const Notifications::PepChange<T>&, const Util::PlainTextString&, std::invocable<const T&> auto);
+		void NotifyPep (ICLEntry&, const PepChange<T>&, const Util::PlainTextString&, std::invocable<const T&> auto);
 
-		template<Notifications::KnownEvent Event>
+		template<KnownEvent Event>
 		void SendNotification (const Event&, const EntryEvent& n, const MessageData&);
 
-		template<Notifications::KnownEvent Event>
+		template<KnownEvent Event>
 		void SendNotification (const Event&, const EntryEvent& n, const PreparedData&);
 	signals:
 		void hookGotAuthRequest (LC::IHookProxy_ptr proxy,
