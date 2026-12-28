@@ -11,6 +11,7 @@
 #include <optional>
 #include <variant>
 #include <QCoreApplication>
+#include <util/sll/richtextstring.h>
 #include "ui_authenticationdialog.h"
 
 namespace LC::NamAuth
@@ -42,7 +43,7 @@ namespace LC::NamAuth
 		QList<QLineEdit*> RefusedEdits_;
 		std::optional<Answer> Answer_;
 	public:
-		AuthenticationDialog (const QString& message,
+		AuthenticationDialog (const Util::RichTextString& message,
 				const std::optional<Refused>&,
 				QWidget *parent = nullptr);
 

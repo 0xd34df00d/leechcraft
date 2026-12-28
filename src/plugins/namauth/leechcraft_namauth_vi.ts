@@ -28,7 +28,7 @@
     <name>LC::NamAuth::NamHandler</name>
     <message>
         <location filename="namhandler.cpp" line="43"/>
-        <source>%1 (%2) requires authentication.</source>
+        <source>%1 requires authentication.</source>
         <oldsource>%1&lt;br /&gt;&lt;em&gt;%2&lt;/em&gt;&lt;br /&gt;requires authentication.</oldsource>
         <translation type="unfinished"></translation>
     </message>

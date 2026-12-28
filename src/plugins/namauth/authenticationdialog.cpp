@@ -21,13 +21,14 @@ namespace LC::NamAuth
 		}
 	}
 
-	AuthenticationDialog::AuthenticationDialog (const QString& message,
+	AuthenticationDialog::AuthenticationDialog (const Util::RichTextString& message,
 			const std::optional<Refused>& maybeRefused,
 			QWidget *parent)
 	: QDialog { parent }
 	{
 		Ui_.setupUi (this);
-		Ui_.Message_->setText (message);
+		Ui_.Message_->setTextFormat (Qt::RichText);
+		Ui_.Message_->setText (message.ToHtml ());
 
 		Ui_.Refused_->setVisible (maybeRefused.has_value ());
 		if (maybeRefused)

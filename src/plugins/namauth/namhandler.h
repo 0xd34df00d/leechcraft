@@ -9,6 +9,7 @@
 #pragma once
 
 #include <optional>
+#include <variant>
 #include <QCoreApplication>
 #include <QHash>
 #include <QObject>
@@ -21,6 +22,7 @@ class QNetworkAccessManager;
 class QNetworkReply;
 class QNetworkProxy;
 class QAuthenticator;
+class QUrl;
 
 namespace LC::NamAuth
 {
@@ -44,6 +46,8 @@ namespace LC::NamAuth
 			QString Password_;
 		};
 
+		using Asker = std::variant<QUrl, QNetworkProxy>;
+
 		SQLStorageBackend SB_;
 
 		QHash<Site, SQLStorageBackend::AuthRecord> SessionCredentials_;
@@ -52,9 +56,9 @@ namespace LC::NamAuth
 	public:
 		explicit NamHandler (QNetworkAccessManager&);
 	private:
-		void DoCommonAuth (const QString&, const Credentials& refused, QAuthenticator*);
+		void DoCommonAuth (const Asker&, const Credentials& refused, QAuthenticator*);
 		std::optional<SQLStorageBackend::AuthRecord> GetCredentials (const Site&) const;
-		Util::ContextTask<void> Ask (Site, Credentials refused);
+		Util::ContextTask<void> Ask (Site, Asker, Credentials refused);
 
 		LC_CORO_CONTEXT
 	};

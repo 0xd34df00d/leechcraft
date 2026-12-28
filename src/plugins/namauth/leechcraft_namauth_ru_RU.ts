@@ -29,9 +29,9 @@
     <message>
         <location filename="namhandler.cpp" line="85"/>
         <location filename="namhandler.cpp" line="95"/>
-        <source>%1 (%2) requires authentication.</source>
+        <source>%1 requires authentication.</source>
         <oldsource>%1&lt;br /&gt;&lt;em&gt;%2&lt;/em&gt;&lt;br /&gt;requires authentication.</oldsource>
-        <translation>%1 (%2) запрашивает аутентификацию.</translation>
+        <translation>%1 запрашивает аутентификацию.</translation>
     </message>
 </context>
 <context>

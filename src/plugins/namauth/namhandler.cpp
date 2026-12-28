@@ -13,6 +13,7 @@
 #include <QNetworkProxy>
 #include <QUrl>
 #include <util/sll/qtutil.h>
+#include <util/sll/richtextstring.h>
 #include <util/sll/util.h>
 #include <util/sll/visitor.h>
 #include <util/threads/coro/context.h>
@@ -31,10 +32,15 @@ namespace LC::NamAuth
 			return root.toString ();
 		}
 
+		QString GetAddress (const QNetworkProxy& proxy)
+		{
+			return u"%1:%2"_qsv.arg (proxy.hostName (), QString::number (proxy.port ()));
+		}
+
 		QString GetContext (const QNetworkProxy& proxy)
 		{
 			const auto kind = proxy.type () == QNetworkProxy::Socks5Proxy ? "socks5"_ql : "http"_ql;
-			return u"proxy-%1://%2:%3"_qsv.arg (kind, proxy.hostName (), QString::number (proxy.port ()));
+			return u"proxy-%1://%2"_qsv.arg (kind, GetAddress (proxy));
 		}
 	}
 
@@ -45,7 +51,7 @@ namespace LC::NamAuth
 				this,
 				[this] (QNetworkReply *reply, QAuthenticator *auth)
 				{
-					DoCommonAuth (GetContext (reply->url ()), { auth->user (), auth->password () }, auth);
+					DoCommonAuth (reply->url (), { auth->user (), auth->password () }, auth);
 				});
 		connect (&nam,
 				&QNetworkAccessManager::proxyAuthenticationRequired,
@@ -56,13 +62,14 @@ namespace LC::NamAuth
 					const auto& refused = proxy.type () == QNetworkProxy::Socks5Proxy ?
 							Credentials { proxy.user (), proxy.password () } :
 							Credentials { auth->user (), auth->password () };
-					DoCommonAuth (GetContext (proxy), refused, auth);
+					DoCommonAuth (proxy, refused, auth);
 				});
 	}
 
-	void NamHandler::DoCommonAuth (const QString& context, const Credentials& refused, QAuthenticator *authen)
+	void NamHandler::DoCommonAuth (const Asker& asker, const Credentials& refused, QAuthenticator *authen)
 	{
 		const auto& realm = authen->realm ();
+		const auto& context = Util::Visit (asker, [] (const auto& who) { return GetContext (who); });
 		// a null string is stored as SQL NULL, which no lookup matches
 		const Site site { realm.isNull () ? ""_qs : realm, context };
 
@@ -75,7 +82,7 @@ namespace LC::NamAuth
 		}
 
 		if (!OpenQuestions_.contains (site) && !Declined_.contains (site))
-			Ask (site, refused);
+			Ask (site, asker, refused);
 	}
 
 	std::optional<SQLStorageBackend::AuthRecord> NamHandler::GetCredentials (const Site& site) const
@@ -87,15 +94,30 @@ namespace LC::NamAuth
 		return SB_.GetAuth (site.Realm_, site.Context_);
 	}
 
-	Util::ContextTask<void> NamHandler::Ask (Site site, Credentials refused)
+	Util::ContextTask<void> NamHandler::Ask (Site site, Asker asker, Credentials refused)
 	{
 		co_await Util::AddContext { CoroContext_ };
 
 		OpenQuestions_ << site;
 		const auto guard = Util::MakeScopeGuard ([this, site] { OpenQuestions_.remove (site); });
 
-		const auto& msg = tr ("%1 (%2) requires authentication.")
-				.arg (site.Realm_.toHtmlEscaped (), "<em>" + site.Context_.toHtmlEscaped () + "</em>");
+		const auto& question = Util::Visit (asker,
+				[] (const QUrl& url)
+				{
+					return Util::PlainTextString { tr ("%1 requires authentication.") }
+							.Arg (Util::Name (GetContext (url)));
+				},
+				[] (const QNetworkProxy& proxy)
+				{
+					const auto& pattern = proxy.type () == QNetworkProxy::Socks5Proxy ?
+							tr ("The SOCKS5 proxy %1 requires authentication.") :
+							tr ("The HTTP proxy %1 requires authentication.");
+					return Util::PlainTextString { pattern }.Arg (Util::Name (GetAddress (proxy)));
+				});
+		const auto& realm = Util::Name (site.Realm_);
+		const auto& saying = realm.IsEmpty () ?
+				Util::RichTextString {} :
+				Util::PlainTextString { tr ("It says: %1.") }.Arg (realm);
 
 		std::optional<AuthenticationDialog::Refused> maybeRefused;
 		if (!refused.Login_.isEmpty () || !refused.Password_.isEmpty ())
@@ -111,7 +133,7 @@ namespace LC::NamAuth
 			};
 		}
 
-		AuthenticationDialog dia { msg, maybeRefused };
+		AuthenticationDialog dia { Util::Unlines ({ question, saying }), maybeRefused };
 		dia.show ();
 		co_await Util::Signal { dia, &QDialog::finished };
 
