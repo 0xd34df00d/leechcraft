@@ -20,7 +20,7 @@
 #include "components/managers/accountsmanager.h"
 #include "components/managers/entriesmanager.h"
 #include "components/managers/messagesmanager.h"
-#include "notificationsmanager.h"
+#include "entrynotifier.h"
 #include "types.h"
 
 namespace LC::Azoth::Notifications
@@ -28,11 +28,11 @@ namespace LC::Azoth::Notifications
 	namespace
 	{
 		template<typename Event>
-		auto ForwardAs (NotificationsManager& notifications, typename Event::Kind kind)
+		auto ForwardAs (EntryNotifier& notifier, typename Event::Kind kind)
 		{
-			return [&notifications, kind] (ICLEntry& entry, const QString& msg)
+			return [&notifier, kind] (ICLEntry& entry, const QString& msg)
 			{
-				notifications.Notify (entry, Event { .Message_ = Util::PlainTextString { msg }, .Kind_ = kind });
+				notifier.Notify (entry, Event { .Message_ = Util::PlainTextString { msg }, .Kind_ = kind });
 			};
 		}
 	}
@@ -40,10 +40,10 @@ namespace LC::Azoth::Notifications
 	EntryEvents::EntryEvents (const AccountsManager& accounts,
 			const EntriesManager& entries,
 			const MessagesManager& messages,
-			NotificationsManager& notifications,
+			EntryNotifier& notifier,
 			QObject* parent)
 	: QObject { parent }
-	, Notifications_ { notifications }
+	, Notifier_ { notifier }
 	{
 		connect (&messages,
 				&MessagesManager::receivedMessage,
@@ -76,25 +76,25 @@ namespace LC::Azoth::Notifications
 								if (proxy->IsCancelled ())
 									return;
 									*/
-								Notifications_.Notify (entry, AuthRequest { Util::PlainTextString { msg } });
+								Notifier_.Notify (entry, AuthRequest { Util::PlainTextString { msg } });
 							});
 
 					connect (&emitter,
 							&Emitters::Account::itemSubscribed,
 							this,
-							ForwardAs<TheirSubscription> (Notifications_, TheirSubscription::Kind::Subscribed));
+							ForwardAs<TheirSubscription> (Notifier_, TheirSubscription::Kind::Subscribed));
 					connect (&emitter,
 							qOverload<ICLEntry&, const QString&> (&Emitters::Account::itemUnsubscribed),
 							this,
-							ForwardAs<TheirSubscription> (Notifications_, TheirSubscription::Kind::Unsubscribed));
+							ForwardAs<TheirSubscription> (Notifier_, TheirSubscription::Kind::Unsubscribed));
 					connect (&emitter,
 							&Emitters::Account::itemGrantedSubscription,
 							this,
-							ForwardAs<OurSubscription> (Notifications_, OurSubscription::Kind::Granted));
+							ForwardAs<OurSubscription> (Notifier_, OurSubscription::Kind::Granted));
 					connect (&emitter,
 							&Emitters::Account::itemCancelledSubscription,
 							this,
-							ForwardAs<OurSubscription> (Notifications_, OurSubscription::Kind::Cancelled));
+							ForwardAs<OurSubscription> (Notifier_, OurSubscription::Kind::Cancelled));
 				});
 		connect (&accounts,
 				&AccountsManager::accountRemoved,
@@ -117,12 +117,12 @@ namespace LC::Azoth::Notifications
 						connect (&iha->GetAttentionEmitter (),
 								&Emitters::Attention::attentionDrawn,
 								this,
-								[&] (const auto& text) { Notifications_.Notify (entry, AttentionRequest { text }); });
+								[&] (const auto& text) { Notifier_.Notify (entry, AttentionRequest { text }); });
 
 					const auto notifyPepChange = [&]<typename T> (const std::optional<T>& info)
 					{
 						if (IsOnline (entry.GetStatus ().State_))
-							Notifications_.Notify (entry, info ? PepChange<T> { PepSet { *info } } : PepClear<T> {});
+							Notifier_.Notify (entry, info ? PepChange<T> { PepSet { *info } } : PepClear<T> {});
 					};
 
 					if (const auto ihca = entry.GetAs<IHaveContactActivity> ())
@@ -172,7 +172,7 @@ namespace LC::Azoth::Notifications
 		if (!info.IsUnread_)
 			return;
 
-		Notifications_.Notify (GetConversation (msg),
+		Notifier_.Notify (GetConversation (msg),
 				{
 					.Actor_ = qobject_ref_cast<ICLEntry> (msg.OtherPart ()),
 					.Message_ = Util::PlainTextString { msg.GetBody () },
@@ -191,7 +191,7 @@ namespace LC::Azoth::Notifications
 			extAcc && extAcc->GetSelfContact () == entry.GetQObject ())
 			return;
 
-		Notifications_.Notify (entry,
+		Notifier_.Notify (entry,
 				StatusChange
 				{
 					.Variant_ = variant,

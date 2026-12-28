@@ -6,7 +6,7 @@
  * (See accompanying file LICENSE or copy at https://www.boost.org/LICENSE_1_0.txt)
  **********************************************************************/
 
-#include "notificationsmanager.h"
+#include "entrynotifier.h"
 #include <utility>
 #include <util/gui/util.h>
 #include <util/sll/enumarray.h>
@@ -47,7 +47,7 @@
 
 namespace LC::Azoth
 {
-	QList<AN::FieldData> NotificationsManager::GetANFields ()
+	QList<AN::FieldData> EntryNotifier::GetANFields ()
 	{
 		const QStringList havingMsgField
 		{
@@ -206,7 +206,7 @@ namespace LC::Azoth
 		}
 	}
 
-	QVariantMap NotificationsManager::SourceFields (const ICLEntry& entry)
+	QVariantMap EntryNotifier::SourceFields (const ICLEntry& entry)
 	{
 		return FieldsOf (entry,
 				Source::Name,
@@ -216,7 +216,7 @@ namespace LC::Azoth
 				Source::Internal::GlobalStrongestId);
 	}
 
-	QVariantMap NotificationsManager::RoomFields (const IMUCEntry& room)
+	QVariantMap EntryNotifier::RoomFields (const IMUCEntry& room)
 	{
 		return FieldsOf (room.AsCLEntry (),
 				Room::Name,
@@ -287,7 +287,7 @@ namespace LC::Azoth
 		}
 	}
 
-	NotificationsManager::NotificationsManager (AvatarsManager *am,
+	EntryNotifier::EntryNotifier (AvatarsManager *am,
 			const EntriesManager& entries,
 			ChatTabsManager& tabs,
 			QObject *parent)
@@ -300,7 +300,7 @@ namespace LC::Azoth
 		connect (&entries,
 				&EntriesManager::stableIdShadowed,
 				this,
-				&NotificationsManager::CancelAll);
+				&EntryNotifier::CancelAll);
 	}
 
 	namespace
@@ -318,7 +318,7 @@ namespace LC::Azoth
 		}
 	}
 
-	void NotificationsManager::CreateChangesStateRule (const ICLEntry& entry)
+	void EntryNotifier::CreateChangesStateRule (const ICLEntry& entry)
 	{
 		const auto& ruleName = Util::PlainTextString { tr ("Notify when %1 changes state") }
 				.Arg (FormatNameWithAddress (entry));
@@ -332,7 +332,7 @@ namespace LC::Azoth
 		EntityMgr_.HandleEntity (e);
 	}
 
-	void NotificationsManager::CreateBecomesOnlineRule (const ICLEntry& entry)
+	void EntryNotifier::CreateBecomesOnlineRule (const ICLEntry& entry)
 	{
 		const auto& ruleName = Util::PlainTextString { tr ("Notify when %1 becomes online") }
 				.Arg (FormatNameWithAddress (entry));
@@ -346,7 +346,7 @@ namespace LC::Azoth
 		EntityMgr_.HandleEntity (e);
 	}
 
-	void NotificationsManager::CreateParticipantEnterRule (const IMUCEntry& mucEntry, const Util::PlainTextString& nick)
+	void EntryNotifier::CreateParticipantEnterRule (const IMUCEntry& mucEntry, const Util::PlainTextString& nick)
 	{
 		const auto& mucCLEntry = mucEntry.AsCLEntry ();
 		const auto& ruleName = Util::PlainTextString { tr ("Notify when %1 joins %2") }
@@ -365,7 +365,7 @@ namespace LC::Azoth
 		EntityMgr_.HandleEntity (e);
 	}
 
-	struct NotificationsManager::EntryEvent
+	struct EntryNotifier::EntryEvent
 	{
 		ICLEntry& Conversation_;
 		ICLEntry& Actor_ = Conversation_;
@@ -380,7 +380,7 @@ namespace LC::Azoth
 		bool IsAdvanced_;
 	};
 
-	struct NotificationsManager::MessageData
+	struct EntryNotifier::MessageData
 	{
 		Util::PlainTextString MessagefulTitle_;
 		Util::RichTextString MessagefulContent_;
@@ -389,7 +389,7 @@ namespace LC::Azoth
 		Util::RichTextString MessagelessContent_;
 	};
 
-	struct NotificationsManager::PreparedData
+	struct EntryNotifier::PreparedData
 	{
 		Util::PlainTextString Title_ = Notifications::EventTitle;
 		Util::RichTextString Body_;
@@ -513,17 +513,17 @@ namespace LC::Azoth
 	}
 
 	template<Notifications::KnownEvent Event>
-	void NotificationsManager::Cancel (const ICLEntry& conversation)
+	void EntryNotifier::Cancel (const ICLEntry& conversation)
 	{
 		RunCancel<Event> (EntriesMgr_.GetSessionStableId (conversation));
 	}
 
-	void NotificationsManager::CancelAll (quint64 conversationStableId)
+	void EntryNotifier::CancelAll (quint64 conversationStableId)
 	{
 		RunCancel (conversationStableId, Notifications::AllEvents {});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::IncomingMessage& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::IncomingMessage& event)
 	{
 		const auto& actorName = event.Actor_.GetEntryName ();
 		const auto& message = event.Message_;
@@ -558,7 +558,7 @@ namespace LC::Azoth
 				});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::AuthRequest& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::AuthRequest& event)
 	{
 		const Util::PlainTextString pattern { tr ("%1 requested subscription") };
 		SendNotification (event,
@@ -581,7 +581,7 @@ namespace LC::Azoth
 				});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::TheirSubscription& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::TheirSubscription& event)
 	{
 		using enum Notifications::TheirSubscription::Kind;
 		const auto pattern = Util::MakeEnumArray ({
@@ -602,7 +602,7 @@ namespace LC::Azoth
 				});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::OurSubscription& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::OurSubscription& event)
 	{
 		using enum Notifications::OurSubscription::Kind;
 		const auto pattern = Util::MakeEnumArray ({
@@ -623,7 +623,7 @@ namespace LC::Azoth
 				});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::StatusChange& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::StatusChange& event)
 	{
 		const auto& name = event.Variant_.isEmpty () ?
 				conversation.GetEntryName () :
@@ -652,7 +652,7 @@ namespace LC::Azoth
 				});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<ActivityInfo>& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::PepChange<ActivityInfo>& event)
 	{
 		NotifyPep (conversation, event, Util::PlainTextString { tr ("%1 is not doing anything anymore.") },
 				[&] (const ActivityInfo& info)
@@ -688,7 +688,7 @@ namespace LC::Azoth
 		}
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<LocationInfo>& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::PepChange<LocationInfo>& event)
 	{
 		NotifyPep (conversation, event, Util::PlainTextString { tr ("%1 is not sharing location anymore.") },
 				[&] (const LocationInfo& info)
@@ -707,7 +707,7 @@ namespace LC::Azoth
 				});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<MoodInfo>& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::PepChange<MoodInfo>& event)
 	{
 		NotifyPep (conversation, event, Util::PlainTextString { tr ("%1 is not in any particular mood anymore.") },
 				[&] (const MoodInfo& info)
@@ -736,7 +736,7 @@ namespace LC::Azoth
 		}
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::PepChange<Media::AudioInfo>& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::PepChange<Media::AudioInfo>& event)
 	{
 		NotifyPep (conversation, event, Util::PlainTextString { tr ("%1 is not listening to anything anymore") },
 				[&] (const Media::AudioInfo& info)
@@ -757,7 +757,7 @@ namespace LC::Azoth
 	}
 
 	template<typename T>
-	void NotificationsManager::NotifyPep (ICLEntry& conversation,
+	void EntryNotifier::NotifyPep (ICLEntry& conversation,
 			const Notifications::PepChange<T>& event,
 			const Util::PlainTextString& pepClearMessage,
 			std::invocable<const T&> auto pepSetMessageData)
@@ -778,7 +778,7 @@ namespace LC::Azoth
 				});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::Typing& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::Typing& event)
 	{
 		const auto openAction = [&] { TabsMgr_.OpenChat (conversation, true); };
 		SendNotification (event,
@@ -793,7 +793,7 @@ namespace LC::Azoth
 				});
 	}
 
-	void NotificationsManager::Notify (ICLEntry& conversation, const Notifications::AttentionRequest& event)
+	void EntryNotifier::Notify (ICLEntry& conversation, const Notifications::AttentionRequest& event)
 	{
 		const auto pattern = Util::PlainTextString { tr ("%1 has requested your attention") };
 
@@ -837,7 +837,7 @@ namespace LC::Azoth
 	}
 
 	template<Notifications::KnownEvent Event>
-	void NotificationsManager::SendNotification (const Event& event, const EntryEvent& n, const MessageData& msg)
+	void EntryNotifier::SendNotification (const Event& event, const EntryEvent& n, const MessageData& msg)
 	{
 		const auto showMsg = Notifications::AreMessageBodiesAllowed ();
 		const auto& message = GetMessage (event);
@@ -851,7 +851,7 @@ namespace LC::Azoth
 	}
 
 	template<Notifications::KnownEvent Event>
-	void NotificationsManager::SendNotification (const Event& event, const EntryEvent& n, const PreparedData& data)
+	void EntryNotifier::SendNotification (const Event& event, const EntryEvent& n, const PreparedData& data)
 	{
 		auto e = Util::MakeNotification (data.Title_,
 				data.Body_,
@@ -900,15 +900,15 @@ namespace LC::Azoth
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}
 
-	template void NotificationsManager::Cancel<Notifications::IncomingMessage> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::AuthRequest> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::OurSubscription> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::AttentionRequest> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::StatusChange> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::PepChange<ActivityInfo>> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::PepChange<LocationInfo>> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::PepChange<MoodInfo>> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::PepChange<Media::AudioInfo>> (const ICLEntry&);
-	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::IncomingMessage> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::AuthRequest> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::TheirSubscription> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::OurSubscription> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::AttentionRequest> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::StatusChange> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::PepChange<ActivityInfo>> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::PepChange<LocationInfo>> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::PepChange<MoodInfo>> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::PepChange<Media::AudioInfo>> (const ICLEntry&);
+	template void EntryNotifier::Cancel<Notifications::Typing> (const ICLEntry&);
 }

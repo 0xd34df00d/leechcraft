@@ -65,7 +65,7 @@
 #include "components/dialogs/joinconferencedialog.h"
 #include "components/notifications/accountnotifier.h"
 #include "components/notifications/entryevents.h"
-#include "components/notifications/notificationsmanager.h"
+#include "components/notifications/entrynotifier.h"
 #include "components/notifications/typingnotifier.h"
 #include "components/roster/clmodel.h"
 #include "components/roster/cltooltipmanager.h"
@@ -125,8 +125,8 @@ namespace LC::Azoth
 	, XferJobManager_ (new TransferJobManager { AvatarsManager_.get (), Accounts_ })
 	, CLModel_ (new CLModel (TooltipManager_, Entries_, *ChatTabsManager_, *XferJobManager_, this))
 	, CoreCommandsManager_ (new CoreCommandsManager (this))
-	, NotificationsManager_ (new NotificationsManager (AvatarsManager_.get (), Entries_, *ChatTabsManager_))
-	, ActionsManager_ (new ActionsManager (*NotificationsManager_, *AvatarsManager_, this))
+	, EntryNotifier_ (new EntryNotifier (AvatarsManager_.get (), Entries_, *ChatTabsManager_))
+	, ActionsManager_ (new ActionsManager (*EntryNotifier_, *AvatarsManager_, this))
 	, ItemIconManager_ (new AnimatedIconManager<QStandardItem*> ([] (QStandardItem *it, const QIcon& ic)
 						{ it->setIcon (ic); }))
 	, SmilesOptionsModel_ (new SourceTrackingModel<IEmoticonResourceSource> ({ tr ("Smile pack") }))
@@ -140,8 +140,8 @@ namespace LC::Azoth
 	{
 		// TODO de-Core-ification: this should be stack-owned after all the args instead of `QObject`-owned
 		new Notifications::AccountNotifier { Accounts_, this };
-		new Notifications::EntryEvents { Accounts_, Entries_, Messages_, *NotificationsManager_, this };
-		new Notifications::TypingNotifier { Entries_, *NotificationsManager_, this };
+		new Notifications::EntryEvents { Accounts_, Entries_, Messages_, *EntryNotifier_, this };
+		new Notifications::TypingNotifier { Entries_, *EntryNotifier_, this };
 
 		connect (&Messages_,
 				&MessagesManager::receivedMessage,
@@ -158,8 +158,8 @@ namespace LC::Azoth
 				[&] (QObject *entryObj)
 				{
 					handleClearUnreadMsgCount (entryObj);
-					NotificationsManager_->Cancel<Notifications::IncomingMessage> (qobject_ref_cast<ICLEntry> (entryObj));
-					NotificationsManager_->Cancel<Notifications::AttentionRequest> (qobject_ref_cast<ICLEntry> (entryObj));
+					EntryNotifier_->Cancel<Notifications::IncomingMessage> (qobject_ref_cast<ICLEntry> (entryObj));
+					EntryNotifier_->Cancel<Notifications::AttentionRequest> (qobject_ref_cast<ICLEntry> (entryObj));
 				});
 
 		connect (&Entries_,
@@ -244,7 +244,7 @@ namespace LC::Azoth
 		ShortcutManager_.reset (new Util::ShortcutManager (proxy, pluginObject));
 		CustomStatusesManager_.reset (new CustomStatusesManager);
 
-		PluginManager_->RegisterHookable (NotificationsManager_.get ());
+		PluginManager_->RegisterHookable (EntryNotifier_.get ());
 
 		auto addSOM = [this] (const QByteArray& option)
 		{

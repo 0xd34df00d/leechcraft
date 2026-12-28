@@ -10,16 +10,16 @@
 #include "interfaces/azoth/iclentry.h"
 #include "util/azoth/util.h"
 #include "components/managers/entriesmanager.h"
-#include "notificationsmanager.h"
+#include "entrynotifier.h"
 #include "types.h"
 
 namespace LC::Azoth::Notifications
 {
 	TypingNotifier::TypingNotifier (const EntriesManager& entriesMgr,
-			NotificationsManager& notifications,
+			EntryNotifier& notifier,
 			QObject *parent)
 	: QObject { parent }
-	, Notifications_ { notifications }
+	, Notifier_ { notifier }
 	{
 		entriesMgr.OnEachEntry (*this,
 				[this] (ICLEntry& entry)
@@ -47,7 +47,7 @@ namespace LC::Azoth::Notifications
 					for (const auto entry : entries)
 						if (const auto variants = TypingVariants_.take (entry->GetGlobalStrongestId ());
 							!variants.isEmpty ())
-							Notifications_.Cancel<Typing> (*entry);
+							Notifier_.Cancel<Typing> (*entry);
 				});
 		connect (&entriesMgr,
 				&EntriesManager::strongestIdChanged,
@@ -90,7 +90,7 @@ namespace LC::Azoth::Notifications
 	{
 		if (const auto variants = TypingVariants_.find (entry.GetGlobalStrongestId ());
 			RemoveVariant (TypingVariants_, variants, variant) == ContactTypingEdge::Changed)
-			Notifications_.Cancel<Typing> (entry);
+			Notifier_.Cancel<Typing> (entry);
 	}
 
 	void TypingNotifier::HandleChatPartStateChanged (ICLEntry& entry, ChatPartState state, const QString& variant)
@@ -106,7 +106,7 @@ namespace LC::Azoth::Notifications
 			variants == TypingVariants_.end ())
 		{
 			TypingVariants_.insert (id, { variant });
-			Notifications_.Notify (entry, Typing {});
+			Notifier_.Notify (entry, Typing {});
 		}
 		else
 			variants->insert (variant);

@@ -16,26 +16,26 @@
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/imucentry.h>
 #include "util/azoth/util.h"
-#include "components/notifications/notificationsmanager.h"
+#include "components/notifications/entrynotifier.h"
 #include "../../core.h"
 
 namespace LC::Azoth
 {
-	void AuthorizeEntry (NotificationsManager& notifications, ICLEntry *entry)
+	void AuthorizeEntry (EntryNotifier& notifier, ICLEntry *entry)
 	{
 		const auto account = entry->GetParentAccount ();
 		account->Authorize (entry->GetQObject ());
 		account->RequestAuth (entry->GetConventionalId ().ToString ());
 
-		notifications.Cancel<Notifications::AuthRequest> (*entry);
+		notifier.Cancel<Notifications::AuthRequest> (*entry);
 	}
 
-	void DenyAuthForEntry (NotificationsManager& notifications, ICLEntry *entry)
+	void DenyAuthForEntry (EntryNotifier& notifier, ICLEntry *entry)
 	{
 		const auto account = entry->GetParentAccount ();
 		account->DenyAuth (entry->GetQObject ());
 
-		notifications.Cancel<Notifications::AuthRequest> (*entry);
+		notifier.Cancel<Notifications::AuthRequest> (*entry);
 	}
 
 	QList<Util::PlainTextString> GetMucParticipants (const EntriesManager& entries, const GlobalPersistentId& entryId)

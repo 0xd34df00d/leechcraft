@@ -56,7 +56,7 @@
 #include "components/dialogs/setstatusdialog.h"
 #include "components/dialogs/filesenddialog.h"
 #include "components/dialogs/advancedpermchangedialog.h"
-#include "components/notifications/notificationsmanager.h"
+#include "components/notifications/entrynotifier.h"
 #include "components/util/entries.h"
 #include "components/util/gui.h"
 #include "core.h"
@@ -491,7 +491,7 @@ namespace Azoth
 		const ActionsVector_t BeforeRolesNames_;
 		const ActionsVector_t AfterRolesNames_;
 
-		ActionsVectors (NotificationsManager& notifications, AvatarsManager& am)
+		ActionsVectors (EntryNotifier& notifier, AvatarsManager& am)
 		: BeforeRolesNames_
 		{
 			{
@@ -597,18 +597,18 @@ namespace Azoth
 					})
 			},
 			{ "leave", SingleEntryActor_f (Leave) },
-			{ "authorize", SingleEntryActor_f (std::bind_front (AuthorizeEntry, std::ref (notifications))) },
-			{ "denyauth", SingleEntryActor_f (std::bind_front (DenyAuthForEntry, std::ref (notifications))) }
+			{ "authorize", SingleEntryActor_f (std::bind_front (AuthorizeEntry, std::ref (notifier))) },
+			{ "denyauth", SingleEntryActor_f (std::bind_front (DenyAuthForEntry, std::ref (notifier))) }
 		}
 		{
 		}
 	};
 
-	ActionsManager::ActionsManager (NotificationsManager& nm, AvatarsManager& am, QObject *parent)
+	ActionsManager::ActionsManager (EntryNotifier& notifier, AvatarsManager& am, QObject *parent)
 	: QObject { parent }
 	, AvatarsManager_ { am }
-	, NotificationsManager_ { nm }
-	, ActionsVectors_ { std::make_shared<ActionsVectors> (nm, am) }
+	, EntryNotifier_ { notifier }
+	, ActionsVectors_ { std::make_shared<ActionsVectors> (notifier, am) }
 	{
 	}
 
@@ -1083,10 +1083,10 @@ namespace Azoth
 		{
 			notifyMenu->addAction (tr ("changes state"),
 					this,
-					[this, entry] { NotificationsManager_.CreateChangesStateRule (*entry); });
+					[this, entry] { EntryNotifier_.CreateChangesStateRule (*entry); });
 			notifyMenu->addAction (tr ("becomes online"),
 					this,
-					[this, entry] { NotificationsManager_.CreateBecomesOnlineRule (*entry); });
+					[this, entry] { EntryNotifier_.CreateBecomesOnlineRule (*entry); });
 		}
 		else
 			notifyMenu->addAction (tr ("participant enters..."),
@@ -1098,7 +1098,7 @@ namespace Azoth
 								"LeechCraft",
 								tr ("Enter the nick of the participant to alert for:")) };
 						if (!nick.IsEmpty () && entryGuard)
-							NotificationsManager_.CreateParticipantEnterRule (qobject_ref_cast<IMUCEntry> (entry->GetQObject ()), nick);
+							EntryNotifier_.CreateParticipantEnterRule (qobject_ref_cast<IMUCEntry> (entry->GetQObject ()), nick);
 					});
 
 		const auto accObj = entry->GetParentAccount ()->GetQObject ();

@@ -23,14 +23,14 @@ namespace Azoth
 	class IAuthable;
 	class ServerHistoryWidget;
 	class AvatarsManager;
-	class NotificationsManager;
+	class EntryNotifier;
 
 	class ActionsManager : public QObject
 	{
 		Q_OBJECT
 
 		AvatarsManager& AvatarsManager_;
-		NotificationsManager& NotificationsManager_;
+		EntryNotifier& EntryNotifier_;
 
 		typedef QHash<const ICLEntry*, QHash<QByteArray, QAction*>> Entry2Actions_t;
 		Entry2Actions_t Entry2Actions_;
@@ -51,7 +51,7 @@ namespace Azoth
 		typedef QHash<const QAction*, QList<CLEntryActionArea>> Action2Areas_t;
 		Action2Areas_t Action2Areas_;
 	public:
-		ActionsManager (NotificationsManager&, AvatarsManager&, QObject* = nullptr);
+		ActionsManager (EntryNotifier&, AvatarsManager&, QObject* = nullptr);
 
 		QList<QAction*> GetEntryActions (ICLEntry *entry);
 		QList<QAction*> CreateEntriesActions (QList<ICLEntry*> entries, QObject *parent);

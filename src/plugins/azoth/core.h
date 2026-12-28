@@ -58,7 +58,7 @@ namespace LC::Azoth
 	class CustomChatStyleManager;
 	class CLTooltipManager;
 	class CoreCommandsManager;
-	class NotificationsManager;
+	class EntryNotifier;
 	class AvatarsManager;
 	class HistorySyncer;
 
@@ -94,7 +94,7 @@ namespace LC::Azoth
 		typedef QHash<ICLEntry*, QList<QStandardItem*>> Entry2Items_t;
 		Entry2Items_t Entry2Items_;
 
-		std::shared_ptr<NotificationsManager> NotificationsManager_;
+		std::shared_ptr<EntryNotifier> EntryNotifier_;
 		ActionsManager *ActionsManager_;
 
 		AnimatedIconManager<QStandardItem*> *ItemIconManager_;

@@ -36,7 +36,7 @@
 #include "util/azoth/entryidops.h"
 #include "util/azoth/util.h"
 #include "components/chat/chattab.h"
-#include "components/notifications/notificationsmanager.h"
+#include "components/notifications/entrynotifier.h"
 #include "components/roster/mainwidget.h"
 #include "components/transfers/representationhandler.h"
 #include "components/transfers/transferjobmanager.h"
@@ -331,7 +331,7 @@ namespace Azoth
 
 	QList<AN::FieldData> Plugin::GetANFields () const
 	{
-		return NotificationsManager::GetANFields ();
+		return EntryNotifier::GetANFields ();
 	}
 
 	void Plugin::InitTransfers ()

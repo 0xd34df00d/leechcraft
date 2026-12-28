@@ -41,7 +41,7 @@ namespace LC::Azoth
 	struct IncomingMessageInfo;
 	struct MoodInfo;
 
-	class NotificationsManager : public QObject
+	class EntryNotifier : public QObject
 	{
 		Q_OBJECT
 
@@ -54,7 +54,7 @@ namespace LC::Azoth
 		static QVariantMap SourceFields (const ICLEntry&);
 		static QVariantMap RoomFields (const IMUCEntry&);
 
-		NotificationsManager (AvatarsManager*, const EntriesManager&, ChatTabsManager&, QObject* = nullptr);
+		EntryNotifier (AvatarsManager*, const EntriesManager&, ChatTabsManager&, QObject* = nullptr);
 
 		void CreateChangesStateRule (const ICLEntry&);
 		void CreateBecomesOnlineRule (const ICLEntry&);
