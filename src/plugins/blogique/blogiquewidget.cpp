@@ -943,29 +943,24 @@ namespace Blogique
 		co_await Util::AddContext { CoroContext_ };
 		const auto guard = co_await EntryMutex_.Lock ();
 
-		if (EntryChanged_)
+		if (!EntryChanged_)
 		{
-			const auto res = co_await Util::Dialogs::Question (this,
-					"LeechCraft Blogique",
-					tr ("Do you want to save current entry?"),
-					QMessageBox::Yes | QMessageBox::No);
-			switch (res)
-			{
-			case QMessageBox::Yes:
-				if (!co_await SaveDraft ())
-					WarnEmptyEntry ();
-				// keep an edit that came in during the save
-				if (!EntryChanged_)
-					ClearEntry ();
-				break;
-			case QMessageBox::No:
-				ClearEntry ();
-				break;
-			default:
-				co_return;
-			}
+			ClearEntry ();
+			co_return;
 		}
-		else
+
+		if (!co_await Util::Dialogs::Confirm (this,
+					"LeechCraft Blogique",
+					Util::PlainTextString { tr ("Do you want to save current entry?") }))
+		{
+			ClearEntry ();
+			co_return;
+		}
+
+		if (!co_await SaveDraft ())
+			WarnEmptyEntry ();
+		// keep an edit that came in during the save
+		if (!EntryChanged_)
 			ClearEntry ();
 	}
 

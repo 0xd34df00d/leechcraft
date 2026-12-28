@@ -618,14 +618,13 @@ namespace OTRoid
 
 		const auto guard = Util::MakeScopeGuard ([this, accName] { PrivkeyCreationTasks_.remove (accName); });
 
-		if (confirm && co_await Util::Dialogs::Question (nullptr,
+		if (confirm && !co_await Util::Dialogs::Confirm (nullptr,
 				"Azoth OTRoid",
-				tr ("Private keys for account %1 need to be generated. This takes some "
+				Util::PlainTextString { tr ("Private keys for account %1 need to be generated. This takes some "
 					"time (up to a couple of minutes), although you can use "
 					"LeechCraft in the meantime. You will be notified when this process finishes. "
 					"Do you want to generate the keys now?")
-					.arg (hrAccName),
-				QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
+					.arg (hrAccName) }))
 			co_return KeyGenResult::Rejected;
 
 		const auto& notify = Util::MakeNotification ("Azoth OTRoid",
@@ -969,11 +968,10 @@ namespace OTRoid
 
 		if (!Entry2Action_ [entry->GetQObject ()].ToggleOtr_->isChecked ())
 		{
-			if (co_await Util::Dialogs::Question (nullptr,
+			if (!co_await Util::Dialogs::Confirm (nullptr,
 						"LeechCraft",
-						tr ("You need to start a private conversation before authentication "
-							"can take place. Do you want to start it?"),
-						QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
+						Util::PlainTextString { tr ("You need to start a private conversation before authentication "
+							"can take place. Do you want to start it?") }))
 				co_return;
 
 			if (co_await SetOtrState (entry, true) != OtrState::QuerySent)

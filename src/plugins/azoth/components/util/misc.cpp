@@ -59,9 +59,9 @@ namespace LC::Azoth
 		Util::Task<void> ConfirmAndSendFiles (TransferJobManager& transfers,
 				Util::TrackingPointer<ICLEntry> entry, QStringList paths, QWidget *parent)
 		{
-			const auto& text = QObject::tr ("Are you sure you want to send %n files to %1?", nullptr, paths.size ())
-					.arg (entry->GetEntryName ().UnsafeUnwrap ());
-			if (co_await Util::Dialogs::Question (parent, "Azoth", text) != QMessageBox::Yes || !entry)
+			const auto& pattern = QObject::tr ("Are you sure you want to send %n files to %1?", nullptr, paths.size ());
+			const auto& text = Util::PlainTextString { pattern }.Arg (entry->GetEntryName ());
+			if (!co_await Util::Dialogs::Confirm (parent, "Azoth", text) || !entry)
 				co_return;
 
 			for (const auto& path : paths)

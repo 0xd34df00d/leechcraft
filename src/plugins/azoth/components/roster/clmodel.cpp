@@ -137,7 +137,9 @@ namespace LC::Azoth
 			{
 				const auto& question = CLModel::tr ("Do you want to move %n contacts to the group %1?", nullptr, changes.size ())
 						.arg (group);
-				if (co_await Util::Dialogs::Question (GetDialogParent (), CLModel::tr ("Move contacts"), question) != QMessageBox::Yes)
+				if (!co_await Util::Dialogs::Confirm (GetDialogParent (),
+							CLModel::tr ("Move contacts"),
+							Util::PlainTextString { question }))
 					co_return;
 			}
 
