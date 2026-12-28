@@ -28,6 +28,14 @@ namespace LC::Util::Dialogs
 			co_return dia ? dia->result () : code.value_or (QDialog::Rejected);
 		}
 
+		// `QMessageBox::question ()` shows Yes and No unless told otherwise, its siblings show Ok.
+		QMessageBox::StandardButtons GetButtonsFor (QMessageBox::Icon icon)
+		{
+			return icon == QMessageBox::Question ?
+					QMessageBox::Yes | QMessageBox::No :
+					QMessageBox::Ok;
+		}
+
 		void SetDefaultButton (QMessageBox& box, QMessageBox::StandardButton defaultButton)
 		{
 			if (defaultButton != QMessageBox::NoButton)
@@ -110,9 +118,16 @@ namespace LC::Util::Dialogs
 
 	Task<QMessageBox::StandardButton> ShowMessageBox (QMessageBox::Icon icon,
 			QWidget *parent, const QString& title, const RichTextString& text,
-			QMessageBox::StandardButtons buttons, QMessageBox::StandardButton defaultButton)
+			std::optional<QMessageBox::StandardButtons> buttons, QMessageBox::StandardButton defaultButton)
 	{
-		const auto box = new QMessageBox { icon, title, text.ToHtml (), buttons, parent };
+		const auto box = new QMessageBox
+		{
+			icon,
+			title,
+			text.ToHtml (),
+			buttons.value_or (GetButtonsFor (icon)),
+			parent
+		};
 		box->setTextFormat (Qt::RichText);
 		SetDefaultButton (*box, defaultButton);
 		return AwaitAnswer (box);

@@ -49,7 +49,9 @@ namespace LC::Util::Dialogs
 	 * with @p icon in place of the function's name: the box is shown just
 	 * as they show it, but the call returns right away. The other
 	 * parameters mean the same, except that @p text is typed and is shown
-	 * as rich text. Awaiting the returned task yields what the static
+	 * as rich text. Without @p buttons the box gets the default ones of the
+	 * static function for @p icon: Yes and No for `QMessageBox::Question`,
+	 * Ok otherwise. Awaiting the returned task yields what the static
 	 * function would return, and is only needed to wait for the answer:
 	 * ```cpp
 	 * const auto answer = co_await Util::Dialogs::ShowMessageBox (QMessageBox::Question,
@@ -68,7 +70,7 @@ namespace LC::Util::Dialogs
 	 */
 	UTIL_GUI_API Task<QMessageBox::StandardButton> ShowMessageBox (QMessageBox::Icon icon,
 			QWidget *parent, const QString& title, const RichTextString& text,
-			QMessageBox::StandardButtons buttons = QMessageBox::Ok,
+			std::optional<QMessageBox::StandardButtons> buttons = {},
 			QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
 
 	/** @brief Asks a yes/no question in a message box.
