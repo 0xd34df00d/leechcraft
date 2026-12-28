@@ -18,5 +18,7 @@ namespace LC::Util
 	private slots:
 		void testPlainLiteral ();
 		void testMarkupDetection ();
+		void testPlainToMarkup_data ();
+		void testPlainToMarkup ();
 	};
 }

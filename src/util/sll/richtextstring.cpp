@@ -52,17 +52,26 @@ namespace LC::Util
 
 			QString markup;
 			markup.reserve (escaped.size ());
+			auto startsLine = false;
 			for (auto pos = escaped.cbegin (); pos != escaped.cend (); ++pos)
 			{
+				const auto next = pos + 1;
+
 				if (!IsLineBreak (*pos))
 				{
-					markup += *pos;
+					const auto isLostInRichText = *pos == QChar::Space &&
+							(startsLine || (next != escaped.cend () && *next == QChar::Space));
+					if (isLostInRichText)
+						markup += "&nbsp;"_ql;
+					else
+						markup += *pos;
+					startsLine = false;
 					continue;
 				}
 
 				markup += "<br/>"_ql;
+				startsLine = true;
 
-				const auto next = pos + 1;
 				if (*pos == QChar::CarriageReturn && next != escaped.cend () && *next == QChar::LineFeed)
 					pos = next;
 			}

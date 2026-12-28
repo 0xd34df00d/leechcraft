@@ -9,6 +9,7 @@
 #include "richtextstringtest.h"
 #include <QTest>
 #include <ctstring.h>
+#include <qtutil.h>
 #include <richtextstring.h>
 
 QTEST_APPLESS_MAIN (LC::Util::RichTextStringTest)
@@ -51,5 +52,37 @@ namespace LC::Util
 		QVERIFY (!LooksLikeMarkup ("&#;"_ct));
 		QVERIFY (!LooksLikeMarkup ("&amp"_ct));
 		QVERIFY (!LooksLikeMarkup (u"« %1 »"_ct));
+	}
+
+	void RichTextStringTest::testPlainToMarkup_data ()
+	{
+		QTest::addColumn<QString> ("plain");
+		QTest::addColumn<QString> ("markup");
+
+		QTest::newRow ("empty") << QString {} << QString {};
+		QTest::newRow ("single spaces") << "a b c"_qs << "a b c"_qs;
+		QTest::newRow ("characters of markup") << "a < b & \"c\" > d"_qs << "a &lt; b &amp; &quot;c&quot; &gt; d"_qs;
+		QTest::newRow ("spaces at the ends") << " a "_qs << " a "_qs;
+
+		QTest::newRow ("two spaces") << "a  b"_qs << "a&nbsp; b"_qs;
+		QTest::newRow ("three spaces") << "a   b"_qs << "a&nbsp;&nbsp; b"_qs;
+		QTest::newRow ("leading run") << "  a"_qs << "&nbsp; a"_qs;
+		QTest::newRow ("trailing run") << "a  "_qs << "a&nbsp; "_qs;
+		QTest::newRow ("only spaces") << "   "_qs << "&nbsp;&nbsp; "_qs;
+
+		QTest::newRow ("line break") << "a\nb"_qs << "a<br/>b"_qs;
+		QTest::newRow ("CR LF") << "a\r\nb"_qs << "a<br/>b"_qs;
+		QTest::newRow ("two line breaks") << "a\n\nb"_qs << "a<br/><br/>b"_qs;
+		QTest::newRow ("space before a line break") << "a \nb"_qs << "a <br/>b"_qs;
+		QTest::newRow ("space after a line break") << "a\n b"_qs << "a<br/>&nbsp;b"_qs;
+		QTest::newRow ("indented line") << "a\n    b"_qs << "a<br/>&nbsp;&nbsp;&nbsp; b"_qs;
+	}
+
+	void RichTextStringTest::testPlainToMarkup ()
+	{
+		QFETCH (QString, plain);
+		QFETCH (QString, markup);
+
+		QCOMPARE (RichTextString { PlainTextString { plain } }.ToHtml (), markup);
 	}
 }
