@@ -9,6 +9,7 @@
 #pragma once
 
 #include "interfaces/azoth/azothcommon.h"
+#include "typingtracker.h"
 
 namespace LC::Azoth
 {
@@ -29,6 +30,8 @@ namespace LC::Azoth::Notifications
 	{
 		EntryNotifier& Notifier_;
 		QHash<IAccount*, QDateTime> LastAccountStatusChange_;
+
+		TypingTracker TypingTracker_;
 	public:
 		explicit EntryEvents (const AccountsManager&, const EntriesManager&, const MessagesManager&, EntryNotifier&, QObject* = nullptr);
 	private:

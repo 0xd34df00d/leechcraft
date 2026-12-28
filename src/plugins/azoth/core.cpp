@@ -66,7 +66,6 @@
 #include "components/notifications/accountnotifier.h"
 #include "components/notifications/entryevents.h"
 #include "components/notifications/entrynotifier.h"
-#include "components/notifications/typingtracker.h"
 #include "components/roster/clmodel.h"
 #include "components/roster/cltooltipmanager.h"
 #include "components/transfers/transferjobmanager.h"
@@ -141,7 +140,6 @@ namespace LC::Azoth
 		// TODO de-Core-ification: this should be stack-owned after all the args instead of `QObject`-owned
 		new Notifications::AccountNotifier { Accounts_, this };
 		new Notifications::EntryEvents { Accounts_, Entries_, Messages_, *EntryNotifier_, this };
-		new Notifications::TypingTracker { Entries_, *EntryNotifier_, this };
 
 		connect (&Messages_,
 				&MessagesManager::receivedMessage,

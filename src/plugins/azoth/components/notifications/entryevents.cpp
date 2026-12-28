@@ -44,6 +44,7 @@ namespace LC::Azoth::Notifications
 			QObject* parent)
 	: QObject { parent }
 	, Notifier_ { notifier }
+	, TypingTracker_ { entries, notifier }
 	{
 		connect (&messages,
 				&MessagesManager::receivedMessage,
