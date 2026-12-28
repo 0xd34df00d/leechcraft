@@ -54,6 +54,11 @@ namespace LC::Util::Dialogs
 			co_return box->standardButton (box->clickedButton ());
 		}
 
+		Task<bool> IsYes (Task<QMessageBox::StandardButton> answer)
+		{
+			co_return co_await answer == QMessageBox::Yes;
+		}
+
 		QFileDialog* MakeFileDialog (const FileDialogParams& params, QFileDialog::FileMode mode)
 		{
 			const auto dia = new QFileDialog { params.Parent_, params.Caption_, params.Dir_, params.Filter_ };
@@ -120,6 +125,15 @@ namespace LC::Util::Dialogs
 		box->setTextFormat (Qt::RichText);
 		SetDefaultButton (*box, defaultButton);
 		return AwaitAnswer (box);
+	}
+
+	Task<bool> Confirm (QWidget *parent, const QString& title, const RichTextString& text)
+	{
+		return IsYes (ShowMessageBox (QMessageBox::Question,
+				parent,
+				title,
+				text,
+				QMessageBox::Yes | QMessageBox::No));
 	}
 
 	Task<QString> GetOpenFileName (const FileDialogParams& params)

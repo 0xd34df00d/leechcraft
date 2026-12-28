@@ -121,6 +121,22 @@ namespace LC::Util::Dialogs
 		return ShowMessageBox (QMessageBox::Critical, parent, title, text, buttons, defaultButton);
 	}
 
+	/** @brief Asks a yes/no question in a message box.
+	 *
+	 * Shows what `ShowMessageBox()` shows for `QMessageBox::Question` with
+	 * the Yes and No buttons:
+	 * ```cpp
+	 * if (!co_await Util::Dialogs::Confirm (this, title, text))
+	 * 	co_return;
+	 * ```
+	 *
+	 * @return Whether the answer is Yes, so `false` also if the box is
+	 * destroyed before it is answered, as it is along with its @p parent.
+	 *
+	 * @ingroup GuiUtil
+	 */
+	UTIL_GUI_API Task<bool> Confirm (QWidget *parent, const QString& title, const RichTextString& text);
+
 	/** @brief The parameters of the file dialogs.
 	 *
 	 * The fields mean the same as the like-named parameters of the static
