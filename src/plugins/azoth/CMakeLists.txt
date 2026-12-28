@@ -92,6 +92,7 @@ LC_DEFINE_PLUGIN (
 		components/notifications/notificationsmanager.cpp
 		components/notifications/types.cpp
 		components/notifications/typingnotifier.cpp
+		components/notifications/util.cpp
 		components/roster/clmodel.cpp
 		components/roster/cltooltipmanager.cpp
 		components/roster/contactlistdelegate.cpp

@@ -27,16 +27,12 @@ namespace Media
 	struct AudioInfo;
 }
 
-namespace LC
-{
-namespace Azoth
+namespace LC::Azoth
 {
 	class IMessage;
 	class ICLEntry;
 	class IMUCEntry;
-	class IAccount;
 
-	class AccountsManager;
 	class AvatarsManager;
 	class ChatTabsManager;
 	class EntriesManager;
@@ -58,7 +54,7 @@ namespace Azoth
 		static QVariantMap SourceFields (const ICLEntry&);
 		static QVariantMap RoomFields (const IMUCEntry&);
 
-		NotificationsManager (AvatarsManager*, const AccountsManager&, const EntriesManager&, ChatTabsManager&, QObject* = nullptr);
+		NotificationsManager (AvatarsManager*, const EntriesManager&, ChatTabsManager&, QObject* = nullptr);
 
 		void CreateChangesStateRule (const ICLEntry&);
 		void CreateBecomesOnlineRule (const ICLEntry&);
@@ -81,8 +77,6 @@ namespace Azoth
 		void Notify (ICLEntry& conversation, const Notifications::PepChange<Media::AudioInfo>& event);
 		void Notify (ICLEntry& conversation, const Notifications::Typing& event);
 	private:
-		void AddAccount (IAccount&);
-
 		struct EntryEvent;
 		struct MessageData;
 		struct PreparedData;
@@ -100,5 +94,4 @@ namespace Azoth
 				QObject *entry,
 				QString msg);
 	};
-}
 }

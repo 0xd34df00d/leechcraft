@@ -8,10 +8,13 @@
 
 #pragma once
 
+#include <QCoreApplication>
 #include <QObject>
 
 namespace LC::Azoth
 {
+	class IAccount;
+
 	class AccountsManager;
 }
 
@@ -19,7 +22,11 @@ namespace LC::Azoth::Notifications
 {
 	class AccountNotifier : public QObject
 	{
+		Q_DECLARE_TR_FUNCTIONS (LC::Azoth::Notifications::AccountNotifier)
 	public:
 		explicit AccountNotifier (const AccountsManager&, QObject *parent = nullptr);
+	private:
+		void NotifyNonRosterUnsub (const QString& entryId, const QString& msg);
+		void HandleMUCInvitation (IAccount& acc, const QVariantMap& ident, const QString& inviter, const QString& reason);
 	};
 }

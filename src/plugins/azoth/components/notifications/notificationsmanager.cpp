@@ -8,7 +8,6 @@
 
 #include "notificationsmanager.h"
 #include <utility>
-#include <QMainWindow>
 #include <util/gui/util.h>
 #include <util/sll/enumarray.h>
 #include <util/sll/prelude.h>
@@ -37,19 +36,16 @@
 #include "util/azoth/anconstants.h"
 #include "util/azoth/util.h"
 #include "components/dialogs/activitydialog.h"
-#include "components/dialogs/joinconferencedialog.h"
 #include "components/dialogs/mooddialog.h"
 #include "components/managers/entriesmanager.h"
 #include "components/util/entries.h"
-#include "xmlsettingsmanager.h"
 #include "core.h"
 #include "chattabsmanager.h"
 #include "proxyobject.h"
 #include "avatarsmanager.h"
+#include "util.h"
 
-namespace LC
-{
-namespace Azoth
+namespace LC::Azoth
 {
 	QList<AN::FieldData> NotificationsManager::GetANFields ()
 	{
@@ -292,7 +288,6 @@ namespace Azoth
 	}
 
 	NotificationsManager::NotificationsManager (AvatarsManager *am,
-			const AccountsManager& accounts,
 			const EntriesManager& entries,
 			ChatTabsManager& tabs,
 			QObject *parent)
@@ -302,85 +297,10 @@ namespace Azoth
 	, EntriesMgr_ { entries }
 	, TabsMgr_ { tabs }
 	{
-		accounts.OnEachAccount (*this, std::bind_front (&NotificationsManager::AddAccount, this));
-
 		connect (&entries,
 				&EntriesManager::stableIdShadowed,
 				this,
 				&NotificationsManager::CancelAll);
-	}
-
-	namespace
-	{
-		const auto EventTitle = "Azoth"_pts;
-
-		void NotifyNonRosterUnsub (const QString& entryId, const QString& msg)
-		{
-			if (!XmlSettingsManager::Instance ().property ("NotifyAboutNonrosterUnsub").toBool ())
-				return;
-
-			const auto& name = Util::Name (entryId);
-			const auto& str = msg.isEmpty () ?
-					Util::PlainTextString { NotificationsManager::tr ("%1 unsubscribed from us.") }.Arg (name) :
-					Util::PlainTextString { NotificationsManager::tr ("%1 unsubscribed from us: %2.") }
-							.Arg (name, Util::PlainTextString { msg });
-			GetProxyHolder ()->GetEntityManager ()->HandleEntity (Util::MakeNotification (EventTitle, str, Priority::Info));
-		}
-
-		void SuggestJoiningMUC (IAccount *acc, QVariantMap ident)
-		{
-			const auto rootWM = Core::Instance ().GetProxy ()->GetRootWindowsManager ();
-			const auto dia = new JoinConferenceDialog { { acc }, rootWM->GetPreferredWindow () };
-			dia->SetJoinSource ({ acc, ident });
-			dia->show ();
-		}
-
-		void HandleMUCInvitation (IAccount& acc, const QVariantMap& ident, const QString& inviter, const QString& reason)
-		{
-			const auto& name = ident ["HumanReadableName"].toString ();
-
-			const auto str = reason.isEmpty () ?
-					Util::PlainTextString { NotificationsManager::tr ("You have been invited to %1 by %2.") }
-							.Arg (Util::Name (name), Util::Name (inviter)) :
-					Util::PlainTextString { NotificationsManager::tr ("You have been invited to %1 by %2: %3") }
-							.Arg (Util::Name (name), Util::Name (inviter), Util::PlainTextString { reason });
-
-			auto e = Util::MakeNotification (EventTitle, str, Priority::Info);
-			e.Additional_ [AN::EF::SenderID] = "org.LeechCraft.Azoth";
-			e.Additional_ [AN::EF::EventCategory] = AN::CatIM;
-			e.Additional_ [AN::EF::VisualPath] = QStringList (name);
-			e.Additional_ [AN::EF::EventID] = "org.LC.Plugins.Azoth.Invited/" + name + '/' + inviter;
-			e.Additional_ [AN::EF::EventType] = AN::TypeIMMUCInvite;
-			e.Additional_ [AN::EF::Count] = 1;
-			e.Additional_ [Fields::Msg] = reason;
-
-			const auto& cancel = Util::MakeANCancel (e);
-
-			const auto nh = new Util::NotificationActionHandler { e };
-			nh->AddFunction (NotificationsManager::tr ("Join"),
-					[&acc, ident, cancel]
-					{
-						SuggestJoiningMUC (&acc, ident);
-						GetProxyHolder ()->GetEntityManager ()->HandleEntity (cancel);
-					});
-			nh->AddDependentObject (acc.GetQObject ());
-
-			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
-		}
-	}
-
-	void NotificationsManager::AddAccount (IAccount& acc)
-	{
-		auto& emitter = acc.GetAccountEmitter ();
-		connect (&emitter,
-				qOverload<const QString&, const QString&> (&Emitters::Account::itemUnsubscribed),
-				this,
-				&NotifyNonRosterUnsub);
-
-		connect (&emitter,
-				&Emitters::Account::mucInvitationReceived,
-				this,
-				std::bind_front (&HandleMUCInvitation, std::ref (acc)));
 	}
 
 	namespace
@@ -471,7 +391,7 @@ namespace Azoth
 
 	struct NotificationsManager::PreparedData
 	{
-		Util::PlainTextString Title_ = EventTitle;
+		Util::PlainTextString Title_ = Notifications::EventTitle;
 		Util::RichTextString Body_;
 		Util::PlainTextString Message_;
 	};
@@ -629,7 +549,7 @@ namespace Azoth
 							std::pair { MucHighlight, Util::PlainTextString { tr ("%1 (highlight): %2") }.Arg (actorName, message) },
 						}) [event.Kind_] },
 
-					.MessagelessTitle_ = EventTitle,
+					.MessagelessTitle_ = Notifications::EventTitle,
 					.MessagelessContent_ = Util::MakeEnumArray ({
 							std::pair { Chat, Util::PlainTextString { tr ("%1 sent you a message.") }.Arg (actorName) },
 							std::pair { Muc, Util::PlainTextString { tr ("%1 sent a message in %2.") }.Arg (actorName, conversation.GetEntryName ()) },
@@ -727,7 +647,7 @@ namespace Azoth
 					.MessagefulTitle_ = shortString,
 					.MessagefulContent_ = Util::UnlinesMaybe ({ fullString, event.Message_ }),
 
-					.MessagelessTitle_ = EventTitle,
+					.MessagelessTitle_ = Notifications::EventTitle,
 					.MessagelessContent_ = fullString ? *fullString : shortString,
 				});
 	}
@@ -748,7 +668,7 @@ namespace Azoth
 						.MessagefulTitle_ = shortString,
 						.MessagefulContent_ = info.Text_,
 
-						.MessagelessTitle_ = EventTitle,
+						.MessagelessTitle_ = Notifications::EventTitle,
 						.MessagelessContent_ = shortString,
 					};
 				});
@@ -781,7 +701,7 @@ namespace Azoth
 						.MessagefulTitle_ = heading,
 						.MessagefulContent_ = Util::UnlinesMaybe ({ place, info.Text_ }),
 
-						.MessagelessTitle_ = EventTitle,
+						.MessagelessTitle_ = Notifications::EventTitle,
 						.MessagelessContent_ = Util::UnlinesMaybe ({ heading, place }),
 					};
 				});
@@ -799,7 +719,7 @@ namespace Azoth
 						.MessagefulTitle_ = heading,
 						.MessagefulContent_ = info.Text_,
 
-						.MessagelessTitle_ = EventTitle,
+						.MessagelessTitle_ = Notifications::EventTitle,
 						.MessagelessContent_ = heading,
 					};
 				});
@@ -889,7 +809,7 @@ namespace Azoth
 					.MessagefulTitle_ = pattern.Arg (conversation.GetEntryName ()),
 					.MessagefulContent_ = event.Message_,
 
-					.MessagelessTitle_ = EventTitle,
+					.MessagelessTitle_ = Notifications::EventTitle,
 					.MessagelessContent_ = pattern.Arg (FormatNameWithAddress (conversation)),
 				});
 	}
@@ -919,7 +839,7 @@ namespace Azoth
 	template<Notifications::KnownEvent Event>
 	void NotificationsManager::SendNotification (const Event& event, const EntryEvent& n, const MessageData& msg)
 	{
-		const auto showMsg = XmlSettingsManager::Instance ().property ("ShowMsgInNotifications").toBool ();
+		const auto showMsg = Notifications::AreMessageBodiesAllowed ();
 		const auto& message = GetMessage (event);
 		const auto hasMessage = showMsg && !message.IsEmpty ();
 		SendNotification (event, n,
@@ -991,5 +911,4 @@ namespace Azoth
 	template void NotificationsManager::Cancel<Notifications::PepChange<MoodInfo>> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::PepChange<Media::AudioInfo>> (const ICLEntry&);
 	template void NotificationsManager::Cancel<Notifications::Typing> (const ICLEntry&);
-}
 }
