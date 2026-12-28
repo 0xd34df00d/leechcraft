@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "authenticationdialog.h"
+#include <QPushButton>
 
 namespace LC::NamAuth
 {
@@ -20,20 +21,34 @@ namespace LC::NamAuth
 		Ui_.Message_->setText (message);
 		Ui_.LoginEdit_->setText (login);
 		Ui_.PasswordEdit_->setText (password);
+
+		Ui_.ButtonBox_->button (QDialogButtonBox::Cancel)->
+				setToolTip (tr ("Do not ask again until LeechCraft is restarted."));
+		connect (Ui_.ButtonBox_,
+				&QDialogButtonBox::accepted,
+				this,
+				[this]
+				{
+					Answer_ = Provided
+					{
+						.Login_ = Ui_.LoginEdit_->text (),
+						.Password_ = Ui_.PasswordEdit_->text (),
+						.Save_ = Ui_.SaveCredentials_->isChecked (),
+					};
+					accept ();
+				});
+		connect (Ui_.ButtonBox_,
+				&QDialogButtonBox::rejected,
+				this,
+				[this]
+				{
+					Answer_ = Declined {};
+					reject ();
+				});
 	}
 
-	QString AuthenticationDialog::GetLogin () const
+	std::optional<AuthenticationDialog::Answer> AuthenticationDialog::GetAnswer () const
 	{
-		return Ui_.LoginEdit_->text ();
-	}
-
-	QString AuthenticationDialog::GetPassword () const
-	{
-		return Ui_.PasswordEdit_->text ();
-	}
-
-	bool AuthenticationDialog::ShouldSave () const
-	{
-		return Ui_.SaveCredentials_->checkState () == Qt::Checked;
+		return Answer_;
 	}
 }

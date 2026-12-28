@@ -14,6 +14,7 @@
 #include <QUrl>
 #include <util/sll/qtutil.h>
 #include <util/sll/util.h>
+#include <util/sll/visitor.h>
 #include <util/threads/coro/context.h>
 #include <util/threads/coro/signal.h>
 #include "authenticationdialog.h"
@@ -73,7 +74,7 @@ namespace LC::NamAuth
 			return;
 		}
 
-		if (!OpenQuestions_.contains (site))
+		if (!OpenQuestions_.contains (site) && !Declined_.contains (site))
 			Ask (site, refused.Login_, refused.Password_);
 	}
 
@@ -99,12 +100,24 @@ namespace LC::NamAuth
 		dia.show ();
 		co_await Util::Signal { dia, &QDialog::finished };
 
-		if (dia.result () != QDialog::Accepted)
+		const auto maybeAnswer = dia.GetAnswer ();
+		if (!maybeAnswer)
 			co_return;
 
-		const SQLStorageBackend::AuthRecord record { site.Realm_, site.Context_, dia.GetLogin (), dia.GetPassword () };
-		SessionCredentials_ [site] = record;
-		if (dia.ShouldSave ())
-			SB_.SetAuth (record);
+		Util::Visit (*maybeAnswer,
+				[&] (const AuthenticationDialog::Provided& provided)
+				{
+					const SQLStorageBackend::AuthRecord record
+					{
+						.RealmName_ = site.Realm_,
+						.Context_ = site.Context_,
+						.Login_ = provided.Login_,
+						.Password_ = provided.Password_,
+					};
+					SessionCredentials_ [site] = record;
+					if (provided.Save_)
+						SB_.SetAuth (record);
+				},
+				[&] (AuthenticationDialog::Declined) { Declined_ << site; });
 	}
 }

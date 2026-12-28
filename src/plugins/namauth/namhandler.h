@@ -48,6 +48,7 @@ namespace LC::NamAuth
 
 		QHash<Site, SQLStorageBackend::AuthRecord> SessionCredentials_;
 		QSet<Site> OpenQuestions_;
+		QSet<Site> Declined_;
 	public:
 		explicit NamHandler (QNetworkAccessManager&);
 	private:

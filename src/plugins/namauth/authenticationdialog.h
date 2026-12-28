@@ -8,21 +8,37 @@
 
 #pragma once
 
+#include <optional>
+#include <variant>
+#include <QCoreApplication>
 #include "ui_authenticationdialog.h"
 
 namespace LC::NamAuth
 {
 	class AuthenticationDialog : public QDialog
 	{
+		Q_DECLARE_TR_FUNCTIONS (LC::NamAuth::AuthenticationDialog)
+	public:
+		struct Provided
+		{
+			QString Login_;
+			QString Password_;
+			bool Save_;
+		};
+
+		struct Declined {};
+
+		using Answer = std::variant<Provided, Declined>;
+	private:
 		Ui::AuthenticationDialog Ui_;
+
+		std::optional<Answer> Answer_;
 	public:
 		AuthenticationDialog (const QString& message,
 				const QString& login,
 				const QString& password,
 				QWidget *parent = nullptr);
 
-		QString GetLogin () const;
-		QString GetPassword () const;
-		bool ShouldSave () const;
+		std::optional<Answer> GetAnswer () const;
 	};
 }
