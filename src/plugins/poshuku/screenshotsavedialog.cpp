@@ -99,10 +99,11 @@ namespace Poshuku
 		QFile file (filename);
 		if (!file.open (QIODevice::WriteOnly | QIODevice::Truncate))
 		{
-			co_await Util::Dialogs::Critical (this,
+			co_await Util::Dialogs::ShowMessageBox (QMessageBox::Critical,
+					this,
 					"LeechCraft",
-					tr ("Could not open %1 for write")
-						.arg (filename));
+					Util::PlainTextString { tr ("Could not open %1 for write")
+						.arg (filename) });
 			co_return;
 		}
 
@@ -110,10 +111,11 @@ namespace Poshuku
 		int quality = Ui_.QualitySlider_->value ();
 
 		if (!Rendered_.save (&file, qPrintable (format), quality))
-			co_await Util::Dialogs::Critical (this,
+			co_await Util::Dialogs::ShowMessageBox (QMessageBox::Critical,
+					this,
 					"LeechCraft",
-					tr ("Could not write screenshot to %1")
-						.arg (filename));
+					Util::PlainTextString { tr ("Could not write screenshot to %1")
+						.arg (filename) });
 	}
 
 	void ScreenShotSaveDialog::ScheduleRender ()

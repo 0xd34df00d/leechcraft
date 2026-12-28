@@ -140,9 +140,9 @@ namespace LC::Aggregator
 	void ImportOPMLDialog::HandleDevice (QIODevice& device, const QString& context)
 	{
 		Util::Visit (ParseOPML (device, context),
-				[this] (const QString& error)
+				[this] (const Util::PlainTextString& error)
 				{
-					Util::Dialogs::Critical (this, MessageBoxTitle, error);
+					Util::Dialogs::ShowMessageBox (QMessageBox::Critical, this, MessageBoxTitle, error);
 					Reset ();
 				},
 				[this] (const OPMLParseResult& result)

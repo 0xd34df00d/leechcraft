@@ -69,17 +69,19 @@ namespace LC::Aggregator
 		}
 	}
 
-	Util::Either<QString, OPMLParseResult> ParseOPML (QIODevice& device, const QString& context)
+	Util::Either<Util::PlainTextString, OPMLParseResult> ParseOPML (QIODevice& device, const QString& context)
 	{
 		if (!device.isOpen () && !device.open (QIODevice::ReadOnly))
-			return Util::Left { QObject::tr ("could not open source %1 for reading").arg (context) };
+			return Util::Left { Util::PlainTextString { QObject::tr ("could not open source %1 for reading")
+					.arg (context) } };
 
 		QDomDocument document;
 		if (const auto res = document.setContent (&device, QDomDocument::ParseOption::UseNamespaceProcessing);
 			!res)
 		{
 			qWarning () << "unable to parse" << context << res;
-			return Util::Left { QObject::tr ("malformed XML source %1").arg (context) };
+			return Util::Left { Util::PlainTextString { QObject::tr ("malformed XML source %1")
+					.arg (context) } };
 		}
 
 		return OPMLParseResult { .Info_ = ParseInfo (document), .Items_ = ParseOutlines (document) };

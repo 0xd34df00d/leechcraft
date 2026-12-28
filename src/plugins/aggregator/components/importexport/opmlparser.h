@@ -12,6 +12,7 @@
 #include <QHash>
 #include <QString>
 #include <util/sll/eitherfwd.h>
+#include <util/sll/richtextstring.h>
 #include "types.h"
 
 namespace LC::Aggregator
@@ -24,5 +25,5 @@ namespace LC::Aggregator
 		QList<OPMLItem> Items_;
 	};
 
-	Util::Either<QString, OPMLParseResult> ParseOPML (QIODevice& device, const QString& context);
+	Util::Either<Util::PlainTextString, OPMLParseResult> ParseOPML (QIODevice& device, const QString& context);
 }

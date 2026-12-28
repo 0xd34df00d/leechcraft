@@ -652,9 +652,10 @@ namespace Blogique
 
 	void BlogiqueWidget::WarnEmptyEntry ()
 	{
-		Util::Dialogs::Warning (this,
+		Util::Dialogs::ShowMessageBox (QMessageBox::Warning,
+				this,
 				tr ("LeechCraft"),
-				tr ("Entry can't be empty."));
+				Util::PlainTextString { tr ("Entry can't be empty.") });
 	}
 
 	void BlogiqueWidget::ShowProgress (const QString& labelText)
@@ -808,10 +809,11 @@ namespace Blogique
 			if (accId.isEmpty ())
 				co_return;
 
-			const auto res = co_await Util::Dialogs::Question (this,
+			const auto res = co_await Util::Dialogs::ShowMessageBox (QMessageBox::Question,
+					this,
 					"LeechCraft Blogique",
-					tr ("You have unsaved changes in your current tab."
-						" Do you want to open this entry in a new tab instead?"),
+					Util::PlainTextString { tr ("You have unsaved changes in your current tab."
+						" Do you want to open this entry in a new tab instead?") },
 					QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
 			switch (res)
 			{

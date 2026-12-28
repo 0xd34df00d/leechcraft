@@ -207,8 +207,14 @@ namespace LC::Azoth::DndUtil
 							return;
 
 						const auto& messages = Util::Map (refusals,
-								[] (const InviteRefusal& refusal) { return refusal.Message_.UnsafeUnwrap (); });
-						Util::Dialogs::Warning (parent, Trs::tr ("Conference invitation"), messages.join ('\n'));
+								[] (const InviteRefusal& refusal) -> Util::RichTextString
+								{
+									return refusal.Message_;
+								});
+						Util::Dialogs::ShowMessageBox (QMessageBox::Warning,
+								parent,
+								Trs::tr ("Conference invitation"),
+								Util::Unlines (messages));
 					});
 
 			if (plans.isEmpty ())

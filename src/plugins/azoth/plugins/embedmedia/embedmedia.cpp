@@ -152,9 +152,10 @@ namespace LC::Azoth::EmbedMedia
 			const auto data = co_await Util::WithHandler (result.ToEither ("Azoth EmbedMedia"_qs),
 					[chatTab] (const QString& error)
 					{
-						Util::Dialogs::Critical (chatTab,
+						Util::Dialogs::ShowMessageBox (QMessageBox::Critical,
+								chatTab,
 								"Azoth EmbedMedia"_qs,
-								tr ("Unable to fetch the image: %1").arg (error));
+								Util::PlainTextString { tr ("Unable to fetch the image: %1").arg (error) });
 					});
 			HandleImageData (data, url, chatTab);
 		} (url, chatTab);

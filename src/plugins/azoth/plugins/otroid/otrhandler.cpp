@@ -636,9 +636,11 @@ namespace OTRoid
 		auto report = [hrAccName] (this auto, gcry_error_t err)
 		{
 			qWarning () << "gcry error" << err;
-			Util::Dialogs::Warning (nullptr,
+			Util::Dialogs::ShowMessageBox (QMessageBox::Warning,
+					nullptr,
 					"Azoth OTRoid",
-					tr ("Keys generation for account %1 failed: %2.").arg (hrAccName, QString::fromUtf8 (gcry_strerror (err))));
+					Util::PlainTextString { tr ("Keys generation for account %1 failed: %2.")
+							.arg (hrAccName, QString::fromUtf8 (gcry_strerror (err))) });
 		};
 
 		void *newKeyCtx;
@@ -663,9 +665,10 @@ namespace OTRoid
 
 		emit privKeysChanged ();
 
-		Util::Dialogs::Information (nullptr,
+		Util::Dialogs::ShowMessageBox (QMessageBox::Information,
+				nullptr,
 				"Azoth OTRoid",
-				tr ("Keys are generated. Thanks for your patience."));
+				Util::PlainTextString { tr ("Keys are generated. Thanks for your patience.") });
 
 		co_return KeyGenResult::Created;
 	}

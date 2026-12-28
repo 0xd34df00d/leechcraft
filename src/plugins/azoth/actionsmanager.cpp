@@ -532,14 +532,17 @@ namespace Azoth
 					{
 						co_await Util::AddContext { Util::CoroContext::Of (am) };
 
-						const auto& name = FormatNameWithAddress (*e).UnsafeUnwrap ();
+						const auto& name = FormatNameWithAddress (*e);
 						const auto data = co_await am.GetAvatarData (e->GetGlobalStrongestId ());
 						if (!data || data->isEmpty ())
 						{
 							const auto& msg = data ?
 									tr ("%1 does not have an avatar.") :
 									tr ("Unable to get %1's avatar.");
-							Util::Dialogs::Warning (nullptr, tr ("Save avatar"), msg.arg (name));
+							Util::Dialogs::ShowMessageBox (QMessageBox::Warning,
+									nullptr,
+									tr ("Save avatar"),
+									Util::PlainTextString { msg }.Arg (name));
 							co_return;
 						}
 
@@ -562,15 +565,19 @@ namespace Azoth
 						QFile file { filename };
 						if (!file.open (QIODevice::WriteOnly))
 						{
-							Util::Dialogs::Critical (nullptr,
+							Util::Dialogs::ShowMessageBox (QMessageBox::Critical,
+									nullptr,
 									tr ("Save avatar"),
-									tr ("Unable to open %1 for writing: %2.").arg (filename, file.errorString ()));
+									Util::PlainTextString { tr ("Unable to open %1 for writing: %2.")
+											.arg (filename, file.errorString ()) });
 							co_return;
 						}
 						if (file.write (*data) != data->size () || !file.flush ())
-							Util::Dialogs::Critical (nullptr,
+							Util::Dialogs::ShowMessageBox (QMessageBox::Critical,
+									nullptr,
 									tr ("Save avatar"),
-									tr ("Unable to write to %1: %2.").arg (filename, file.errorString ()));
+									Util::PlainTextString { tr ("Unable to write to %1: %2.")
+											.arg (filename, file.errorString ()) });
 					}) },
 			{ "vcard", SingleEntryActor_f ([] (ICLEntry *e) { e->ShowInfo (); }) },
 			{ "sep_beforemuc", {} },

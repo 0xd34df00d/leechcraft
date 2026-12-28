@@ -322,9 +322,10 @@ namespace Liznoo
 		} ();
 
 		if (!res)
-			Util::Dialogs::Critical (XSD_->GetWidget (),
+			Util::Dialogs::ShowMessageBox (QMessageBox::Critical,
+					XSD_->GetWidget (),
 					"LeechCraft"_qs,
-					tr ("Unable to send test power events."));
+					Util::PlainTextString { tr ("Unable to send test power events.") });
 	}
 }
 }
