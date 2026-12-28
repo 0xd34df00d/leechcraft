@@ -20,13 +20,13 @@ namespace LC::Azoth::Notifications
 {
 	class EntryNotifier;
 
-	class TypingNotifier : public QObject
+	class TypingTracker : public QObject
 	{
 		EntryNotifier& Notifier_;
 
 		QHash<GlobalStrongestId, QSet<QString>> TypingVariants_;
 	public:
-		explicit TypingNotifier (const EntriesManager&, EntryNotifier&, QObject* = nullptr);
+		explicit TypingTracker (const EntriesManager&, EntryNotifier&, QObject* = nullptr);
 	private:
 		void HandleVariantStopped (const ICLEntry&, const QString&);
 		void HandleChatPartStateChanged (ICLEntry&, ChatPartState, const QString&);

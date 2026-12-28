@@ -91,7 +91,7 @@ LC_DEFINE_PLUGIN (
 		components/notifications/entryevents.cpp
 		components/notifications/entrynotifier.cpp
 		components/notifications/types.cpp
-		components/notifications/typingnotifier.cpp
+		components/notifications/typingtracker.cpp
 		components/notifications/util.cpp
 		components/roster/clmodel.cpp
 		components/roster/cltooltipmanager.cpp

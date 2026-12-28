@@ -6,7 +6,7 @@
  * (See accompanying file LICENSE or copy at https://www.boost.org/LICENSE_1_0.txt)
  **********************************************************************/
 
-#include "typingnotifier.h"
+#include "typingtracker.h"
 #include "interfaces/azoth/iclentry.h"
 #include "util/azoth/util.h"
 #include "components/managers/entriesmanager.h"
@@ -15,7 +15,7 @@
 
 namespace LC::Azoth::Notifications
 {
-	TypingNotifier::TypingNotifier (const EntriesManager& entriesMgr,
+	TypingTracker::TypingTracker (const EntriesManager& entriesMgr,
 			EntryNotifier& notifier,
 			QObject *parent)
 	: QObject { parent }
@@ -28,7 +28,7 @@ namespace LC::Azoth::Notifications
 					connect (&emitter,
 							&Emitters::CLEntry::chatPartStateChanged,
 							this,
-							std::bind_front (&TypingNotifier::HandleChatPartStateChanged, this, std::ref (entry)));
+							std::bind_front (&TypingTracker::HandleChatPartStateChanged, this, std::ref (entry)));
 
 					connect (&emitter,
 							&Emitters::CLEntry::statusChanged,
@@ -86,14 +86,14 @@ namespace LC::Azoth::Notifications
 		}
 	}
 
-	void TypingNotifier::HandleVariantStopped (const ICLEntry& entry, const QString& variant)
+	void TypingTracker::HandleVariantStopped (const ICLEntry& entry, const QString& variant)
 	{
 		if (const auto variants = TypingVariants_.find (entry.GetGlobalStrongestId ());
 			RemoveVariant (TypingVariants_, variants, variant) == ContactTypingEdge::Changed)
 			Notifier_.Cancel<Typing> (entry);
 	}
 
-	void TypingNotifier::HandleChatPartStateChanged (ICLEntry& entry, ChatPartState state, const QString& variant)
+	void TypingTracker::HandleChatPartStateChanged (ICLEntry& entry, ChatPartState state, const QString& variant)
 	{
 		if (state != CPSComposing)
 		{
