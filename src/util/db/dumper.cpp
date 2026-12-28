@@ -12,6 +12,7 @@
 #include <QProcess>
 #include <QtDebug>
 #include <util/sll/qtutil.h>
+#include <util/sll/visitor.h>
 #include <util/threads/coro.h>
 
 namespace LC::Util
@@ -23,37 +24,32 @@ namespace LC::Util
 			Q_DECLARE_TR_FUNCTIONS (LC::Util::DumpSqlite)
 		};
 
-		Either<PlainTextString, Void> CheckProcessFinishStatus (QProcess& process)
+		Either<PlainTextString, Void> CheckProcessFinishStatus (const ProcessOutcome& outcome, QProcess& process)
 		{
+			if (outcome == ProcessOutcome { ProcessExited { .Code_ = 0 } })
+				return Void {};
+
 			const auto& procStdErr = process.readAllStandardError ();
-			switch (process.exitStatus ())
-			{
-			case QProcess::CrashExit:
-			{
-				const auto& procErr = process.errorString ();
-
-				if (process.error () == QProcess::FailedToStart)
-					return Left { PlainTextString { Tr::tr ("Unable to start dumping process: %1. "
-								"Do you have sqlite3 installed?")
-							.arg (procErr) } };
-
-				const auto& message = procStdErr.isEmpty () ?
-						Tr::tr ("Dumping process crashed: %1.").arg (procErr) :
-						Tr::tr ("Dumping process crashed: %1 (%2).").arg (procErr, procStdErr);
-				return Left { PlainTextString { message } };
-			}
-			case QProcess::NormalExit:
-				if (const auto ec = process.exitCode ())
-				{
-					const auto& message = Tr::tr ("Dumping process returned an error: %1 (%2).")
-							.arg (ec)
-							.arg (procStdErr);
-					return Left { PlainTextString { message } };
-				}
-				break;
-			}
-
-			return Void {};
+			const auto& message = Visit (outcome,
+					[] (const ProcessFailedToStart& failed)
+					{
+						return Tr::tr ("Unable to start dumping process: %1. Do you have sqlite3 installed?")
+								.arg (failed.Error_);
+					},
+					[&] (ProcessCrashed)
+					{
+						const auto& procErr = process.errorString ();
+						return procStdErr.isEmpty () ?
+								Tr::tr ("Dumping process crashed: %1.").arg (procErr) :
+								Tr::tr ("Dumping process crashed: %1 (%2).").arg (procErr, procStdErr);
+					},
+					[&] (ProcessExited exited)
+					{
+						return Tr::tr ("Dumping process returned an error: %1 (%2).")
+								.arg (exited.Code_)
+								.arg (procStdErr);
+					});
+			return Left { PlainTextString { message } };
 		}
 	}
 
@@ -68,11 +64,11 @@ namespace LC::Util
 		dumper.start (sqlite, { from, ".dump"_qs });
 		restorer.start (sqlite, { to });
 
-		co_await dumper;
-		co_await CheckProcessFinishStatus (dumper);
+		const auto dumperOutcome = co_await dumper;
+		co_await CheckProcessFinishStatus (dumperOutcome, dumper);
 
-		co_await restorer;
-		co_await CheckProcessFinishStatus (restorer);
+		const auto restorerOutcome = co_await restorer;
+		co_await CheckProcessFinishStatus (restorerOutcome, restorer);
 
 		co_return Void {};
 	}
