@@ -23,7 +23,7 @@ namespace LC::Util
 			Q_DECLARE_TR_FUNCTIONS (LC::Util::DumpSqlite)
 		};
 
-		Either<QString, Void> CheckProcessFinishStatus (QProcess& process)
+		Either<PlainTextString, Void> CheckProcessFinishStatus (QProcess& process)
 		{
 			const auto& procStdErr = process.readAllStandardError ();
 			switch (process.exitStatus ())
@@ -33,12 +33,14 @@ namespace LC::Util
 				const auto& procErr = process.errorString ();
 
 				if (process.error () == QProcess::FailedToStart)
-					return Left { Tr::tr ("Unable to start dumping process: %1. Do you have sqlite3 installed?").arg (procErr) };
+					return Left { PlainTextString { Tr::tr ("Unable to start dumping process: %1. "
+								"Do you have sqlite3 installed?")
+							.arg (procErr) } };
 
 				const auto& message = procStdErr.isEmpty () ?
 						Tr::tr ("Dumping process crashed: %1.").arg (procErr) :
 						Tr::tr ("Dumping process crashed: %1 (%2).").arg (procErr, procStdErr);
-				return Left { message };
+				return Left { PlainTextString { message } };
 			}
 			case QProcess::NormalExit:
 				if (const auto ec = process.exitCode ())
@@ -46,7 +48,7 @@ namespace LC::Util
 					const auto& message = Tr::tr ("Dumping process returned an error: %1 (%2).")
 							.arg (ec)
 							.arg (procStdErr);
-					return Left { message };
+					return Left { PlainTextString { message } };
 				}
 				break;
 			}
@@ -55,7 +57,7 @@ namespace LC::Util
 		}
 	}
 
-	Task<Either<QString, Void>> DumpSqlite (QString from, QString to)
+	Task<Either<PlainTextString, Void>> DumpSqlite (QString from, QString to)
 	{
 		QProcess dumper;
 		QProcess restorer;

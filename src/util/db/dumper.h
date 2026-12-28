@@ -10,10 +10,11 @@
 
 #include <util/threads/coro/taskfwd.h>
 #include <util/sll/eitherfwd.h>
+#include <util/sll/richtextstring.h>
 #include <util/sll/void.h>
 #include "dbconfig.h"
 
 namespace LC::Util
 {
-	Task<Either<QString, Void>> DumpSqlite (QString from, QString to);
+	Task<Either<PlainTextString, Void>> DumpSqlite (QString from, QString to);
 }

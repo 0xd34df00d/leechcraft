@@ -13,7 +13,6 @@
 #include <QSqlDatabase>
 #include <QtConcurrentRun>
 #include <util/gui/asyncdialogs.h>
-#include <util/gui/util.h>
 #include <util/sll/qtutil.h>
 #include <util/sll/visitor.h>
 #include <util/sys/paths.h>
@@ -90,7 +89,7 @@ namespace LC::Util::ConsistencyChecker
 
 		const auto dumpProcResult = co_await DumpSqlite (dbPath, newPath);
 		[[maybe_unused]] const auto dumpProcSuccess = co_await WithHandler (dumpProcResult,
-				[] (const QString& msg) { return RecoverOtherFailure { msg }; });
+				[] (const PlainTextString& msg) { return RecoverOtherFailure { msg }; });
 
 		const auto oldSize = QFileInfo { dbPath }.size ();
 		const auto newSize = QFileInfo { newPath }.size ();
@@ -105,7 +104,10 @@ namespace LC::Util::ConsistencyChecker
 			qCritical () << "unable to rename" << newPath << "→" << dbPath;
 			const auto& msg = Tr::tr ("Unable to rename %1 to %2. Please check %2 does not exist, and hit OK.")
 					.arg (newPath, dbPath);
-			co_await Dialogs::Critical (nullptr, "LeechCraft"_qs, msg);
+			co_await Dialogs::ShowMessageBox (QMessageBox::Critical,
+					nullptr,
+					"LeechCraft"_qs,
+					PlainTextString { msg });
 		}
 
 		co_return RecoverFinished { .OldFileSize_ = oldSize, .NewFileSize_ = newSize };
@@ -113,25 +115,26 @@ namespace LC::Util::ConsistencyChecker
 
 	namespace
 	{
-		QString GetRecoverFailureMessage (const RecoverFailed& failure)
+		RichTextString GetRecoverFailureMessage (const RecoverFailed& failure)
 		{
 			return Visit (failure,
-					[&] (RecoverNoSpace space)
+					[&] (RecoverNoSpace space) -> RichTextString
 					{
-						return Tr::tr ("Not enough space available: "
+						return PlainTextString { Tr::tr ("Not enough space available: "
 									"%1 free while the restored file is expected to be around %2. "
 									"Please either free some disk space on this partition "
 									"and retry or cancel the restore process.")
-								.arg (MakePrettySize (space.Available_), MakePrettySize (space.Expected_));
+								.arg (MakePrettySize (space.Available_), MakePrettySize (space.Expected_)) };
 					},
 					[&] (const RecoverTargetExists& exists)
 					{
-						return Tr::tr ("Target file %1 already exists, please remove it manually and retry.")
-								.arg (FormatName (exists.Target_));
+						return PlainTextString { Tr::tr ("Target file %1 already exists, "
+									"please remove it manually and retry.") }
+								.Arg (Name (exists.Target_));
 					},
 					[&] (const RecoverOtherFailure& other)
 					{
-						return other.Message_;
+						return SingleLine (other.Message_);
 					});
 		}
 	}
@@ -144,10 +147,18 @@ namespace LC::Util::ConsistencyChecker
 			if (result.IsRight ())
 				co_return result;
 
-			const auto& question = Tr::tr ("Unable to dump corrupted SQLite database %1.").arg (FormatName (dbPath)) +
-					"<br/><br/>"_qs +
-					GetRecoverFailureMessage (result.GetLeft ());
-			if (co_await Dialogs::Question (nullptr, diaTitle, question, QMessageBox::Retry | QMessageBox::Cancel) != QMessageBox::Retry)
+			const auto& question = Join ("\n\n"_pts,
+					{
+						PlainTextString { Tr::tr ("Unable to dump corrupted SQLite database %1.") }
+								.Arg (Name (dbPath)),
+						GetRecoverFailureMessage (result.GetLeft ()),
+					});
+			const auto answer = co_await Dialogs::ShowMessageBox (QMessageBox::Question,
+					nullptr,
+					diaTitle,
+					question,
+					QMessageBox::Retry | QMessageBox::Cancel);
+			if (answer != QMessageBox::Retry)
 				co_return result;
 		}
 	}

@@ -11,6 +11,7 @@
 #include <variant>
 #include <QObject>
 #include <util/sll/either.h>
+#include <util/sll/richtextstring.h>
 #include <util/threads/coro/taskfwd.h>
 #include "dbconfig.h"
 
@@ -34,7 +35,7 @@ namespace LC::Util::ConsistencyChecker
 		qint64 Expected_;
 	};
 	struct RecoverTargetExists { QString Target_; };
-	struct RecoverOtherFailure { QString Message_; };
+	struct RecoverOtherFailure { PlainTextString Message_; };
 	using RecoverFailed = std::variant<RecoverNoSpace, RecoverTargetExists, RecoverOtherFailure>;
 	using RecoverResult_t = Either<RecoverFailed, RecoverFinished>;
 
