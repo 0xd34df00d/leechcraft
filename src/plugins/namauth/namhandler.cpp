@@ -75,7 +75,7 @@ namespace LC::NamAuth
 		}
 
 		if (!OpenQuestions_.contains (site) && !Declined_.contains (site))
-			Ask (site, refused.Login_, refused.Password_);
+			Ask (site, refused);
 	}
 
 	std::optional<SQLStorageBackend::AuthRecord> NamHandler::GetCredentials (const Site& site) const
@@ -87,7 +87,7 @@ namespace LC::NamAuth
 		return SB_.GetAuth (site.Realm_, site.Context_);
 	}
 
-	Util::ContextTask<void> NamHandler::Ask (Site site, QString login, QString password)
+	Util::ContextTask<void> NamHandler::Ask (Site site, Credentials refused)
 	{
 		co_await Util::AddContext { CoroContext_ };
 
@@ -96,7 +96,22 @@ namespace LC::NamAuth
 
 		const auto& msg = tr ("%1 (%2) requires authentication.")
 				.arg (site.Realm_.toHtmlEscaped (), "<em>" + site.Context_.toHtmlEscaped () + "</em>");
-		AuthenticationDialog dia { msg, login, password };
+
+		std::optional<AuthenticationDialog::Refused> maybeRefused;
+		if (!refused.Login_.isEmpty () || !refused.Password_.isEmpty ())
+		{
+			const auto maybeSaved = SB_.GetAuth (site.Realm_, site.Context_);
+			maybeRefused = AuthenticationDialog::Refused
+			{
+				.Login_ = refused.Login_,
+				.Password_ = refused.Password_,
+				.Saved_ = maybeSaved &&
+						maybeSaved->Login_ == refused.Login_ &&
+						maybeSaved->Password_ == refused.Password_,
+			};
+		}
+
+		AuthenticationDialog dia { msg, maybeRefused };
 		dia.show ();
 		co_await Util::Signal { dia, &QDialog::finished };
 

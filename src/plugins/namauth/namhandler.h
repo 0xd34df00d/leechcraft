@@ -54,7 +54,7 @@ namespace LC::NamAuth
 	private:
 		void DoCommonAuth (const QString&, const Credentials& refused, QAuthenticator*);
 		std::optional<SQLStorageBackend::AuthRecord> GetCredentials (const Site&) const;
-		Util::ContextTask<void> Ask (Site, QString login, QString password);
+		Util::ContextTask<void> Ask (Site, Credentials refused);
 
 		LC_CORO_CONTEXT
 	};

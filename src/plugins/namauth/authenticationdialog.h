@@ -19,6 +19,13 @@ namespace LC::NamAuth
 	{
 		Q_DECLARE_TR_FUNCTIONS (LC::NamAuth::AuthenticationDialog)
 	public:
+		struct Refused
+		{
+			QString Login_;
+			QString Password_;
+			bool Saved_;
+		};
+
 		struct Provided
 		{
 			QString Login_;
@@ -32,13 +39,15 @@ namespace LC::NamAuth
 	private:
 		Ui::AuthenticationDialog Ui_;
 
+		QList<QLineEdit*> RefusedEdits_;
 		std::optional<Answer> Answer_;
 	public:
 		AuthenticationDialog (const QString& message,
-				const QString& login,
-				const QString& password,
+				const std::optional<Refused>&,
 				QWidget *parent = nullptr);
 
 		std::optional<Answer> GetAnswer () const;
+	protected:
+		void changeEvent (QEvent*) override;
 	};
 }

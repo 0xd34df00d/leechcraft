@@ -8,19 +8,48 @@
 
 #include "authenticationdialog.h"
 #include <QPushButton>
+#include <util/gui/util.h>
 
 namespace LC::NamAuth
 {
+	namespace
+	{
+		void MarkRefused (QLineEdit& edit)
+		{
+			edit.setPalette ({});
+			Util::TintPalette (&edit, Qt::red, 0.75, { QPalette::Base });
+		}
+	}
+
 	AuthenticationDialog::AuthenticationDialog (const QString& message,
-			const QString& login,
-			const QString& password,
+			const std::optional<Refused>& maybeRefused,
 			QWidget *parent)
 	: QDialog { parent }
 	{
 		Ui_.setupUi (this);
 		Ui_.Message_->setText (message);
-		Ui_.LoginEdit_->setText (login);
-		Ui_.PasswordEdit_->setText (password);
+
+		Ui_.Refused_->setVisible (maybeRefused.has_value ());
+		if (maybeRefused)
+		{
+			Ui_.LoginEdit_->setText (maybeRefused->Login_);
+			Ui_.PasswordEdit_->setText (maybeRefused->Password_);
+			Ui_.SaveCredentials_->setChecked (maybeRefused->Saved_);
+
+			for (const auto edit : { Ui_.LoginEdit_, Ui_.PasswordEdit_ })
+			{
+				MarkRefused (*edit);
+				RefusedEdits_ << edit;
+				connect (edit,
+						&QLineEdit::textEdited,
+						this,
+						[this, edit]
+						{
+							edit->setPalette ({});
+							RefusedEdits_.removeOne (edit);
+						});
+			}
+		}
 
 		Ui_.ButtonBox_->button (QDialogButtonBox::Cancel)->
 				setToolTip (tr ("Do not ask again until LeechCraft is restarted."));
@@ -50,5 +79,14 @@ namespace LC::NamAuth
 	std::optional<AuthenticationDialog::Answer> AuthenticationDialog::GetAnswer () const
 	{
 		return Answer_;
+	}
+
+	void AuthenticationDialog::changeEvent (QEvent *event)
+	{
+		QDialog::changeEvent (event);
+
+		if (event->type () == QEvent::PaletteChange)
+			for (const auto edit : RefusedEdits_)
+				MarkRefused (*edit);
 	}
 }
