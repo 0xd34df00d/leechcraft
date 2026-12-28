@@ -88,7 +88,7 @@ LC_DEFINE_PLUGIN (
 		components/managers/entriesmanager.cpp
 		components/managers/messagesmanager.cpp
 		components/notifications/accountnotifier.cpp
-		components/notifications/entrynotifier.cpp
+		components/notifications/entryevents.cpp
 		components/notifications/notificationsmanager.cpp
 		components/notifications/types.cpp
 		components/notifications/typingnotifier.cpp

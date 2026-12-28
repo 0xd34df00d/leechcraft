@@ -24,12 +24,12 @@ namespace LC::Azoth
 
 namespace LC::Azoth::Notifications
 {
-	class EntryNotifier : public QObject
+	class EntryEvents : public QObject
 	{
 		NotificationsManager& Notifications_;
 		QHash<IAccount*, QDateTime> LastAccountStatusChange_;
 	public:
-		explicit EntryNotifier (const AccountsManager&, const EntriesManager&, const MessagesManager&, NotificationsManager&, QObject* = nullptr);
+		explicit EntryEvents (const AccountsManager&, const EntriesManager&, const MessagesManager&, NotificationsManager&, QObject* = nullptr);
 	private:
 		void HandleMessage (const IMessage&, const IncomingMessageInfo&);
 		void HandleStatus (ICLEntry& entry, const EntryStatus& status, const QString& variant);

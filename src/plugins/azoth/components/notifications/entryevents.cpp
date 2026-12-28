@@ -6,7 +6,7 @@
  * (See accompanying file LICENSE or copy at https://www.boost.org/LICENSE_1_0.txt)
  **********************************************************************/
 
-#include "entrynotifier.h"
+#include "entryevents.h"
 #include <util/sll/qobjectrefcast.h>
 #include <util/sll/qtutil.h>
 #include "interfaces/azoth/iextselfinfoaccount.h"
@@ -37,7 +37,7 @@ namespace LC::Azoth::Notifications
 		}
 	}
 
-	EntryNotifier::EntryNotifier (const AccountsManager& accounts,
+	EntryEvents::EntryEvents (const AccountsManager& accounts,
 			const EntriesManager& entries,
 			const MessagesManager& messages,
 			NotificationsManager& notifications,
@@ -48,7 +48,7 @@ namespace LC::Azoth::Notifications
 		connect (&messages,
 				&MessagesManager::receivedMessage,
 				this,
-				&EntryNotifier::HandleMessage);
+				&EntryEvents::HandleMessage);
 
 		accounts.OnEachAccount (*this,
 				[this] (IAccount& acc)
@@ -108,7 +108,7 @@ namespace LC::Azoth::Notifications
 					connect (&emitter,
 							&Emitters::CLEntry::statusChanged,
 							this,
-							std::bind_front (&EntryNotifier::HandleStatus, this, std::ref (entry)));
+							std::bind_front (&EntryEvents::HandleStatus, this, std::ref (entry)));
 					if (const auto status = entry.GetStatus ();
 						status.State_ != SOffline)
 						HandleStatus (entry, status, entry.Variants ().value (0));
@@ -167,7 +167,7 @@ namespace LC::Azoth::Notifications
 		}
 	}
 
-	void EntryNotifier::HandleMessage (const IMessage& msg, const IncomingMessageInfo& info)
+	void EntryEvents::HandleMessage (const IMessage& msg, const IncomingMessageInfo& info)
 	{
 		if (!info.IsUnread_)
 			return;
@@ -180,7 +180,7 @@ namespace LC::Azoth::Notifications
 				});
 	}
 
-	void EntryNotifier::HandleStatus (ICLEntry& entry, const EntryStatus& status, const QString& variant)
+	void EntryEvents::HandleStatus (ICLEntry& entry, const EntryStatus& status, const QString& variant)
 	{
 		const auto acc = entry.GetParentAccount ();
 		if (!LastAccountStatusChange_.contains (acc) ||

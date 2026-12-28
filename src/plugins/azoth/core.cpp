@@ -64,7 +64,7 @@
 #include "components/dialogs/addcontactdialog.h"
 #include "components/dialogs/joinconferencedialog.h"
 #include "components/notifications/accountnotifier.h"
-#include "components/notifications/entrynotifier.h"
+#include "components/notifications/entryevents.h"
 #include "components/notifications/notificationsmanager.h"
 #include "components/notifications/typingnotifier.h"
 #include "components/roster/clmodel.h"
@@ -140,7 +140,7 @@ namespace LC::Azoth
 	{
 		// TODO de-Core-ification: this should be stack-owned after all the args instead of `QObject`-owned
 		new Notifications::AccountNotifier { Accounts_, this };
-		new Notifications::EntryNotifier { Accounts_, Entries_, Messages_, *NotificationsManager_, this };
+		new Notifications::EntryEvents { Accounts_, Entries_, Messages_, *NotificationsManager_, this };
 		new Notifications::TypingNotifier { Entries_, *NotificationsManager_, this };
 
 		connect (&Messages_,
