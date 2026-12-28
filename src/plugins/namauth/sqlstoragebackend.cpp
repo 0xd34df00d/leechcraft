@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "sqlstoragebackend.h"
+#include <stdexcept>
 #include <QDir>
 #include <QSqlDatabase>
 #include <QSqlError>
@@ -34,7 +35,7 @@ namespace LC::NamAuth
 		if (!DB_->open ())
 		{
 			Util::DBLock::DumpError (DB_->lastError ());
-			return;
+			throw std::runtime_error { "Cannot open the credentials database" };
 		}
 
 		AdaptedRecord_ = Util::oral::AdaptPtr<AuthRecord> (*DB_);

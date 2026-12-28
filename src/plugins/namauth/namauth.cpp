@@ -10,11 +10,14 @@
 #include <QIcon>
 #include <QMessageBox>
 #include <QFile>
+#include <QtDebug>
 #include <interfaces/core/icoreproxy.h>
+#include <interfaces/core/ientitymanager.h>
 #include <util/threads/coro/future.h>
 #include <util/threads/coro.h>
 #include <util/db/consistencychecker.h>
 #include <util/sll/qtutil.h>
+#include <util/xpc/util.h>
 #include "sqlstoragebackend.h"
 
 namespace LC::NamAuth
@@ -77,7 +80,19 @@ namespace LC::NamAuth
 
 	void Plugin::InitStorage (const ICoreProxy_ptr& proxy)
 	{
-		Handler_ = std::make_unique<NamHandler> (*proxy->GetNetworkAccessManager ());
+		try
+		{
+			Handler_ = std::make_unique<NamHandler> (*proxy->GetNetworkAccessManager ());
+		}
+		catch (const std::exception& e)
+		{
+			qWarning () << "unable to start handling authentication requests:" << e.what ();
+			const auto& notification = Util::MakeNotification (GetName (),
+					Util::PlainTextString { tr ("The credentials storage cannot be opened. "
+						"Sites and proxies that require authentication will not work.") },
+					Priority::Critical);
+			proxy->GetEntityManager ()->HandleEntity (notification);
+		}
 	}
 }
 
