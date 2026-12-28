@@ -387,19 +387,17 @@ namespace Azoth
 			dia->show ();
 		}
 
-		void ChangePerm (QAction *action, ICLEntry& entry, const QString& text = QString (), bool global = false)
+		struct TargetPerm
 		{
-			const auto& permClass = action->property ("Azoth/TargetPermClass").toByteArray ();
-			const auto& perm = action->property ("Azoth/TargetPerm").toByteArray ();
-			if (permClass.isEmpty () || perm.isEmpty ())
-			{
-				qWarning () << Q_FUNC_INFO
-						<< "invalid perms set"
-						<< action->property ("Azoth/TargetPermClass")
-						<< action->property ("Azoth/TargetPerm");
-				return;
-			}
+			QByteArray Class_;
+			QByteArray Perm_;
+		};
 
+		void ChangePerm (const TargetPerm& target,
+				ICLEntry& entry,
+				const QString& text = QString (),
+				bool global = false)
+		{
 			const auto parentObj = entry.GetParentCLEntryObject ();
 			auto muc = qobject_cast<IMUCEntry*> (parentObj);
 			auto mucPerms = qobject_cast<IMUCPerms*> (parentObj);
@@ -414,7 +412,7 @@ namespace Azoth
 			const auto acc = entry.GetParentAccount ();
 			const auto& realId = muc->GetRealId (entry);
 
-			mucPerms->SetPerm (entry, permClass, perm, text);
+			mucPerms->SetPerm (entry, target.Class_, target.Perm_, text);
 
 			if (!global || realId.isEmpty ())
 				return;
@@ -437,15 +435,15 @@ namespace Azoth
 
 					found = true;
 
-					if (perms->MayChangePerm (*part, permClass, perm))
+					if (perms->MayChangePerm (*part, target.Class_, target.Perm_))
 					{
-						perms->SetPerm (*part, permClass, perm, text);
+						perms->SetPerm (*part, target.Class_, target.Perm_, text);
 						continue;
 					}
 
 					const auto& pattern = ActionsManager::tr ("Failed to change %1 for %2 in %3 due to insufficient permissions.");
 					const auto& body = Util::PlainTextString { pattern }
-							.Arg (perms->GetUserString (permClass),
+							.Arg (perms->GetUserString (target.Class_),
 									Util::Name (realId),
 									Util::Name (item->GetEntryName ()));
 					const auto& e = Util::MakeNotification ("Azoth", body, Priority::Warning);
@@ -453,34 +451,34 @@ namespace Azoth
 				}
 
 				if (!found)
-					perms->TrySetPerm (realId, permClass, perm, text);
+					perms->TrySetPerm (realId, target.Class_, target.Perm_, text);
 			}
 		}
 
-		void ChangePermMulti (QAction *action, const QList<ICLEntry*>& entries, const QString& text = QString (), bool global = false)
+		void ChangePermMulti (const TargetPerm& target,
+				const QList<ICLEntry*>& entries,
+				const QString& text = QString (),
+				bool global = false)
 		{
 			for (const auto entry : entries)
-				ChangePerm (action, *entry, text, global);
+				ChangePerm (target, *entry, text, global);
 		}
 
-		void ChangePermAdvanced (QAction *action, const QList<ICLEntry*>& entries)
+		void ChangePermAdvanced (const TargetPerm& target, const QList<ICLEntry*>& entries)
 		{
 			const auto& entry = entries.front ();
 
 			if (!qobject_cast<IMUCPerms*> (entry->GetParentCLEntryObject ()))
 				return;
 
-			const auto& permClass = action->property ("Azoth/TargetPermClass").toByteArray ();
-			const auto& perm = action->property ("Azoth/TargetPerm").toByteArray ();
-
-			AdvancedPermChangeDialog dia (entries, permClass, perm);
+			AdvancedPermChangeDialog dia (entries, target.Class_, target.Perm_);
 			if (dia.exec () != QDialog::Accepted)
 				return;
 
 			const auto& text = dia.GetReason ();
 			const auto isGlobal = dia.IsGlobal ();
 
-			ChangePermMulti (action, entries, text, isGlobal);
+			ChangePermMulti (target, entries, text, isGlobal);
 		}
 	}
 
@@ -1160,7 +1158,7 @@ namespace Azoth
 
 					const auto& possibles = possible [permClass];
 
-					auto addPossible = [&possibles, perms, entry, permClass, this] (QMenu *menu, std::function<void (QList<ICLEntry*>, QAction*)> actor)
+					auto addPossible = [&possibles, perms, entry, permClass, this] (QMenu *menu, auto actor)
 					{
 						for (const QByteArray& perm : possibles)
 						{
@@ -1169,11 +1167,11 @@ namespace Azoth
 									SLOT (handleActoredActionTriggered ()));
 							permAct->setParent (entry->GetQObject ());
 							permAct->setCheckable (true);
-							permAct->setProperty ("Azoth/TargetPermClass", permClass);
 							permAct->setProperty ("Azoth/TargetPerm", perm);
 
-							auto fixedActor = [actor, permAct] (const QList<ICLEntry*>& entries)
-									{ actor (entries, permAct); };
+							const TargetPerm target { .Class_ = permClass, .Perm_ = perm };
+							auto fixedActor = [actor, target] (const QList<ICLEntry*>& entries)
+									{ actor (entries, target); };
 							permAct->setProperty ("Azoth/EntryActor",
 									QVariant::fromValue<EntryActor_f> (MultiEntryActor_f (fixedActor)));
 							connect (permAct,
@@ -1185,8 +1183,8 @@ namespace Azoth
 					};
 
 					addPossible (changeClass,
-							[] (const QList<ICLEntry*>& es, QAction *act)
-								{ ChangePermMulti (act, es); });
+							[] (const QList<ICLEntry*>& es, const TargetPerm& target)
+								{ ChangePermMulti (target, es); });
 
 					changeClass->addSeparator ();
 					auto advanced = changeClass->addMenu (tr ("Advanced..."));
@@ -1194,8 +1192,8 @@ namespace Azoth
 							"reason or global flag"));
 
 					addPossible (advanced,
-							[] (const QList<ICLEntry*>& es, QAction *act)
-								{ ChangePermAdvanced (act, es); });
+							[] (const QList<ICLEntry*>& es, const TargetPerm& target)
+								{ ChangePermAdvanced (target, es); });
 				}
 
 				QAction *sep = Util::CreateSeparator (entry->GetQObject ());
