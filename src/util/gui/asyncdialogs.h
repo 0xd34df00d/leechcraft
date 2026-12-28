@@ -165,7 +165,8 @@ namespace LC::Util::Dialogs
 	/** @brief The parameters of the item dialog.
 	 *
 	 * The fields mean the same as the like-named parameters of
-	 * `QInputDialog::getItem()`.
+	 * `QInputDialog::getItem()`, except that the label is typed and is
+	 * shown as it is.
 	 *
 	 * @ingroup GuiUtil
 	 */
@@ -173,7 +174,7 @@ namespace LC::Util::Dialogs
 	{
 		QWidget *Parent_ = nullptr;
 		QString Title_ {};
-		QString Label_ {};
+		PlainTextString Label_ {};
 		QStringList Items_ {};
 		int Current_ = 0;
 		bool Editable_ = true;
@@ -188,7 +189,7 @@ namespace LC::Util::Dialogs
 	 * const auto format = co_await Util::Dialogs::GetItem ({
 	 * 			.Parent_ = this,
 	 * 			.Title_ = tr ("Export"),
-	 * 			.Label_ = tr ("Choose the format:"),
+	 * 			.Label_ = Util::PlainTextString { tr ("Choose the format:") },
 	 * 			.Items_ = formats,
 	 * 			.Editable_ = false,
 	 * 		});
@@ -207,7 +208,8 @@ namespace LC::Util::Dialogs
 	/** @brief The parameters of the text dialog.
 	 *
 	 * The fields mean the same as the like-named parameters of
-	 * `QInputDialog::getText()`.
+	 * `QInputDialog::getText()`, except that the label is typed and is
+	 * shown as it is.
 	 *
 	 * @ingroup GuiUtil
 	 */
@@ -215,7 +217,7 @@ namespace LC::Util::Dialogs
 	{
 		QWidget *Parent_ = nullptr;
 		QString Title_ {};
-		QString Label_ {};
+		PlainTextString Label_ {};
 		QLineEdit::EchoMode Echo_ = QLineEdit::Normal;
 		QString Text_ {};
 	};
@@ -229,7 +231,7 @@ namespace LC::Util::Dialogs
 	 * const auto name = co_await Util::Dialogs::GetText ({
 	 * 			.Parent_ = this,
 	 * 			.Title_ = tr ("Rename"),
-	 * 			.Label_ = tr ("Enter the new name:"),
+	 * 			.Label_ = Util::PlainTextString { tr ("Enter the new name:") },
 	 * 			.Text_ = oldName,
 	 * 		});
 	 * if (!name)

@@ -107,6 +107,12 @@ namespace LC::Util::Dialogs
 			dia->deleteLater ();
 			co_return code == QDialog::Accepted ? std::optional { dia->textValue () } : std::nullopt;
 		}
+
+		// The label of a `QInputDialog` guesses its format and, having a buddy, reads `&` as a mnemonic marker.
+		QString ToLabelText (const PlainTextString& label)
+		{
+			return "<qt>"_qs + PlainTextString { label.ToActionText () }.ToHtml () + "</qt>"_qs;
+		}
 	}
 
 	Task<int> Exec (QDialog& dia)
@@ -175,7 +181,7 @@ namespace LC::Util::Dialogs
 	{
 		const auto dia = new QInputDialog { params.Parent_ };
 		dia->setWindowTitle (params.Title_);
-		dia->setLabelText (params.Label_);
+		dia->setLabelText (ToLabelText (params.Label_));
 		dia->setComboBoxItems (params.Items_);
 		dia->setTextValue (params.Items_.value (params.Current_));
 		dia->setComboBoxEditable (params.Editable_);
@@ -186,7 +192,7 @@ namespace LC::Util::Dialogs
 	{
 		const auto dia = new QInputDialog { params.Parent_ };
 		dia->setWindowTitle (params.Title_);
-		dia->setLabelText (params.Label_);
+		dia->setLabelText (ToLabelText (params.Label_));
 		dia->setTextValue (params.Text_);
 		dia->setTextEchoMode (params.Echo_);
 		return AwaitTextValue (dia);

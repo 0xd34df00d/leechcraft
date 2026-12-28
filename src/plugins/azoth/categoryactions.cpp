@@ -28,7 +28,8 @@ namespace LC::Azoth::Actions
 			const auto& newName = co_await Util::Dialogs::GetText ({
 						.Parent_ = GetDialogParent (),
 						.Title_ = CategoryActions::tr ("Rename group"),
-						.Label_ = CategoryActions::tr ("Enter new group name for %1:").arg (name),
+						.Label_ = Util::PlainTextString { CategoryActions::tr ("Enter new group name for %1:") }
+								.Arg (Util::PlainTextString { name }),
 						.Text_ = name,
 					});
 			if (!newName || newName->isEmpty () || *newName == name)

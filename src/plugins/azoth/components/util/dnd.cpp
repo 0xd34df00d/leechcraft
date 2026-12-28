@@ -144,21 +144,22 @@ namespace LC::Azoth::DndUtil
 					[] (const QString& path) { return QImageReader { path }.canRead (); });
 		}
 
-		Util::Task<std::optional<QString>> GetInviteMessage (QWidget *parent, const QString& label)
+		Util::Task<std::optional<QString>> GetInviteMessage (QWidget *parent, const Util::PlainTextString& label)
 		{
 			return Util::Dialogs::GetText ({
 						.Parent_ = parent,
 						.Title_ = Trs::tr ("Conference invitation"),
-						.Label_ = label + '\n' + Trs::tr ("You can add an optional invitation message:"),
+						.Label_ = label + '\n' +
+								Util::PlainTextString { Trs::tr ("You can add an optional invitation message:") },
 					});
 		}
 
-		QString MakeInviteMessageLabel (const QList<InvitePlan>& plans)
+		Util::PlainTextString MakeInviteMessageLabel (const QList<InvitePlan>& plans)
 		{
 			const auto& first = plans [0];
 			if (plans.size () == 1)
-				return Trs::tr ("Do you want to invite %1 to %2?")
-						.arg (first.InviteeLabel_.UnsafeUnwrap (), FormatNameWithAddress (first.Muc_->AsCLEntry ()).UnsafeUnwrap ());
+				return Util::PlainTextString { Trs::tr ("Do you want to invite %1 to %2?") }
+						.Arg (first.InviteeLabel_, FormatNameWithAddress (first.Muc_->AsCLEntry ()));
 
 			// by construction, all invites are either of the same entry to multiple rooms,
 			// or of multiple entries to the same room
@@ -171,14 +172,15 @@ namespace LC::Azoth::DndUtil
 			const auto inviteType = plans [0].Muc_ == plans [1].Muc_ ?
 					MultiInviteType::ManyEntriesToSameRoom :
 					MultiInviteType::SameEntryToManyRooms;
+			const auto count = plans.size ();
 			switch (inviteType)
 			{
 			case MultiInviteType::SameEntryToManyRooms:
-				return Trs::tr ("Do you want to invite %1 to %n rooms?", nullptr, plans.size ())
-						.arg (first.InviteeLabel_.UnsafeUnwrap ());
+				return Util::PlainTextString { Trs::tr ("Do you want to invite %1 to %n rooms?", nullptr, count) }
+						.Arg (first.InviteeLabel_);
 			case MultiInviteType::ManyEntriesToSameRoom:
-				return Trs::tr ("Do you want to invite %n entries to %1?", nullptr, plans.size ())
-						.arg (FormatNameWithAddress (first.Muc_->AsCLEntry ()).UnsafeUnwrap ());
+				return Util::PlainTextString { Trs::tr ("Do you want to invite %n entries to %1?", nullptr, count) }
+						.Arg (FormatNameWithAddress (first.Muc_->AsCLEntry ()));
 			}
 			std::unreachable ();
 		}
@@ -324,7 +326,7 @@ namespace LC::Azoth::DndUtil
 			const auto& choice = co_await Util::Dialogs::GetItem ({
 						.Parent_ = parent,
 						.Title_ = Trs::tr ("Send image"),
-						.Label_ = Trs::tr ("How would you like to send the image?"),
+						.Label_ = Util::PlainTextString { Trs::tr ("How would you like to send the image?") },
 						.Items_ = labels,
 						.Editable_ = false,
 					});
