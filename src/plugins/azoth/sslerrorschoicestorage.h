@@ -9,8 +9,8 @@
 #pragma once
 
 #include <optional>
-#include <QSqlDatabase>
 #include <QSslError>
+#include <util/db/closingdb.h>
 #include <util/db/oral/oralfwd.h>
 
 namespace LC
@@ -24,7 +24,7 @@ namespace Azoth
 	public:
 		struct Record;
 	private:
-		QSqlDatabase DB_;
+		Util::ClosingDB DB_;
 
 		Util::oral::ObjectInfo_ptr<Record> AdaptedRecord_;
 	public:

@@ -46,16 +46,15 @@ namespace LC
 namespace Azoth
 {
 	SslErrorsChoiceStorage::SslErrorsChoiceStorage ()
-	: DB_ { QSqlDatabase::addDatabase ("QSQLITE",
-			Util::GenConnectionName ("org.LeechCraft.Azoth.SslErrors")) }
+	: DB_ { "QSQLITE", Util::GenConnectionName ("org.LeechCraft.Azoth.SslErrors") }
 	{
 		const auto& dbDir = Util::GetUserDir (Util::UserDir::LC, "azoth");
-		DB_.setDatabaseName (dbDir.filePath ("sslerrors.db"));
-		if (!DB_.open ())
+		DB_->setDatabaseName (dbDir.filePath ("sslerrors.db"));
+		if (!DB_->open ())
 		{
 			qWarning () << Q_FUNC_INFO
 					<< "cannot open the database";
-			Util::DBLock::DumpError (DB_.lastError ());
+			Util::DBLock::DumpError (DB_->lastError ());
 			throw std::runtime_error { "Cannot create database" };
 		}
 
