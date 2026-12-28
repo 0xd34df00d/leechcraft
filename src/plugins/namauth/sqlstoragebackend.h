@@ -8,9 +8,9 @@
 
 #pragma once
 
-#include <memory>
 #include <optional>
 #include <QString>
+#include <util/db/closingdb.h>
 #include <util/db/oral/oralfwd.h>
 #include <util/db/oral/oraltypes.h>
 #include <util/sll/ctstring.h>
@@ -19,7 +19,7 @@ namespace LC::NamAuth
 {
 	class SQLStorageBackend
 	{
-		std::shared_ptr<QSqlDatabase> DB_;
+		Util::ClosingDB DB_;
 	public:
 		struct AuthRecord
 		{

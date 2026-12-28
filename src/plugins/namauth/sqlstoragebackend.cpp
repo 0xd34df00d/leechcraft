@@ -28,8 +28,7 @@ ORAL_ADAPT_STRUCT (LC::NamAuth::SQLStorageBackend::AuthRecord,
 namespace LC::NamAuth
 {
 	SQLStorageBackend::SQLStorageBackend ()
-	: DB_ (std::make_shared<QSqlDatabase> (QSqlDatabase::addDatabase ("QSQLITE"_qs,
-			Util::GenConnectionName ("NamAuth.Connection"_qs))))
+	: DB_ { "QSQLITE"_qs, Util::GenConnectionName ("NamAuth.Connection"_qs) }
 	{
 		DB_->setDatabaseName (GetDBPath ());
 		if (!DB_->open ())
@@ -38,7 +37,7 @@ namespace LC::NamAuth
 			throw std::runtime_error { "Cannot open the credentials database" };
 		}
 
-		AdaptedRecord_ = Util::oral::AdaptPtr<AuthRecord> (*DB_);
+		AdaptedRecord_ = Util::oral::AdaptPtr<AuthRecord> (DB_);
 	}
 
 	SQLStorageBackend::~SQLStorageBackend () = default;
