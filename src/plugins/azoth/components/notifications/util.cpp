@@ -11,7 +11,7 @@
 
 namespace LC::Azoth::Notifications
 {
-	const auto EventTitle = "Azoth"_pts;
+	const Util::PlainTextString EventTitle = "Azoth"_pts;
 
 	bool AreMessageBodiesAllowed ()
 	{
