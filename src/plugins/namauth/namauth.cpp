@@ -15,7 +15,6 @@
 #include <util/threads/coro.h>
 #include <util/db/consistencychecker.h>
 #include <util/sll/qtutil.h>
-#include "namhandler.h"
 #include "sqlstoragebackend.h"
 
 namespace LC::NamAuth
@@ -36,6 +35,7 @@ namespace LC::NamAuth
 
 	void Plugin::Release ()
 	{
+		Handler_.reset ();
 	}
 
 	QString Plugin::GetName () const
@@ -77,8 +77,7 @@ namespace LC::NamAuth
 
 	void Plugin::InitStorage (const ICoreProxy_ptr& proxy)
 	{
-		const auto sb = new SQLStorageBackend;
-		new NamHandler { sb, proxy->GetNetworkAccessManager () };
+		Handler_ = std::make_unique<NamHandler> (*proxy->GetNetworkAccessManager ());
 	}
 }
 

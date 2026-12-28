@@ -44,12 +44,12 @@ namespace LC::NamAuth
 			QString Password_;
 		};
 
-		SQLStorageBackend * const SB_;
+		SQLStorageBackend SB_;
 
 		QHash<Site, SQLStorageBackend::AuthRecord> SessionCredentials_;
 		QSet<Site> OpenQuestions_;
 	public:
-		NamHandler (SQLStorageBackend*, QNetworkAccessManager*);
+		explicit NamHandler (QNetworkAccessManager&);
 	private:
 		void DoCommonAuth (const QString&, const Credentials& refused, QAuthenticator*);
 		std::optional<SQLStorageBackend::AuthRecord> GetCredentials (const Site&) const;

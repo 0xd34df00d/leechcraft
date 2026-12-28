@@ -8,10 +8,12 @@
 
 #pragma once
 
+#include <memory>
 #include <QObject>
 #include <util/threads/coro/taskfwd.h>
 #include <util/threads/coro/corocontext.h>
 #include <interfaces/iinfo.h>
+#include "namhandler.h"
 
 namespace LC::NamAuth
 {
@@ -22,6 +24,8 @@ namespace LC::NamAuth
 		Q_INTERFACES (IInfo)
 
 		LC_PLUGIN_METADATA ("org.LeechCraft.NamAuth")
+
+		std::unique_ptr<NamHandler> Handler_;
 	public:
 		void Init (ICoreProxy_ptr) override;
 		void SecondInit () override;

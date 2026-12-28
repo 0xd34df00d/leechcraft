@@ -37,18 +37,16 @@ namespace LC::NamAuth
 		}
 	}
 
-	NamHandler::NamHandler (SQLStorageBackend *sb, QNetworkAccessManager *nam)
-	: QObject { nam }
-	, SB_ { sb }
+	NamHandler::NamHandler (QNetworkAccessManager& nam)
 	{
-		connect (nam,
+		connect (&nam,
 				&QNetworkAccessManager::authenticationRequired,
 				this,
 				[this] (QNetworkReply *reply, QAuthenticator *auth)
 				{
 					DoCommonAuth (GetContext (reply->url ()), { auth->user (), auth->password () }, auth);
 				});
-		connect (nam,
+		connect (&nam,
 				&QNetworkAccessManager::proxyAuthenticationRequired,
 				this,
 				[this] (const QNetworkProxy& proxy, QAuthenticator *auth)
@@ -85,7 +83,7 @@ namespace LC::NamAuth
 			pos != SessionCredentials_.end ())
 			return *pos;
 
-		return SB_->GetAuth (site.Realm_, site.Context_);
+		return SB_.GetAuth (site.Realm_, site.Context_);
 	}
 
 	Util::ContextTask<void> NamHandler::Ask (Site site, QString login, QString password)
@@ -107,6 +105,6 @@ namespace LC::NamAuth
 		const SQLStorageBackend::AuthRecord record { site.Realm_, site.Context_, dia.GetLogin (), dia.GetPassword () };
 		SessionCredentials_ [site] = record;
 		if (dia.ShouldSave ())
-			SB_->SetAuth (record);
+			SB_.SetAuth (record);
 	}
 }

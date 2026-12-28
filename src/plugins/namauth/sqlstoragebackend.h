@@ -10,14 +10,14 @@
 
 #include <memory>
 #include <optional>
-#include <QObject>
+#include <QString>
 #include <util/db/oral/oralfwd.h>
 #include <util/db/oral/oraltypes.h>
 #include <util/sll/ctstring.h>
 
 namespace LC::NamAuth
 {
-	class SQLStorageBackend : public QObject
+	class SQLStorageBackend
 	{
 		std::shared_ptr<QSqlDatabase> DB_;
 	public:
@@ -44,11 +44,11 @@ namespace LC::NamAuth
 		Util::oral::ObjectInfo_ptr<AuthRecord> AdaptedRecord_;
 	public:
 		SQLStorageBackend ();
-		~SQLStorageBackend () override;
+		~SQLStorageBackend ();
 
 		static QString GetDBPath ();
 
-		std::optional<AuthRecord> GetAuth (const QString&, const QString&);
+		std::optional<AuthRecord> GetAuth (const QString&, const QString&) const;
 		void SetAuth (const AuthRecord&);
 	};
 }
