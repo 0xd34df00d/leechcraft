@@ -13,10 +13,6 @@
   <property name="windowTitle">
    <string>Restore session</string>
   </property>
-  <property name="windowIcon">
-   <iconset>
-    <normaloff>.</normaloff>.</iconset>
-  </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
     <widget class="QTreeWidget" name="Tabs_">

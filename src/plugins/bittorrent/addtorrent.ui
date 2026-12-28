@@ -13,10 +13,6 @@
   <property name="windowTitle">
    <string>Add torrent</string>
   </property>
-  <property name="windowIcon">
-   <iconset>
-    <normaloff>.</normaloff>.</iconset>
-  </property>
   <layout class="QVBoxLayout">
    <property name="leftMargin">
     <number>2</number>
