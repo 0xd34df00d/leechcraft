@@ -9,6 +9,7 @@
 #include "sslerrorsdialog.h"
 #include <QSslError>
 #include <util/network/sslerror2treeitem.h>
+#include <util/sll/richtextstring.h>
 #include <util/sll/visitor.h>
 
 namespace LC
@@ -22,16 +23,17 @@ namespace Azoth
 		Ui_.setupUi (this);
 
 		const auto& contextDescr = Util::Visit (context,
-				[] (SslErrorsHandler::AccountRegistration)
+				[] (SslErrorsHandler::AccountRegistration) -> Util::RichTextString
 				{
-					return tr ("SSL errors occured during account registration.");
+					return Util::PlainTextString { tr ("SSL errors occured during account registration.") };
 				},
 				[] (const SslErrorsHandler::Account& acc)
 				{
-					return tr ("SSL errors occured for account %1.")
-							.arg ("<em>" + acc.Name_ + "</em>");
+					return Util::PlainTextString { tr ("SSL errors occured for account %1.") }
+							.Arg (Util::Name (acc.Name_));
 				});
-		Ui_.ContextText_->setText (contextDescr);
+		Ui_.ContextText_->setTextFormat (Qt::RichText);
+		Ui_.ContextText_->setText (contextDescr.ToHtml ());
 
 		for (const auto& error : errors)
 			Ui_.ErrorsTree_->addTopLevelItem (Util::SslError2TreeItem (error));
