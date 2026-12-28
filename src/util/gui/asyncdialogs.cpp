@@ -109,15 +109,6 @@ namespace LC::Util::Dialogs
 	}
 
 	Task<QMessageBox::StandardButton> ShowMessageBox (QMessageBox::Icon icon,
-			QWidget *parent, const QString& title, const QString& text,
-			QMessageBox::StandardButtons buttons, QMessageBox::StandardButton defaultButton)
-	{
-		const auto box = new QMessageBox { icon, title, text, buttons, parent };
-		SetDefaultButton (*box, defaultButton);
-		return AwaitAnswer (box);
-	}
-
-	Task<QMessageBox::StandardButton> ShowMessageBox (QMessageBox::Icon icon,
 			QWidget *parent, const QString& title, const RichTextString& text,
 			QMessageBox::StandardButtons buttons, QMessageBox::StandardButton defaultButton)
 	{

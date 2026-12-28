@@ -45,16 +45,19 @@ namespace LC::Util::Dialogs
 
 	/** @brief Shows a message box modally without running a nested event loop.
 	 *
-	 * The asynchronous counterpart of the static `QMessageBox` functions:
-	 * the parameters mean the same and the box is shown just as they show
-	 * it, but the call returns right away. Awaiting the returned task
-	 * yields what the static function would return, and is only needed to
-	 * wait for the answer:
+	 * The asynchronous counterpart of the static `QMessageBox` functions,
+	 * with @p icon in place of the function's name: the box is shown just
+	 * as they show it, but the call returns right away. The other
+	 * parameters mean the same, except that @p text is typed and is shown
+	 * as rich text. Awaiting the returned task yields what the static
+	 * function would return, and is only needed to wait for the answer:
 	 * ```cpp
-	 * if (co_await Util::Dialogs::Question (this, title, text) != QMessageBox::Yes)
+	 * const auto answer = co_await Util::Dialogs::ShowMessageBox (QMessageBox::Question,
+	 * 		this, title, text, QMessageBox::Retry | QMessageBox::Cancel);
+	 * if (answer != QMessageBox::Retry)
 	 * 	co_return;
 	 *
-	 * Util::Dialogs::Warning (this, title, text);
+	 * Util::Dialogs::ShowMessageBox (QMessageBox::Warning, this, title, text);
 	 * ```
 	 *
 	 * @return The button the box was dismissed with, or
@@ -64,62 +67,9 @@ namespace LC::Util::Dialogs
 	 * @ingroup GuiUtil
 	 */
 	UTIL_GUI_API Task<QMessageBox::StandardButton> ShowMessageBox (QMessageBox::Icon icon,
-			QWidget *parent, const QString& title, const QString& text,
-			QMessageBox::StandardButtons buttons = QMessageBox::Ok,
-			QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
-
-	/** @brief `ShowMessageBox()` for a typed text, which is shown as rich text.
-	 *
-	 * @ingroup GuiUtil
-	 */
-	UTIL_GUI_API Task<QMessageBox::StandardButton> ShowMessageBox (QMessageBox::Icon icon,
 			QWidget *parent, const QString& title, const RichTextString& text,
 			QMessageBox::StandardButtons buttons = QMessageBox::Ok,
 			QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
-
-	/** @brief `ShowMessageBox()` with the icon and the default buttons of `QMessageBox::information()`.
-	 *
-	 * @ingroup GuiUtil
-	 */
-	inline Task<QMessageBox::StandardButton> Information (QWidget *parent, const QString& title, const QString& text,
-			QMessageBox::StandardButtons buttons = QMessageBox::Ok,
-			QMessageBox::StandardButton defaultButton = QMessageBox::NoButton)
-	{
-		return ShowMessageBox (QMessageBox::Information, parent, title, text, buttons, defaultButton);
-	}
-
-	/** @brief `ShowMessageBox()` with the icon and the default buttons of `QMessageBox::question()`.
-	 *
-	 * @ingroup GuiUtil
-	 */
-	inline Task<QMessageBox::StandardButton> Question (QWidget *parent, const QString& title, const QString& text,
-			QMessageBox::StandardButtons buttons = QMessageBox::Yes | QMessageBox::No,
-			QMessageBox::StandardButton defaultButton = QMessageBox::NoButton)
-	{
-		return ShowMessageBox (QMessageBox::Question, parent, title, text, buttons, defaultButton);
-	}
-
-	/** @brief `ShowMessageBox()` with the icon and the default buttons of `QMessageBox::warning()`.
-	 *
-	 * @ingroup GuiUtil
-	 */
-	inline Task<QMessageBox::StandardButton> Warning (QWidget *parent, const QString& title, const QString& text,
-			QMessageBox::StandardButtons buttons = QMessageBox::Ok,
-			QMessageBox::StandardButton defaultButton = QMessageBox::NoButton)
-	{
-		return ShowMessageBox (QMessageBox::Warning, parent, title, text, buttons, defaultButton);
-	}
-
-	/** @brief `ShowMessageBox()` with the icon and the default buttons of `QMessageBox::critical()`.
-	 *
-	 * @ingroup GuiUtil
-	 */
-	inline Task<QMessageBox::StandardButton> Critical (QWidget *parent, const QString& title, const QString& text,
-			QMessageBox::StandardButtons buttons = QMessageBox::Ok,
-			QMessageBox::StandardButton defaultButton = QMessageBox::NoButton)
-	{
-		return ShowMessageBox (QMessageBox::Critical, parent, title, text, buttons, defaultButton);
-	}
 
 	/** @brief Asks a yes/no question in a message box.
 	 *
