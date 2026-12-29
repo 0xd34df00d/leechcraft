@@ -9,6 +9,7 @@
 #ifndef PLUGINS_AZOTH_SHARERIEXDIALOG_H
 #define PLUGINS_AZOTH_SHARERIEXDIALOG_H
 #include <QDialog>
+#include <util/sll/trackingpointer.h>
 #include "ui_shareriexdialog.h"
 
 class QStandardItemModel;
@@ -17,6 +18,7 @@ namespace LC
 {
 namespace Azoth
 {
+	class IAccount;
 	class ICLEntry;
 
 	class ShareRIEXDialog : public QDialog
@@ -25,11 +27,11 @@ namespace Azoth
 
 		Ui::ShareRIEXDialog Ui_;
 
-		ICLEntry *Entry_;
+		const Util::TrackingPointer<IAccount> Account_;
 
 		QStandardItemModel *Model_;
 	public:
-		ShareRIEXDialog (ICLEntry*, QWidget* = 0);
+		explicit ShareRIEXDialog (const ICLEntry&, QWidget* = nullptr);
 
 		QList<ICLEntry*> GetSelectedEntries () const;
 		QString GetShareMessage () const;

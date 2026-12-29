@@ -255,7 +255,7 @@ namespace Azoth
 				return;
 			}
 
-			ShareRIEXDialog dia (entry);
+			ShareRIEXDialog dia { *entry };
 			if (dia.exec () != QDialog::Accepted)
 				return;
 

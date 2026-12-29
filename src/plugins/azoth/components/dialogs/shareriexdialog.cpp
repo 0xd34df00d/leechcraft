@@ -19,16 +19,16 @@ namespace LC
 {
 namespace Azoth
 {
-	ShareRIEXDialog::ShareRIEXDialog (ICLEntry *entry, QWidget *parent)
+	ShareRIEXDialog::ShareRIEXDialog (const ICLEntry& entry, QWidget *parent)
 	: QDialog (parent)
-	, Entry_ (entry)
+	, Account_ (entry.GetParentAccount ())
 	, Model_ (new QStandardItemModel (this))
 	{
 		Ui_.setupUi (this);
 
 		Ui_.MessageLabel_->setTextFormat (Qt::PlainText);
 		Ui_.MessageLabel_->setText (Util::PlainTextString { tr ("Select items to be shared with %1:") }
-				.Arg (FormatNameWithAddress (*entry))
+				.Arg (FormatNameWithAddress (entry))
 				.GetPlainText ());
 
 		connect (Ui_.AllAccountsBox_,
@@ -60,8 +60,11 @@ namespace Azoth
 					j < jSize; ++j)
 			{
 				QStandardItem *entryItem = groupItem->child (j);
-				if (entryItem->checkState () == Qt::Checked )
-					result << entryItem->data ().value<ICLEntry*> ();
+				if (entryItem->checkState () != Qt::Checked)
+					continue;
+
+				if (const auto entry = entryItem->data ().value<Util::TrackingPointer<ICLEntry>> ().GetOrNull ())
+					result << entry;
 			}
 		}
 
@@ -80,7 +83,7 @@ namespace Azoth
 
 	namespace
 	{
-		QMap<QString, QList<ICLEntry*>> GetEntries (IAccount *acc)
+		QMap<QString, QList<ICLEntry*>> GetEntries (const Util::TrackingPointer<IAccount>& acc)
 		{
 			QMap<QString, QList<ICLEntry*>> result;
 
@@ -111,15 +114,16 @@ namespace Azoth
 					tr ("Groups")
 				});
 
-		const auto acc = Entry_->GetParentAccount ();
+		if (!Account_)
+			return;
 
-		auto entries = GetEntries (acc);
+		auto entries = GetEntries (Account_);
 		if (Ui_.AllAccountsBox_->checkState () == Qt::Checked)
 		{
-			const auto proto = qobject_cast<IProtocol*> (acc->GetParentProtocol ());
+			const auto proto = qobject_cast<IProtocol*> (Account_->GetParentProtocol ());
 			for (const auto otherAcc : proto->GetRegisteredAccounts ())
 			{
-				if (otherAcc == acc)
+				if (otherAcc == Account_)
 					continue;
 
 				const auto others = GetEntries (otherAcc);
@@ -143,7 +147,7 @@ namespace Azoth
 				itemName->setText (entry->GetEntryName ().IsEmpty () ?
 							entry->GetHumanReadableAddress () :
 							entry->GetEntryName ().GetPlainText ());
-				itemName->setData (QVariant::fromValue<ICLEntry*> (entry));
+				itemName->setData (QVariant::fromValue (Util::TrackingPointer { entry }));
 				row << itemName;
 
 				row << new QStandardItem (entry->GetHumanReadableAddress ());
