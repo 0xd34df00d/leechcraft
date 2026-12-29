@@ -17,7 +17,11 @@ LC_DEFINE_PLUGIN (
 		$<$<NOT:$<OR:$<BOOL:${WITH_X11}>,$<PLATFORM_ID:Windows,Darwin>>>:fswinwatcher.cpp>
 	SETTINGS kinotifysettings.xml
 	QT_COMPONENTS StateMachine Widgets
-	LINK_LIBRARIES $<$<BOOL:${WITH_X11}>:PkgConfig::X11>
+	LINK_LIBRARIES
+		$<$<BOOL:${WITH_X11}>:PkgConfig::X11>
+		"$<$<PLATFORM_ID:Darwin>:-framework AppKit>"
+		"$<$<PLATFORM_ID:Darwin>:-framework CoreGraphics>"
+		"$<$<PLATFORM_ID:Darwin>:-framework CoreFoundation>"
 	INSTALL_SHARE
 	HAS_TESTS
 	)
