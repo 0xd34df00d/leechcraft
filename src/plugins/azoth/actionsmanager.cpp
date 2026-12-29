@@ -13,7 +13,6 @@
 #include <QAction>
 #include <QBuffer>
 #include <QMenu>
-#include <QInputDialog>
 #include <QClipboard>
 #include <QStandardPaths>
 #include <QTimer>
@@ -90,22 +89,21 @@ namespace Azoth
 			return result;
 		}
 
-		void DrawAttention (ICLEntry *entry)
+		Util::Task<void> DrawAttention (Util::TrackingPointer<ICLEntry> entry)
 		{
-			const auto iha = qobject_cast<IHaveAttention*> (entry->GetQObject ());
-			if (!iha)
+			if (!qobject_cast<IHaveAttention*> (entry->GetQObject ()))
 			{
 				qWarning () << Q_FUNC_INFO
 						<< entry->GetQObject ()
 						<< "doesn't implement IHaveAttention";
-				return;
+				co_return;
 			}
 
 			const auto& vars = entry->Variants ();
 
 			DrawAttentionDialog dia (vars);
-			if (dia.exec () != QDialog::Accepted)
-				return;
+			if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted || !entry)
+				co_return;
 
 			const auto& variant = dia.GetResource ();
 			const auto& text = dia.GetText ();
@@ -119,38 +117,38 @@ namespace Azoth
 				varsToDraw = vars;
 
 			for (const auto& var : varsToDraw)
-				iha->DrawAttention (text, var);
+				qobject_ref_cast<IHaveAttention> (entry->GetQObject ()).DrawAttention (text, var);
 		}
 
-		void Rename (ICLEntry *entry)
+		Util::Task<void> Rename (Util::TrackingPointer<ICLEntry> entry)
 		{
 			const auto& oldName = entry->GetEntryName ();
-			const QString& newName = QInputDialog::getText (0,
-					ActionsManager::tr ("Rename contact"),
-					ActionsManager::tr ("Please enter new name for the contact %1:")
-						.arg (oldName.UnsafeUnwrap ()),
-					QLineEdit::Normal,
-					oldName.GetPlainText ());
+			const auto& pattern = ActionsManager::tr ("Please enter new name for the contact %1:");
+			const auto& newName = co_await Util::Dialogs::GetText ({
+						.Parent_ = GetDialogParent (),
+						.Title_ = ActionsManager::tr ("Rename contact"),
+						.Label_ = Util::PlainTextString { pattern }.Arg (oldName),
+						.Text_ = oldName.GetPlainText (),
+					});
+			if (!newName || newName->isEmpty () || oldName == *newName || !entry)
+				co_return;
 
-			if (newName.isEmpty () ||
-					oldName == newName)
-				return;
-
-			entry->SetEntryName (newName);
+			entry->SetEntryName (*newName);
 		}
 
-		void ChangeGroups (TrackedEntries_t entries)
+		Util::Task<void> ChangeGroups (TrackedEntries_t entries)
 		{
 			const auto& groups = entries.first ()->Groups ();
 			const auto& allGroups = Core::Instance ().GetChatGroups ();
 
 			GroupEditorDialog dia (groups, allGroups);
-			if (dia.exec () != QDialog::Accepted)
-				return;
+			if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted)
+				co_return;
 
 			const auto& newGroups = dia.GetGroups ();
-			for (auto entry : entries)
-				entry->SetGroups (newGroups);
+			for (const auto& entry : entries)
+				if (entry)
+					entry->SetGroups (newGroups);
 		}
 
 		void Remove (ICLEntry *entry)
@@ -158,14 +156,14 @@ namespace Azoth
 			entry->GetParentAccount ()->RemoveEntry (entry->GetQObject ());
 		}
 
-		QString GetMUCRealId (ICLEntry *entry)
+		QString GetMUCRealId (const ICLEntry& entry)
 		{
-			const auto parentObj = entry->GetParentCLEntryObject ();
+			const auto parentObj = entry.GetParentCLEntryObject ();
 			const auto mucEntry = qobject_cast<IMUCEntry*> (parentObj);
-			return mucEntry ? mucEntry->GetRealId (*entry) : QString ();
+			return mucEntry ? mucEntry->GetRealId (entry) : QString ();
 		}
 
-		void SendDirectedStatus (TrackedEntries_t entries)
+		Util::Task<void> SendDirectedStatus (TrackedEntries_t entries)
 		{
 			QString variant;
 			if (entries.size () == 1)
@@ -181,43 +179,41 @@ namespace Azoth
 
 				if (variants.size () > 2)
 				{
-					bool ok = false;
-					variant = QInputDialog::getItem (0,
-							ActionsManager::tr ("Select variant"),
-							ActionsManager::tr ("Select variant to send directed status to:"),
-							variants,
-							0,
-							false,
-							&ok);
-					if (!ok)
-						return;
+					const auto& label = ActionsManager::tr ("Select variant to send directed status to:");
+					const auto& chosen = co_await Util::Dialogs::GetItem ({
+								.Parent_ = GetDialogParent (),
+								.Title_ = ActionsManager::tr ("Select variant"),
+								.Label_ = Util::PlainTextString { label },
+								.Items_ = variants,
+								.Editable_ = false,
+							});
+					if (!chosen)
+						co_return;
 
-					if (variant == variants.front ())
-						variant.clear ();
+					if (*chosen != variants.front ())
+						variant = *chosen;
 				}
 			}
 
 			SetStatusDialog dia ((QString ()));
-			if (dia.exec () != QDialog::Accepted)
-				return;
+			if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted)
+				co_return;
 
 			const EntryStatus st (dia.GetState (), dia.GetStatusText ());
 			for (const auto& entry : entries)
-			{
-				auto ihds = qobject_cast<IHaveDirectedStatus*> (entry->GetQObject ());
-				ihds->SendDirectedStatus (st, variant);
-			}
+				if (entry)
+					qobject_cast<IHaveDirectedStatus*> (entry->GetQObject ())->SendDirectedStatus (st, variant);
 		}
 
-		void AddContactFromMUC (ICLEntry *entry)
+		Util::Task<void> AddContactFromMUC (Util::TrackingPointer<ICLEntry> entry)
 		{
 			const auto& nick = entry->GetEntryName ();
 
 			AddContactDialog dia { entry->GetParentAccount () };
-			dia.SetContactId (GetMUCRealId (entry));
+			dia.SetContactId (GetMUCRealId (*entry));
 			dia.SetNick (nick);
-			if (dia.exec () != QDialog::Accepted)
-				return;
+			if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted)
+				co_return;
 
 			dia.GetSelectedAccount ()->RequestAuth (dia.GetContactId (),
 						dia.GetReason (),
@@ -227,7 +223,7 @@ namespace Azoth
 
 		void CopyMUCParticipantId (ICLEntry *entry)
 		{
-			const auto& id = GetMUCRealId (entry);
+			const auto& id = GetMUCRealId (*entry);
 			QApplication::clipboard ()->setText (id, QClipboard::Clipboard);
 			QApplication::clipboard ()->setText (id, QClipboard::Selection);
 		}
@@ -244,20 +240,20 @@ namespace Azoth
 			GetProxyHolder ()->GetRootWindowsManager ()->AddTab (widget);
 		}
 
-		void ShareRIEX (ICLEntry *entry)
+		Util::Task<void> ShareRIEX (Util::TrackingPointer<ICLEntry> entry)
 		{
-			auto riex = qobject_cast<ISupportRIEX*> (entry->GetParentAccount ()->GetQObject ());
-			if (!riex)
+			const Util::TrackingPointer account { entry->GetParentAccount () };
+			if (!qobject_cast<ISupportRIEX*> (account->GetQObject ()))
 			{
 				qWarning () << Q_FUNC_INFO
 						<< entry->GetParentAccount ()
 						<< "doesn't implement ISupportRIEX";
-				return;
+				co_return;
 			}
 
 			ShareRIEXDialog dia { *entry };
-			if (dia.exec () != QDialog::Accepted)
-				return;
+			if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted || !entry)
+				co_return;
 
 			const bool shareGroups = dia.ShouldSuggestGroups ();
 
@@ -272,46 +268,47 @@ namespace Azoth
 							.Groups_ = shareGroups ? toShare->Groups () : QStringList {},
 						};
 					});
-			riex->SuggestItems (items, entry->GetQObject (), dia.GetShareMessage ());
+			auto& riex = qobject_ref_cast<ISupportRIEX> (account->GetQObject ());
+			riex.SuggestItems (items, entry->GetQObject (), dia.GetShareMessage ());
 		}
 
-		void ChangeNick (const TrackedEntries_t& entries)
+		Util::Task<void> ChangeNick (TrackedEntries_t entries)
 		{
-			auto mucEntry = qobject_cast<IMUCEntry*> (entries.at (0)->GetQObject ());
-			const auto& nick = mucEntry->GetNick ();
+			const auto& nick = qobject_cast<IMUCEntry*> (entries.at (0)->GetQObject ())->GetNick ();
+			const auto& newNick = co_await Util::Dialogs::GetText ({
+						.Parent_ = GetDialogParent (),
+						.Title_ = "LeechCraft"_qs,
+						.Label_ = Util::PlainTextString { ActionsManager::tr ("Enter new nickname:") },
+						.Text_ = nick,
+					});
+			if (!newNick || newNick->isEmpty () || *newNick == nick)
+				co_return;
 
-			const auto& newNick = QInputDialog::getText (nullptr,
-					"LeechCraft",
-					ActionsManager::tr ("Enter new nickname:"),
-					QLineEdit::Normal,
-					nick);
-			if (newNick.isEmpty () || newNick == nick)
-				return;
-
-			for (auto entry : entries)
-				qobject_cast<IMUCEntry*> (entry->GetQObject ())->SetNick (newNick);
+			for (const auto& entry : entries)
+				if (entry)
+					qobject_cast<IMUCEntry*> (entry->GetQObject ())->SetNick (*newNick);
 		}
 
-		void InviteToMuc (ICLEntry *entry)
+		Util::Task<void> InviteToMuc (Util::TrackingPointer<ICLEntry> entry)
 		{
 			MUCInviteDialog<AddressInvitations::Disallowed> dia { *entry };
-			if (dia.exec () != QDialog::Accepted)
-				return;
+			if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted || !entry)
+				co_return;
 
 			const auto mucEntry = dia.GetTargetEntry ();
 			if (!mucEntry)
-				return;
+				co_return;
 
 			const auto& msg = dia.GetInviteMessage ();
 			qobject_ref_cast<IMUCEntry> (mucEntry->GetQObject ()).InviteToMUC (*entry, msg);
 		}
 
 		template<AddressInvitations AI>
-		void RunInvite (IMUCEntry& mucEntry)
+		Util::Task<void> RunInvite (Util::TrackingPointer<IMUCEntry> mucEntry)
 		{
-			MUCInviteDialog<AI> dia { mucEntry.AsCLEntry () };
-			if (dia.exec () != QDialog::Accepted)
-				return;
+			MUCInviteDialog<AI> dia { mucEntry->AsCLEntry () };
+			if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted || !mucEntry)
+				co_return;
 
 			const auto& msg = dia.GetInviteMessage ();
 			if constexpr (AI == AddressInvitations::Allowed)
@@ -319,16 +316,16 @@ namespace Azoth
 						[&] (ICLEntry *target)
 						{
 							if (target)
-								mucEntry.InviteToMUC (*target, msg);
+								mucEntry->InviteToMUC (*target, msg);
 						},
 						[&] (const QString& address)
 						{
 							if (!address.isEmpty ())
-								mucEntry.InviteToMUC (address, msg);
+								mucEntry->InviteToMUC (address, msg);
 						});
 			else
 				if (const auto target = dia.GetTargetEntry ())
-					mucEntry.InviteToMUC (*target, msg);
+					mucEntry->InviteToMUC (*target, msg);
 		}
 
 		void Invite (ICLEntry *entry)
@@ -471,19 +468,20 @@ namespace Azoth
 				bool global = false)
 		{
 			for (const auto& entry : entries)
-				ChangePerm (target, *entry, text, global);
+				if (entry)
+					ChangePerm (target, *entry, text, global);
 		}
 
-		void ChangePermAdvanced (const TargetPerm& target, const TrackedEntries_t& entries)
+		Util::Task<void> ChangePermAdvanced (TargetPerm target, TrackedEntries_t entries)
 		{
 			const auto& entry = entries.front ();
 
 			if (!qobject_cast<IMUCPerms*> (entry->GetParentCLEntryObject ()))
-				return;
+				co_return;
 
 			AdvancedPermChangeDialog dia (GetAlive (entries), target.Class_, target.Perm_);
-			if (dia.exec () != QDialog::Accepted)
-				return;
+			if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted)
+				co_return;
 
 			const auto& text = dia.GetReason ();
 			const auto isGlobal = dia.IsGlobal ();
@@ -844,39 +842,47 @@ namespace Azoth
 
 	namespace
 	{
-		QString GetReason (const QString& text)
-		{
-			return QInputDialog::getText (0,
-						ActionsManager::tr ("Enter reason"),
-						text);
-		}
-
-		void ManipulateAuth (const QString& text, const TrackedEntries_t& entries, bool withReason,
+		Util::Task<void> ManipulateAuth (QString text,
+				TrackedEntries_t entries,
+				bool withReason,
 				std::function<void (IAuthable*, const QString&)> func)
 		{
-			const auto& authables = Util::Map (GetAlive (entries),
-					[] (ICLEntry *entry) { return qobject_cast<IAuthable*> (entry->GetQObject ()); });
-			if (authables.isEmpty ())
-			{
-				qWarning () << Q_FUNC_INFO
-						<< "no authables in"
-						<< GetAlive (entries);
-				return;
-			}
-
 			QString reason;
 			if (withReason)
 			{
-				const auto& arg = entries.size () == 1 ?
-						entries.value (0)->GetEntryName ().UnsafeUnwrap () :
-						ActionsManager::tr ("%n entry(ies)", 0, entries.size ());
-				reason = GetReason (text.arg (arg));
-				if (reason.isEmpty ())
-					return;
+				const auto& whom = entries.size () == 1 ?
+						entries.first ()->GetEntryName () :
+						Util::PlainTextString { ActionsManager::tr ("%n entry(ies)", 0, entries.size ()) };
+				const auto& entered = co_await Util::Dialogs::GetText ({
+							.Parent_ = GetDialogParent (),
+							.Title_ = ActionsManager::tr ("Enter reason"),
+							.Label_ = Util::PlainTextString { text }.Arg (whom),
+						});
+				if (!entered || entered->isEmpty ())
+					co_return;
+
+				reason = *entered;
 			}
 
-			for (const auto authable : authables)
-				func (authable, reason);
+			for (const auto& entry : entries)
+				if (entry)
+					func (qobject_cast<IAuthable*> (entry->GetQObject ()), reason);
+		}
+
+		Util::Task<void> AlertOnParticipant (Util::TrackingPointer<Notifications::EntryNotifier> notifier,
+				Util::TrackingPointer<ICLEntry> muc)
+		{
+			const auto& label = ActionsManager::tr ("Enter the nick of the participant to alert for:");
+			const auto& nick = co_await Util::Dialogs::GetText ({
+						.Parent_ = GetDialogParent (),
+						.Title_ = "LeechCraft"_qs,
+						.Label_ = Util::PlainTextString { label },
+					});
+			if (!nick || nick->isEmpty () || !muc)
+				co_return;
+
+			notifier->CreateParticipantEnterRule (qobject_ref_cast<IMUCEntry> (muc->GetQObject ()),
+					Util::PlainTextString { *nick });
 		}
 	}
 
@@ -1112,15 +1118,7 @@ namespace Azoth
 		else
 			notifyMenu->addAction (tr ("participant enters..."),
 					this,
-					[this, entry]
-					{
-						QPointer entryGuard { entry->GetQObject () };
-						const Util::PlainTextString nick { QInputDialog::getText (nullptr,
-								"LeechCraft",
-								tr ("Enter the nick of the participant to alert for:")) };
-						if (!nick.IsEmpty () && entryGuard)
-							EntryNotifier_.CreateParticipantEnterRule (qobject_ref_cast<IMUCEntry> (entry->GetQObject ()), nick);
-					});
+					[this, entry] { AlertOnParticipant (EntryNotifier_, entry); });
 
 		const auto accObj = entry->GetParentAccount ()->GetQObject ();
 		if (qobject_cast<IHaveServerHistory*> (accObj))
@@ -1392,7 +1390,7 @@ namespace Azoth
 					UpdatePermChangeState (Entry2Actions_ [entry] [permClass]->menu (), mucPerms, *entry, permClass);
 			}
 
-			const QString& realJid = GetMUCRealId (entry);
+			const QString& realJid = GetMUCRealId (*entry);
 			Entry2Actions_ [entry] ["add_contact"]->setEnabled (!realJid.isEmpty ());
 			Entry2Actions_ [entry] ["copy_muc_id"]->setEnabled (!realJid.isEmpty ());
 		}
