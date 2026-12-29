@@ -9,7 +9,6 @@
 #include "mainwidget.h"
 #include <QMenu>
 #include <QMainWindow>
-#include <QMessageBox>
 #include <QVBoxLayout>
 #include <QToolButton>
 #include <QToolBar>
@@ -18,8 +17,10 @@
 #include <QTimer>
 #include <algorithm>
 #include <util/util.h>
+#include <util/gui/asyncdialogs.h>
 #include <util/gui/clearlineeditaddon.h>
 #include <util/shortcuts/shortcutmanager.h>
+#include <util/sll/trackingpointer.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
 #include "interfaces/azoth/iclentry.h"
@@ -413,6 +414,19 @@ namespace Azoth
 		ProxyModel_->showOfflineContacts (show);
 	}
 
+	namespace
+	{
+		Util::Task<void> ConfirmAndRemove (Util::TrackingPointer<ICLEntry> entry, QWidget *parent)
+		{
+			const auto& pattern = MainWidget::tr ("Are you sure you want to remove %1 from roster?");
+			const auto& text = Util::PlainTextString { pattern }.Arg (entry->GetEntryName ());
+			if (!co_await Util::Dialogs::Confirm (parent, "LeechCraft Azoth", text) || !entry)
+				co_return;
+
+			entry->GetParentAccount ()->RemoveEntry (entry->GetQObject ());
+		}
+	}
+
 	void MainWidget::handleDeleteSelected ()
 	{
 		const auto& idx = Ui_.CLTree_->currentIndex ();
@@ -423,9 +437,8 @@ namespace Azoth
 			return;
 
 		const auto& obj = idx.data (CLREntryObject).value<QObject*> ();
-		auto entry = qobject_cast<ICLEntry*> (obj);
-		auto acc = entry ? entry->GetParentAccount () : nullptr;
-		if (!entry || !acc)
+		const auto entry = qobject_cast<ICLEntry*> (obj);
+		if (!entry || !entry->GetParentAccount ())
 		{
 			qWarning () << Q_FUNC_INFO
 					<< "no entry or account for"
@@ -433,14 +446,7 @@ namespace Azoth
 			return;
 		}
 
-		if (QMessageBox::question (this,
-				"LeechCraft Azoth",
-				tr ("Are you sure you want to remove %1 from roster?")
-					.arg (entry->GetEntryName ().UnsafeUnwrap ()),
-				QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
-			return;
-
-		acc->RemoveEntry (obj);
+		ConfirmAndRemove (entry, this);
 	}
 
 	void MainWidget::UpdateMucMode ()
