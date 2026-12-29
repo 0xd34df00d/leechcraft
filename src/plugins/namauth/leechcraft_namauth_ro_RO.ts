@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="ro_RO">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.0" language="ro_RO">
 <context>
     <name>AuthenticationDialog</name>
     <message>
@@ -27,18 +25,19 @@
 <context>
     <name>LC::NamAuth::NamHandler</name>
     <message>
-        <location filename="namhandler.cpp" line="43"/>
+        <location filename="namhandler.cpp" line="85"/>
+        <location filename="namhandler.cpp" line="95"/>
         <source>%1 requires authentication.</source>
         <oldsource>%1&lt;br /&gt;&lt;em&gt;%2&lt;/em&gt;&lt;br /&gt;requires authentication.</oldsource>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>LC::NamAuth::Plugin</name>
     <message>
-        <location filename="namauth.cpp" line="48"/>
+        <location filename="namauth.cpp" line="71"/>
         <source>Provides basic support for HTTP-level authentication.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 </TS>
