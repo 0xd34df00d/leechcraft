@@ -97,6 +97,8 @@ namespace LC
 		 * in slots.
 		 */
 		bool notify (QObject*, QEvent*) override;
+	protected:
+		bool event (QEvent*) override;
 	private:
 		void InstallMsgHandlers ();
 
