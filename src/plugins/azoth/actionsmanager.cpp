@@ -736,7 +736,6 @@ namespace Azoth
 				subAction->setProperty ("Azoth/Entries", QVariant::fromValue (entries));
 				subAction->setProperty ("Azoth/EntryActor", refSA->property ("Azoth/EntryActor"));
 				subAction->setProperty ("ActionIcon", refAction->property ("ActionIcon"));
-				subAction->setProperty ("ReferenceAction", QVariant::fromValue<QObject*> (refAction));
 				QObject::connect (subAction,
 						SIGNAL (triggered ()),
 						receiver,
@@ -789,7 +788,6 @@ namespace Azoth
 									QVariant::fromValue (pair.second) :
 									refActorVar);
 					action->setProperty ("ActionIcon", refAction->property ("ActionIcon"));
-					action->setProperty ("ReferenceAction", QVariant::fromValue<QObject*> (refAction));
 					connect (action,
 							SIGNAL (triggered ()),
 							this,
@@ -926,13 +924,6 @@ namespace Azoth
 		auto sm = Core::Instance ().GetShortcutManager ();
 
 		const auto acc = entry->GetParentAccount ();
-
-		if (Entry2Actions_.contains (entry))
-			for (const auto action : Entry2Actions_.take (entry))
-			{
-				Action2Areas_.remove (action);
-				delete action;
-			}
 
 		QAction *openChat = new QAction (tr ("Open chat"), entry->GetQObject ());
 		openChat->setProperty ("ActionIcon", "view-conversation-balloon");
