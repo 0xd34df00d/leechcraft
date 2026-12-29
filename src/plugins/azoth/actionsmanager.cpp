@@ -718,6 +718,10 @@ namespace Azoth
 		{
 			auto menu = new QMenu (parentAction->text ());
 			parentAction->setMenu (menu);
+			QObject::connect (parentAction,
+					&QObject::destroyed,
+					menu,
+					&QObject::deleteLater);
 
 			for (auto refSA : refAction->menu ()->actions ())
 			{
@@ -903,7 +907,13 @@ namespace Azoth
 				act->setProperty ("Azoth/Entry", Entry_);
 				act->setParent (Entry_.value<ICLEntry*> ()->GetQObject ());
 				if (const auto menu = act->menu ())
+				{
+					QObject::connect (act,
+							&QObject::destroyed,
+							menu,
+							&QObject::deleteLater);
 					(*this) (menu->actions ());
+				}
 			}
 		}
 	};
