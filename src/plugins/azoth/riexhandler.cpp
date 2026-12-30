@@ -50,11 +50,11 @@ namespace RIEX
 			items.erase (end, items.end ());
 		}
 
-		void AddRIEX (const RIEXItem& item, const QHash<QString, ICLEntry*> entries, IAccount *acc)
+		void AddRIEX (const RIEXItem& item, const QHash<QString, ICLEntry*>& entries, IAccount& acc)
 		{
 			if (!entries.contains (item.Id_))
 			{
-				acc->RequestAuth (item.Id_, QString (), item.Nick_, item.Groups_);
+				acc.RequestAuth (item.Id_, QString (), item.Nick_, item.Groups_);
 				return;
 			}
 
@@ -78,7 +78,7 @@ namespace RIEX
 			}
 		}
 
-		void ModifyRIEX (const RIEXItem& item, const QHash<QString, ICLEntry*> entries, IAccount*)
+		void ModifyRIEX (const RIEXItem& item, const QHash<QString, ICLEntry*>& entries)
 		{
 			if (!entries.contains (item.Id_))
 			{
@@ -97,7 +97,7 @@ namespace RIEX
 				entry->SetEntryName (item.Nick_);
 		}
 
-		void DeleteRIEX (const RIEXItem& item, const QHash<QString, ICLEntry*> entries, IAccount *acc)
+		void DeleteRIEX (const RIEXItem& item, const QHash<QString, ICLEntry*>& entries, IAccount& acc)
 		{
 			if (!entries.contains (item.Id_))
 			{
@@ -109,7 +109,7 @@ namespace RIEX
 
 			const auto entry = entries [item.Id_];
 			if (item.Groups_.isEmpty ())
-				acc->RemoveEntry (entry->GetQObject ());
+				acc.RemoveEntry (entry->GetQObject ());
 			else
 			{
 				auto newGroups = entry->Groups ();
@@ -158,13 +158,13 @@ namespace RIEX
 			switch (item.Action_)
 			{
 			case RIEXItem::AAdd:
-				AddRIEX (item, clEntries, acc);
+				AddRIEX (item, clEntries, *acc);
 				break;
 			case RIEXItem::AModify:
-				ModifyRIEX (item, clEntries, acc);
+				ModifyRIEX (item, clEntries);
 				break;
 			case RIEXItem::ADelete:
-				DeleteRIEX (item, clEntries, acc);
+				DeleteRIEX (item, clEntries, *acc);
 				break;
 			default:
 				qWarning () << Q_FUNC_INFO
