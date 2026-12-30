@@ -124,16 +124,6 @@ namespace LC::Kinotify
 		return Body_;
 	}
 
-	QString KinotifyWidget::GetID () const
-	{
-		return ID_;
-	}
-
-	void KinotifyWidget::SetID (const QString& id)
-	{
-		ID_ = id;
-	}
-
 	void KinotifyWidget::SetContent (const QString& title, const Util::RichTextString& body)
 	{
 		Title_ = title;
@@ -200,10 +190,19 @@ namespace LC::Kinotify
 		Holds_.insert (notificationId, std::move (hold));
 	}
 
-	void KinotifyWidget::ReleaseReplaced (const QString& notificationId)
+	bool KinotifyWidget::IsHolding (const QString& notificationId) const
 	{
-		if (!notificationId.isEmpty ())
-			Holds_.take (notificationId).Release (Util::NotificationCloseReason::Replaced);
+		return Holds_.contains (notificationId);
+	}
+
+	bool KinotifyWidget::IsHoldingNotOnly (const QString& notificationId) const
+	{
+		return Holds_.size () > Holds_.count (notificationId);
+	}
+
+	void KinotifyWidget::Release (const QString& notificationId, Util::NotificationCloseReason reason)
+	{
+		Holds_.take (notificationId).Release (std::max (CloseReason_, reason));
 	}
 
 	namespace

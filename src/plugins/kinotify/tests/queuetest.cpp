@@ -457,18 +457,89 @@ namespace LC::Kinotify
 		QTRY_COMPARE (second.Closes_, Closes_t { Expired });
 	}
 
+	void QueueTest::testReplacingOneKeepsAnotherInTheSamePopupOpen_data ()
+	{
+		QTest::addColumn<QString> ("newBody");
+		QTest::addColumn<QStringList> ("alive");
+
+		QTest::newRow ("by an unchanged one") << A << QStringList { A };
+		QTest::newRow ("by one with another text") << A2 << QStringList { A, A2 };
+	}
+
 	void QueueTest::testReplacingOneKeepsAnotherInTheSamePopupOpen ()
 	{
+		QFETCH (const QString, newBody);
+		QFETCH (const QStringList, alive);
+
 		CloseWatcher old;
 		CloseWatcher other;
 		Plugin plugin;
 		plugin.Handle (old.Watch (MakeLastingNotification ("a"_qs, A)));
 		plugin.Handle (other.Watch (MakeLastingNotification ("b"_qs, A)));
-		plugin.Handle (MakeLastingNotification ("a"_qs, A));
-		QCOMPARE (Notifications ().size (), 1);
+		plugin.Handle (MakeLastingNotification ("a"_qs, newBody));
 
 		QTRY_COMPARE (old.Closes_, Closes_t { Replaced });
 		QVERIFY (other.Closes_.isEmpty ());
+		QCOMPARE (Alive (), alive);
+	}
+
+	void QueueTest::testClosingOneKeepsAnotherInTheSamePopupOpen_data ()
+	{
+		QTest::addColumn<bool> ("isMergedOneClosedFirst");
+
+		QTest::newRow ("the one the popup was made for") << false;
+		QTest::newRow ("the one merged into the popup") << true;
+	}
+
+	void QueueTest::testClosingOneKeepsAnotherInTheSamePopupOpen ()
+	{
+		QFETCH (const bool, isMergedOneClosedFirst);
+
+		CloseWatcher closedFirst;
+		CloseWatcher closedLast;
+		Plugin plugin;
+		if (isMergedOneClosedFirst)
+			plugin.Handle (closedLast.Watch (MakeLastingNotification ("last"_qs, A)));
+		plugin.Handle (closedFirst.Watch (MakeLastingNotification ("first"_qs, A)));
+		if (!isMergedOneClosedFirst)
+			plugin.Handle (closedLast.Watch (MakeLastingNotification ("last"_qs, A)));
+		QCoreApplication::processEvents ();
+		const auto& popups = Notifications ();
+		QCOMPARE (popups.size (), 1);
+		QSignalSpy closeRequested { popups.value (0), &KinotifyWidget::initiateCloseNotification };
+
+		plugin.Handle (MakeTestClose ("first"_qs));
+		QTRY_COMPARE (closedFirst.Closes_, Closes_t { Cancelled });
+		QVERIFY (closedLast.Closes_.isEmpty ());
+		QVERIFY (closeRequested.isEmpty ());
+
+		plugin.Handle (MakeTestClose ("last"_qs));
+		QTRY_COMPARE (closedLast.Closes_, Closes_t { Cancelled });
+		QTRY_VERIFY (Alive ().isEmpty ());
+	}
+
+	void QueueTest::testClickedOneClosedOnRequestClosesAsDismissed_data ()
+	{
+		QTest::addColumn<bool> ("isMerged");
+
+		QTest::newRow ("alone in its popup") << false;
+		QTest::newRow ("with another one in its popup") << true;
+	}
+
+	void QueueTest::testClickedOneClosedOnRequestClosesAsDismissed ()
+	{
+		QFETCH (const bool, isMerged);
+
+		CloseWatcher watcher;
+		Plugin plugin;
+		plugin.Handle (watcher.Watch (MakeLastingNotification ("a"_qs, A)));
+		if (isMerged)
+			plugin.Handle (MakeLastingNotification ("b"_qs, A));
+		QCoreApplication::processEvents ();
+
+		QTest::mouseClick (Notifications ().value (0), Qt::LeftButton);
+		plugin.Handle (MakeTestClose ("a"_qs));
+		QTRY_COMPARE (watcher.Closes_, Closes_t { Dismissed });
 	}
 
 	void QueueTest::testOneNotShownClosesTheOneItReplaces_data ()
@@ -495,6 +566,24 @@ namespace LC::Kinotify
 		QTRY_VERIFY (Alive ().isEmpty ());
 		QCOMPARE (old.Closes_, Closes_t { Replaced });
 		QCOMPARE (replacement.Closes_, Closes_t { NotShown });
+	}
+
+	void QueueTest::testOneNotShownKeepsAnotherInThePopupOfTheOneItReplaces ()
+	{
+		CloseWatcher old;
+		CloseWatcher other;
+		Plugin plugin;
+		plugin.Handle (old.Watch (MakeLastingNotification ("a"_qs, A)));
+		plugin.Handle (other.Watch (MakeLastingNotification ("b"_qs, A)));
+		QCoreApplication::processEvents ();
+		QSignalSpy closeRequested { Notifications ().value (0), &KinotifyWidget::initiateCloseNotification };
+
+		IsFullScreen = true;
+		plugin.Handle (MakeLastingNotification ("a"_qs, A2));
+
+		QTRY_COMPARE (old.Closes_, Closes_t { Replaced });
+		QVERIFY (other.Closes_.isEmpty ());
+		QVERIFY (closeRequested.isEmpty ());
 	}
 
 	void QueueTest::testOneNotShownIsNotHeld ()

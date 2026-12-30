@@ -42,9 +42,15 @@ namespace LC::Kinotify
 		void testReplacedOneClosesAsReplaced_data ();
 		void testReplacedOneClosesAsReplaced ();
 		void testOnesMergedIntoOnePopupCloseWithIt ();
+		void testReplacingOneKeepsAnotherInTheSamePopupOpen_data ();
 		void testReplacingOneKeepsAnotherInTheSamePopupOpen ();
+		void testClosingOneKeepsAnotherInTheSamePopupOpen_data ();
+		void testClosingOneKeepsAnotherInTheSamePopupOpen ();
+		void testClickedOneClosedOnRequestClosesAsDismissed_data ();
+		void testClickedOneClosedOnRequestClosesAsDismissed ();
 		void testOneNotShownClosesTheOneItReplaces_data ();
 		void testOneNotShownClosesTheOneItReplaces ();
+		void testOneNotShownKeepsAnotherInThePopupOfTheOneItReplaces ();
 		void testOneNotShownIsNotHeld ();
 		void testReleaseDropsAllNotifications ();
 	};

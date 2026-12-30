@@ -44,7 +44,10 @@ namespace LC::Kinotify
 
 		Util::XmlSettingsDialog_ptr GetSettingsDialog () const override;
 	private:
+		QList<KinotifyWidget*>::iterator FindHolder (const QString& notifyId);
+		QList<KinotifyWidget*>::iterator ReleaseReplaced (const QString& notifyId);
 		void Close (const QString& notifyId);
+		void Dismiss (QList<KinotifyWidget*>::iterator);
 		void TestNotification ();
 	};
 }
