@@ -13,6 +13,7 @@
 #include <interfaces/azoth/imucentry.h>
 #include <util/sll/richtextstring.h>
 #include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include "clientconnection.h"
 #include "roomparticipantentry.h"
 
@@ -97,7 +98,7 @@ namespace Xoox
 		void HandleParticipantRemoved (const QString& nick, const QXmppPresence& removalPresence);
 
 		void HandleMessageExtensions (const QXmppMessage&);
-		void HandlePendingForm (const QXmppDataForm&, const QString&);
+		Util::ContextTask<void> HandlePendingForm (QXmppDataForm, QString);
 
 		void HandleRenameStart (const RoomParticipantEntry_ptr& entry,
 				const QString& nick, const QString& newNick);
