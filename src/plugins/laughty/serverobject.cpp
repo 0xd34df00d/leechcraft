@@ -214,14 +214,10 @@ namespace Laughty
 		{
 			auto key = actions.at (i);
 			nah->AddFunction (actions.at (i + 1),
-					[this, key, id, afterwards]
+					[this, key, id]
 					{
-						if (!Open_.contains (id))
-							return;
-
-						emit ActionInvoked (id, key);
-						if (afterwards == Close)
-							Withdraw (id, Util::NotificationCloseReason::Dismissed);
+						if (Open_.contains (id))
+							emit ActionInvoked (id, key);
 					},
 					afterwards);
 		}

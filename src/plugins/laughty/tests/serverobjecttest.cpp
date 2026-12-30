@@ -190,7 +190,6 @@ namespace LC::Laughty
 			{
 				uint Id_;
 				int Generation_;
-				bool IsResident_;
 				bool HonoursCancels_;
 				QObject_ptr ActionHandler_;
 				Util::NotificationHold Hold_;
@@ -384,7 +383,6 @@ namespace LC::Laughty
 						{
 							.Id_ = expectedId,
 							.Generation_ = generation,
-							.IsResident_ = actions == ResidentAction,
 							.HonoursCancels_ = presentation == Shows,
 							.ActionHandler_ = notification.Additional_ [EF::HandlingObject].value<QObject_ptr> (),
 							.Hold_ = Util::NotificationHold { notification },
@@ -414,11 +412,7 @@ namespace LC::Laughty
 
 				const auto shown = Shown_ [withActions [choices.Draw (withActions.size ())]];
 				if (Open_.contains (shown.Id_))
-				{
 					Expected_ << DescribeAction (shown.Id_, QString::number (shown.Generation_));
-					if (!shown.IsResident_)
-						ExpectWithdrawal (shown.Id_, Dismissed);
-				}
 				else
 					++Counts.ActionsOfClosed_;
 
