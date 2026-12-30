@@ -26,6 +26,7 @@
 #include <util/xpc/util.h>
 #include <util/xsd/wkfontswidget.h>
 #include <util/shortcuts/shortcutmanager.h>
+#include <util/gui/asyncdialogs.h>
 #include <util/gui/geometry.h>
 #include <util/gui/findnotificationwe.h>
 #include <util/gui/fontsizescrollchanger.h>
@@ -465,16 +466,18 @@ namespace Azoth
 		Ui_.View_->settings ()->setFontSize (static_cast<QWebEngineSettings::FontSize> (type), size);
 	}
 
-	void ChatTab::ShowUsersList ()
+	Util::ContextTask<void> ChatTab::ShowUsersList ()
 	{
 		IMUCEntry *muc = GetEntry<IMUCEntry> ();
 		if (!muc)
-			return;
+			co_return;
+
+		co_await Util::AddContext { CoroContext_ };
 
 		const auto& parts = muc->GetParticipants ();
 		UsersListWidget w (parts, [] (ICLEntry *entry) { return entry->GetEntryName (); }, this);
-		if (w.exec () != QDialog::Accepted)
-			return;
+		if (co_await Util::Dialogs::Exec (w) != QDialog::Accepted)
+			co_return;
 
 		if (const auto part = w.GetActivatedParticipant ())
 			InsertNick (part->GetEntryName ());
