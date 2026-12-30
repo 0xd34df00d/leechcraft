@@ -51,8 +51,6 @@ namespace LC::Util
 	class NotificationActionHandler : public QObject
 	{
 		Q_OBJECT
-
-		Entity& Entity_;
 	public:
 		/** @brief Type of functions used as actions in the handler.
 		 */

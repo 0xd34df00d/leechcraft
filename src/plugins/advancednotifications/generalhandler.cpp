@@ -61,7 +61,6 @@ namespace LC::AdvancedNotifications
 			const auto& sender = event.Additional_ [EF::HandlingObject].value<QObject_ptr> ();
 			const auto& cancel = Util::MakeANCancel (event);
 
-			event.Additional_.remove (EF::NotificationActions);
 			const auto nah = new Util::NotificationActionHandler { event };
 			for (int i = 0; i < actions.size (); ++i)
 			{

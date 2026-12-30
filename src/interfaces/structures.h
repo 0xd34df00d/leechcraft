@@ -133,14 +133,12 @@ namespace LC
 		 *   Entity_ is expected to be a QString with notification
 		 *   header and Additional_ ["Text"] is expected to be the
 		 *   notification text.
-		 *   Additional_ ["NotificationActions"] may have
-		 *   user-readable QStringList of actions to be available in
-		 *   the notification, In this case,
-		 *   Additional_ ["HandlingObject"] must be a QObject* pointing
-		 *   to the handling object. This object must have the slot
-		 *   notificationActionTriggered(int) which would be called with
-		 *   the index of the selected action, if any. The index
-		 *   corresponds to the position in NotificationActions list.
+		 *   Actions are added to a notification with
+		 *   LC::Util::NotificationActionHandler, which is kept in
+		 *   Additional_ ["HandlingObject"]. Whatever shows the
+		 *   notification reads them with its GetActions() and calls its
+		 *   notificationActionTriggered(int) slot with the position of
+		 *   the selected action.
 		 * - x-leechcraft/plain-text-document
 		 *   A plaintext document. Entity_ contains the contents of the
 		 *   document in this case, and Additional_ ["Language"] may
