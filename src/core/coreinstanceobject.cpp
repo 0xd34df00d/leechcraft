@@ -427,7 +427,7 @@ namespace LC
 		const QString& str = tr ("Due to licensing issues, some artwork "
 				"may have been removed from this package. Consider "
 				"using the LackMan plugin to install that artwork.");
-		emit gotEntity (Util::MakeNotification ("LeechCraft", str, Priority::Warning));
+		emit gotEntity (Util::MakeNotification ("LeechCraft", Util::PlainTextString { str }, Priority::Warning));
 		XmlSettingsManager::Instance ()->setProperty ("NotifiedLicensing", true);
 	}
 #endif

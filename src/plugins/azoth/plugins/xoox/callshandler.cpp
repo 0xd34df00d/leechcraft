@@ -75,7 +75,7 @@ namespace LC::Azoth::Xoox
 		if (entry.GetQObject () == Acc_.GetSelfContact ())
 		{
 			Core::Instance ().SendEntity (Util::MakeNotification ("LeechCraft",
-					tr ("Why would you call yourself?"),
+					Util::PlainTextString { tr ("Why would you call yourself?") },
 					Priority::Warning));
 			return nullptr;
 		}
