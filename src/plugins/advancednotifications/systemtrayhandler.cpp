@@ -227,7 +227,7 @@ namespace LC::AdvancedNotifications
 				this,
 				[this, trayIcon] (QSystemTrayIcon::ActivationReason reason)
 				{
-					if (reason == QSystemTrayIcon::Trigger)
+					if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::Context)
 						ShowVNV (Icon2NotificationView_ [trayIcon], EventsForIcon_ [trayIcon]);
 				});
 
