@@ -217,6 +217,15 @@ namespace LC::Kinotify
 			return rootWM->GetPreferredWindow ()->screen ()->availableGeometry ();
 		}
 
+		int GetUnwrappedWidth (const QString& html, const QFont& font)
+		{
+			QTextDocument doc;
+			doc.setDefaultFont (font);
+			doc.setDocumentMargin (0);
+			doc.setHtml (html);
+			return static_cast<int> (std::ceil (doc.idealWidth ()));
+		}
+
 		int FindEndOfLastFittingLine (const QTextDocument& doc, int maxHeight)
 		{
 			int end = 0;
@@ -297,11 +306,13 @@ namespace LC::Kinotify
 
 		const auto& geometry = PreferredGeometry ();
 		const auto maxWidth = geometry.width () / 3;
-		auto twoLineWidth = Ui_.Body_->fontMetrics ().horizontalAdvance (Util::ToPlainText (Body_)) / 2;
+		constexpr auto maxLineChars = 80;
+		const auto lineWidth = std::min (GetUnwrappedWidth (Body_.ToHtml (), Ui_.Body_->font ()),
+				maxLineChars * Ui_.Body_->fontMetrics ().averageCharWidth ());
 
 		const auto& theseMargins = layout ()->contentsMargins ();
 		const auto layoutPixels = Ui_.TopDisplayLayout_->spacing () + theseMargins.left () + theseMargins.right ();
-		auto targetWidth = std::max (twoLineWidth + Ui_.Image_->width () + layoutPixels, width ());
+		const auto targetWidth = std::max (lineWidth + Ui_.Image_->width () + layoutPixels, width ());
 		const auto popupWidth = std::min (targetWidth, maxWidth);
 
 		auto popupHeight = heightForWidth (popupWidth);
