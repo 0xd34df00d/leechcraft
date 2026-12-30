@@ -33,7 +33,7 @@ namespace RIEX
 						switch (item.Action_)
 						{
 						case RIEXItem::AAdd:
-							return entry != nullptr;
+							return entry && std::ranges::all_of (item.Groups_, inGroup);
 						case RIEXItem::ADelete:
 							if (!entry)
 								return true;
