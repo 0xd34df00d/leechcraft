@@ -297,21 +297,21 @@ namespace Xoox
 	void RoomHandler::HandleMessageExtensions (const QXmppMessage& msg)
 	{
 		if (const auto& voiceRequest = msg.mucVoiceRequest ())
-			HandlePendingForm (std::make_unique<QXmppDataForm> (voiceRequest->toDataForm ()), msg.from ());
+			HandlePendingForm (voiceRequest->toDataForm (), msg.from ());
 
 		for (const auto& form : msg.extensions ().getAll<MessageDataForm> ())
-			HandlePendingForm (std::make_unique<QXmppDataForm> (form.Form_), msg.from ());
+			HandlePendingForm (form.Form_, msg.from ());
 
 		for (const auto& item : msg.extensions ())
 			if (const auto elem = std::any_cast<QXmpp::Xml::Element> (&item))
 				qWarning () << "unhandled <x> element" << elem->tag () << elem->xmlns ();
 	}
 
-	void RoomHandler::HandlePendingForm (std::unique_ptr<QXmppDataForm> form, const QString& from)
+	void RoomHandler::HandlePendingForm (const QXmppDataForm& form, const QString& from)
 	{
 		const auto client = Account_->GetClientConnection ();
 
-		FormBuilder fb { *form, from, &client->Exts ().Get<XMPPBobManager> () };
+		FormBuilder fb { form, from, &client->Exts ().Get<XMPPBobManager> () };
 
 		QDialog dia;
 		dia.setWindowTitle (tr ("Data form from %1").arg (from));

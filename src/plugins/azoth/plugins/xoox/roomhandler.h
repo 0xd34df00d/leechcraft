@@ -97,7 +97,7 @@ namespace Xoox
 		void HandleParticipantRemoved (const QString& nick, const QXmppPresence& removalPresence);
 
 		void HandleMessageExtensions (const QXmppMessage&);
-		void HandlePendingForm (std::unique_ptr<QXmppDataForm>, const QString&);
+		void HandlePendingForm (const QXmppDataForm&, const QString&);
 
 		void HandleRenameStart (const RoomParticipantEntry_ptr& entry,
 				const QString& nick, const QString& newNick);
