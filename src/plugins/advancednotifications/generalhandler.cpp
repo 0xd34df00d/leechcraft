@@ -9,9 +9,12 @@
 #include "generalhandler.h"
 #include <QAction>
 #include <interfaces/core/icoreproxy.h>
+#include <interfaces/core/ientitymanager.h>
 #include <util/xpc/an/constants.h>
 #include <util/xpc/an/entityfields.h>
 #include <util/xpc/entityconstants.h>
+#include <util/xpc/notificationactionhandler.h>
+#include <util/xpc/util.h>
 #include "systemtrayhandler.h"
 #include "visualhandler.h"
 #include "audiohandler.h"
@@ -47,6 +50,37 @@ namespace LC::AdvancedNotifications
 		Handlers_ << handler;
 	}
 
+	namespace
+	{
+		Entity WithCancellingActions (Entity event)
+		{
+			const auto& actions = Util::NotificationActionHandler::GetActions (event);
+			if (actions.isEmpty ())
+				return event;
+
+			const auto& sender = event.Additional_ [EF::HandlingObject].value<QObject_ptr> ();
+			const auto& cancel = Util::MakeANCancel (event);
+
+			event.Additional_.remove (EF::NotificationActions);
+			const auto nah = new Util::NotificationActionHandler { event };
+			for (int i = 0; i < actions.size (); ++i)
+			{
+				const auto afterwards = actions [i].Afterwards_;
+				nah->AddFunction (actions [i].Name_,
+						[sender, cancel, i, afterwards]
+						{
+							QMetaObject::invokeMethod (sender.get (),
+									"notificationActionTriggered",
+									Q_ARG (int, i));
+							if (afterwards == Util::NotificationActionHandler::Afterwards::Close)
+								GetProxyHolder ()->GetEntityManager ()->HandleEntity (cancel);
+						},
+						afterwards);
+			}
+			return event;
+		}
+	}
+
 	void GeneralHandler::Handle (const Entity& e)
 	{
 		if (e.Mime_ == Mimes::NotificationRuleCreate)
@@ -63,6 +97,7 @@ namespace LC::AdvancedNotifications
 		}
 
 		const auto& rules = RulesManager_->GetRules (e);
+		const auto& eWithCancelling = WithCancellingActions (e);
 
 		bool wasHandled = false;
 		for (const auto& handler : Handlers_)
@@ -76,7 +111,7 @@ namespace LC::AdvancedNotifications
 			if (asking.isEmpty ())
 				continue;
 
-			handler->Handle (e, asking);
+			handler->Handle (eWithCancelling, asking);
 			wasHandled = true;
 		}
 
