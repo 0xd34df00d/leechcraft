@@ -24,23 +24,6 @@ Q_DECLARE_METATYPE (QVariantList*);
 
 namespace LC::Util
 {
-	namespace
-	{
-		RichTextString GuessFormat (const QString& text)
-		{
-			return Qt::mightBeRichText (text) ?
-					RichTextString { text } :
-					PlainTextString { text };
-		}
-	}
-
-	Entity MakeAN (const QString& header, const QString& text, Priority priority,
-			const QByteArray& senderID, const QString& cat, const QString& type,
-			const QString& id, int delta, int count)
-	{
-		return MakeAN (header, GuessFormat (text), priority, senderID, cat, type, id, delta, count);
-	}
-
 	Entity MakeAN (const QString& header, const RichTextString& text, Priority priority,
 			const QByteArray& senderID, const QString& cat, const QString& type,
 			const QString& id, int delta, int count)
@@ -106,11 +89,6 @@ namespace LC::Util
 		result.Parameters_ = tp;
 		result.Mime_ = mime;
 		return result;
-	}
-
-	Entity MakeNotification (const QString& header, const QString& text, Priority priority)
-	{
-		return MakeNotification (header, GuessFormat (text), priority);
 	}
 
 	Entity MakeNotification (const QString& header, const RichTextString& text, Priority priority)

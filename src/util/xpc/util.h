@@ -59,10 +59,6 @@ namespace LC::Util
 	 * @sa MakeANCancel()
 	 * @sa MakeANRule()
 	 */
-	UTIL_XPC_API Entity MakeAN (const QString& header, const QString& text, Priority priority,
-			const QByteArray& senderID, const QString& cat, const QString& type,
-			const QString& id, int delta = 1, int count = 0);
-
 	UTIL_XPC_API Entity MakeAN (const QString& header, const RichTextString& text, Priority priority,
 			const QByteArray& senderID, const QString& cat, const QString& type,
 			const QString& id, int delta = 1, int count = 0);
@@ -156,10 +152,6 @@ namespace LC::Util
 	 *
 	 * @sa Entity, MakeEntity()
 	 */
-	UTIL_XPC_API Entity MakeNotification (const QString& header,
-			const QString& text,
-			Priority priority);
-
 	UTIL_XPC_API Entity MakeNotification (const QString& header,
 			const RichTextString& text,
 			Priority priority);
