@@ -284,6 +284,15 @@ namespace LC
 		return false;
 	}
 
+	bool Application::event (QEvent *e)
+	{
+		if (e->type () != QEvent::Quit)
+			return QApplication::event (e);
+
+		Quit ();
+		return true;
+	}
+
 	bool Application::IsAlreadyRunning () const
 	{
 		QLocalSocket socket;

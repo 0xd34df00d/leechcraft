@@ -11,6 +11,17 @@
       "hidden": true
     },
     {
+      "name": "osx",
+      "inherits": "default",
+      "description": "OS X standard build options",
+      "cacheVariables": {
+        "ENABLE_ELEEMINATOR": "False",
+        "ENABLE_LEMON": "False",
+        "ENABLE_LASTFMSCROBBLE": "False",
+        "ENABLE_MEDIACALLS": "False"
+      }
+    },
+    {
       "name": "opensuse_factory",
       "inherits": "common_plugins",
       "description": "openSUSE Factory settings",

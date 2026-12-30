@@ -280,7 +280,9 @@ namespace LMP
 		EnabledFormats_ = Util::Filter (Formats_,
 				[] (const Format_ptr& format)
 				{
-					return S_FFmpegCodecs_.contains (QRegularExpression { ".EA... " + format->GetCodecName () });
+					const auto& id = format->GetCodecID ();
+					return S_FFmpegCodecs_.contains (QRegularExpression { "^ .EA... " + id + " ", QRegularExpression::MultilineOption }) ||
+							S_FFmpegCodecs_.contains (QRegularExpression { "\\(encoders:[^)]* " + id + "[ )]" });
 				});
 	}
 

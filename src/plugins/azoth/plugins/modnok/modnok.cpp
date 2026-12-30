@@ -49,26 +49,9 @@ namespace Modnok
 				},
 				this, "clearCaches");
 
-		const QStringList candidates
-		{
-			"/usr/local/bin",
-			"/usr/bin",
-			"/usr/local/share/leechcraft/azoth",
-			"/usr/share/leechcraft/azoth"
-		};
-
-		for (const auto& dir : candidates)
-		{
-			const auto& path = dir + "/lc_azoth_modnok_latexconvert.sh";
-			QFileInfo info { path };
-			if (info.exists () &&
-					info.isReadable () &&
-					info.isExecutable ())
-			{
-				ConvScriptPath_ = path;
-				break;
-			}
-		}
+		ConvScriptPath_ = Util::GetSysPath (Util::SysPath::Share, "azoth"_qs, "lc_azoth_modnok_latexconvert.sh"_qs);
+		if (ConvScriptPath_.isEmpty ())
+			qWarning () << "unable to find the LaTeX conversion script";
 	}
 
 	void Plugin::SecondInit ()

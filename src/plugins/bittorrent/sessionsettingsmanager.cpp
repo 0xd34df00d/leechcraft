@@ -355,12 +355,13 @@ namespace LC::BitTorrent
 	void SessionSettingsManager::TcpPortRangeChanged ()
 	{
 		const auto& ports = XmlSettingsManager::Instance ().property ("TCPPortRange").toList ();
+		const auto firstPort = ports.at (0).toInt ();
+		const auto lastPort = ports.at (1).toInt ();
 
 		auto settings = Session_->get_settings ();
 
-		QStringList portsList;
-		for (int port = ports.at (0).toInt (), endPort = ports.at (1).toInt (); port <= endPort; ++port)
-			portsList << "0.0.0.0:" + QString::number (port);
+		QStringList portsList { "0.0.0.0:" + QString::number (firstPort) };
+		settings.set_int (libtorrent::settings_pack::max_retry_port_bind, lastPort - firstPort);
 
 		if (XmlSettingsManager::Instance ().property ("EnableSSLPort").toBool ())
 		{

@@ -12,6 +12,7 @@
 #include <QFont>
 #include <QSysInfo>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QCoreApplication>
 #include <QtDebug>
@@ -38,7 +39,7 @@ namespace
 			return;
 		}
 
-		auto dir = QFileInfo { path }.dir ();
+		auto dir = QFileInfo { QFile::decodeName (path) }.dir ();
 		dir.cdUp ();
 		dir.cd ("PlugIns");
 		qDebug () << Q_FUNC_INFO
