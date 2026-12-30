@@ -58,6 +58,8 @@ namespace Sysnotify
 		Util::ContextTask<void> CheckServer (QString);
 		void HandleActionInvoked (uint, const QString&);
 		void HandleNotificationClosed (uint, Util::NotificationCloseReason);
+		Util::NotificationHold Forget (uint id);
+		Util::ContextTask<void> CloseOnServer (uint id);
 
 		LC_CORO_CONTEXT
 	};

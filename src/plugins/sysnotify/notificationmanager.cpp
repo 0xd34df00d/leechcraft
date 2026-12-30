@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "notificationmanager.h"
+#include <algorithm>
 #include <chrono>
 #include <utility>
 #include <QDBusConnection>
@@ -135,6 +136,12 @@ namespace Sysnotify
 
 			Util::Unreachable ();
 		}
+
+		bool IsResident (const QList<Util::NotificationActionHandler::Action>& actions)
+		{
+			using Handler = Util::NotificationActionHandler;
+			return std::ranges::contains (actions, Handler::Afterwards::Keep, &Handler::Action::Afterwards_);
+		}
 	}
 
 	Util::ContextTask<void> NotificationManager::HandleNotification (const Entity e)
@@ -174,6 +181,7 @@ namespace Sysnotify
 		QStringList fmtActions;
 		for (int i = 0; i < actions.size (); ++i)
 			fmtActions << QString::number (i) << actions.at (i).Name_;
+		const auto isResident = IsResident (actions);
 
 		const auto timeout = e.Additional_.value (EF::NotificationTimeout, DefaultTimeoutMs).toInt ();
 
@@ -195,6 +203,8 @@ namespace Sysnotify
 			if (const auto& desktopEntry = QGuiApplication::desktopFileName ();
 				!desktopEntry.isEmpty ())
 				hints ["desktop-entry"] = desktopEntry;
+			if (isResident)
+				hints ["resident"] = true;
 
 			return Server_.Call<uint> ("Notify"_qs,
 					"LeechCraft"_qs,
@@ -256,10 +266,7 @@ namespace Sysnotify
 			co_return;
 
 		HandleNotificationClosed (id, Util::NotificationCloseReason::Cancelled);
-
-		const auto eitherVoid = co_await Server_.Call<> ("CloseNotification"_qs, id);
-		co_await Util::WithHandler (eitherVoid,
-				[] (const QDBusError& err) { qWarning () << "unable to close the notification:" << err; });
+		co_await CloseOnServer (id);
 	}
 
 	void NotificationManager::HandleServerChanged (const QString& server)
@@ -315,23 +322,42 @@ namespace Sysnotify
 			return;
 		}
 
+		const auto handler = pos->Handler_;
+		const auto closes = pos->Actions_.at (idx).Afterwards_ == Util::NotificationActionHandler::Afterwards::Close;
+		const auto isResident = IsResident (pos->Actions_);
 		QMetaObject::invokeMethod (this,
-				[handler = pos->Handler_, idx]
+				[handler, hold = closes ? Forget (id) : Util::NotificationHold {}, idx] mutable
 				{
+					hold.Release (Util::NotificationCloseReason::Dismissed);
 					QMetaObject::invokeMethod (handler.get (),
 							"notificationActionTriggered",
 							Q_ARG (int, idx));
 				},
 				Qt::QueuedConnection);
-		CallID2AD_.erase (pos);
+		if (closes && isResident)
+			CloseOnServer (id);
 	}
 
 	void NotificationManager::HandleNotificationClosed (uint id, Util::NotificationCloseReason reason)
 	{
+		Forget (id).Release (reason);
+	}
+
+	Util::NotificationHold NotificationManager::Forget (uint id)
+	{
 		CallID2AD_.remove (id);
 		ServerIds_.removeIf ([id] (const auto& item) { return item.value () == id; });
 		ShownRevisions_.remove (id);
-		Holds_.take (id).Release (reason);
+		return Holds_.take (id);
+	}
+
+	Util::ContextTask<void> NotificationManager::CloseOnServer (uint id)
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		const auto eitherVoid = co_await Server_.Call<> ("CloseNotification"_qs, id);
+		co_await Util::WithHandler (eitherVoid,
+				[] (const QDBusError& err) { qWarning () << "unable to close the notification:" << err; });
 	}
 }
 }
