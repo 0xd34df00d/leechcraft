@@ -390,15 +390,19 @@ namespace LC::AdvancedNotifications
 
 	void SystemTrayHandler::HandleActionTriggered (const EventKey& event, int index)
 	{
-		if (!Events_.contains (event))
+		const auto pos = Events_.find (event);
+		if (pos == Events_.end ())
 		{
 			qWarning () << "no such event" << event.SenderId_ << event.EventId_;
 			return;
 		}
 
+		const auto closes = pos->Actions_.at (index).Afterwards_ == Util::NotificationActionHandler::Afterwards::Close;
 		QMetaObject::invokeMethod (this,
-				[handler = Events_ [event].HandlingObject_, index]
+				[handler = pos->HandlingObject_, hold = pos->Hold_, index, closes] mutable
 				{
+					if (closes)
+						hold.Release (Util::NotificationCloseReason::Dismissed);
 					QMetaObject::invokeMethod (handler.get (),
 							"notificationActionTriggered",
 							Q_ARG (int, index));
