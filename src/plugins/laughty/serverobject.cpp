@@ -102,7 +102,6 @@ namespace Laughty
 					LaughtyID,
 					catTypePair.first, catTypePair.second,
 					QString::number (id),
-					QStringList (),
 					0,
 					1);
 		}

@@ -298,8 +298,7 @@ namespace Azoth
 				"org.LeechCraft.Azoth",
 				AN::CatDownloads,
 				AN::TypeDownloadFinished,
-				Transfers::GetFinishedEventId (context),
-				{ context.EntryName_.UnsafeUnwrap (), context.OrigFilename_ });
+				Transfers::GetFinishedEventId (context));
 		auto nh = new Util::NotificationActionHandler { e, this };
 		nh->AddFunction (tr ("Open"), opener);
 		nh->AddFunction (tr ("Open externally"), [fileUrl] { QDesktopServices::openUrl (fileUrl); });

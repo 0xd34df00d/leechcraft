@@ -314,8 +314,7 @@ namespace LC::Eleeminator
 				"org.LeechCraft.Eleeminator",
 				AN::CatTerminal,
 				AN::TypeTerminalBell,
-				"BellEvent/"_qs + QString::number (Term_.getShellPID ()),
-				{ "Eleeminator", tr ("Bell") });
+				"BellEvent/"_qs + QString::number (Term_.getShellPID ()));
 		e.Mime_ += "+advanced";
 		e.Additional_ [AN::Field::TerminalActive] = IsActive ();
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
