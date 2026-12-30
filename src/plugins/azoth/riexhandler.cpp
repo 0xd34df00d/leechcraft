@@ -9,6 +9,8 @@
 #include "riexhandler.h"
 #include <algorithm>
 #include <QtDebug>
+#include <util/gui/asyncdialogs.h>
+#include <util/sll/trackingpointer.h>
 #include <util/sll/unreachable.h>
 #include "interfaces/azoth/iaccount.h"
 #include "interfaces/azoth/iclentry.h"
@@ -22,6 +24,15 @@ namespace RIEX
 {
 	namespace
 	{
+		QHash<QString, ICLEntry*> GetPermanentEntries (IAccount& acc)
+		{
+			QHash<QString, ICLEntry*> result;
+			for (const auto entry : acc.GetCLEntries ())
+				if ((entry->GetEntryFeatures () & ICLEntry::FMaskLongetivity) == ICLEntry::FPermanentEntry)
+					result [entry->GetHumanReadableAddress ()] = entry;
+			return result;
+		}
+
 		void FilterRIEXItems (QList<RIEXItem>& items, const QHash<QString, ICLEntry*>& clEntries)
 		{
 			const auto end = std::remove_if (items.begin (), items.end (),
@@ -121,10 +132,10 @@ namespace RIEX
 		}
 	}
 
-	void HandleRIEXItemsSuggested (QList<RIEXItem> items, QObject *from, QString message)
+	Util::Task<void> HandleRIEXItemsSuggested (QList<RIEXItem> items, QObject *from, QString message)
 	{
 		if (items.isEmpty () || !from)
-			return;
+			co_return;
 
 		const auto entry = qobject_cast<ICLEntry*> (from);
 		if (!entry)
@@ -132,27 +143,19 @@ namespace RIEX
 			qWarning () << Q_FUNC_INFO
 					<< from
 					<< "doesn't implement ICLEntry";
-			return;
+			co_return;
 		}
 
-		const auto acc = entry->GetParentAccount ();
-		QHash<QString, ICLEntry*> clEntries;
-		for (const auto entry : acc->GetCLEntries ())
-		{
-			if ((entry->GetEntryFeatures () & ICLEntry::FMaskLongetivity) != ICLEntry::FPermanentEntry)
-				continue;
-
-			clEntries [entry->GetHumanReadableAddress ()] = entry;
-		}
-
-		FilterRIEXItems (items, clEntries);
+		const Util::TrackingPointer acc { entry->GetParentAccount () };
+		FilterRIEXItems (items, GetPermanentEntries (*acc));
 		if (items.isEmpty ())
-			return;
+			co_return;
 
 		AcceptRIEXDialog dia (items, from, message);
-		if (dia.exec () != QDialog::Accepted)
-			return;
+		if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted)
+			co_return;
 
+		const auto& clEntries = GetPermanentEntries (*acc);
 		for (const auto& item : dia.GetSelectedItems ())
 		{
 			switch (item.Action_)
