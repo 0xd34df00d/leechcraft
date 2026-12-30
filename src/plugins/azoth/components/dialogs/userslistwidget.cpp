@@ -38,7 +38,7 @@ namespace Azoth
 		{
 			auto item = new QStandardItem (nameGetter (entry).GetPlainText ());
 			item->setIcon (ResourcesManager::Instance ().GetIconForState (entry->GetStatus ().State_));
-			item->setData (QVariant::fromValue (entry), PLRObject);
+			item->setData (QVariant::fromValue (Util::TrackingPointer { entry }), PLRObject);
 			item->setEditable (false);
 
 			PartsModel_->appendRow (item);
@@ -75,16 +75,16 @@ namespace Azoth
 		fixer->SetInterceptEnter (false);
 	}
 
-	ICLEntry* UsersListWidget::GetActivatedParticipant () const
+	Util::TrackingPointer<ICLEntry> UsersListWidget::GetActivatedParticipant () const
 	{
 		const auto& current = Ui_.ListView_->currentIndex ();
 		if (current.isValid ())
-			return current.data (PLRObject).value<ICLEntry*> ();
+			return current.data (PLRObject).value<Util::TrackingPointer<ICLEntry>> ();
 
 		if (Filter_->rowCount ())
-			return Filter_->index (0, 0).data (PLRObject).value<ICLEntry*> ();
+			return Filter_->index (0, 0).data (PLRObject).value<Util::TrackingPointer<ICLEntry>> ();
 
-		return nullptr;
+		return {};
 	}
 }
 }

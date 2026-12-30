@@ -11,6 +11,7 @@
 #include <functional>
 #include <QDialog>
 #include <util/sll/richtextstring.h>
+#include <util/sll/trackingpointer.h>
 #include "ui_userslistwidget.h"
 
 class QStandardItemModel;
@@ -33,7 +34,7 @@ namespace Azoth
 	public:
 		UsersListWidget (const QList<ICLEntry*>&, std::function<Util::PlainTextString (ICLEntry*)>, QWidget* = 0);
 
-		ICLEntry* GetActivatedParticipant () const;
+		Util::TrackingPointer<ICLEntry> GetActivatedParticipant () const;
 	};
 }
 }
