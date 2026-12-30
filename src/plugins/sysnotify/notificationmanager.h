@@ -17,6 +17,7 @@
 #include <util/threads/coro/taskfwd.h>
 #include <util/threads/coro/corocontext.h>
 #include <util/threads/coro/coromutex.h>
+#include <util/xpc/notificationactionhandler.h>
 #include <util/xpc/notificationclose.h>
 
 namespace LC
@@ -34,7 +35,7 @@ namespace Sysnotify
 		struct ActionData
 		{
 			QObject_ptr Handler_;
-			QStringList Actions_;
+			QList<Util::NotificationActionHandler::Action> Actions_;
 		};
 		QMap<uint, ActionData> CallID2AD_;
 

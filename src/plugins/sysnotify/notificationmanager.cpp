@@ -161,7 +161,7 @@ namespace Sysnotify
 		}
 
 		const auto& caps = Capabilities_.value_or (QStringList {});
-		auto actions = e.Additional_ ["NotificationActions"].toStringList ();
+		auto actions = Util::NotificationActionHandler::GetActions (e);
 		if (!caps.contains ("actions"))
 			actions.clear ();
 
@@ -173,7 +173,7 @@ namespace Sysnotify
 
 		QStringList fmtActions;
 		for (int i = 0; i < actions.size (); ++i)
-			fmtActions << QString::number (i) << actions.at (i);
+			fmtActions << QString::number (i) << actions.at (i).Name_;
 
 		const auto timeout = e.Additional_.value (EF::NotificationTimeout, DefaultTimeoutMs).toInt ();
 
