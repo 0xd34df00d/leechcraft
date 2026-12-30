@@ -22,7 +22,6 @@ namespace LC::AdvancedNotifications
 		QString EventId_;
 		int Count_;
 		QString Category_;
-		QStringList VisualPath_;
 		QString Title_;
 		Util::RichTextString Text_;
 		QPixmap Pixmap_;
