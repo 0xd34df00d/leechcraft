@@ -66,7 +66,6 @@ namespace LC::Azoth::Notifications
 		auto e = Util::MakeNotification (EventTitle, str, Priority::Info);
 		e.Additional_ [AN::EF::SenderID] = "org.LeechCraft.Azoth";
 		e.Additional_ [AN::EF::EventCategory] = AN::CatIM;
-		e.Additional_ [AN::EF::VisualPath] = QStringList (name);
 		e.Additional_ [AN::EF::EventID] = "org.LC.Plugins.Azoth.Invited/" + name + '/' + inviter;
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMMUCInvite;
 		e.Additional_ [AN::EF::Count] = 1;

@@ -330,7 +330,6 @@ namespace Azoth
 				{ .Avatars_ = *AvatarsMgr_, .Conversation_ = *offer.Entry_ });
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMIncFile;
 		e.Additional_ [AN::EF::EventID] = GetTransferEventId (offer);
-		e.Additional_ [AN::EF::VisualPath] = QStringList { offer.Entry_->GetEntryName ().UnsafeUnwrap (), offer.Name_ };
 		e.Additional_ [AN::EF::DeltaCount] = 1;
 
 		auto nh = new Util::NotificationActionHandler { e };

@@ -884,7 +884,6 @@ namespace LC::Azoth::Notifications
 		e.Additional_ [AN::EF::EventCategory] = AN::CatIM;
 		e.Additional_ [AN::EF::EventType] = AnTypeOf (event);
 		e.Additional_ [AN::EF::EventID] = GetEventId<Event> (n.Conversation_, EntriesMgr_);
-		e.Additional_ [AN::EF::VisualPath] = QStringList { n.Conversation_.GetEntryName ().UnsafeUnwrap () };
 		e.Additional_ [AN::EF::WindowIndex] = GetWindowOf (TabsMgr_, n.Conversation_);
 
 		Util::Visit (n.Count_,

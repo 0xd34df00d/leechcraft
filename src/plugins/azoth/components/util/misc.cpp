@@ -118,8 +118,6 @@ namespace LC::Azoth
 		e.Additional_ [AN::EF::EventCategory] = AN::CatIM;
 		e.Additional_ [AN::EF::EventID] = "org.LC.Plugins.Azoth." + info.EventId_ + '/' + info.Conversation_.GetEntryId ();
 
-		e.Additional_ [AN::EF::VisualPath] = QStringList (info.Conversation_.GetEntryName ().UnsafeUnwrap ());
-
 		int win = 0;
 		const auto tab = Core::Instance ().GetChatTabsManager ()->GetChatTab (info.Conversation_.GetGlobalStrongestId ());
 
