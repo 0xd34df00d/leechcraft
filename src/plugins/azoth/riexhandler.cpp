@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "riexhandler.h"
+#include <algorithm>
 #include <QtDebug>
 #include <util/sll/unreachable.h>
 #include "interfaces/azoth/iaccount.h"
@@ -27,20 +28,18 @@ namespace RIEX
 					[&clEntries] (const RIEXItem& item)
 					{
 						const auto entry = clEntries.value (item.Id_);
+						const auto inGroup = [entry] (const auto& group) { return entry->Groups ().contains (group); };
 
 						switch (item.Action_)
 						{
 						case RIEXItem::AAdd:
 							return entry != nullptr;
 						case RIEXItem::ADelete:
+							if (!entry)
+								return true;
 							if (item.Groups_.isEmpty ())
 								return false;
-							else
-							{
-								const auto& origGroups = entry->Groups ();
-								return std::any_of (item.Groups_.begin (), item.Groups_.end (),
-										[&origGroups] (const auto& group) { return origGroups.contains (group); });
-							}
+							return std::ranges::none_of (item.Groups_, inGroup);
 						case RIEXItem::AModify:
 							return !entry;
 						}
