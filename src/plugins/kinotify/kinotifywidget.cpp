@@ -8,6 +8,7 @@
 
 #include "kinotifywidget.h"
 #include <algorithm>
+#include <cmath>
 #include <QApplication>
 #include <QMouseEvent>
 #include <QPainterPath>
@@ -296,7 +297,6 @@ namespace LC::Kinotify
 
 		const auto& geometry = PreferredGeometry ();
 		const auto maxWidth = geometry.width () / 3;
-		const auto maxHeight = geometry.height () / 3;
 		auto twoLineWidth = Ui_.Body_->fontMetrics ().horizontalAdvance (Util::ToPlainText (Body_)) / 2;
 
 		const auto& theseMargins = layout ()->contentsMargins ();
@@ -305,11 +305,17 @@ namespace LC::Kinotify
 		const auto popupWidth = std::min (targetWidth, maxWidth);
 
 		auto popupHeight = heightForWidth (popupWidth);
-		if (popupHeight > maxHeight)
+		const auto bodyWidth = popupWidth - Ui_.Image_->width () - layoutPixels;
+		const auto bodyHeight = Ui_.Body_->heightForWidth (bodyWidth);
+		const auto heightAroundBody = popupHeight - bodyHeight;
+		constexpr auto guaranteedBodyLines = 10;
+		const auto lineHeight = static_cast<int> (std::ceil (QFontMetricsF { Ui_.Body_->font () }.height ()));
+		const auto maxBodyHeight = std::clamp (guaranteedBodyLines * lineHeight,
+				geometry.height () / 3 - heightAroundBody,
+				geometry.height () - heightAroundBody);
+		if (bodyHeight > maxBodyHeight)
 		{
-			const auto bodyWidth = popupWidth - Ui_.Image_->width () - layoutPixels;
-			const auto bodyHeight = Ui_.Body_->heightForWidth (bodyWidth) - (popupHeight - maxHeight);
-			Ui_.Body_->setText (ElideToHeight (Body_.ToHtml (), Ui_.Body_->font (), bodyWidth, bodyHeight));
+			Ui_.Body_->setText (ElideToHeight (Body_.ToHtml (), Ui_.Body_->font (), bodyWidth, maxBodyHeight));
 			layout ()->activate ();
 			popupHeight = heightForWidth (popupWidth);
 		}
