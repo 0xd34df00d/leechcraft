@@ -326,7 +326,7 @@ namespace Sysnotify
 		const auto closes = pos->Actions_.at (idx).Afterwards_ == Util::NotificationActionHandler::Afterwards::Close;
 		const auto isResident = IsResident (pos->Actions_);
 		QMetaObject::invokeMethod (this,
-				[handler, hold = closes ? Forget (id) : Util::NotificationHold {}, idx] mutable
+				[handler, hold = closes ? TakeHold (id) : Util::NotificationHold {}, idx] mutable
 				{
 					hold.Release (Util::NotificationCloseReason::Dismissed);
 					QMetaObject::invokeMethod (handler.get (),
@@ -340,10 +340,10 @@ namespace Sysnotify
 
 	void NotificationManager::HandleNotificationClosed (uint id, Util::NotificationCloseReason reason)
 	{
-		Forget (id).Release (reason);
+		TakeHold (id).Release (reason);
 	}
 
-	Util::NotificationHold NotificationManager::Forget (uint id)
+	Util::NotificationHold NotificationManager::TakeHold (uint id)
 	{
 		CallID2AD_.remove (id);
 		ServerIds_.removeIf ([id] (const auto& item) { return item.value () == id; });
