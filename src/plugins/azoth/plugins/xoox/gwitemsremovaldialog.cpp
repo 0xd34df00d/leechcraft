@@ -16,14 +16,15 @@ namespace Azoth
 {
 namespace Xoox
 {
-	GWItemsRemovalDialog::GWItemsRemovalDialog (const QList<GlooxCLEntry*>& items, QWidget *parent)
+	GWItemsRemovalDialog::GWItemsRemovalDialog (const QList<Util::TrackingPointer<GlooxCLEntry>>& items,
+			QWidget *parent)
 	: QDialog (parent)
 	{
 		Ui_.setupUi (this);
 
 		auto model = new QStandardItemModel (this);
 		model->setHorizontalHeaderLabels ({ tr ("Name"), tr ("JID") });
-		for (auto item : items)
+		for (const auto& item : items)
 		{
 			QList<QStandardItem*> row
 			{

@@ -15,6 +15,9 @@
 #include <QXmppRosterIq.h>
 #include <QXmppBookmarkSet.h>
 #include <util/sll/richtextstring.h>
+#include <util/sll/trackingpointer.h>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include <interfaces/azoth/iaccount.h>
 #include <interfaces/azoth/iextselfinfoaccount.h>
 #include <interfaces/azoth/ihaveservicediscovery.h>
@@ -238,6 +241,8 @@ namespace Xoox
 	private:
 		QString GetPassword (bool authFailure = false);
 		void HandleClientConnectionAvailable (bool);
+		Util::ContextTask<void> RemoveGateway (Util::TrackingPointer<GlooxCLEntry>,
+				QList<Util::TrackingPointer<GlooxCLEntry>>);
 	signals:
 		void gotSDSession (QObject*) override;
 
@@ -258,6 +263,8 @@ namespace Xoox
 #endif
 
 		void accountSettingsChanged ();
+
+	LC_CORO_CONTEXT
 	};
 
 	typedef std::shared_ptr<GlooxAccount> GlooxAccount_ptr;

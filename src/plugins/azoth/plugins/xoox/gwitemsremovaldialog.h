@@ -10,6 +10,7 @@
 
 #include <QCoreApplication>
 #include <QDialog>
+#include <util/sll/trackingpointer.h>
 #include "ui_gwitemsremovaldialog.h"
 
 namespace LC
@@ -26,7 +27,7 @@ namespace Xoox
 
 		Ui::GWItemsRemovalDialog Ui_;
 	public:
-		GWItemsRemovalDialog (const QList<GlooxCLEntry*>&, QWidget* = 0);
+		GWItemsRemovalDialog (const QList<Util::TrackingPointer<GlooxCLEntry>>&, QWidget* = 0);
 	};
 }
 }
