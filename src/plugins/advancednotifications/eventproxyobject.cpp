@@ -23,7 +23,7 @@ namespace LC::AdvancedNotifications
 		int i = 0;
 		for (const auto& action : ed.Actions_)
 		{
-			auto proxy = new ActionsProxyObject (action, this);
+			auto proxy = new ActionsProxyObject (action.Name_, this);
 			connect (proxy,
 					&ActionsProxyObject::actionSelected,
 					this,

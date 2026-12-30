@@ -8,10 +8,10 @@
 
 #pragma once
 
-#include <QStringList>
 #include <QPixmap>
 #include <interfaces/structures.h>
 #include <util/sll/richtextstring.h>
+#include <util/xpc/notificationactionhandler.h>
 #include <util/xpc/notificationclose.h>
 
 namespace LC::AdvancedNotifications
@@ -27,7 +27,7 @@ namespace LC::AdvancedNotifications
 		QPixmap Pixmap_;
 
 		QObject_ptr HandlingObject_;
-		QStringList Actions_;
+		QList<Util::NotificationActionHandler::Action> Actions_;
 
 		Entity Canceller_;
 		Util::NotificationHold Hold_;

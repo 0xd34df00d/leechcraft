@@ -86,7 +86,7 @@ namespace LC::AdvancedNotifications
 					.Text_ = Util::GetNotificationText (e),
 					.Pixmap_ = {},
 					.HandlingObject_ = e.Additional_ [EF::HandlingObject].value<QObject_ptr> (),
-					.Actions_ = e.Additional_ [EF::NotificationActions].toStringList (),
+					.Actions_ = Util::NotificationActionHandler::GetActions (e),
 					.Canceller_ = Util::MakeANCancel (e),
 					.Hold_ = Util::NotificationHold { e },
 				});
