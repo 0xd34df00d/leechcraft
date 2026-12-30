@@ -14,7 +14,6 @@
 #include <QDir>
 #include <QMenu>
 #include <QMetaMethod>
-#include <QInputDialog>
 #include <QMainWindow>
 #include <QDomElement>
 #include <QStringListModel>
@@ -25,12 +24,14 @@
 #include <util/xpc/defaulthookproxy.h>
 #include <util/xpc/notificationactionhandler.h>
 #include <util/xsd/wkfontswidget.h>
+#include <util/gui/asyncdialogs.h>
 #include <util/shortcuts/shortcutmanager.h>
 #include <util/sys/resourceloader.h>
 #include <util/sll/debugprinters.h>
 #include <util/sll/prelude.h>
 #include <util/sll/qobjectrefcast.h>
 #include <util/sll/qtutil.h>
+#include <util/sll/trackingpointer.h>
 #include <util/sll/urloperator.h>
 #include <util/sll/util.h>
 #include <util/xpc/entityconstants.h>
@@ -1058,7 +1059,7 @@ namespace LC::Azoth
 			return groups;
 		}
 
-		void HandleNickConflict (const ICLEntry& entry, IMUCEntry& mucEntry, const Util::PlainTextString& origNick)
+		Util::Task<void> HandleNickConflict (Util::TrackingPointer<IMUCEntry> mucEntry, Util::PlainTextString origNick)
 		{
 			QString altNick;
 			if (XmlSettingsManager::Instance ().property ("UseAltNick").toBool ())
@@ -1069,19 +1070,26 @@ namespace LC::Azoth
 				altNick = origNick.GetPlainText () + append;
 			}
 
-			const auto& newNick = altNick.isEmpty () || altNick == origNick ?
-					QInputDialog::getText (nullptr,
-							Core::tr ("Nickname conflict"),
-							Core::tr ("The nickname %1 is already used in %2. Please enter a new nickname to join:")
-								.arg (origNick.UnsafeUnwrap (), entry.GetEntryName ().UnsafeUnwrap ()),
-							QLineEdit::Normal,
-							origNick.GetPlainText ()) :
-					altNick;
-			if (newNick.isEmpty () || newNick == origNick)
-				return;
+			if (!altNick.isEmpty () && altNick != origNick)
+			{
+				mucEntry->SetNick (altNick);
+				mucEntry->Join ();
+				co_return;
+			}
 
-			mucEntry.SetNick (newNick);
-			mucEntry.Join ();
+			const auto& pattern =
+					Core::tr ("The nickname %1 is already used in %2. Please enter a new nickname to join:");
+			const auto& room = mucEntry->AsCLEntry ().GetEntryName ();
+			const auto& newNick = co_await Util::Dialogs::GetText ({
+						.Title_ = Core::tr ("Nickname conflict"),
+						.Label_ = Util::PlainTextString { pattern }.Arg (origNick, room),
+						.Text_ = origNick.GetPlainText (),
+					});
+			if (!newNick || newNick->isEmpty () || *newNick == origNick)
+				co_return;
+
+			mucEntry->SetNick (*newNick);
+			mucEntry->Join ();
 		}
 	}
 
@@ -1153,7 +1161,7 @@ namespace LC::Azoth
 			connect (&mucEmitter,
 					&Emitters::MUCEntry::nicknameConflict,
 					this,
-					std::bind_front (&HandleNickConflict, std::ref (*entry), std::ref (*mucEntry)));
+					std::bind_front (&HandleNickConflict, Util::TrackingPointer { mucEntry }));
 			connect (&mucEmitter,
 					&Emitters::MUCEntry::beenKicked,
 					this,
