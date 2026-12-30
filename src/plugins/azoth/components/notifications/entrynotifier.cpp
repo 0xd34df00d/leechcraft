@@ -370,7 +370,15 @@ namespace LC::Azoth::Notifications
 		ICLEntry& Conversation_;
 		ICLEntry& Actor_ = Conversation_;
 
-		QList<std::pair<QString, std::function<void ()>>> Actions_ {};
+		struct Action
+		{
+			QString Name_;
+			std::function<void ()> Function_;
+
+			using Afterwards = Util::NotificationActionHandler::Afterwards;
+			Afterwards Afterwards_ = Afterwards::Close;
+		};
+		QList<Action> Actions_ {};
 
 		struct TotalCount { int Count_; };
 		struct Delta { int Delta_; };
@@ -561,6 +569,8 @@ namespace LC::Azoth::Notifications
 	void EntryNotifier::Notify (ICLEntry& conversation, const AuthRequest& event)
 	{
 		const Util::PlainTextString pattern { tr ("%1 requested subscription") };
+
+		using enum Util::NotificationActionHandler::Afterwards;
 		SendNotification (event,
 				{
 					.Conversation_ = conversation,
@@ -568,7 +578,7 @@ namespace LC::Azoth::Notifications
 					{
 						{ tr ("Authorize"), [&] { AuthorizeEntry (*this, &conversation); } },
 						{ tr ("Deny"), [&] { DenyAuthForEntry (*this, &conversation); } },
-						{ tr ("View info"), [&] { conversation.ShowInfo (); } },
+						{ tr ("View info"), [&] { conversation.ShowInfo (); }, Keep },
 					},
 					.IsAdvanced_ = false,
 				},
@@ -863,8 +873,8 @@ namespace LC::Azoth::Notifications
 		if (!n.Actions_.isEmpty ())
 		{
 			const auto nh = new Util::NotificationActionHandler { e };
-			for (const auto& [name, fun] : n.Actions_)
-				nh->AddFunction (name, fun);
+			for (const auto& [name, fun, afterwards] : n.Actions_)
+				nh->AddFunction (name, fun, afterwards);
 			nh->AddDependentObject (n.Conversation_.GetQObject ());
 		}
 
