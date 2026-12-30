@@ -359,7 +359,7 @@ namespace Xoox
 			}
 		}
 
-		ClientConnection_->Remove (entry);
+		ClientConnection_->Remove (*entry);
 	}
 
 	QObject* GlooxAccount::GetTransferManager () const

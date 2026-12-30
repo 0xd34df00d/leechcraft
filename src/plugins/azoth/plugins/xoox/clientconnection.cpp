@@ -566,9 +566,9 @@ namespace Xoox
 			Jid2CLEntry_ [jid]->SetAuthRequested (false);
 	}
 
-	void ClientConnection::Remove (GlooxCLEntry *entry)
+	void ClientConnection::Remove (GlooxCLEntry& entry)
 	{
-		const QString& jid = entry->GetJid ();
+		const QString& jid = entry.GetJid ();
 
 		auto& rm = Exts ().Get<QXmppRosterManager> ();
 		if (rm.getRosterBareJids ().contains (jid))

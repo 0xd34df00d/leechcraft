@@ -177,7 +177,7 @@ namespace Xoox
 		void Unsubscribe (const QString&, const QString&);
 		void GrantSubscription (const QString&, const QString&);
 		void RevokeSubscription (const QString&, const QString&);
-		void Remove (GlooxCLEntry*);
+		void Remove (GlooxCLEntry&);
 
 		ClientConnectionErrorMgr* GetErrorManager () const;
 
