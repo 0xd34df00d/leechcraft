@@ -11,6 +11,7 @@
 #include <QStandardItemModel>
 #include <QMessageBox>
 #include <QtDebug>
+#include <util/gui/asyncdialogs.h>
 #include "glooxaccount.h"
 #include "clientconnection.h"
 #include "clientconnectionextensionsmanager.h"
@@ -162,17 +163,15 @@ namespace Xoox
 			break;
 		}
 
-		QString text = tr ("Error searching on server %1: %2.")
-				.arg (CurrentServer_)
-				.arg (conditionText);
+		auto text = Util::PlainTextString { tr ("Error searching on server %1: %2.") }
+				.Arg (Util::PlainTextString { CurrentServer_ }, Util::PlainTextString { conditionText });
 
-		if (!iq.error ().text ().isEmpty ())
-			text += " " + tr ("Original error text: %1.")
-					.arg (iq.error ().text ());
+		if (const auto& origText = iq.error ().text ();
+			!origText.isEmpty ())
+			text = text + ' ' + Util::PlainTextString { tr ("Original error text: %1.") }
+					.Arg (Util::PlainTextString { origText });
 
-		QMessageBox::warning (0,
-				"Search error",
-				text);
+		Util::Dialogs::ShowMessageBox (QMessageBox::Warning, nullptr, "Search error", text);
 	}
 }
 }
