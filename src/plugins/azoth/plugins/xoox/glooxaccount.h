@@ -121,7 +121,12 @@ namespace Xoox
 		struct Managers;
 		std::shared_ptr<Managers> Managers_;
 
-		QHash<ICLEntry*, std::pair<QString, QString>> ExistingEntry2JoinConflict_;
+		struct PendingJoin
+		{
+			QString Nick_;
+			QString Password_;
+		};
+		QHash<QString, PendingJoin> Jid2PendingJoin_;
 
 		QAction *SelfVCardAction_;
 		QAction *PrivacyDialogAction_;

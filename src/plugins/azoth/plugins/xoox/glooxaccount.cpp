@@ -196,10 +196,11 @@ namespace Xoox
 				[this] (GlooxCLEntry *entry)
 				{
 					emit Emitter_.removedCLItems ({ entry });
-					if (ExistingEntry2JoinConflict_.contains (entry))
+					if (const auto& jid = entry->GetJid ();
+						Jid2PendingJoin_.contains (jid))
 					{
-						const auto& pair = ExistingEntry2JoinConflict_.take (entry);
-						JoinRoom (pair.first, pair.second, {});
+						const auto& join = Jid2PendingJoin_.take (jid);
+						JoinRoom (jid, join.Nick_, join.Password_);
 					}
 				});
 
@@ -695,8 +696,8 @@ namespace Xoox
 			if (res != QMessageBox::Yes)
 				return;
 
+			Jid2PendingJoin_ [jid] = { .Nick_ = nick, .Password_ = password };
 			RemoveEntry (existingObj);
-			ExistingEntry2JoinConflict_ [existing] = std::make_pair (jid, nick);
 			return;
 		}
 
