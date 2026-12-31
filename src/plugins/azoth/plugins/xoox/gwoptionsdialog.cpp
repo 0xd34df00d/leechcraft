@@ -29,10 +29,6 @@ namespace Xoox
 				this,
 				SLOT (handleCompleteChanged ()));
 
-		disconnect (Ui_.ButtonBox_,
-				SIGNAL (accepted ()),
-				this,
-				SLOT (accept ()));
 		connect (Ui_.ButtonBox_,
 				SIGNAL (accepted ()),
 				this,

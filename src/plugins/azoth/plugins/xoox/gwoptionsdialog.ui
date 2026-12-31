@@ -43,22 +43,6 @@
  <connections>
   <connection>
    <sender>ButtonBox_</sender>
-   <signal>accepted()</signal>
-   <receiver>GWOptionsDialog</receiver>
-   <slot>accept()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>248</x>
-     <y>254</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>157</x>
-     <y>274</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>ButtonBox_</sender>
    <signal>rejected()</signal>
    <receiver>GWOptionsDialog</receiver>
    <slot>reject()</slot>
