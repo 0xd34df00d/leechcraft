@@ -1,8 +1,8 @@
 {
-  "version": 9,
+  "version": 10,
   "cmakeMinimumRequired": {
     "major": 3,
-    "minor": 30,
+    "minor": 31,
     "patch": 0
   },
   "configurePresets": [
@@ -14,7 +14,12 @@
       "name": "osx",
       "inherits": "default",
       "description": "OS X standard build options",
+      "$comment": "The environment is only for Qwt, whose Homebrew package has the qwt_*.h headers just inside the framework. Remove it along with Qwt.",
+      "environment": {
+        "PKG_CONFIG_QT6QWT6_INCLUDEDIR": "${dollar}{libdir}/qwt.framework/Headers"
+      },
       "cacheVariables": {
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -gdwarf-4 -gline-tables-only -DNDEBUG",
         "ENABLE_ELEEMINATOR": "False",
         "ENABLE_LEMON": "False",
         "ENABLE_LASTFMSCROBBLE": "False",

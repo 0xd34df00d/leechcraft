@@ -7,6 +7,9 @@ set -euo pipefail
 APP="${1:?Usage: $0 <app> [image]}"
 IMAGE="${2:-$(dirname "$APP")/leechcraft.dmg}"
 
+# with a broken signature, the app would still start here, but not on the Macs it's downloaded to
+codesign --verify --deep --strict "$APP"
+
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

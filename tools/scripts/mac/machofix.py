@@ -4,7 +4,8 @@
   machofix.py <app> <homebrew-prefix>
 
 Adds the QML modules LeechCraft's QML files import and every library the binaries in the bundle link to,
-makes the binaries look for them in Contents/Frameworks, and sets the macOS version they all need.
+makes the binaries look for them in Contents/Frameworks, collects the debug info of LeechCraft's own ones,
+and sets the macOS version they all need.
 """
 
 import json
@@ -131,8 +132,11 @@ def fix(contents, prefix):
 
     def apply(path):
         os.chmod(path, os.stat(path).st_mode | 0o200)  # Homebrew's files are read-only
-        # Homebrew's libraries take up almost twice the space with their local symbols
-        if not re.match(r"(lib)?leechcraft|lc_", os.path.basename(path)):
+        if re.match(r"(lib)?leechcraft|lc_", os.path.basename(path)):
+            # macOS's crash reports have files and lines for binaries with a .dSYM next to them, but not if LLVM's dsymutil made it
+            run("/usr/bin/dsymutil", path)
+        else:
+            # Homebrew's libraries take up almost twice the space with their local symbols
             run("strip", "-x", path)
         if changes[path]:
             run("install_name_tool", *changes[path], path)
