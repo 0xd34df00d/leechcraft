@@ -12,6 +12,7 @@
 #include <QMessageBox>
 #include <QtDebug>
 #include <util/gui/asyncdialogs.h>
+#include <util/threads/coro.h>
 #include "glooxaccount.h"
 #include "clientconnection.h"
 #include "clientconnectionextensionsmanager.h"
@@ -43,9 +44,9 @@ namespace Xoox
 		CurrentServer_ = server;
 
 		connect (&SM_,
-				SIGNAL (gotSearchFields (QString, QXmppElement)),
+				&JabberSearchManager::gotSearchFields,
 				this,
-				SLOT (handleGotSearchFields (QString, QXmppElement)),
+				&JabberSearchSession::HandleGotSearchFields,
 				Qt::UniqueConnection);
 		SM_.RequestSearchFields (server);
 	}
@@ -83,15 +84,17 @@ namespace Xoox
 		}
 	}
 
-	void JabberSearchSession::handleGotSearchFields (const QString& server, const QXmppElement& elem)
+	Util::ContextTask<void> JabberSearchSession::HandleGotSearchFields (QString server, QXmppElement elem)
 	{
+		co_await Util::AddContext { CoroContext_ };
+
 		if (server != CurrentServer_)
-			return;
+			co_return;
 
 		disconnect (&SM_,
-				SIGNAL (gotSearchFields (QString, QXmppElement)),
+				&JabberSearchManager::gotSearchFields,
 				this,
-				SLOT (handleGotSearchFields (QString, QXmppElement)));
+				&JabberSearchSession::HandleGotSearchFields);
 
 		const QXmppElement& xForm = elem.firstChildElement ("x");
 		if (!xForm.isNull ())
@@ -101,13 +104,13 @@ namespace Xoox
 			if (form.isNull ())
 			{
 				qWarning () << "unable to parse the search form of" << server;
-				return;
+				co_return;
 			}
 
 			FormBuilder fb { form };
 			const auto dia = XooxUtil::MakeFormDialog (fb.CreateForm ());
-			if (dia->exec () != QDialog::Accepted)
-				return;
+			if (co_await Util::Dialogs::Exec (*dia) != QDialog::Accepted)
+				co_return;
 
 			SM_.SubmitSearchRequest (server, fb.GetUpdatedForm (QXmppDataForm::Submit));
 		}
@@ -115,8 +118,8 @@ namespace Xoox
 		{
 			LegacyFormBuilder fb;
 			const auto dia = XooxUtil::MakeFormDialog (fb.CreateForm (elem));
-			if (dia->exec () != QDialog::Accepted)
-				return;
+			if (co_await Util::Dialogs::Exec (*dia) != QDialog::Accepted)
+				co_return;
 
 			SM_.SubmitSearchRequest (server, fb.GetFilledChildren ());
 		}
