@@ -350,10 +350,7 @@ namespace Xoox
 
 	void PrivacyListsConfigDialog::handleError (const QString& text)
 	{
-		Util::Dialogs::ShowMessageBox (QMessageBox::Critical,
-				this,
-				"LeechCraft",
-				Util::PlainTextString { tr ("Error fetching lists.") } + ' ' + Util::PlainTextString { text });
+		Util::Dialogs::ShowMessageBox (QMessageBox::Critical, this, "LeechCraft", Util::PlainTextString { text });
 	}
 }
 }
