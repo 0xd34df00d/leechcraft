@@ -9,6 +9,7 @@
 #include "gwoptionsdialog.h"
 #include <QPushButton>
 #include <QMessageBox>
+#include <util/gui/asyncdialogs.h>
 #include "regformhandlerwidget.h"
 
 namespace LC
@@ -54,10 +55,9 @@ namespace Xoox
 
 	void GWOptionsDialog::handleError (const QString& error)
 	{
-		QMessageBox::critical (this,
-				"LeechCraft",
-				tr ("Error updating gateway information: %1.")
-					.arg (error));
+		const auto text = Util::PlainTextString { tr ("Error updating gateway information: %1.") }
+				.Arg (Util::PlainTextString { error });
+		Util::Dialogs::ShowMessageBox (QMessageBox::Critical, parentWidget (), "LeechCraft", text);
 		reject ();
 	}
 
