@@ -12,8 +12,7 @@
 #include <QSettings>
 #include <QSslError>
 #include <util/sll/util.h>
-#include <util/threads/coro/context.h>
-#include <util/threads/coro/signal.h>
+#include <util/threads/coro.h>
 #include "sslerrorsdialog.h"
 
 namespace LC

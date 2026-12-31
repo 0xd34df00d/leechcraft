@@ -25,11 +25,9 @@
 #ifdef QT_DBUS_LIB
 #include <QDBusInterface>
 #endif
-#include <coro/future.h>
 #include <coro.h>
 #include <coro/getresult.h>
 #include <coro/inparallel.h>
-#include <coro/sharedtask.h>
 #include <coro/throttle.h>
 #ifdef QT_DBUS_LIB
 #include <coro/dbus.h>

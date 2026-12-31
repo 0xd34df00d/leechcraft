@@ -16,8 +16,7 @@
 #include <util/sll/richtextstring.h>
 #include <util/sll/util.h>
 #include <util/sll/visitor.h>
-#include <util/threads/coro/context.h>
-#include <util/threads/coro/signal.h>
+#include <util/threads/coro.h>
 #include "authenticationdialog.h"
 
 namespace LC::NamAuth

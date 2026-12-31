@@ -10,9 +10,9 @@
 
 #include <coroutine>
 #include <utility>
-#include "../threadsconfig.h"
-#include "task.h"
-#include "corocontext.h"
+#include "../../threadsconfig.h"
+#include "../task.h"
+#include "../corocontext.h"
 
 namespace LC::Util
 {
@@ -79,6 +79,16 @@ namespace LC::Util
 		};
 	}
 
+	/** @brief Ties the awaiting ContextTask to the lifetime of a CoroContext.
+	 *
+	 * `co_await AddContext { ctx }` registers the coroutine with `ctx`
+	 * without suspending it. Registration is when the tracking starts, so it
+	 * shall come before the first suspension point if anything guarded by
+	 * `ctx` is used after one. A coroutine may register with several
+	 * contexts, and with a given one at most once.
+	 *
+	 * See CoroContext for what the death of `ctx` means for the coroutine.
+	 */
 	struct [[nodiscard]] AddContext
 	{
 		CoroContext& Ctx_;

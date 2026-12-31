@@ -10,7 +10,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <util/gui/asyncdialogs.h>
-#include <util/threads/coro/context.h>
+#include <util/threads/coro/extensions/context.h>
 #include <util/xpc/util.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>

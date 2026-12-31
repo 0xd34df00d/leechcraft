@@ -28,8 +28,7 @@
 #include <util/sll/qtutil.h>
 #include <util/shortcuts/shortcutmanager.h>
 #include <util/threads/futures.h>
-#include <util/threads/coro/context.h>
-#include <util/threads/coro/signal.h>
+#include <util/threads/coro.h>
 #include <util/xpc/util.h>
 #include "core.h"
 #include "addtorrent.h"

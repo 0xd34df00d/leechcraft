@@ -11,7 +11,7 @@
 #include <coroutine>
 #include <QList>
 #include <QtDebug>
-#include "task.h"
+#include "../task.h"
 
 namespace LC::Util
 {

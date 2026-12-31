@@ -9,13 +9,12 @@
 #pragma once
 
 #include "coro/task.h"
-#include "coro/context.h"
-
+#include "coro/extensions/context.h"
+#include "coro/extensions/sharedtask.h"
 #include "coro/either.h"
 #include "coro/future.h"
 #include "coro/networkreply.h"
 #include "coro/networkresult.h"
 #include "coro/process.h"
-#include "coro/sharedtask.h"
 #include "coro/signal.h"
 #include "coro/timer.h"

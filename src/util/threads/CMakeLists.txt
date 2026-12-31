@@ -1,7 +1,7 @@
 add_util_library (util-threads
 	SRCS
+		coro/extensions/context.cpp
 		coro/asdomdocument.cpp
-		coro/context.cpp
 		coro/corocontext.cpp
 		coro/inparallel.cpp
 		coro/networkreply.cpp

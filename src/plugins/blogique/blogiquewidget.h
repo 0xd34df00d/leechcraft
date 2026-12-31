@@ -13,7 +13,7 @@
 #include <interfaces/ihavetabs.h>
 #include <interfaces/ihaverecoverabletabs.h>
 #include <util/sll/trackingpointer.h>
-#include <util/threads/coro/context.h>
+#include <util/threads/coro/extensions/context.h>
 #include <util/threads/coro/coromutex.h>
 #include "interfaces/blogique/iaccount.h"
 #include "ui_blogiquewidget.h"

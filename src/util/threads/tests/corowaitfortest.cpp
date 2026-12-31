@@ -20,8 +20,8 @@
 #include <util/sll/void.h>
 #include <util/test/randomwalk.h>
 #include "coro.h"
+#include "coro/extensions/threadsafety.h"
 #include "coro/channel.h"
-#include "coro/threadsafety.h"
 #include "coro/waitfor.h"
 
 QTEST_GUILESS_MAIN (LC::Util::CoroWaitForTest)

@@ -15,9 +15,7 @@
 #include <QProcess>
 #include <QSignalBlocker>
 #include <util/sys/util.h>
-#include <util/threads/coro/context.h>
-#include <util/threads/coro/task.h>
-#include <util/threads/coro/timer.h>
+#include <util/threads/coro.h>
 #include <util/x11/xwrapper.h>
 #include <xmlsettingsdialog/xmlsettingsdialog.h>
 #include "wmfinder.h"

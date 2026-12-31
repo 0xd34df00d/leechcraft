@@ -9,11 +9,16 @@
 #pragma once
 
 #include <mutex>
-#include "task.h"
+#include "../task.h"
 #include "context.h"
 
 namespace LC::Util
 {
+	/** @brief Makes a Task safe to complete, await and destroy across threads.
+	 *
+	 * Guards the promise with a mutex. It moves nothing anywhere, though:
+	 * the awaiter is still resumed on whichever thread completes the task.
+	 */
 	template<typename>
 	struct ThreadSafetyExtension
 	{

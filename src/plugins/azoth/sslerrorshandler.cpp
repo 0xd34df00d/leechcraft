@@ -10,8 +10,7 @@
 #include <QSslError>
 #include <util/sll/util.h>
 #include <util/sll/visitor.h>
-#include <util/threads/coro/context.h>
-#include <util/threads/coro/signal.h>
+#include <util/threads/coro.h>
 #include "components/dialogs/sslerrorsdialog.h"
 #include "sslerrorschoicestorage.h"
 

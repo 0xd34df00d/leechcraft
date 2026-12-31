@@ -14,7 +14,7 @@
 #include <interfaces/ientityhandler.h>
 #include <interfaces/iactionsexporter.h>
 #include <interfaces/iquarkcomponentprovider.h>
-#include <util/threads/coro/sharedtask.h>
+#include <util/threads/coro/extensions/sharedtask.h>
 #include <util/threads/coro/corocontext.h>
 #include "platform/poweractions/platform.h"
 #include "batteryhistory.h"
