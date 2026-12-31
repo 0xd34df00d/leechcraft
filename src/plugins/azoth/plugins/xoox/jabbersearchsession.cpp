@@ -104,6 +104,11 @@ namespace Xoox
 			if (form.isNull ())
 			{
 				qWarning () << "unable to parse the search form of" << server;
+
+				const auto text = Util::PlainTextString { tr ("Server %1 sent an invalid search form.") }
+						.Arg (Util::PlainTextString { server });
+				// TODO ActionResultReporter once the whole search is a coro
+				Util::Dialogs::ShowMessageBox (QMessageBox::Warning, nullptr, "Search error", text);
 				co_return;
 			}
 
