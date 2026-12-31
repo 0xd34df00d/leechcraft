@@ -9,6 +9,7 @@
 #include "jabbersearchsession.h"
 #include <QStandardItemModel>
 #include <QMessageBox>
+#include <QtDebug>
 #include "glooxaccount.h"
 #include "clientconnection.h"
 #include "clientconnectionextensionsmanager.h"
@@ -95,6 +96,11 @@ namespace Xoox
 		{
 			QXmppDataForm form;
 			form.parse (XooxUtil::XmppElem2DomElem (xForm));
+			if (form.isNull ())
+			{
+				qWarning () << "unable to parse the search form of" << server;
+				return;
+			}
 
 			FormBuilder fb { form };
 			QWidget *w = fb.CreateForm ();
