@@ -8,7 +8,6 @@
 
 #include "systemtrayhandler.h"
 #include <QApplication>
-#include <QMenu>
 #include <QPainter>
 #include <QSystemTrayIcon>
 #include <interfaces/structures.h>
@@ -35,10 +34,8 @@ namespace LC::AdvancedNotifications
 	{
 		for (const auto icon : std::as_const (Category2Icon_))
 		{
-			const auto menu = icon->contextMenu ();
 			icon->hide ();
 			delete icon;
-			delete menu;
 		}
 
 		qDeleteAll (Icon2NotificationView_);
@@ -85,12 +82,11 @@ namespace LC::AdvancedNotifications
 							prev.Count_ + delta :
 							e.Additional_.value (AN::EF::Count, 1).toInt (),
 					.Category_ = cat,
-					.VisualPath_ = e.Additional_ [AN::EF::VisualPath].toStringList (),
 					.Title_ = e.Entity_.toString (),
 					.Text_ = Util::GetNotificationText (e),
 					.Pixmap_ = {},
 					.HandlingObject_ = e.Additional_ [EF::HandlingObject].value<QObject_ptr> (),
-					.Actions_ = e.Additional_ [EF::NotificationActions].toStringList (),
+					.Actions_ = Util::NotificationActionHandler::GetActions (e),
 					.Canceller_ = Util::MakeANCancel (e),
 					.Hold_ = Util::NotificationHold { e },
 				});
@@ -201,19 +197,6 @@ namespace LC::AdvancedNotifications
 			}
 			view->setVisible (!view->isVisible ());
 		}
-
-		QString GetMenuLabel (const QMenu& menu, const EventData& data)
-		{
-			constexpr auto maxChars = 60;
-			const auto& metrics = menu.fontMetrics ();
-			auto label = metrics.elidedText (Util::ToPlainText (data.Text_).simplified (),
-					Qt::ElideRight,
-					maxChars * metrics.averageCharWidth ());
-			label.replace ('&', "&&"_ql);
-			return data.Count_ > 1 ?
-					"%1 (%2)"_qs.arg (label, QString::number (data.Count_)) :
-					label;
-		}
 	}
 
 	VisualNotificationsView* SystemTrayHandler::CreateVisualNotificationView ()
@@ -237,7 +220,6 @@ namespace LC::AdvancedNotifications
 			return;
 
 		const auto trayIcon = new QSystemTrayIcon (Util::FixupTrayIcon (GetIconForCategory (category)));
-		trayIcon->setContextMenu (new QMenu ());
 		Category2Icon_ [category] = trayIcon;
 
 		connect (trayIcon,
@@ -245,7 +227,7 @@ namespace LC::AdvancedNotifications
 				this,
 				[this, trayIcon] (QSystemTrayIcon::ActivationReason reason)
 				{
-					if (reason == QSystemTrayIcon::Trigger)
+					if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::Context)
 						ShowVNV (Icon2NotificationView_ [trayIcon], EventsForIcon_ [trayIcon]);
 				});
 
@@ -282,45 +264,9 @@ namespace LC::AdvancedNotifications
 			new Util::UnhoverDeleteMixin (vnv, SLOT (hide ()));
 	}
 
-	void SystemTrayHandler::UpdateMenu (QMenu *menu, const EventKey& event, const EventData& data)
-	{
-		for (const auto& pathItem : data.VisualPath_)
-			menu = menu->addMenu (pathItem);
-
-		if (!data.Pixmap_.isNull ())
-			menu->setIcon (data.Pixmap_);
-
-		const auto& html = data.Text_.ToHtml ();
-		menu->setToolTip (html.isEmpty () ? QString {} : "<qt>%1</qt>"_qs.arg (html));
-
-		int actionIdx = 0;
-		for (const auto& actionName : data.Actions_)
-		{
-			const auto action = menu->addAction (actionName);
-			connect (action,
-					&QAction::triggered,
-					this,
-					[this, event, idx = actionIdx++] { HandleActionTriggered (event, idx); },
-					Qt::QueuedConnection);
-		}
-
-		const auto dismiss = menu->addAction (tr ("Dismiss"));
-		connect (dismiss,
-				&QAction::triggered,
-				this,
-				[this, event] { DismissNotification (event); },
-				Qt::QueuedConnection);
-
-		menu->addSeparator ();
-		menu->addAction (GetMenuLabel (*menu, data))->setEnabled (false);
-	}
-
 	void SystemTrayHandler::RebuildState ()
 	{
 		auto icons2hide = Util::AsSet (Category2Icon_);
-		for (const auto icon : icons2hide)
-			icon->contextMenu ()->clear ();
-
 		auto actsDel = Util::AsSet (Category2Action_);
 
 		EventsForIcon_.clear ();
@@ -329,7 +275,7 @@ namespace LC::AdvancedNotifications
 		QSet<QSystemTrayIcon*> visibleIcons;
 		QSet<QAction*> actsUpd;
 
-		for (const auto& [event, data] : std::as_const (Events_).asKeyValueRange ())
+		for (const auto& data : std::as_const (Events_))
 		{
 			const auto icon = Category2Icon_.value (data.Category_);
 			if (icon)
@@ -345,10 +291,7 @@ namespace LC::AdvancedNotifications
 			EventsForAction_ [action] << data;
 
 			if (icon)
-			{
 				EventsForIcon_ [icon] << data;
-				UpdateMenu (icon->contextMenu (), event, data);
-			}
 		}
 
 		for (const auto icon : Category2Icon_)
@@ -447,15 +390,19 @@ namespace LC::AdvancedNotifications
 
 	void SystemTrayHandler::HandleActionTriggered (const EventKey& event, int index)
 	{
-		if (!Events_.contains (event))
+		const auto pos = Events_.find (event);
+		if (pos == Events_.end ())
 		{
 			qWarning () << "no such event" << event.SenderId_ << event.EventId_;
 			return;
 		}
 
+		const auto closes = pos->Actions_.at (index).Afterwards_ == Util::NotificationActionHandler::Afterwards::Close;
 		QMetaObject::invokeMethod (this,
-				[handler = Events_ [event].HandlingObject_, index]
+				[handler = pos->HandlingObject_, hold = pos->Hold_, index, closes] mutable
 				{
+					if (closes)
+						hold.Release (Util::NotificationCloseReason::Dismissed);
 					QMetaObject::invokeMethod (handler.get (),
 							"notificationActionTriggered",
 							Q_ARG (int, index));

@@ -28,8 +28,6 @@ namespace LC::Kinotify
 
 		Ui::KinotifyWidget Ui_;
 
-		QString ID_;
-
 		QString Title_;
 		Util::RichTextString Body_;
 		QPixmap Pixmap_;
@@ -49,15 +47,14 @@ namespace LC::Kinotify
 		QString GetTitle () const;
 		Util::RichTextString GetBody () const;
 
-		QString GetID () const;
-		void SetID (const QString&);
-
 		void SetContent (const QString&, const Util::RichTextString&);
 		void SetPixmap (QPixmap);
 		void SetActions (const QList<Util::NotificationActionHandler::Action>&, QObject_ptr);
 
 		void Hold (const QString& notificationId, Util::NotificationHold);
-		void ReleaseReplaced (const QString& notificationId);
+		bool IsHolding (const QString& notificationId) const;
+		bool IsHoldingNotOnly (const QString& notificationId) const;
+		void Release (const QString& notificationId, Util::NotificationCloseReason);
 
 		void PrepareNotification ();
 		bool BumpAliveness ();

@@ -131,7 +131,6 @@ namespace LackMan
 				AN::CatPackageManager,
 				AN::TypePackageUpdated,
 				"org.LeechCraft.LackMan",
-				{ "Lackman" },
 				0,
 				upgradableCount);
 

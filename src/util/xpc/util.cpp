@@ -24,34 +24,14 @@ Q_DECLARE_METATYPE (QVariantList*);
 
 namespace LC::Util
 {
-	namespace
-	{
-		RichTextString GuessFormat (const QString& text)
-		{
-			return Qt::mightBeRichText (text) ?
-					RichTextString { text } :
-					PlainTextString { text };
-		}
-	}
-
-	Entity MakeAN (const QString& header, const QString& text, Priority priority,
-			const QByteArray& senderID, const QString& cat, const QString& type,
-			const QString& id, const QStringList& visualPath,
-			int delta, int count)
-	{
-		return MakeAN (header, GuessFormat (text), priority, senderID, cat, type, id, visualPath, delta, count);
-	}
-
 	Entity MakeAN (const QString& header, const RichTextString& text, Priority priority,
 			const QByteArray& senderID, const QString& cat, const QString& type,
-			const QString& id, const QStringList& visualPath,
-			int delta, int count)
+			const QString& id, int delta, int count)
 	{
 		auto e = MakeNotification (header, text, priority);
 		e.Additional_ [AN::EF::SenderID] = senderID;
 		e.Additional_ [AN::EF::EventCategory] = cat;
 		e.Additional_ [AN::EF::EventID] = id;
-		e.Additional_ [AN::EF::VisualPath] = visualPath;
 		e.Additional_ [AN::EF::EventType] = type;
 		if (delta)
 			e.Additional_ [AN::EF::DeltaCount] = delta;
@@ -109,11 +89,6 @@ namespace LC::Util
 		result.Parameters_ = tp;
 		result.Mime_ = mime;
 		return result;
-	}
-
-	Entity MakeNotification (const QString& header, const QString& text, Priority priority)
-	{
-		return MakeNotification (header, GuessFormat (text), priority);
 	}
 
 	Entity MakeNotification (const QString& header, const RichTextString& text, Priority priority)

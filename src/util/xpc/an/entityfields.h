@@ -53,15 +53,6 @@ namespace LC::AN::EF
 	 */
 	UTIL_XPC_API extern const QString EventID;
 
-	/** @brief Visual path to this event (QStringList).
-	 *
-	 * This field should contain the list of human-readable strings that
-	 * allow grouping of various events into tree-like structures.
-	 *
-	 * @note This field is required for event notification entities.
-	 */
-	UTIL_XPC_API extern const QString VisualPath;
-
 	/** @brief The type of the event (QString).
 	 *
 	 * This field should contain one of the event types related to the

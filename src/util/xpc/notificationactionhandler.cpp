@@ -8,23 +8,18 @@
 
 #include "notificationactionhandler.h"
 #include <utility>
-#include <QStringList>
 #include "entityconstants.h"
 
 namespace LC::Util
 {
 	NotificationActionHandler::NotificationActionHandler (Entity& e, QObject*)
-	: Entity_ (e)
 	{
-		Entity_.Additional_ [QStringLiteral ("HandlingObject")] = QVariant::fromValue (QObject_ptr (this));
+		e.Additional_ [QStringLiteral ("HandlingObject")] = QVariant::fromValue (QObject_ptr (this));
 	}
 
 	void NotificationActionHandler::AddFunction (const QString& name, Callback_t callback, Afterwards afterwards)
 	{
 		Actions_.push_back ({ { name, afterwards }, std::move (callback) });
-		static const auto notificationAction = QStringLiteral ("NotificationActions");
-		const QStringList& sl = Entity_.Additional_ [notificationAction].toStringList ();
-		Entity_.Additional_ [notificationAction] = sl + QStringList (name);
 	}
 
 	void NotificationActionHandler::AddDependentObject (QObject *obj)

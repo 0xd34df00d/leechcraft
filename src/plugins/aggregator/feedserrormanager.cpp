@@ -37,7 +37,6 @@ namespace LC::Aggregator
 				PluginId,
 				AN::CatNews, AN::TypeNewsSourceBroken,
 				MakeEventId (id),
-				{},
 				0, 1);
 		GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
 	}

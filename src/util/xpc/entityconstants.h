@@ -18,7 +18,6 @@ class QVariant;
 namespace LC::EF
 {
 	UTIL_XPC_API extern const QString Priority;
-	UTIL_XPC_API extern const QString NotificationActions;
 	UTIL_XPC_API extern const QString NotificationPixmap;
 	UTIL_XPC_API extern const QString NotificationTimeout;
 

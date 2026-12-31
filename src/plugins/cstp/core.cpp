@@ -567,8 +567,7 @@ namespace CSTP
 					"org.LeechCraft.CSTP",
 					AN::CatDownloads,
 					err ? AN::TypeDownloadError : AN::TypeDownloadFinished,
-					"org.LC.Plugins.CSTP.DLFinished/" + url,
-					QStringList { QUrl { url }.host (), filename });
+					"org.LC.Plugins.CSTP.DLFinished/" + url);
 			if (!err)
 			{
 				auto nah = new Util::NotificationActionHandler (e);

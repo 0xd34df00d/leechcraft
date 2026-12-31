@@ -13,7 +13,6 @@ namespace LC::AN::EF
 	const QString SenderID { QStringLiteral ("org.LC.AdvNotifications.SenderID") };
 	const QString EventCategory { QStringLiteral ("org.LC.AdvNotifications.EventCategory") };
 	const QString EventID { QStringLiteral ("org.LC.AdvNotifications.EventID") };
-	const QString VisualPath { QStringLiteral ("org.LC.AdvNotifications.VisualPath") };
 	const QString EventType { QStringLiteral ("org.LC.AdvNotifications.EventType") };
 	const QString DeltaCount { QStringLiteral ("org.LC.AdvNotifications.DeltaCount") };
 	const QString Count { QStringLiteral ("org.LC.AdvNotifications.Count") };

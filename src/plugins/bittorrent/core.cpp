@@ -1336,8 +1336,7 @@ namespace BitTorrent
 				"org.LeechCraft.BitTorrent",
 				AN::CatDownloads,
 				AN::TypeDownloadFinished,
-				"org.LC.Plugins.BitTorrent.DLFinished/" + name,
-				QStringList (name));
+				"org.LC.Plugins.BitTorrent.DLFinished/" + name);
 
 		const auto& savePath = status.save_path;
 		const auto& savePathStr = QString::fromUtf8 (savePath.c_str ());

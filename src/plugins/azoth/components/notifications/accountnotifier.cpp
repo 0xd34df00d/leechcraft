@@ -66,24 +66,19 @@ namespace LC::Azoth::Notifications
 		auto e = Util::MakeNotification (EventTitle, str, Priority::Info);
 		e.Additional_ [AN::EF::SenderID] = "org.LeechCraft.Azoth";
 		e.Additional_ [AN::EF::EventCategory] = AN::CatIM;
-		e.Additional_ [AN::EF::VisualPath] = QStringList (name);
 		e.Additional_ [AN::EF::EventID] = "org.LC.Plugins.Azoth.Invited/" + name + '/' + inviter;
 		e.Additional_ [AN::EF::EventType] = AN::TypeIMMUCInvite;
 		e.Additional_ [AN::EF::Count] = 1;
 		e.Additional_ [Fields::Msg] = reason;
 
-		const auto& cancel = Util::MakeANCancel (e);
-
 		const auto nh = new Util::NotificationActionHandler { e };
 		nh->AddFunction (tr ("Join"),
-				[&acc, ident, cancel]
+				[&acc, ident]
 				{
 					const auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
 					const auto dia = new JoinConferenceDialog { { &acc }, rootWM->GetPreferredWindow () };
 					dia->SetJoinSource ({ acc, ident });
 					dia->show ();
-
-					GetProxyHolder ()->GetEntityManager ()->HandleEntity (cancel);
 				});
 		nh->AddDependentObject (acc.GetQObject ());
 

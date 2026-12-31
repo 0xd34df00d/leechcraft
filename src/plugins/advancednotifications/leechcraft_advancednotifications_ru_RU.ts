@@ -347,14 +347,6 @@
     </message>
 </context>
 <context>
-    <name>LC::AdvancedNotifications::SystemTrayHandler</name>
-    <message>
-        <location filename="systemtrayhandler.cpp" line="288"/>
-        <source>Dismiss</source>
-        <translation>Пропустить</translation>
-    </message>
-</context>
-<context>
     <name>LC::AdvancedNotifications::UnhandledNotificationsKeeper</name>
     <message>
         <location filename="unhandlednotificationskeeper.cpp" line="28"/>

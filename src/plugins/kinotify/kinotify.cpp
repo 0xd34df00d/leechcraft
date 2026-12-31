@@ -139,32 +139,26 @@ namespace LC::Kinotify
 		if (XmlSettingsManager::Instance ().property ("RespectFullscreen").toBool () &&
 				IsCurrentWindowFullScreen ())
 		{
-			for (const auto popup : std::as_const (ActiveNotifications_))
-				popup->ReleaseReplaced (notifyId);
-			Close (notifyId);
+			if (const auto vacatedPos = ReleaseReplaced (notifyId);
+				vacatedPos != ActiveNotifications_.end ())
+				Dismiss (vacatedPos);
 			return;
 		}
 
 		auto prio = e.Additional_ [LC::EF::Priority].value<Priority> ();
 
 		const Util::NotificationHold hold { e };
-		for (const auto popup : std::as_const (ActiveNotifications_))
-			popup->ReleaseReplaced (notifyId);
-
-		auto sameIdPos = notifyId.isEmpty () ?
-				ActiveNotifications_.end () :
-				std::find_if (ActiveNotifications_.begin (), ActiveNotifications_.end (),
-						[&notifyId] (KinotifyWidget *w) { return notifyId == w->GetID (); });
+		const auto vacatedPos = ReleaseReplaced (notifyId);
 
 		const auto& header = e.Entity_.toString ();
 		const auto& text = Util::GetNotificationText (e);
 		const auto hasSameData = [&header, &text] (const KinotifyWidget *w)
 				{ return w->GetTitle () == header && w->GetBody () == text; };
-		if (sameIdPos != ActiveNotifications_.end ())
+		if (vacatedPos != ActiveNotifications_.end ())
 		{
-			if (hasSameData (*sameIdPos) && (*sameIdPos)->BumpAliveness ())
+			if (hasSameData (*vacatedPos) && (*vacatedPos)->BumpAliveness ())
 			{
-				(*sameIdPos)->Hold (notifyId, hold);
+				(*vacatedPos)->Hold (notifyId, hold);
 				return;
 			}
 		}
@@ -180,7 +174,6 @@ namespace LC::Kinotify
 		const auto timeout = e.Additional_.value (LC::EF::NotificationTimeout, defaultTimeout).toInt ();
 
 		auto notificationWidget = new KinotifyWidget (timeout);
-		notificationWidget->SetID (notifyId);
 		notificationWidget->Hold (notifyId, hold);
 
 		if (const auto& actions = Util::NotificationActionHandler::GetActions (e);
@@ -201,7 +194,7 @@ namespace LC::Kinotify
 		notificationWidget->SetContent (header, text);
 		OverridePixmap (notificationWidget, e.Additional_ [LC::EF::NotificationPixmap], prio);
 
-		if (sameIdPos == ActiveNotifications_.end ())
+		if (vacatedPos == ActiveNotifications_.end ())
 		{
 			ActiveNotifications_ << notificationWidget;
 			if (ActiveNotifications_.size () == 1)
@@ -209,22 +202,46 @@ namespace LC::Kinotify
 		}
 		else
 		{
-			(*sameIdPos)->deleteLater ();
-			*sameIdPos = notificationWidget;
-			if (sameIdPos == ActiveNotifications_.begin ())
+			(*vacatedPos)->deleteLater ();
+			*vacatedPos = notificationWidget;
+			if (vacatedPos == ActiveNotifications_.begin ())
 				notificationWidget->PrepareNotification ();
 		}
 	}
 
+	QList<KinotifyWidget*>::iterator Plugin::FindHolder (const QString& notifyId)
+	{
+		return notifyId.isEmpty () ?
+				ActiveNotifications_.end () :
+				std::ranges::find_if (ActiveNotifications_,
+						[&notifyId] (const KinotifyWidget *popup) { return popup->IsHolding (notifyId); });
+	}
+
+	QList<KinotifyWidget*>::iterator Plugin::ReleaseReplaced (const QString& notifyId)
+	{
+		const auto pos = FindHolder (notifyId);
+		if (pos == ActiveNotifications_.end ())
+			return pos;
+
+		const auto isHoldingNotOnly = (*pos)->IsHoldingNotOnly (notifyId);
+		(*pos)->Release (notifyId, Util::NotificationCloseReason::Replaced);
+		return isHoldingNotOnly ? ActiveNotifications_.end () : pos;
+	}
+
 	void Plugin::Close (const QString& notifyId)
 	{
-		if (notifyId.isEmpty ())
-			return;
-
-		const auto pos = std::ranges::find (ActiveNotifications_, notifyId, &KinotifyWidget::GetID);
+		const auto pos = FindHolder (notifyId);
 		if (pos == ActiveNotifications_.end ())
 			return;
 
+		if ((*pos)->IsHoldingNotOnly (notifyId))
+			(*pos)->Release (notifyId, Util::NotificationCloseReason::Cancelled);
+		else
+			Dismiss (pos);
+	}
+
+	void Plugin::Dismiss (QList<KinotifyWidget*>::iterator pos)
+	{
 		const auto popup = *pos;
 		if (pos != ActiveNotifications_.begin ())
 			ActiveNotifications_.erase (pos);

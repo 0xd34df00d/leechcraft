@@ -115,11 +115,6 @@
         <source>Bell in terminal %1.</source>
         <translation>Bell in terminal %1.</translation>
     </message>
-    <message>
-        <location filename="termtab.cpp" line="322"/>
-        <source>Bell</source>
-        <translation>Bell</translation>
-    </message>
 </context>
 <context>
     <name>QObject</name>

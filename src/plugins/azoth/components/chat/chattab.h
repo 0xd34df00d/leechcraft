@@ -177,7 +177,7 @@ namespace Azoth
 		void SetFontFamily (FontFamily, const QFont&);
 		void SetFontSize (FontSize type, int size);
 
-		void ShowUsersList ();
+		Util::ContextTask<void> ShowUsersList ();
 
 		void HandleMUCParticipantsChanged ();
 

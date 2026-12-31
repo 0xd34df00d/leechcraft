@@ -11,6 +11,7 @@
 #include <QList>
 #include <QString>
 #include <QObject>
+#include <util/threads/coro/taskfwd.h>
 #include "interfaces/azoth/isupportriex.h"
 
 namespace LC
@@ -19,7 +20,7 @@ namespace Azoth
 {
 namespace RIEX
 {
-	void HandleRIEXItemsSuggested (QList<RIEXItem> items, QObject *from, QString message);
+	Util::Task<void> HandleRIEXItemsSuggested (QList<RIEXItem> items, QObject *from, QString message);
 }
 }
 }

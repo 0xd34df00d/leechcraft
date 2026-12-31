@@ -14,6 +14,7 @@
 #include <QAction>
 #include <QXmppMucManager.h>
 #include <util/xpc/util.h>
+#include <util/gui/asyncdialogs.h>
 #include <util/sll/prelude.h>
 #include <util/sll/slotclosure.h>
 #include <util/sll/util.h>
@@ -345,21 +346,33 @@ namespace Xoox
 		{
 			const auto& gwJid = entry->GetJid ();
 
-			QList<GlooxCLEntry*> subs;
+			QList<Util::TrackingPointer<GlooxCLEntry>> subs;
 			for (auto otherEntry : ClientConnection_->GetRosterEntries ())
 				if (otherEntry != entry && otherEntry->GetJid ().endsWith (gwJid))
 					subs << otherEntry;
 
 			if (!subs.isEmpty ())
 			{
-				GWItemsRemovalDialog dia (subs);
-				if (dia.exec () == QDialog::Accepted)
-					for (auto subEntry : subs)
-						RemoveEntry (subEntry);
+				RemoveGateway (entry, subs);
+				return;
 			}
 		}
 
-		ClientConnection_->Remove (entry);
+		ClientConnection_->Remove (*entry);
+	}
+
+	Util::ContextTask<void> GlooxAccount::RemoveGateway (Util::TrackingPointer<GlooxCLEntry> gateway,
+			QList<Util::TrackingPointer<GlooxCLEntry>> subs)
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		GWItemsRemovalDialog dia { subs };
+		if (co_await Util::Dialogs::Exec (dia) == QDialog::Accepted)
+			for (const auto& sub : subs)
+				if (sub)
+					RemoveEntry (sub->GetQObject ());
+
+		ClientConnection_->Remove (*gateway);
 	}
 
 	QObject* GlooxAccount::GetTransferManager () const

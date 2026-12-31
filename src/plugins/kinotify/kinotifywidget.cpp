@@ -8,6 +8,7 @@
 
 #include "kinotifywidget.h"
 #include <algorithm>
+#include <cmath>
 #include <QApplication>
 #include <QMouseEvent>
 #include <QPainterPath>
@@ -124,16 +125,6 @@ namespace LC::Kinotify
 		return Body_;
 	}
 
-	QString KinotifyWidget::GetID () const
-	{
-		return ID_;
-	}
-
-	void KinotifyWidget::SetID (const QString& id)
-	{
-		ID_ = id;
-	}
-
 	void KinotifyWidget::SetContent (const QString& title, const Util::RichTextString& body)
 	{
 		Title_ = title;
@@ -200,10 +191,19 @@ namespace LC::Kinotify
 		Holds_.insert (notificationId, std::move (hold));
 	}
 
-	void KinotifyWidget::ReleaseReplaced (const QString& notificationId)
+	bool KinotifyWidget::IsHolding (const QString& notificationId) const
 	{
-		if (!notificationId.isEmpty ())
-			Holds_.take (notificationId).Release (Util::NotificationCloseReason::Replaced);
+		return Holds_.contains (notificationId);
+	}
+
+	bool KinotifyWidget::IsHoldingNotOnly (const QString& notificationId) const
+	{
+		return Holds_.size () > Holds_.count (notificationId);
+	}
+
+	void KinotifyWidget::Release (const QString& notificationId, Util::NotificationCloseReason reason)
+	{
+		Holds_.take (notificationId).Release (std::max (CloseReason_, reason));
 	}
 
 	namespace
@@ -215,6 +215,15 @@ namespace LC::Kinotify
 
 			const auto rootWM = GetProxyHolder ()->GetRootWindowsManager ();
 			return rootWM->GetPreferredWindow ()->screen ()->availableGeometry ();
+		}
+
+		int GetUnwrappedWidth (const QString& html, const QFont& font)
+		{
+			QTextDocument doc;
+			doc.setDefaultFont (font);
+			doc.setDocumentMargin (0);
+			doc.setHtml (html);
+			return static_cast<int> (std::ceil (doc.idealWidth ()));
 		}
 
 		int FindEndOfLastFittingLine (const QTextDocument& doc, int maxHeight)
@@ -297,20 +306,27 @@ namespace LC::Kinotify
 
 		const auto& geometry = PreferredGeometry ();
 		const auto maxWidth = geometry.width () / 3;
-		const auto maxHeight = geometry.height () / 3;
-		auto twoLineWidth = Ui_.Body_->fontMetrics ().horizontalAdvance (Util::ToPlainText (Body_)) / 2;
+		constexpr auto maxLineChars = 80;
+		const auto lineWidth = std::min (GetUnwrappedWidth (Body_.ToHtml (), Ui_.Body_->font ()),
+				maxLineChars * Ui_.Body_->fontMetrics ().averageCharWidth ());
 
 		const auto& theseMargins = layout ()->contentsMargins ();
 		const auto layoutPixels = Ui_.TopDisplayLayout_->spacing () + theseMargins.left () + theseMargins.right ();
-		auto targetWidth = std::max (twoLineWidth + Ui_.Image_->width () + layoutPixels, width ());
+		const auto targetWidth = std::max (lineWidth + Ui_.Image_->width () + layoutPixels, width ());
 		const auto popupWidth = std::min (targetWidth, maxWidth);
 
 		auto popupHeight = heightForWidth (popupWidth);
-		if (popupHeight > maxHeight)
+		const auto bodyWidth = popupWidth - Ui_.Image_->width () - layoutPixels;
+		const auto bodyHeight = Ui_.Body_->heightForWidth (bodyWidth);
+		const auto heightAroundBody = popupHeight - bodyHeight;
+		constexpr auto guaranteedBodyLines = 10;
+		const auto lineHeight = static_cast<int> (std::ceil (QFontMetricsF { Ui_.Body_->font () }.height ()));
+		const auto maxBodyHeight = std::clamp (guaranteedBodyLines * lineHeight,
+				geometry.height () / 3 - heightAroundBody,
+				geometry.height () - heightAroundBody);
+		if (bodyHeight > maxBodyHeight)
 		{
-			const auto bodyWidth = popupWidth - Ui_.Image_->width () - layoutPixels;
-			const auto bodyHeight = Ui_.Body_->heightForWidth (bodyWidth) - (popupHeight - maxHeight);
-			Ui_.Body_->setText (ElideToHeight (Body_.ToHtml (), Ui_.Body_->font (), bodyWidth, bodyHeight));
+			Ui_.Body_->setText (ElideToHeight (Body_.ToHtml (), Ui_.Body_->font (), bodyWidth, maxBodyHeight));
 			layout ()->activate ();
 			popupHeight = heightForWidth (popupWidth);
 		}

@@ -54,7 +54,6 @@ namespace LC::AdvancedNotifications
 		VisualNotificationsView* CreateVisualNotificationView ();
 		void PrepareSysTrayIcon (const QString&);
 		void PrepareLCTrayAction (const QString&);
-		void UpdateMenu (QMenu*, const EventKey&, const EventData&);
 		void RebuildState ();
 		template<typename T>
 		void UpdateIcon (T iconable, const QString&);

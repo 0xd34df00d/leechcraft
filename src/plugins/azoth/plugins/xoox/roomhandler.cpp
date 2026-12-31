@@ -21,6 +21,7 @@
 #include <QXmppVCardIq.h>
 #include <QXmppXmlElement.h>
 #include <QXmppXmlRegistry.h>
+#include <util/gui/asyncdialogs.h>
 #include <util/sll/eithercont.h>
 #include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
@@ -297,21 +298,21 @@ namespace Xoox
 	void RoomHandler::HandleMessageExtensions (const QXmppMessage& msg)
 	{
 		if (const auto& voiceRequest = msg.mucVoiceRequest ())
-			HandlePendingForm (std::make_unique<QXmppDataForm> (voiceRequest->toDataForm ()), msg.from ());
+			HandlePendingForm (voiceRequest->toDataForm (), msg.from ());
 
 		for (const auto& form : msg.extensions ().getAll<MessageDataForm> ())
-			HandlePendingForm (std::make_unique<QXmppDataForm> (form.Form_), msg.from ());
+			HandlePendingForm (form.Form_, msg.from ());
 
 		for (const auto& item : msg.extensions ())
 			if (const auto elem = std::any_cast<QXmpp::Xml::Element> (&item))
 				qWarning () << "unhandled <x> element" << elem->tag () << elem->xmlns ();
 	}
 
-	void RoomHandler::HandlePendingForm (std::unique_ptr<QXmppDataForm> form, const QString& from)
+	Util::ContextTask<void> RoomHandler::HandlePendingForm (QXmppDataForm form, QString from)
 	{
-		const auto client = Account_->GetClientConnection ();
+		co_await Util::AddContext { CoroContext_ };
 
-		FormBuilder fb { *form, from, &client->Exts ().Get<XMPPBobManager> () };
+		FormBuilder fb { form, from, &Account_->GetClientConnection ()->Exts ().Get<XMPPBobManager> () };
 
 		QDialog dia;
 		dia.setWindowTitle (tr ("Data form from %1").arg (from));
@@ -330,13 +331,13 @@ namespace Xoox
 				&QDialog::reject);
 		dia.layout ()->addWidget (box);
 		dia.setWindowModality (Qt::WindowModal);
-		if (dia.exec () != QDialog::Accepted)
-			return;
+		if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted)
+			co_return;
 
 		QXmppMessage msg ({}, from);
 		msg.setType (QXmppMessage::Normal);
 		msg.setExtensions ({ XooxUtil::Form2XmppElem (fb.GetUpdatedForm (QXmppDataForm::Submit)) });
-		client->GetClient ()->send (std::move (msg));
+		Account_->GetClientConnection ()->GetClient ()->send (std::move (msg));
 	}
 
 	void RoomHandler::HandleMessage (const QXmppMessage& msg, const QString& nick)
