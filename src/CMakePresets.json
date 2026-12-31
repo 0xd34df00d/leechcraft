@@ -15,6 +15,7 @@
       "inherits": "default",
       "description": "OS X standard build options",
       "cacheVariables": {
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -gdwarf-4 -gline-tables-only -DNDEBUG",
         "ENABLE_ELEEMINATOR": "False",
         "ENABLE_LEMON": "False",
         "ENABLE_LASTFMSCROBBLE": "False",
