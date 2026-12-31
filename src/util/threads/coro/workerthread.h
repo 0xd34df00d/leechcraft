@@ -42,7 +42,7 @@ namespace LC::Util::Coro
 		}
 	};
 
-	template<typename T, typename Self, template<typename> typename... AdditionalExtensions>
+	template<typename T, typename Self, typename... AdditionalExtensions>
 	class WorkerThread : public WorkerThreadBase
 	{
 	protected:

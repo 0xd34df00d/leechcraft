@@ -41,7 +41,7 @@ namespace LC::Util
 			}
 		}
 
-		UTIL_THREADS_API void CheckDeadContexts (const ContextExtensionBase&);
+		UTIL_THREADS_API void CheckDeadContexts (const ContextExtension&);
 
 		template<typename Promise, typename OrigAwaiter>
 		struct AwaitableWrapper
@@ -119,12 +119,14 @@ namespace LC::Util
 		}
 	};
 
-	struct UTIL_THREADS_API ContextExtensionBase
+	struct UTIL_THREADS_API ContextExtension
 	{
 		CoroContext::Registrations Contexts_;
 		QStringList DeadContexts_;
 
-		~ContextExtensionBase ()
+		using HasContextExtension = void;
+
+		~ContextExtension ()
 		{
 			for (auto [ctx, thisPos] : Contexts_)
 				ctx->Coros_.erase (thisPos);
@@ -147,11 +149,5 @@ namespace LC::Util
 			using OrigAwaiter = decltype (detail::Awaiter (std::forward<T> (awaitable)));
 			return detail::AwaitableWrapper<std::decay_t<Self>, OrigAwaiter> { self, detail::Awaiter (std::forward<T> (awaitable)) };
 		}
-	};
-
-	template<typename>
-	struct ContextExtension : ContextExtensionBase
-	{
-		using HasContextExtension = void;
 	};
 }

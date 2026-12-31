@@ -154,7 +154,7 @@ namespace LC::Util
 		};
 	}
 
-	template<typename R, template<typename> typename... Extensions>
+	template<typename R, typename... Extensions>
 	class Task
 	{
 	public:
@@ -165,10 +165,10 @@ namespace LC::Util
 	public:
 		struct promise_type
 			: detail::PromiseRet<R>
-			, Extensions<promise_type>...
-			, detail::DefaultAwaiterHandler<Extensions<promise_type>...>
-			, detail::DefaultLockingHandler<Extensions<promise_type>...>
-			, detail::DefaultResumeValueHandler<Extensions<promise_type>...>
+			, Extensions...
+			, detail::DefaultAwaiterHandler<Extensions...>
+			, detail::DefaultLockingHandler<Extensions...>
+			, detail::DefaultResumeValueHandler<Extensions...>
 		{
 			auto GetAddress () { return Handle_t::from_promise (*this).address (); }
 
@@ -256,10 +256,10 @@ namespace LC::Util
 
 	namespace detail
 	{
-		template<typename R, template<typename> typename... Extensions>
+		template<typename R, typename... Extensions>
 		struct GetPromise
 		{
-			using Promise = typename Task<R, Extensions...>::promise_type;
+			using Promise = Task<R, Extensions...>::promise_type;
 			Promise *Promise_ = nullptr;
 
 			bool await_ready () const noexcept { return false; }

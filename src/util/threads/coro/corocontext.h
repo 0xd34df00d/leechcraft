@@ -25,7 +25,7 @@ namespace LC::Util
 		explicit ContextDeadException (const QString&);
 	};
 
-	struct ContextExtensionBase;
+	struct ContextExtension;
 
 	namespace detail
 	{
@@ -35,14 +35,14 @@ namespace LC::Util
 	class UTIL_THREADS_API CoroContext
 	{
 		friend struct AddContext;
-		friend struct ContextExtensionBase;
+		friend struct ContextExtension;
 
 	public:
 		struct Coro
 		{
 			std::coroutine_handle<> Handle_;
 			detail::PromiseBase *Base_;
-			ContextExtensionBase *Promise_;
+			ContextExtension *Promise_;
 		};
 		using Coros = std::list<Coro>;
 	private:

@@ -15,7 +15,6 @@
 
 namespace LC::Util
 {
-	template<typename>
 	struct SharedTaskExtension
 	{
 		static constexpr bool IsAwaiterHandler = true;

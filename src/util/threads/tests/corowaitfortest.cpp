@@ -57,7 +57,7 @@ namespace LC::Util
 			gate.Send (Void {});
 		}
 
-		template<template<typename> typename... Extensions>
+		template<typename... Extensions>
 		Task<int, Extensions...> Gated (Gate& gate, int value)
 		{
 			co_await gate;
@@ -80,7 +80,7 @@ namespace LC::Util
 			return result ? QString::number (*result) : "nothing"_qs;
 		}
 
-		template<template<typename> typename... Extensions>
+		template<typename... Extensions>
 		Task<void> Waiter (Task<int, Extensions...> task, std::chrono::milliseconds limit, QStringList& log)
 		{
 			log << Describe (co_await WaitFor (task, limit));

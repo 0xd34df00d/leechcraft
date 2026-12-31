@@ -19,7 +19,6 @@ namespace LC::Util
 	 * Guards the promise with a mutex. It moves nothing anywhere, though:
 	 * the awaiter is still resumed on whichever thread completes the task.
 	 */
-	template<typename>
 	struct ThreadSafetyExtension
 	{
 		static constexpr bool IsLockingHandler = true;
