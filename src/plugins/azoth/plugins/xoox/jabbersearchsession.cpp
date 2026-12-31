@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "jabbersearchsession.h"
+#include <QDialog>
 #include <QStandardItemModel>
 #include <QMessageBox>
 #include <QtDebug>
@@ -103,8 +104,8 @@ namespace Xoox
 			}
 
 			FormBuilder fb { form };
-			QWidget *w = fb.CreateForm ();
-			if (!XooxUtil::RunFormDialog (w))
+			const auto dia = XooxUtil::MakeFormDialog (fb.CreateForm ());
+			if (dia->exec () != QDialog::Accepted)
 				return;
 
 			SM_.SubmitSearchRequest (server, fb.GetUpdatedForm (QXmppDataForm::Submit));
@@ -112,8 +113,8 @@ namespace Xoox
 		else
 		{
 			LegacyFormBuilder fb;
-			QWidget *w = fb.CreateForm (elem);
-			if (!XooxUtil::RunFormDialog (w))
+			const auto dia = XooxUtil::MakeFormDialog (fb.CreateForm (elem));
+			if (dia->exec () != QDialog::Accepted)
 				return;
 
 			SM_.SubmitSearchRequest (server, fb.GetFilledChildren ());

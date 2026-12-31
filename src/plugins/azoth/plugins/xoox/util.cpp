@@ -222,26 +222,23 @@ namespace XooxUtil
 		return doc.documentElement ();
 	}
 
-	bool RunFormDialog (QWidget *widget)
+	std::unique_ptr<QDialog> MakeFormDialog (QWidget *widget)
 	{
-		QDialog *dialog (new QDialog ());
+		auto dialog = std::make_unique<QDialog> ();
 		dialog->setWindowTitle (widget->windowTitle ());
 		dialog->setLayout (new QVBoxLayout ());
 		dialog->layout ()->addWidget (widget);
 		QDialogButtonBox *box = new QDialogButtonBox (QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 		dialog->layout ()->addWidget (box);
 		QObject::connect (box,
-				SIGNAL (accepted ()),
-				dialog,
-				SLOT (accept ()));
+				&QDialogButtonBox::accepted,
+				dialog.get (),
+				&QDialog::accept);
 		QObject::connect (box,
-				SIGNAL (rejected ()),
-				dialog,
-				SLOT (reject ()));
-
-		const bool result = dialog->exec () == QDialog::Accepted;
-		dialog->deleteLater ();
-		return result;
+				&QDialogButtonBox::rejected,
+				dialog.get (),
+				&QDialog::reject);
+		return dialog;
 	}
 
 	bool CheckUserFeature (EntryBase *base, const QString& variant,

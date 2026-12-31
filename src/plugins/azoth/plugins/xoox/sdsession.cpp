@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "sdsession.h"
+#include <QDialog>
 #include <QStandardItemModel>
 #include <QDomElement>
 #include <QTimer>
@@ -439,8 +440,8 @@ namespace Xoox
 		}
 
 		FormBuilder builder { form, {}, &Account_->GetClientConnection ()->Exts ().Get<XMPPBobManager> () };
-		const auto widget = builder.CreateForm ();
-		if (!XooxUtil::RunFormDialog (widget))
+		const auto dia = XooxUtil::MakeFormDialog (builder.CreateForm ());
+		if (dia->exec () != QDialog::Accepted)
 			return;
 
 		QXmppIq regIq;
