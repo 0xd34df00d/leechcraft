@@ -186,7 +186,7 @@ namespace Azoth
 		}
 	}
 
-	void TransferJobManager::AcceptOffer (const IncomingOffer& offer, QString savePath)
+	void TransferJobManager::AcceptOffer (IncomingOffer offer, QString savePath)
 	{
 		if (savePath.isEmpty ())
 			savePath = GetSavePath (GetDefaultPath (), offer.Name_);
@@ -229,7 +229,7 @@ namespace Azoth
 		Deoffer (offer, DeofferReason::Accepted);
 	}
 
-	void TransferJobManager::DeclineOffer (const IncomingOffer& offer)
+	void TransferJobManager::DeclineOffer (IncomingOffer offer)
 	{
 		offer.Manager_->Decline (offer);
 		Deoffer (offer, DeofferReason::Declined);

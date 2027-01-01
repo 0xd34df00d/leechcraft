@@ -44,8 +44,8 @@ namespace Azoth
 	public:
 		explicit TransferJobManager (AvatarsManager*, const AccountsManager&, QObject* = nullptr);
 
-		void AcceptOffer (const IncomingOffer&, QString savePath = {});
-		void DeclineOffer (const IncomingOffer&);
+		void AcceptOffer (IncomingOffer, QString savePath = {});
+		void DeclineOffer (IncomingOffer);
 		QList<IncomingOffer> GetIncomingOffers (const ICLEntry&);
 
 		struct OutgoingFileOffer
