@@ -8,8 +8,6 @@
 
 #include "glooxaccount.h"
 #include <memory>
-#include <QInputDialog>
-#include <QMessageBox>
 #include <QtDebug>
 #include <QAction>
 #include <QXmppMucManager.h>
@@ -624,26 +622,30 @@ namespace Xoox
 			return;
 		}
 
-		bool ok = false;
-		const QStringList variants { tr ("By full JID"), tr ("By domain") };
-		const auto& selected = QInputDialog::getItem (nullptr,
-				"LeechCraft",
-				tr ("Select block type:"),
-				variants,
-				0,
-				false,
-				&ok);
-		if (!ok)
-			return;
+		AddToBlocked (Util::Map (entries, [] (ICLEntry *entry) { return entry->GetHumanReadableAddress (); }));
+	}
 
-		QStringList allJids { Util::Map (entries, [] (ICLEntry *entry) { return entry->GetHumanReadableAddress (); }) };
-		if (variants.indexOf (selected) == 1)
-			allJids = Util::Map (allJids,
+	Util::ContextTask<void> GlooxAccount::AddToBlocked (QStringList jids)
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		const QStringList variants { tr ("By full JID"), tr ("By domain") };
+		const auto& selected = co_await Util::Dialogs::GetItem ({
+					.Title_ = "LeechCraft",
+					.Label_ = Util::PlainTextString { tr ("Select block type:") },
+					.Items_ = variants,
+					.Editable_ = false,
+				});
+		if (!selected)
+			co_return;
+
+		if (variants.indexOf (*selected) == 1)
+			jids = Util::Map (jids,
 					[] (const QString& jid) { return ClientConnection::Split (jid).Bare_.section ('@', 1); });
 
-		allJids.removeDuplicates ();
+		jids.removeDuplicates ();
 
-		new AddToBlockedRunner { allJids, ClientConnection_, this };
+		new AddToBlockedRunner { jids, ClientConnection_, this };
 	}
 
 	void GlooxAccount::SetAcceptedSslErrors (const QList<QSslError>& errors)
