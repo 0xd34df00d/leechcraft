@@ -50,10 +50,10 @@ namespace LC::Util
 					else
 						co_await task;
 				}
-			catch (...)
-			{
-				SaveFirst (ex);
-			}
+				catch (...)
+				{
+					SaveFirst (ex);
+				}
 
 			if (ex)
 				std::rethrow_exception (ex);
