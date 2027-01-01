@@ -58,6 +58,8 @@ namespace
 		setDefaultEnv ("OPENSSL_MODULES", opensslModules);
 		setDefaultEnv ("OPENSSL_ENGINES", opensslModules);
 		setDefaultEnv ("OPENSSL_CONF", "/dev/null");
+
+		setDefaultEnv ("FONTCONFIG_PATH", QDir::cleanPath (dir.absoluteFilePath ("../Resources/fontconfig")).toUtf8 ());
 	}
 }
 #endif
