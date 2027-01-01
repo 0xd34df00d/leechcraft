@@ -15,7 +15,7 @@
 
 namespace LC::Util
 {
-	template<typename T, template<typename> typename... Extensions>
+	template<typename T, typename... Extensions>
 	T GetTaskResult (Task<T, Extensions...> task)
 	{
 		constexpr bool isVoid = std::is_same_v<T, void>;

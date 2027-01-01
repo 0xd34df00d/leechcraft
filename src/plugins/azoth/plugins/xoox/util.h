@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <memory>
 #include <QString>
 #include <QXmppMucIq.h>
 #include <QXmppDiscoveryIq.h>
@@ -15,6 +16,7 @@
 #include <interfaces/azoth/azothcommon.h>
 
 class QDomElement;
+class QDialog;
 class QWidget;
 class QDataStream;
 
@@ -60,7 +62,7 @@ namespace XooxUtil
 	QDomElement XmppElem2DomElem (const QXmppElement&);
 	QXmppElement Form2XmppElem (const QXmppDataForm&);
 
-	bool RunFormDialog (QWidget*);
+	std::unique_ptr<QDialog> MakeFormDialog (QWidget*);
 
 	bool CheckUserFeature (EntryBase *entry,
 			const QString& variant, const QString& feature, const CapsDatabase *capsDB);

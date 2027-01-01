@@ -7,11 +7,14 @@
  **********************************************************************/
 
 #include "sdsession.h"
+#include <QDialog>
 #include <QStandardItemModel>
 #include <QDomElement>
 #include <QTimer>
 #include <QtDebug>
 #include <QXmppDiscoveryIq.h>
+#include <util/gui/asyncdialogs.h>
+#include <util/threads/coro.h>
 #include "glooxaccount.h"
 #include "clientconnection.h"
 #include "clientconnectionextensionsmanager.h"
@@ -382,7 +385,7 @@ namespace Xoox
 				[safeThis = QPointer { this }] (const QXmppIq& iq)
 				{
 					if (safeThis)
-						safeThis->handleRegistrationForm (iq);
+						safeThis->HandleRegistrationForm (iq);
 				});
 	}
 
@@ -411,8 +414,11 @@ namespace Xoox
 		Account_->JoinRoom (jid, Account_->GetNick (), {});
 	}
 
-	void SDSession::handleRegistrationForm (const QXmppIq& iq)
+	Util::ContextTask<void> SDSession::HandleRegistrationForm (QXmppIq iq)
 	{
+		co_await Util::AddContext { CoroContext_ };
+		co_await Util::AddContext { Util::CoroContext::Of (*Account_) };
+
 		QXmppDataForm form;
 		for (const auto& elem : iq.extensions ())
 		{
@@ -435,13 +441,13 @@ namespace Xoox
 		{
 			qWarning () << Q_FUNC_INFO
 					<< "no form found, sorry";
-			return;
+			co_return;
 		}
 
 		FormBuilder builder { form, {}, &Account_->GetClientConnection ()->Exts ().Get<XMPPBobManager> () };
-		const auto widget = builder.CreateForm ();
-		if (!XooxUtil::RunFormDialog (widget))
-			return;
+		const auto dia = XooxUtil::MakeFormDialog (builder.CreateForm ());
+		if (co_await Util::Dialogs::Exec (*dia) != QDialog::Accepted)
+			co_return;
 
 		QXmppIq regIq;
 		regIq.setType (QXmppIq::Set);

@@ -9,6 +9,8 @@
 #ifndef PLUGINS_AZOTH_PLUGINS_XOOX_JABBERSEARCHSESSION_H
 #define PLUGINS_AZOTH_PLUGINS_XOOX_JABBERSEARCHSESSION_H
 #include <QObject>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include <interfaces/azoth/ihavesearch.h>
 #include "xeps/jabbersearchmanager.h"
 
@@ -40,8 +42,11 @@ namespace Xoox
 		QAbstractItemModel* GetRepresentationModel () const;
 	private slots:
 		void handleGotItems (const QString&, const QList<JabberSearchManager::Item>&);
-		void handleGotSearchFields (const QString&, const QXmppElement&);
 		void handleGotError (const QXmppIq&);
+	private:
+		Util::ContextTask<void> HandleGotSearchFields (QString, QXmppElement);
+
+		LC_CORO_CONTEXT
 	};
 }
 }

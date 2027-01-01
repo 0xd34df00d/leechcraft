@@ -10,9 +10,9 @@
 
 #include <coroutine>
 #include <utility>
-#include "../threadsconfig.h"
-#include "task.h"
-#include "corocontext.h"
+#include "../../threadsconfig.h"
+#include "../task.h"
+#include "../corocontext.h"
 
 namespace LC::Util
 {
@@ -41,44 +41,54 @@ namespace LC::Util
 			}
 		}
 
-		UTIL_THREADS_API void CheckDeadContexts (const ContextExtensionBase&);
+		UTIL_THREADS_API void CheckDeadContexts (const ContextExtension&);
 
-		template<typename Promise, typename OrigAwaiter>
+		template<typename OuterPromise, typename OrigAwaiter>
 		struct AwaitableWrapper
 		{
-			Promise& Promise_;
-			OrigAwaiter Orig_;
+			OuterPromise& Outer_;
+			OrigAwaiter Awaitee_;
 
 			bool await_ready ()
 			{
 				// If the coro is near death due to a context death, awaiting it is futile at best and UB at worst
 				// (for instance, if the thing being awaited is guarded by the `CoroContext` who killed the coro).
-				return Promise_.HasDeadContexts () || Orig_.await_ready ();
+				return Outer_.HasDeadContexts () || Awaitee_.await_ready ();
 			}
 
 			decltype (auto) await_suspend (auto handle)
 			{
-				Promise_.State_ = PromiseBase::CoroState::Suspended;
+				Outer_.State_ = PromiseBase::CoroState::Suspended;
 				try
 				{
-					return Orig_.await_suspend (handle);
+					return Awaitee_.await_suspend (handle);
 				}
 				catch (...)
 				{
-					Promise_.State_ = PromiseBase::CoroState::Running;
+					Outer_.State_ = PromiseBase::CoroState::Running;
 					throw;
 				}
 			}
 
 			decltype (auto) await_resume ()
 			{
-				Promise_.State_ = PromiseBase::CoroState::Running;
-				CheckDeadContexts (Promise_);
-				return Orig_.await_resume ();
+				Outer_.State_ = PromiseBase::CoroState::Running;
+				CheckDeadContexts (Outer_);
+				return Awaitee_.await_resume ();
 			}
 		};
 	}
 
+	/** @brief Ties the awaiting ContextTask to the lifetime of a CoroContext.
+	 *
+	 * `co_await AddContext { ctx }` registers the coroutine with `ctx`
+	 * without suspending it. Registration is when the tracking starts, so it
+	 * shall come before the first suspension point if anything guarded by
+	 * `ctx` is used after one. A coroutine may register with several
+	 * contexts, and with a given one at most once.
+	 *
+	 * See CoroContext for what the death of `ctx` means for the coroutine.
+	 */
 	struct [[nodiscard]] AddContext
 	{
 		CoroContext& Ctx_;
@@ -109,12 +119,14 @@ namespace LC::Util
 		}
 	};
 
-	struct UTIL_THREADS_API ContextExtensionBase
+	struct UTIL_THREADS_API ContextExtension
 	{
 		CoroContext::Registrations Contexts_;
 		QStringList DeadContexts_;
 
-		~ContextExtensionBase ()
+		using HasContextExtension = void;
+
+		~ContextExtension ()
 		{
 			for (auto [ctx, thisPos] : Contexts_)
 				ctx->Coros_.erase (thisPos);
@@ -137,11 +149,5 @@ namespace LC::Util
 			using OrigAwaiter = decltype (detail::Awaiter (std::forward<T> (awaitable)));
 			return detail::AwaitableWrapper<std::decay_t<Self>, OrigAwaiter> { self, detail::Awaiter (std::forward<T> (awaitable)) };
 		}
-	};
-
-	template<typename>
-	struct ContextExtension : ContextExtensionBase
-	{
-		using HasContextExtension = void;
 	};
 }

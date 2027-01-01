@@ -196,10 +196,11 @@ namespace Xoox
 				[this] (GlooxCLEntry *entry)
 				{
 					emit Emitter_.removedCLItems ({ entry });
-					if (ExistingEntry2JoinConflict_.contains (entry))
+					if (const auto& jid = entry->GetJid ();
+						Jid2PendingJoin_.contains (jid))
 					{
-						const auto& pair = ExistingEntry2JoinConflict_.take (entry);
-						JoinRoom (pair.first, pair.second, {});
+						const auto& join = Jid2PendingJoin_.take (jid);
+						JoinRoom (jid, join.Nick_, join.Password_);
 					}
 				});
 
@@ -682,21 +683,10 @@ namespace Xoox
 					<< "to"
 					<< jid;
 
-		const auto existingObj = ClientConnection_->GetCLEntry (jid, {});
-		const auto existing = qobject_cast<ICLEntry*> (existingObj);
+		const auto existing = qobject_cast<ICLEntry*> (ClientConnection_->GetCLEntry (jid, {}));
 		if (existing && existing->GetEntryType () != ICLEntry::EntryType::MUC)
 		{
-			const auto res = QMessageBox::question (nullptr,
-					"LeechCraft",
-					tr ("Cannot join something that's already added to the roster. "
-						"Do you want to remove %1 from roster and retry?")
-						.arg ("<em>" + jid + "</em>"),
-					QMessageBox::Yes | QMessageBox::No);
-			if (res != QMessageBox::Yes)
-				return;
-
-			RemoveEntry (existingObj);
-			ExistingEntry2JoinConflict_ [existing] = std::make_pair (jid, nick);
+			ResolveJoinConflict (existing, jid, { .Nick_ = nick, .Password_ = password });
 			return;
 		}
 
@@ -708,6 +698,21 @@ namespace Xoox
 			entry->GetRoomHandler ()->GetRoom ()->setPassword (password);
 
 		emit Emitter_.gotCLItems ({ entry });
+	}
+
+	Util::ContextTask<void> GlooxAccount::ResolveJoinConflict (Util::TrackingPointer<ICLEntry> existing,
+			QString jid, PendingJoin join)
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		const auto text = Util::PlainTextString { tr ("Cannot join something that's already added to the roster. "
+					"Do you want to remove %1 from roster and retry?") }
+				.Arg (Util::Name (jid));
+		if (!co_await Util::Dialogs::Confirm (nullptr, "LeechCraft", text) || !existing)
+			co_return;
+
+		Jid2PendingJoin_ [jid] = join;
+		RemoveEntry (existing->GetQObject ());
 	}
 
 	void GlooxAccount::JoinRoom (const QString& server,

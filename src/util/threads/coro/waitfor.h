@@ -14,8 +14,8 @@
 #include <type_traits>
 #include <utility>
 #include <QTimer>
-#include "context.h"
-#include "threadsafety.h"
+#include "extensions/context.h"
+#include "extensions/threadsafety.h"
 
 namespace LC::Util
 {
@@ -106,7 +106,7 @@ namespace LC::Util
 	 * - *Threads.* Running out of time resumes the coroutine on the thread
 	 *   it suspended on, from its event loop. The tasks with
 	 *   ThreadSafetyExtension, which may complete on another thread, are
-	 *   not accepted.
+	 *   rejected at compile-time.
 	 * - *Cancellation.* A cancelled coroutine abandons `awaitable` likewise.
 	 * - *Operand.* An lvalue `awaitable` shall hand out a new awaiter per
 	 *   `co_await`, as a task or a channel does. An awaiter object itself

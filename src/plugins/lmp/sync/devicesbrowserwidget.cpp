@@ -15,8 +15,7 @@
 #include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
 #include <util/sll/visitor.h>
-#include <util/threads/coro/context.h>
-#include <util/threads/coro/task.h>
+#include <util/threads/coro.h>
 #include <util/xpc/progressmanager.h>
 #include <util/xpc/util.h>
 #include <interfaces/devices/deviceroles.h>

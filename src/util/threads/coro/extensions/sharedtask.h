@@ -11,11 +11,10 @@
 #include <coroutine>
 #include <QList>
 #include <QtDebug>
-#include "task.h"
+#include "../task.h"
 
 namespace LC::Util
 {
-	template<typename>
 	struct SharedTaskExtension
 	{
 		static constexpr bool IsAwaiterHandler = true;

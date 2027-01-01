@@ -12,6 +12,7 @@
 #include <QInputDialog>
 #include <QStandardItemModel>
 #include <QtDebug>
+#include <util/gui/asyncdialogs.h>
 #include <util/sll/functional.h>
 #include "privacylistsitemdialog.h"
 
@@ -349,9 +350,7 @@ namespace Xoox
 
 	void PrivacyListsConfigDialog::handleError (const QString& text)
 	{
-		QMessageBox::critical (this,
-				"LeechCraft",
-				tr ("Error fetching lists.") + " " + text);
+		Util::Dialogs::ShowMessageBox (QMessageBox::Critical, this, "LeechCraft", Util::PlainTextString { text });
 	}
 }
 }

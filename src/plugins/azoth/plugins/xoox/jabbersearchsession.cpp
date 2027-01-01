@@ -7,8 +7,12 @@
  **********************************************************************/
 
 #include "jabbersearchsession.h"
+#include <QDialog>
 #include <QStandardItemModel>
 #include <QMessageBox>
+#include <QtDebug>
+#include <util/gui/asyncdialogs.h>
+#include <util/threads/coro.h>
 #include "glooxaccount.h"
 #include "clientconnection.h"
 #include "clientconnectionextensionsmanager.h"
@@ -40,9 +44,9 @@ namespace Xoox
 		CurrentServer_ = server;
 
 		connect (&SM_,
-				SIGNAL (gotSearchFields (QString, QXmppElement)),
+				&JabberSearchManager::gotSearchFields,
 				this,
-				SLOT (handleGotSearchFields (QString, QXmppElement)),
+				&JabberSearchSession::HandleGotSearchFields,
 				Qt::UniqueConnection);
 		SM_.RequestSearchFields (server);
 	}
@@ -80,35 +84,47 @@ namespace Xoox
 		}
 	}
 
-	void JabberSearchSession::handleGotSearchFields (const QString& server, const QXmppElement& elem)
+	Util::ContextTask<void> JabberSearchSession::HandleGotSearchFields (QString server, QXmppElement elem)
 	{
+		co_await Util::AddContext { CoroContext_ };
+
 		if (server != CurrentServer_)
-			return;
+			co_return;
 
 		disconnect (&SM_,
-				SIGNAL (gotSearchFields (QString, QXmppElement)),
+				&JabberSearchManager::gotSearchFields,
 				this,
-				SLOT (handleGotSearchFields (QString, QXmppElement)));
+				&JabberSearchSession::HandleGotSearchFields);
 
 		const QXmppElement& xForm = elem.firstChildElement ("x");
 		if (!xForm.isNull ())
 		{
 			QXmppDataForm form;
 			form.parse (XooxUtil::XmppElem2DomElem (xForm));
+			if (form.isNull ())
+			{
+				qWarning () << "unable to parse the search form of" << server;
+
+				const auto text = Util::PlainTextString { tr ("Server %1 sent an invalid search form.") }
+						.Arg (Util::PlainTextString { server });
+				// TODO ActionResultReporter once the whole search is a coro
+				Util::Dialogs::ShowMessageBox (QMessageBox::Warning, nullptr, "Search error", text);
+				co_return;
+			}
 
 			FormBuilder fb { form };
-			QWidget *w = fb.CreateForm ();
-			if (!XooxUtil::RunFormDialog (w))
-				return;
+			const auto dia = XooxUtil::MakeFormDialog (fb.CreateForm ());
+			if (co_await Util::Dialogs::Exec (*dia) != QDialog::Accepted)
+				co_return;
 
 			SM_.SubmitSearchRequest (server, fb.GetUpdatedForm (QXmppDataForm::Submit));
 		}
 		else
 		{
 			LegacyFormBuilder fb;
-			QWidget *w = fb.CreateForm (elem);
-			if (!XooxUtil::RunFormDialog (w))
-				return;
+			const auto dia = XooxUtil::MakeFormDialog (fb.CreateForm (elem));
+			if (co_await Util::Dialogs::Exec (*dia) != QDialog::Accepted)
+				co_return;
 
 			SM_.SubmitSearchRequest (server, fb.GetFilledChildren ());
 		}
@@ -155,17 +171,15 @@ namespace Xoox
 			break;
 		}
 
-		QString text = tr ("Error searching on server %1: %2.")
-				.arg (CurrentServer_)
-				.arg (conditionText);
+		auto text = Util::PlainTextString { tr ("Error searching on server %1: %2.") }
+				.Arg (Util::PlainTextString { CurrentServer_ }, Util::PlainTextString { conditionText });
 
-		if (!iq.error ().text ().isEmpty ())
-			text += " " + tr ("Original error text: %1.")
-					.arg (iq.error ().text ());
+		if (const auto& origText = iq.error ().text ();
+			!origText.isEmpty ())
+			text = text + ' ' + Util::PlainTextString { tr ("Original error text: %1.") }
+					.Arg (Util::PlainTextString { origText });
 
-		QMessageBox::warning (0,
-				"Search error",
-				text);
+		Util::Dialogs::ShowMessageBox (QMessageBox::Warning, nullptr, "Search error", text);
 	}
 }
 }

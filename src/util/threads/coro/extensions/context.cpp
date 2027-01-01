@@ -12,7 +12,7 @@ namespace LC::Util
 {
 	namespace detail
 	{
-		void CheckDeadContexts (const ContextExtensionBase& promise)
+		void CheckDeadContexts (const ContextExtension& promise)
 		{
 			if (promise.HasDeadContexts ())
 				throw ContextDeadException { promise.DeadContexts_.join (';') };

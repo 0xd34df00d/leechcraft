@@ -121,7 +121,12 @@ namespace Xoox
 		struct Managers;
 		std::shared_ptr<Managers> Managers_;
 
-		QHash<ICLEntry*, std::pair<QString, QString>> ExistingEntry2JoinConflict_;
+		struct PendingJoin
+		{
+			QString Nick_;
+			QString Password_;
+		};
+		QHash<QString, PendingJoin> Jid2PendingJoin_;
 
 		QAction *SelfVCardAction_;
 		QAction *PrivacyDialogAction_;
@@ -243,6 +248,7 @@ namespace Xoox
 		void HandleClientConnectionAvailable (bool);
 		Util::ContextTask<void> RemoveGateway (Util::TrackingPointer<GlooxCLEntry>,
 				QList<Util::TrackingPointer<GlooxCLEntry>>);
+		Util::ContextTask<void> ResolveJoinConflict (Util::TrackingPointer<ICLEntry>, QString jid, PendingJoin);
 	signals:
 		void gotSDSession (QObject*) override;
 

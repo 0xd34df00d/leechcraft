@@ -386,11 +386,14 @@ namespace Xoox
 				<< error.condition ()
 				<< error.text ();
 
-		auto text = tr ("Cannot fetch lists.") +
-				ClientConnectionErrorMgr::HandleErrorCondition (error.condition ());
-		if (!error.text ().isEmpty ())
-			text += " " + error.text ();
-		emit listError (text);
+		QStringList parts
+		{
+			tr ("Cannot fetch lists."),
+			ClientConnectionErrorMgr::HandleErrorCondition (error.condition ()),
+			error.text (),
+		};
+		parts.removeAll (QString {});
+		emit listError (parts.join (' '));
 	}
 
 	void PrivacyListsManager::HandleListQueryResult (const QDomElement& elem)

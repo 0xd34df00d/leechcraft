@@ -32,7 +32,7 @@ namespace LC::Util
 
 		template<
 				typename T,
-				template<typename> typename... Exts,
+				typename... Exts,
 				bool IsRet = !std::is_void_v<T>,
 				typename RetType = std::conditional_t<IsRet, QVector<T>, void>
 			>
@@ -73,7 +73,7 @@ namespace LC::Util
 	 * @return A task yielding the `QVector` of the results, or a `void` task
 	 * for `void`-returning `tasks`.
 	 */
-	template<typename T, template<typename> typename... Exts>
+	template<typename T, typename... Exts>
 	auto InParallel (QVector<Task<T, Exts...>> tasks)
 	{
 		return detail::JoinAll (std::move (tasks), {});
@@ -81,7 +81,7 @@ namespace LC::Util
 
 	/** @brief Same as `InParallel(QVector<Task<T, Exts...>>)` for a braced list.
 	 */
-	template<typename T, template<typename> typename... Exts>
+	template<typename T, typename... Exts>
 	auto InParallel (std::initializer_list<Task<T, Exts...>> tasks)
 	{
 		return detail::JoinAll (QVector<Task<T, Exts...>> { tasks }, {});
@@ -122,7 +122,7 @@ namespace LC::Util
 	 *
 	 * @return A task yielding the std::tuple of the results.
 	 */
-	template<typename... Ts, template<typename> typename... Exts>
+	template<typename... Ts, typename... Exts>
 	Task<std::tuple<Ts...>, Exts...> InParallel (Task<Ts, Exts...>... tasks)
 	{
 		// TODO C++26 template for to account for `tasks` exceptions here

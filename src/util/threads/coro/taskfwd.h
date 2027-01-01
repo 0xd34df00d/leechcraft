@@ -10,10 +10,9 @@
 
 namespace LC::Util
 {
-	template<typename R, template<typename> typename... Extensions>
+	template<typename R, typename... Extensions>
 	class Task;
 
-	template<typename>
 	struct ContextExtension;
 
 	/** @brief A Task cancelled along with the CoroContext it registers with.
@@ -24,7 +23,6 @@ namespace LC::Util
 	template<typename R = void>
 	using ContextTask = Task<R, ContextExtension>;
 
-	template<typename>
 	struct SharedTaskExtension;
 
 	template<typename R = void>

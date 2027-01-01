@@ -16,7 +16,7 @@
 #include "coro/channel.h"
 #include "coro/channelutils.h"
 #include "coro/getresult.h"
-#include "coro/threadsafety.h"
+#include "coro/extensions/threadsafety.h"
 
 QTEST_GUILESS_MAIN (LC::Util::CoroChannelTest)
 

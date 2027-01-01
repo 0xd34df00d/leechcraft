@@ -13,6 +13,8 @@
 #include <QHash>
 #include <QStringList>
 #include <QXmppDiscoveryIq.h>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include <interfaces/azoth/ihaveservicediscovery.h>
 
 class QStandardItemModel;
@@ -83,8 +85,10 @@ namespace Xoox
 		void Register (const ItemInfo&);
 		void ExecuteAdHoc (const ItemInfo&);
 		void JoinConference (const ItemInfo&);
-	private slots:
-		void handleRegistrationForm (const QXmppIq&);
+
+		Util::ContextTask<void> HandleRegistrationForm (QXmppIq);
+
+		LC_CORO_CONTEXT
 	};
 }
 }

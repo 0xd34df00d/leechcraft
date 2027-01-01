@@ -9,7 +9,7 @@
 #include "sysnotify.h"
 #include <QIcon>
 #include <interfaces/entitytesthandleresult.h>
-#include <util/threads/coro/context.h>
+#include <util/threads/coro.h>
 #include <util/xpc/entityconstants.h>
 #include "notificationmanager.h"
 
