@@ -18,6 +18,8 @@
 #include <QXmppVersionIq.h>
 #include <QXmppDiscoveryIq.h>
 #include <QPointer>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include <interfaces/media/audiostructs.h>
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/ihaveattention.h>
@@ -231,10 +233,11 @@ namespace Xoox
 		void WriteDownPhotoHash () const;
 
 		QString GetVariantOrHighest (const QString&) const;
+
+		Util::ContextTask<void> ShowCommands ();
 	private slots:
 		void handleTimeReceived (const QXmppEntityTimeIq&);
 
-		void handleCommands ();
 		void handleDetectNick ();
 	signals:
 		void chatTabClosed ();
@@ -247,6 +250,8 @@ namespace Xoox
 		void entityTimeUpdated ();
 
 		void avatarChanged (QObject*);
+
+	LC_CORO_CONTEXT
 	};
 }
 }

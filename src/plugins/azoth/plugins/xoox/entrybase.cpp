@@ -9,7 +9,6 @@
 #include "entrybase.h"
 #include <QImage>
 #include <QStringList>
-#include <QInputDialog>
 #include <QtDebug>
 #include <QBuffer>
 #include <QTimer>
@@ -27,7 +26,9 @@
 #include <QXmppVersionManager.h>
 #include <util/util.h>
 #include <util/xpc/util.h>
+#include <util/gui/asyncdialogs.h>
 #include <util/sll/qtutil.h>
+#include <util/threads/coro.h>
 #include <util/threads/futures.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>
@@ -78,9 +79,9 @@ namespace Xoox
 	, StdSep_ (Util::CreateSeparator (this))
 	{
 		connect (Commands_,
-				SIGNAL (triggered ()),
+				&QAction::triggered,
 				this,
-				SLOT (handleCommands ()));
+				&EntryBase::ShowCommands);
 		connect (DetectNick_,
 				SIGNAL (triggered ()),
 				this,
@@ -959,8 +960,10 @@ namespace Xoox
 		});
 	}
 
-	void EntryBase::handleCommands ()
+	Util::ContextTask<void> EntryBase::ShowCommands ()
 	{
+		co_await Util::AddContext { CoroContext_ };
+
 		auto jid = GetJid ();
 		if (GetEntryType () != EntryType::PrivateChat)
 		{
@@ -975,7 +978,7 @@ namespace Xoox
 			}
 
 			if (commandable.isEmpty ())
-				return;
+				co_return;
 			else if (commandable.size () == 1)
 			{
 				const auto& var = commandable.first ();
@@ -984,18 +987,16 @@ namespace Xoox
 			}
 			else
 			{
-				bool ok = true;
-				const auto& var = QInputDialog::getItem (0,
-						tr ("Select resource"),
-						tr ("Select resource for which to fetch the commands"),
-						commandable,
-						0,
-						false,
-						&ok);
-				if (!ok || var.isEmpty ())
-					return;
+				const auto& var = co_await Util::Dialogs::GetItem ({
+							.Title_ = tr ("Select resource"),
+							.Label_ = Util::PlainTextString { tr ("Select resource for which to fetch the commands") },
+							.Items_ = commandable,
+							.Editable_ = false,
+						});
+				if (!var || var->isEmpty ())
+					co_return;
 
-				jid += '/' + var;
+				jid += '/' + *var;
 			}
 		}
 
