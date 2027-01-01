@@ -248,6 +248,7 @@ namespace Xoox
 		void HandleClientConnectionAvailable (bool);
 		Util::ContextTask<void> RemoveGateway (Util::TrackingPointer<GlooxCLEntry>,
 				QList<Util::TrackingPointer<GlooxCLEntry>>);
+		Util::ContextTask<void> ResolveJoinConflict (Util::TrackingPointer<ICLEntry>, QString jid, PendingJoin);
 	signals:
 		void gotSDSession (QObject*) override;
 
