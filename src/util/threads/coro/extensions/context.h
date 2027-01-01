@@ -16,6 +16,11 @@
 
 namespace LC::Util
 {
+	struct ContextExtension;
+
+	template<typename P>
+	concept IsContextPromise = std::derived_from<P, ContextExtension>;
+
 	namespace detail
 	{
 		template<typename T>
@@ -103,8 +108,7 @@ namespace LC::Util
 			return false;
 		}
 
-		template<typename Promise>
-			requires requires { typename Promise::HasContextExtension; }
+		template<IsContextPromise Promise>
 		bool await_suspend (std::coroutine_handle<Promise> handle)
 		{
 			Ctx_.Register (handle);
@@ -120,8 +124,6 @@ namespace LC::Util
 	{
 		CoroContext::Registrations Contexts_;
 		QStringList DeadContexts_;
-
-		using HasContextExtension = void;
 
 		~ContextExtension ()
 		{
