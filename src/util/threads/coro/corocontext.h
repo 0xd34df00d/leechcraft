@@ -67,6 +67,15 @@ namespace LC::Util
 
 		~CoroContext ();
 
+		template<typename Handle>
+		void Register (Handle handle)
+		{
+			// children should die first (as they are registered last)
+			Coros_.push_front ({ handle, &handle.promise (), &handle.promise () });
+			const auto it = Coros_.begin ();
+			handle.promise ().Contexts_.push_back ({ this, it });
+		}
+
 		QString GetName () const { return Name_; }
 
 		/** @brief Returns the context tied to the lifetime of `obj`.

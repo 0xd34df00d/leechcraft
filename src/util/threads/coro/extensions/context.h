@@ -107,10 +107,7 @@ namespace LC::Util
 			requires requires { typename Promise::HasContextExtension; }
 		bool await_suspend (std::coroutine_handle<Promise> handle)
 		{
-			// children should die first (as they are registered last)
-			Ctx_.Coros_.push_front ({ handle, &handle.promise (), &handle.promise () });
-			const auto it = Ctx_.Coros_.begin ();
-			handle.promise ().Contexts_.push_back ({ &Ctx_, it });
+			Ctx_.Register (handle);
 			return false;
 		}
 
