@@ -70,6 +70,8 @@ namespace LC::Util
 		template<typename Promise>
 		struct TaskAwaiter
 		{
+			using SubtaskPromise = Promise;
+
 			using Handle_t = std::coroutine_handle<Promise>;
 			Handle_t Subtask_;
 
