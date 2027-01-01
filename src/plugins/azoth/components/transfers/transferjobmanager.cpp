@@ -167,6 +167,9 @@ namespace Azoth
 
 		QString GetSavePath (const QString& dirPath, const QString& filename)
 		{
+			if (dirPath.isEmpty ())
+				return {};
+
 			if (const QDir dir { dirPath };
 				!dir.exists (filename))
 				return dir.filePath (filename);
