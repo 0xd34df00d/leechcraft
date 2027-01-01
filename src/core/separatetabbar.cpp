@@ -93,6 +93,21 @@ namespace LC
 		int WidthHint_;
 	};
 
+	// QMacStyle's size hints are too narrow for its own tab layout, so the text would get elided
+	int SeparateTabBar::GetTextShortfall (int index, const QSize& size) const
+	{
+		QStyleOptionTab opt;
+		initStyleOption (&opt, index);
+		opt.rect = QRect { {}, size };
+		opt.text = tabText (index);
+		if (opt.text.isEmpty ())
+			return 0;
+
+		const auto textWidth = fontMetrics ().size (Qt::TextShowMnemonic, opt.text).width ();
+		const auto& textRect = style ()->subElementRect (QStyle::SE_TabBarTabText, &opt, this);
+		return std::max (0, textWidth - textRect.width ());
+	}
+
 	QVector<TabInfo> SeparateTabBar::GetTabInfos () const
 	{
 		const auto maxTabWidth = width () / 4;
@@ -101,7 +116,8 @@ namespace LC
 		QVector<TabInfo> infos;
 		for (int i = 0; i < cnt - 1; ++i)
 		{
-			auto hintedWidth = QTabBar::tabSizeHint (i).width ();
+			const auto& hint = QTabBar::tabSizeHint (i);
+			auto hintedWidth = hint.width () + GetTextShortfall (i, hint);
 
 			if (const auto button = tabButton (i, GetCloseButtonPosition ()))
 				if (!button->isVisible ())

@@ -45,6 +45,7 @@ namespace LC
 	private:
 		QTabBar::ButtonPosition GetAntiCloseButtonPosition () const;
 
+		int GetTextShortfall (int index, const QSize& size) const;
 		QVector<TabInfo> GetTabInfos () const;
 		void UpdateComputedWidths () const;
 	private slots:
