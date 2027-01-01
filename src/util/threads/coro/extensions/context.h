@@ -43,38 +43,38 @@ namespace LC::Util
 
 		UTIL_THREADS_API void CheckDeadContexts (const ContextExtension&);
 
-		template<typename Promise, typename OrigAwaiter>
+		template<typename OuterPromise, typename OrigAwaiter>
 		struct AwaitableWrapper
 		{
-			Promise& Promise_;
-			OrigAwaiter Orig_;
+			OuterPromise& Outer_;
+			OrigAwaiter Awaitee_;
 
 			bool await_ready ()
 			{
 				// If the coro is near death due to a context death, awaiting it is futile at best and UB at worst
 				// (for instance, if the thing being awaited is guarded by the `CoroContext` who killed the coro).
-				return Promise_.HasDeadContexts () || Orig_.await_ready ();
+				return Outer_.HasDeadContexts () || Awaitee_.await_ready ();
 			}
 
 			decltype (auto) await_suspend (auto handle)
 			{
-				Promise_.State_ = PromiseBase::CoroState::Suspended;
+				Outer_.State_ = PromiseBase::CoroState::Suspended;
 				try
 				{
-					return Orig_.await_suspend (handle);
+					return Awaitee_.await_suspend (handle);
 				}
 				catch (...)
 				{
-					Promise_.State_ = PromiseBase::CoroState::Running;
+					Outer_.State_ = PromiseBase::CoroState::Running;
 					throw;
 				}
 			}
 
 			decltype (auto) await_resume ()
 			{
-				Promise_.State_ = PromiseBase::CoroState::Running;
-				CheckDeadContexts (Promise_);
-				return Orig_.await_resume ();
+				Outer_.State_ = PromiseBase::CoroState::Running;
+				CheckDeadContexts (Outer_);
+				return Awaitee_.await_resume ();
 			}
 		};
 	}
