@@ -7,6 +7,11 @@ find_package (PkgConfig)
 pkg_check_modules (TagLib REQUIRED IMPORTED_TARGET taglib)
 pkg_check_modules (GStreamer REQUIRED IMPORTED_TARGET gstreamer-1.0)
 
+if (APPLE AND NOT USE_UNIX_LAYOUT)
+	pkg_check_modules (GIO REQUIRED IMPORTED_TARGET gio-2.0)
+	set (EXTRA_GIO_LIB PkgConfig::GIO)
+endif ()
+
 cmake_dependent_option (ENABLE_LMP_MPRIS "Enable MPRIS support for LMP" ON "NOT WIN32 AND NOT APPLE" OFF)
 
 if (ENABLE_LMP_MPRIS)
@@ -136,6 +141,7 @@ LC_DEFINE_PLUGIN (
 	LINK_LIBRARIES
 		PkgConfig::TagLib
 		PkgConfig::GStreamer
+		${EXTRA_GIO_LIB}
 		"$<$<PLATFORM_ID:Darwin>:-framework Foundation>"
 		"$<$<PLATFORM_ID:Darwin>:-framework CoreServices>"
 		leechcraft-lmp-util

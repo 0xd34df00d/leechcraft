@@ -44,6 +44,15 @@
 #include "mpris/instance.h"
 #endif
 
+#if defined (Q_OS_MAC) && !defined (USE_UNIX_LAYOUT)
+#include <QDir>
+#include <QStandardPaths>
+#pragma push_macro ("signals")
+#undef signals
+#include <gio/gio.h>
+#pragma pop_macro ("signals")
+#endif
+
 typedef QList<std::pair<QString, QUrl>> CustomStationsList_t;
 Q_DECLARE_METATYPE (CustomStationsList_t);
 
@@ -66,12 +75,31 @@ namespace LMP
 			};
 
 			updateEnv ("GST_PLUGIN_SYSTEM_PATH", "/../PlugIns/gstreamer");
-			updateEnv ("GST_PLUGIN_SCANNER", "gst-plugin-scanner");
+			updateEnv ("GST_PLUGIN_SCANNER", "/gst-plugin-scanner");
 			updateEnv ("GTK_PATH", "/../Frameworks");
-			updateEnv ("GIO_EXTRA_MODULES", "/../PlugIns/gstreamer");
+			updateEnv ("GIO_MODULE_DIR", "/../PlugIns/gio-modules");
 			updateEnv ("GSETTINGS_SCHEMA_DIR", "/../Frameworks/schemas");
 
-			qputenv ("GST_REGISTRY_FORK", "no");
+			if (qgetenv ("GST_REGISTRY").isEmpty ())
+			{
+				const auto& cacheDir = QStandardPaths::writableLocation (QStandardPaths::CacheLocation);
+				QDir {}.mkpath (cacheDir);
+				qputenv ("GST_REGISTRY", (cacheDir + "/gstreamer-registry.bin").toUtf8 ());
+			}
+
+			// the bundled GnuTLS only knows Homebrew's CA file path
+			const auto& caFile = QCoreApplication::applicationDirPath () + "/../Resources/ca-certificates.pem";
+			GError *error = nullptr;
+			if (const auto db = g_tls_file_database_new (caFile.toUtf8 ().constData (), &error))
+			{
+				g_tls_backend_set_default_database (g_tls_backend_get_default (), db);
+				g_object_unref (db);
+			}
+			else
+			{
+				qWarning () << "unable to load the bundled CA certificates:" << error->message;
+				g_error_free (error);
+			}
 #endif
 		}
 	}
