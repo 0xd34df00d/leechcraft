@@ -400,6 +400,29 @@ namespace LC::Azoth
 		return false;
 	}
 
+	namespace
+	{
+		void HandleURLWith (IAccount& account, const QUrl& url)
+		{
+			qobject_ref_cast<IURIHandler> (account.GetParentProtocol ()).HandleURI (url, account.GetQObject ());
+		}
+
+		Util::Task<void> ChooseAccountForURL (QList<IAccount*> accounts, QUrl url)
+		{
+			AccountHandlerChooserDialog dia
+			{
+				accounts,
+				Core::tr ("Please select account to handle URI %1")
+					.arg (url.toString ())
+			};
+			if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted)
+				co_return;
+
+			if (const auto account = dia.GetSelectedAccount ())
+				HandleURLWith (*account, url);
+		}
+	}
+
 	void Core::HandleURL (const QUrl& url, ICLEntry *source)
 	{
 		QList<IAccount*> accounts;
@@ -444,29 +467,10 @@ namespace LC::Azoth
 			accounts << source->GetParentAccount ();
 		}
 
-		IAccount *selected = nullptr;
-
-		if (accounts.size () > 1)
-		{
-			AccountHandlerChooserDialog dia
-			{
-				accounts,
-				tr ("Please select account to handle URI %1")
-					.arg (url.toString ())
-			};
-			if (dia.exec () != QDialog::Accepted)
-				return;
-
-			selected = dia.GetSelectedAccount ();
-		}
+		if (accounts.size () == 1)
+			HandleURLWith (*accounts.at (0), url);
 		else
-			selected = accounts.at (0);
-
-		if (!selected)
-			return;
-
-		const auto selProto = selected->GetParentProtocol ();
-		qobject_cast<IURIHandler*> (selProto)->HandleURI (url, selected->GetQObject ());
+			ChooseAccountForURL (accounts, url);
 	}
 
 	void Core::HandleURLGeneric (QUrl url, bool raise, ICLEntry *source)

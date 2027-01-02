@@ -23,16 +23,12 @@ namespace Azoth
 
 		for (const auto acc : accounts)
 			Ui_.AccountsBox_->addItem (acc->GetAccountName (),
-					QVariant::fromValue<IAccount*> (acc));
+					QVariant::fromValue (Util::TrackingPointer<IAccount> { acc }));
 	}
 
-	IAccount* AccountHandlerChooserDialog::GetSelectedAccount () const
+	Util::TrackingPointer<IAccount> AccountHandlerChooserDialog::GetSelectedAccount () const
 	{
-		const int idx = Ui_.AccountsBox_->currentIndex ();
-		if (idx < 0)
-			return 0;
-
-		return Ui_.AccountsBox_->itemData (idx).value<IAccount*> ();
+		return Ui_.AccountsBox_->currentData ().value<Util::TrackingPointer<IAccount>> ();
 	}
 }
 }

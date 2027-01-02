@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QDialog>
+#include <util/sll/trackingpointer.h>
 #include "ui_accounthandlerchooserdialog.h"
 
 namespace LC
@@ -25,7 +26,7 @@ namespace Azoth
 	public:
 		AccountHandlerChooserDialog (const QList<IAccount*>&, const QString&, QWidget* = 0);
 
-		IAccount* GetSelectedAccount () const;
+		Util::TrackingPointer<IAccount> GetSelectedAccount () const;
 	};
 }
 }
