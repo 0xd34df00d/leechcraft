@@ -60,6 +60,29 @@ namespace
 		setDefaultEnv ("OPENSSL_CONF", "/dev/null");
 
 		setDefaultEnv ("FONTCONFIG_PATH", QDir::cleanPath (dir.absoluteFilePath ("../Resources/fontconfig")).toUtf8 ());
+
+		// apps started from Finder get launchd's bare PATH, only shells add /etc/paths and /etc/paths.d
+		QStringList paths { QDir::cleanPath (dir.absoluteFilePath (QStringLiteral ("../Helpers"))) };
+		paths += QString::fromLocal8Bit (qgetenv ("PATH")).split (':', Qt::SkipEmptyParts);
+		auto addPaths = [&paths] (const QString& filename)
+		{
+			QFile file { filename };
+			if (!file.open (QIODevice::ReadOnly))
+				return;
+
+			for (const auto& line : QString::fromUtf8 (file.readAll ()).split ('\n'))
+				if (const auto& entry = line.trimmed ();
+						!entry.isEmpty () && !paths.contains (entry))
+					paths << entry;
+		};
+		addPaths (QStringLiteral ("/etc/paths"));
+		const QDir pathsDir { QStringLiteral ("/etc/paths.d") };
+		for (const auto& name : pathsDir.entryList (QDir::Files, QDir::Name))
+			addPaths (pathsDir.absoluteFilePath (name));
+		qDebug () << Q_FUNC_INFO
+				<< "PATH:"
+				<< paths;
+		qputenv ("PATH", paths.join (':').toLocal8Bit ());
 	}
 }
 #endif
