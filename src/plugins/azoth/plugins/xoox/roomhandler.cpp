@@ -21,12 +21,12 @@
 #include <QXmppVCardIq.h>
 #include <QXmppXmlElement.h>
 #include <QXmppXmlRegistry.h>
+#include <interfaces/core/icoreproxy.h>
 #include <util/gui/asyncdialogs.h>
-#include <util/sll/eithercont.h>
+#include <util/gui/passwords.h>
 #include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
 #include <util/threads/coro.h>
-#include <util/xpc/passutils.h>
 #include <util/azoth/util.h>
 #include "glooxaccount.h"
 #include "roomclentry.h"
@@ -168,24 +168,27 @@ namespace Xoox
 		emit CLEntry_->GetMUCEntryEmitter ().nicknameConflict (Util::PlainTextString { Room_->nickName () });
 	}
 
-	void RoomHandler::HandlePasswordRequired ()
+	Util::ContextTask<void> RoomHandler::HandlePasswordRequired ()
 	{
+		co_await Util::AddContext { CoroContext_ };
+
 		const auto& text = tr ("This room is password-protected. Please enter the "
 				"password required to join this room.");
-		Util::GetPassword (GetPassKey (),
-				text,
-				GetProxyHolder (),
-				{
-					[this] { RemoveThis (); },
-					[this] (const QString& pass)
-					{
-						HadRequestedPassword_ = true;
-						Room_->setPassword (pass);
-						Join ();
-					}
+		const auto password = co_await Util::GetPassword ({
+					.Key_ = GetPassKey (),
+					.Prompt_ = Util::PlainTextString { text },
+					.UseStored_ = !HadRequestedPassword_,
 				},
-				this,
-				!HadRequestedPassword_);
+				GetProxyHolder ());
+		if (!password)
+		{
+			RemoveThis ();
+			co_return;
+		}
+
+		HadRequestedPassword_ = true;
+		Room_->setPassword (*password);
+		Join ();
 	}
 
 	QByteArray RoomHandler::GetPassKey () const

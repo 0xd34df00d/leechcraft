@@ -105,7 +105,7 @@ namespace Xoox
 
 		void MakeNickChangeMessage (const QString&, const QString&);
 		void HandleNickConflict ();
-		void HandlePasswordRequired ();
+		Util::ContextTask<void> HandlePasswordRequired ();
 		QByteArray GetPassKey () const;
 
 		void RemoveEntry (RoomParticipantEntry*);
