@@ -384,7 +384,7 @@ namespace Azoth
 
 	void MainWidget::handleManageBookmarks ()
 	{
-		BookmarksManagerDialog *dia = new BookmarksManagerDialog (this);
+		BookmarksManagerDialog *dia = new BookmarksManagerDialog (Core::Instance ().GetAccountsManager (), this);
 		dia->show ();
 	}
 

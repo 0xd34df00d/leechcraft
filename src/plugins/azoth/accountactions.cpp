@@ -138,7 +138,8 @@ namespace LC::Azoth::Actions
 					account->GetQObject (),
 					[account]
 					{
-						auto dia = new BookmarksManagerDialog (GetDialogParent ());
+						auto dia = new BookmarksManagerDialog (Core::Instance ().GetAccountsManager (),
+								GetDialogParent ());
 						dia->FocusOn (account);
 						dia->show ();
 					});

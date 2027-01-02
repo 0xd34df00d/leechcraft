@@ -594,7 +594,7 @@ namespace Azoth
 				"addtobm",
 				SingleEntryActor_f ([] (ICLEntry *e) -> void
 					{
-						auto dia = new BookmarksManagerDialog ();
+						auto dia = new BookmarksManagerDialog (Core::Instance ().GetAccountsManager ());
 						dia->SuggestSaving (e->GetQObject ());
 						dia->show ();
 					})

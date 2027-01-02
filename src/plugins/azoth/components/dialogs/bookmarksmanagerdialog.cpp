@@ -7,6 +7,7 @@
  **********************************************************************/
 
 #include "bookmarksmanagerdialog.h"
+#include <functional>
 #include <QStandardItemModel>
 #include <QMessageBox>
 #include "interfaces/azoth/imucjoinwidget.h"
@@ -15,14 +16,14 @@
 #include "interfaces/azoth/isupportbookmarks.h"
 #include "interfaces/azoth/imucprotocol.h"
 #include "util/azoth/util.h"
-#include "core.h"
+#include "components/managers/accountsmanager.h"
 #include "bookmarkeditdialog.h"
 
 namespace LC
 {
 namespace Azoth
 {
-	BookmarksManagerDialog::BookmarksManagerDialog (QWidget *parent)
+	BookmarksManagerDialog::BookmarksManagerDialog (const AccountsManager& accounts, QWidget *parent)
 	: QDialog (parent)
 	, BMModel_ (new QStandardItemModel (this))
 	{
@@ -31,33 +32,18 @@ namespace Azoth
 		Ui_.setupUi (this);
 		Ui_.BookmarksTree_->setModel (BMModel_);
 
-		for (auto proto : Core::Instance ().GetProtocols ())
-		{
-			if (!qobject_cast<IMUCProtocol*> (proto->GetQObject ()))
-				continue;
+		accounts.OnEachAccount (*this, std::bind_front (&BookmarksManagerDialog::AddAccount, this));
+		connect (&accounts,
+				&AccountsManager::accountRemoved,
+				this,
+				&BookmarksManagerDialog::RemoveAccount);
 
-			for (auto account : proto->GetRegisteredAccounts ())
-			{
-				if (!qobject_cast<ISupportBookmarks*> (account->GetQObject ()))
-					continue;
-
-				Ui_.AccountBox_->addItem (account->GetAccountName (),
-						QVariant::fromValue (account));
-
-				connect (account->GetQObject (),
-						SIGNAL (bookmarksChanged ()),
-						this,
-						SLOT (handleBookmarksChanged ()));
-			}
-		}
-
-		if (Ui_.AccountBox_->count ())
-			on_AccountBox__currentIndexChanged (0);
+		on_AccountBox__currentIndexChanged (Ui_.AccountBox_->currentIndex ());
 	}
 
 	bool BookmarksManagerDialog::FocusOn (IAccount *acc)
 	{
-		const auto& accVar = QVariant::fromValue<IAccount*> (acc);
+		const auto& accVar = QVariant::fromValue (Util::TrackingPointer<IAccount> { acc });
 
 		for (int i = 0; i < Ui_.AccountBox_->count (); ++i)
 			if (Ui_.AccountBox_->itemData (i) == accVar)
@@ -116,20 +102,43 @@ namespace Azoth
 
 	void BookmarksManagerDialog::on_AccountBox__currentIndexChanged (int index)
 	{
-		CurrentAccount_ = Ui_.AccountBox_->itemData (index).value<IAccount*> ();
+		CurrentAccount_ = Ui_.AccountBox_->itemData (index).value<Util::TrackingPointer<IAccount>> ();
+
+		for (const auto button : { Ui_.AddButton_, Ui_.ModifyButton_, Ui_.RemoveButton_, Ui_.MoveUp_, Ui_.MoveDown_ })
+			button->setEnabled (static_cast<bool> (CurrentAccount_));
 
 		ReloadModel ();
 	}
 
 	void BookmarksManagerDialog::handleBookmarksChanged ()
 	{
-		const int curIdx = Ui_.AccountBox_->currentIndex ();
+		if (CurrentAccount_ && sender () == CurrentAccount_->GetQObject ())
+			ReloadModel ();
+	}
 
-		const auto acc = qobject_cast<IAccount*> (sender ());
-		if (acc != Ui_.AccountBox_->itemData (curIdx).value<IAccount*> ())
+	void BookmarksManagerDialog::AddAccount (IAccount& account)
+	{
+		if (!qobject_cast<IMUCProtocol*> (account.GetParentProtocol ()) ||
+				!qobject_cast<ISupportBookmarks*> (account.GetQObject ()))
 			return;
 
-		ReloadModel ();
+		Ui_.AccountBox_->addItem (account.GetAccountName (),
+				QVariant::fromValue (Util::TrackingPointer<IAccount> { account }));
+
+		connect (account.GetQObject (),
+				SIGNAL (bookmarksChanged ()),
+				this,
+				SLOT (handleBookmarksChanged ()));
+	}
+
+	void BookmarksManagerDialog::RemoveAccount (IAccount& account)
+	{
+		for (int i = 0; i < Ui_.AccountBox_->count (); ++i)
+			if (Ui_.AccountBox_->itemData (i).value<Util::TrackingPointer<IAccount>> ().UnsafeGet () == &account)
+			{
+				Ui_.AccountBox_->removeItem (i);
+				return;
+			}
 	}
 
 	void BookmarksManagerDialog::Save ()
@@ -168,6 +177,9 @@ namespace Azoth
 	void BookmarksManagerDialog::ReloadModel ()
 	{
 		BMModel_->clear ();
+		if (!CurrentAccount_)
+			return;
+
 		const auto supBms = qobject_cast<ISupportBookmarks*> (CurrentAccount_->GetQObject ());
 		for (const auto& var : supBms->GetBookmarkedMUCs ())
 		{
@@ -184,7 +196,7 @@ namespace Azoth
 
 	void BookmarksManagerDialog::AddBookmark (const QVariantMap& initialData)
 	{
-		BookmarkEditDialog editDia { initialData, CurrentAccount_, this };
+		BookmarkEditDialog editDia { initialData, &*CurrentAccount_, this };
 		editDia.setWindowTitle (tr ("Add bookmark for account %1")
 					.arg (CurrentAccount_->GetAccountName ()));
 		if (editDia.exec () != QDialog::Accepted)
@@ -231,7 +243,7 @@ namespace Azoth
 
 		const auto& sourceData = selected->data ().toMap ();
 
-		BookmarkEditDialog editDia { sourceData, CurrentAccount_, this };
+		BookmarkEditDialog editDia { sourceData, &*CurrentAccount_, this };
 		editDia.setWindowTitle (tr ("Edit bookmark for account %1")
 					.arg (CurrentAccount_->GetAccountName ()));
 		if (editDia.exec () != QDialog::Accepted)

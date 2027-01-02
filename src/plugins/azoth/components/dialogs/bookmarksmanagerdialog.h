@@ -10,6 +10,7 @@
 
 #include <QDialog>
 #include <QMap>
+#include <util/sll/trackingpointer.h>
 #include "ui_bookmarksmanagerdialog.h"
 
 class QStandardItemModel;
@@ -19,6 +20,7 @@ namespace LC
 {
 namespace Azoth
 {
+	class AccountsManager;
 	class IMUCJoinWidget;
 	class IMUCBookmarkEditorWidget;
 	class IAccount;
@@ -30,13 +32,16 @@ namespace Azoth
 		Ui::BookmarksManagerDialog Ui_;
 		QStandardItemModel *BMModel_;
 
-		IAccount *CurrentAccount_ = nullptr;
+		Util::TrackingPointer<IAccount> CurrentAccount_;
 	public:
-		BookmarksManagerDialog (QWidget* = 0);
+		explicit BookmarksManagerDialog (const AccountsManager&, QWidget* = nullptr);
 
 		bool FocusOn (IAccount*);
 		void SuggestSaving (QObject*);
 	private:
+		void AddAccount (IAccount&);
+		void RemoveAccount (IAccount&);
+
 		void Save ();
 		QStandardItem* GetSelectedItem () const;
 		void ReloadModel ();
