@@ -11,6 +11,8 @@
 #include <QDialog>
 #include <QMap>
 #include <util/sll/trackingpointer.h>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include "ui_bookmarksmanagerdialog.h"
 
 class QStandardItemModel;
@@ -44,17 +46,19 @@ namespace Azoth
 
 		void Save ();
 		QStandardItem* GetSelectedItem () const;
+		QStandardItem* FindItem (const QVariantMap&) const;
 		void ReloadModel ();
 
-		void AddBookmark (const QVariantMap&);
+		Util::ContextTask<void> AddBookmark (QVariantMap);
+		Util::ContextTask<void> ModifyBookmark ();
+		Util::ContextTask<void> RemoveBookmark ();
 	private slots:
 		void on_AccountBox__currentIndexChanged (int);
 		void handleBookmarksChanged ();
-		void on_RemoveButton__released ();
-		void on_AddButton__released ();
-		void on_ModifyButton__released ();
 		void on_MoveUp__released ();
 		void on_MoveDown__released ();
+
+	LC_CORO_CONTEXT
 	};
 }
 }

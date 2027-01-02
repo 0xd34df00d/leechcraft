@@ -10,6 +10,8 @@
 #include <functional>
 #include <QStandardItemModel>
 #include <QMessageBox>
+#include <util/gui/asyncdialogs.h>
+#include <util/threads/coro.h>
 #include "interfaces/azoth/imucjoinwidget.h"
 #include "interfaces/azoth/imucbookmarkeditorwidget.h"
 #include "interfaces/azoth/iaccount.h"
@@ -31,6 +33,19 @@ namespace Azoth
 
 		Ui_.setupUi (this);
 		Ui_.BookmarksTree_->setModel (BMModel_);
+
+		connect (Ui_.AddButton_,
+				&QPushButton::released,
+				this,
+				[this] { AddBookmark ({}); });
+		connect (Ui_.ModifyButton_,
+				&QPushButton::released,
+				this,
+				&BookmarksManagerDialog::ModifyBookmark);
+		connect (Ui_.RemoveButton_,
+				&QPushButton::released,
+				this,
+				&BookmarksManagerDialog::RemoveBookmark);
 
 		accounts.OnEachAccount (*this, std::bind_front (&BookmarksManagerDialog::AddAccount, this));
 		connect (&accounts,
@@ -174,6 +189,16 @@ namespace Azoth
 		return item;
 	}
 
+	QStandardItem* BookmarksManagerDialog::FindItem (const QVariantMap& data) const
+	{
+		for (int i = 0; i < BMModel_->rowCount (); ++i)
+			if (const auto item = BMModel_->item (i);
+				item->data ().toMap () == data)
+				return item;
+
+		return nullptr;
+	}
+
 	void BookmarksManagerDialog::ReloadModel ()
 	{
 		BMModel_->clear ();
@@ -194,13 +219,16 @@ namespace Azoth
 		}
 	}
 
-	void BookmarksManagerDialog::AddBookmark (const QVariantMap& initialData)
+	Util::ContextTask<void> BookmarksManagerDialog::AddBookmark (QVariantMap initialData)
 	{
-		BookmarkEditDialog editDia { initialData, &*CurrentAccount_, this };
+		co_await Util::AddContext { CoroContext_ };
+
+		const auto account = CurrentAccount_;
+		BookmarkEditDialog editDia { initialData, &*account, this };
 		editDia.setWindowTitle (tr ("Add bookmark for account %1")
-					.arg (CurrentAccount_->GetAccountName ()));
-		if (editDia.exec () != QDialog::Accepted)
-			return;
+					.arg (account->GetAccountName ()));
+		if (co_await Util::Dialogs::Exec (editDia) != QDialog::Accepted || account != CurrentAccount_)
+			co_return;
 
 		const auto& data = editDia.GetIdentifyingData ();
 		const auto item = new QStandardItem (data.value ("HumanReadableName").toString ());
@@ -210,51 +238,62 @@ namespace Azoth
 		Save ();
 	}
 
-	void BookmarksManagerDialog::on_RemoveButton__released ()
+	Util::ContextTask<void> BookmarksManagerDialog::RemoveBookmark ()
 	{
-		QStandardItem *item = GetSelectedItem ();
-		if (!item)
-			return;
+		co_await Util::AddContext { CoroContext_ };
 
-		const auto& data = item->data ().toMap ();
-
-		if (QMessageBox::question (this,
-				"LeechCraft",
-				tr ("Are you sure you want to delete the bookmark %1?")
-					.arg (data.value ("HumanReadableName").toString ()),
-				QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
-			return;
-
-		BMModel_->removeRow (item->row ());
-
-		Save ();
-	}
-
-	void BookmarksManagerDialog::on_AddButton__released ()
-	{
-		AddBookmark ({});
-	}
-
-	void BookmarksManagerDialog::on_ModifyButton__released()
-	{
 		const auto selected = GetSelectedItem ();
 		if (!selected)
-			return;
+			co_return;
 
-		const auto& sourceData = selected->data ().toMap ();
+		const auto account = CurrentAccount_;
+		const auto data = selected->data ().toMap ();
 
-		BookmarkEditDialog editDia { sourceData, &*CurrentAccount_, this };
+		const auto& text = Util::PlainTextString { tr ("Are you sure you want to delete the bookmark %1?") }
+				.Arg (Util::Name (data.value ("HumanReadableName").toString ()));
+		if (!co_await Util::Dialogs::Confirm (this, "LeechCraft", text) || account != CurrentAccount_)
+			co_return;
+
+		if (const auto item = FindItem (data))
+		{
+			BMModel_->removeRow (item->row ());
+			Save ();
+		}
+	}
+
+	Util::ContextTask<void> BookmarksManagerDialog::ModifyBookmark ()
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		const auto selected = GetSelectedItem ();
+		if (!selected)
+			co_return;
+
+		const auto account = CurrentAccount_;
+		const auto sourceData = selected->data ().toMap ();
+
+		BookmarkEditDialog editDia { sourceData, &*account, this };
 		editDia.setWindowTitle (tr ("Edit bookmark for account %1")
-					.arg (CurrentAccount_->GetAccountName ()));
-		if (editDia.exec () != QDialog::Accepted)
-			return;
+					.arg (account->GetAccountName ()));
+		if (co_await Util::Dialogs::Exec (editDia) != QDialog::Accepted || account != CurrentAccount_)
+			co_return;
 
 		const auto& data = editDia.GetIdentifyingData ();
 		if (data == sourceData)
-			return;
+			co_return;
 
-		selected->setText (data.value ("HumanReadableName").toString ());
-		selected->setData (data);
+		const auto item = FindItem (sourceData);
+		if (!item)
+		{
+			const auto& pattern = tr ("Unable to modify %1: the bookmark has been changed or removed in the meantime.");
+			const auto& text = Util::PlainTextString { pattern }
+					.Arg (Util::Name (sourceData.value ("HumanReadableName").toString ()));
+			Util::Dialogs::ShowMessageBox (QMessageBox::Warning, this, "LeechCraft", text);
+			co_return;
+		}
+
+		item->setText (data.value ("HumanReadableName").toString ());
+		item->setData (data);
 
 		Save ();
 	}
