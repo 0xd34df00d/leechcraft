@@ -8,10 +8,14 @@
 
 #include "asyncdialogs.h"
 #include <algorithm>
-#include <QInputDialog>
+#include <functional>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QLabel>
 #include <QPointer>
 #include <QPushButton>
 #include <QUrl>
+#include <QVBoxLayout>
 #include <util/sll/prelude.h>
 #include <util/sll/qtutil.h>
 #include <util/threads/coro/signal.h>
@@ -109,11 +113,48 @@ namespace LC::Util::Dialogs
 			co_return code == QDialog::Accepted ? std::optional { (dia->*getter) () } : std::nullopt;
 		}
 
-		// The label of a `QInputDialog` guesses its format and, having a buddy, reads `&` as a mnemonic marker.
-		QString ToLabelText (const PlainTextString& label)
+		// Looks and behaves like a `QInputDialog`, whose own label guesses its format and, having a buddy, reads `&`
+		// as a mnemonic marker.
+		class InputDialog : public QDialog
 		{
-			return "<qt>"_qs + PlainTextString { label.ToActionText () }.ToHtml () + "</qt>"_qs;
-		}
+			std::move_only_function<QString () const> Value_;
+		public:
+			template<typename Input>
+			InputDialog (QWidget *parent, const QString& title, const RichTextString& label,
+					Input *input, QString (Input::*value) () const)
+			: QDialog { parent }
+			, Value_ { [=] { return (input->*value) (); } }
+			{
+				setWindowTitle (title);
+
+				const auto text = new QLabel;
+				text->setTextFormat (Qt::RichText);
+				text->setText (label.ToHtml ());
+				text->setSizePolicy (QSizePolicy::Minimum, QSizePolicy::Fixed);
+
+				const auto buttons = new QDialogButtonBox { QDialogButtonBox::Ok | QDialogButtonBox::Cancel };
+				connect (buttons,
+						&QDialogButtonBox::accepted,
+						this,
+						&QDialog::accept);
+				connect (buttons,
+						&QDialogButtonBox::rejected,
+						this,
+						&QDialog::reject);
+
+				const auto layout = new QVBoxLayout { this };
+				layout->setSizeConstraint (QLayout::SetMinAndMaxSize);
+				layout->addWidget (text);
+				layout->addWidget (input);
+				layout->addWidget (buttons);
+				input->setFocus ();
+			}
+
+			QString GetValue () const
+			{
+				return Value_ ();
+			}
+		};
 	}
 
 	Task<int> Exec (QDialog& dia)
@@ -180,23 +221,24 @@ namespace LC::Util::Dialogs
 
 	Task<std::optional<QString>> GetItem (const ItemDialogParams& params)
 	{
-		const auto dia = new QInputDialog { params.Parent_ };
-		dia->setWindowTitle (params.Title_);
-		dia->setLabelText (ToLabelText (params.Label_));
-		dia->setComboBoxItems (params.Items_);
-		dia->setTextValue (params.Items_.value (params.Current_));
-		dia->setComboBoxEditable (params.Editable_);
-		return AwaitValue (QPointer { dia }, &QInputDialog::textValue);
+		const auto box = new QComboBox;
+		box->addItems (params.Items_);
+		// An editable box hands a later `setCurrentIndex ()` to its completer, which then takes the first Enter.
+		box->setCurrentIndex (params.Current_);
+		box->setEditable (params.Editable_);
+
+		const auto dia = new InputDialog { params.Parent_, params.Title_, params.Label_, box, &QComboBox::currentText };
+		return AwaitValue (QPointer { dia }, &InputDialog::GetValue);
 	}
 
 	Task<std::optional<QString>> GetText (const TextDialogParams& params)
 	{
-		const auto dia = new QInputDialog { params.Parent_ };
-		dia->setWindowTitle (params.Title_);
-		dia->setLabelText (ToLabelText (params.Label_));
-		dia->setTextValue (params.Text_);
-		dia->setTextEchoMode (params.Echo_);
-		return AwaitValue (QPointer { dia }, &QInputDialog::textValue);
+		const auto edit = new QLineEdit { params.Text_ };
+		edit->setEchoMode (params.Echo_);
+		edit->selectAll ();
+
+		const auto dia = new InputDialog { params.Parent_, params.Title_, params.Label_, edit, &QLineEdit::text };
+		return AwaitValue (QPointer { dia }, &InputDialog::GetValue);
 	}
 
 	Task<std::optional<QColor>> GetColor (const ColorDialogParams& params)

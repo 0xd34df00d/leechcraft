@@ -176,7 +176,7 @@ namespace LC::Util::Dialogs
 	{
 		QWidget *Parent_ = nullptr;
 		QString Title_ {};
-		PlainTextString Label_ {};
+		RichTextString Label_ {};
 		QStringList Items_ {};
 		int Current_ = 0;
 		bool Editable_ = true;
@@ -219,7 +219,7 @@ namespace LC::Util::Dialogs
 	{
 		QWidget *Parent_ = nullptr;
 		QString Title_ {};
-		PlainTextString Label_ {};
+		RichTextString Label_ {};
 		QLineEdit::EchoMode Echo_ = QLineEdit::Normal;
 		QString Text_ {};
 	};
