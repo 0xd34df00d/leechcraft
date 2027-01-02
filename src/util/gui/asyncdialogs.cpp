@@ -198,4 +198,24 @@ namespace LC::Util::Dialogs
 		dia->setTextEchoMode (params.Echo_);
 		return AwaitValue (QPointer { dia }, &QInputDialog::textValue);
 	}
+
+	Task<std::optional<QColor>> GetColor (const ColorDialogParams& params)
+	{
+		const auto dia = new QColorDialog { params.Parent_ };
+		if (!params.Title_.isEmpty ())
+			dia->setWindowTitle (params.Title_);
+		dia->setOptions (params.Options_);
+		dia->setCurrentColor (params.Initial_);
+		return AwaitValue (QPointer { dia }, &QColorDialog::selectedColor);
+	}
+
+	Task<std::optional<QFont>> GetFont (const FontDialogParams& params)
+	{
+		const auto dia = new QFontDialog { params.Parent_ };
+		if (!params.Title_.isEmpty ())
+			dia->setWindowTitle (params.Title_);
+		dia->setOptions (params.Options_);
+		dia->setCurrentFont (params.Initial_);
+		return AwaitValue (QPointer { dia }, &QFontDialog::selectedFont);
+	}
 }

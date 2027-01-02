@@ -9,7 +9,9 @@
 #pragma once
 
 #include <optional>
+#include <QColorDialog>
 #include <QFileDialog>
+#include <QFontDialog>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <util/sll/richtextstring.h>
@@ -244,4 +246,76 @@ namespace LC::Util::Dialogs
 	 * @ingroup GuiUtil
 	 */
 	UTIL_GUI_API Task<std::optional<QString>> GetText (const TextDialogParams& params);
+
+	/** @brief The parameters of the color dialog.
+	 *
+	 * The fields mean the same as the like-named parameters of
+	 * `QColorDialog::getColor()`.
+	 *
+	 * @ingroup GuiUtil
+	 */
+	struct ColorDialogParams
+	{
+		QWidget *Parent_ = nullptr;
+		QString Title_ {};
+		QColor Initial_ = Qt::white;
+		QColorDialog::ColorDialogOptions Options_ {};
+	};
+
+	/** @brief Asks to choose a color without running a nested event loop.
+	 *
+	 * The asynchronous counterpart of `QColorDialog::getColor()`: the
+	 * dialog is shown just as that function shows it, but the call returns
+	 * right away, and awaiting the returned task yields the choice:
+	 * ```cpp
+	 * const auto color = co_await Util::Dialogs::GetColor ({
+	 * 			.Parent_ = this,
+	 * 			.Initial_ = palette ().color (QPalette::Text),
+	 * 		});
+	 * if (!color)
+	 * 	co_return;
+	 * ```
+	 *
+	 * @return The chosen color, or nothing if the dialog is cancelled or
+	 * is destroyed before that, as it is along with its parent.
+	 *
+	 * @ingroup GuiUtil
+	 */
+	UTIL_GUI_API Task<std::optional<QColor>> GetColor (const ColorDialogParams& params);
+
+	/** @brief The parameters of the font dialog.
+	 *
+	 * The fields mean the same as the like-named parameters of
+	 * `QFontDialog::getFont()`.
+	 *
+	 * @ingroup GuiUtil
+	 */
+	struct FontDialogParams
+	{
+		QWidget *Parent_ = nullptr;
+		QString Title_ {};
+		QFont Initial_ {};
+		QFontDialog::FontDialogOptions Options_ {};
+	};
+
+	/** @brief Asks to choose a font without running a nested event loop.
+	 *
+	 * The asynchronous counterpart of `QFontDialog::getFont()`: the dialog
+	 * is shown just as that function shows it, but the call returns right
+	 * away, and awaiting the returned task yields the choice:
+	 * ```cpp
+	 * const auto font = co_await Util::Dialogs::GetFont ({
+	 * 			.Parent_ = this,
+	 * 			.Initial_ = font (),
+	 * 		});
+	 * if (!font)
+	 * 	co_return;
+	 * ```
+	 *
+	 * @return The chosen font, or nothing if the dialog is cancelled or
+	 * is destroyed before that, as it is along with its parent.
+	 *
+	 * @ingroup GuiUtil
+	 */
+	UTIL_GUI_API Task<std::optional<QFont>> GetFont (const FontDialogParams& params);
 }
