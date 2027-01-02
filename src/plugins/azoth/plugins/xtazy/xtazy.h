@@ -9,6 +9,9 @@
 #pragma once
 
 #include <QObject>
+#include <util/sll/trackingpointer.h>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
 #include <interfaces/azoth/iazothsubplugin.h>
@@ -76,6 +79,7 @@ namespace Xtazy
 	private:
 		bool SendCurrentSong (ICLEntry*, QString&);
 		bool HandleShare (ICLEntry*, QString&);
+		Util::ContextTask<void> UploadTrack (Util::TrackingPointer<ICLEntry>, QString localPath);
 
 		void SendAudioInfo (const Media::AudioInfo&);
 	private slots:
@@ -83,6 +87,8 @@ namespace Xtazy
 		void handleFileUploaded (const QString&, const QUrl&);
 
 		void handleAutoPublishChanged ();
+
+	LC_CORO_CONTEXT
 	};
 }
 }

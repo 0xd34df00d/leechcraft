@@ -11,6 +11,8 @@
 #include <QMessageBox>
 #include <QUrl>
 #include <QTimer>
+#include <util/gui/asyncdialogs.h>
+#include <util/threads/coro.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/iiconthememanager.h>
 #include <interfaces/core/ipluginsmanager.h>
@@ -161,34 +163,48 @@ namespace Xtazy
 			return false;
 		}
 
-		auto sharers = Proxy_->GetPluginsManager ()->GetAllCastableRoots<IWebFileStorage*> ();
-		QMap<QString, QObject*> variants;
-		for (const auto sharerObj : sharers)
-		{
-			auto sharer = qobject_cast<IWebFileStorage*> (sharerObj);
-			for (const auto& var : sharer->GetServiceVariants ())
-				variants [var] = sharerObj;
-		}
+		UploadTrack (entry, url.toLocalFile ());
+		return true;
+	}
 
-		if (sharers.isEmpty ())
+	namespace
+	{
+		QMap<QString, QObject*> GetShareVariants ()
 		{
-			QMessageBox::critical (0,
+			const auto& sharers = GetProxyHolder ()->GetPluginsManager ()->GetAllCastableRoots<IWebFileStorage*> ();
+			QMap<QString, QObject*> variants;
+			for (const auto sharerObj : sharers)
+				for (const auto& variant : qobject_cast<IWebFileStorage*> (sharerObj)->GetServiceVariants ())
+					variants [variant] = sharerObj;
+			return variants;
+		}
+	}
+
+	Util::ContextTask<void> Plugin::UploadTrack (Util::TrackingPointer<ICLEntry> entry, QString localPath)
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		const auto& variantNames = GetShareVariants ().keys ();
+		if (variantNames.isEmpty ())
+		{
+			Util::Dialogs::ShowMessageBox (QMessageBox::Critical,
+					nullptr,
 					"LeechCraft",
-					tr ("No web share plugins are installed. Try installing NetStoreManager, for example."));
-			return true;
+					Util::PlainTextString { tr ("No web share plugins are installed. "
+								"Try installing NetStoreManager, for example.") });
+			co_return;
 		}
 
-		const auto& localPath = url.toLocalFile ();
+		TrackShareDialog dia { localPath, variantNames, entry->GetQObject () };
+		if (co_await Util::Dialogs::Exec (dia) != QDialog::Accepted || !entry)
+			co_return;
 
-		TrackShareDialog dia (localPath, variants.keys (), entry->GetQObject ());
-		if (dia.exec () != QDialog::Accepted)
-			return true;
+		const auto& variant = dia.GetVariantName ();
+		const auto sharerObj = GetShareVariants ().value (variant);
+		if (!sharerObj)
+			co_return;
 
-		const auto& selectedVar = dia.GetVariantName ();
-		auto sharerObj = variants [selectedVar];
-
-		auto sharer = qobject_cast<IWebFileStorage*> (sharerObj);
-		sharer->UploadFile (localPath, selectedVar);
+		qobject_cast<IWebFileStorage*> (sharerObj)->UploadFile (localPath, variant);
 
 		PendingUploads_ [localPath].push_back ({ entry->GetQObject (), {} });
 
@@ -197,8 +213,6 @@ namespace Xtazy
 				this,
 				SLOT (handleFileUploaded (QString, QUrl)),
 				Qt::UniqueConnection);
-
-		return true;
 	}
 
 	void Plugin::SendAudioInfo (const Media::AudioInfo& info)
