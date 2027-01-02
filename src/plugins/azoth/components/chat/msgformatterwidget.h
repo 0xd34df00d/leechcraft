@@ -10,6 +10,8 @@
 
 #include <QCoreApplication>
 #include <QWidget>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include "interfaces/azoth/azothcommon.h"
 
 class QTextEdit;
@@ -52,7 +54,12 @@ namespace LC::Azoth
 		void BlockFormatActor (auto);
 		QTextCharFormat GetActualCharFormat () const;
 
+		Util::ContextTask<void> PickTextColor ();
+		Util::ContextTask<void> PickFont ();
+
 		void HandleEmoPackChanged (const QString&);
 		void UpdateState (const QTextCharFormat&);
+
+	LC_CORO_CONTEXT
 	};
 }

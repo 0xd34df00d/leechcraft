@@ -12,15 +12,15 @@
 #include <QTextEdit>
 #include <QToolBar>
 #include <QAction>
-#include <QColorDialog>
-#include <QFontDialog>
 #include <QActionGroup>
 #include <QGridLayout>
 #include <QToolButton>
 #include <QKeyEvent>
 #include <QApplication>
 #include <QtDebug>
+#include <util/gui/asyncdialogs.h>
 #include <util/sll/qtutil.h>
+#include <util/threads/coro.h>
 #include "interfaces/azoth/iresourceplugin.h"
 #include "components/util/settings.h"
 #include "richserializer.h"
@@ -137,24 +137,12 @@ namespace LC::Azoth
 
 		const auto formatColor = toolbar->addAction (tr ("Text color"),
 				this,
-				[this]
-				{
-					const auto& brush = GetActualCharFormat ().foreground ();
-					if (const auto& color = QColorDialog::getColor (brush.color (), &Edit_);
-						color.isValid ())
-						CharFormatActor ([color] (auto fmt) { fmt->setForeground (QBrush (color)); });
-				});
+				&MsgFormatterWidget::PickTextColor);
 		formatColor->setProperty ("ActionIcon", "format-text-color");
 
 		const auto formatFont = toolbar->addAction (tr ("Font"),
 				this,
-				[this]
-				{
-					const auto& curFont = GetActualCharFormat ().font ();
-					bool ok = false;
-					if (auto font = QFontDialog::getFont (&ok, curFont, &Edit_); ok)
-						CharFormatActor ([font] (auto fmt) { fmt->setFont (font); });
-				});
+				&MsgFormatterWidget::PickFont);
 		formatFont->setProperty ("ActionIcon", "preferences-desktop-font");
 
 		toolbar->addSeparator ();
@@ -291,6 +279,30 @@ namespace LC::Azoth
 		return cursor.hasSelection () ?
 				cursor.charFormat () :
 				Edit_.currentCharFormat ();
+	}
+
+	Util::ContextTask<void> MsgFormatterWidget::PickTextColor ()
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		const auto& color = co_await Util::Dialogs::GetColor ({
+					.Parent_ = &Edit_,
+					.Initial_ = GetActualCharFormat ().foreground ().color (),
+				});
+		if (color)
+			CharFormatActor ([color = *color] (auto fmt) { fmt->setForeground (QBrush (color)); });
+	}
+
+	Util::ContextTask<void> MsgFormatterWidget::PickFont ()
+	{
+		co_await Util::AddContext { CoroContext_ };
+
+		const auto& font = co_await Util::Dialogs::GetFont ({
+					.Parent_ = &Edit_,
+					.Initial_ = GetActualCharFormat ().font (),
+				});
+		if (font)
+			CharFormatActor ([font = *font] (auto fmt) { fmt->setFont (font); });
 	}
 
 	void MsgFormatterWidget::HandleEmoPackChanged (const QString& emoPack)
