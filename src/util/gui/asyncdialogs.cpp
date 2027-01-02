@@ -98,14 +98,15 @@ namespace LC::Util::Dialogs
 			co_return Map (urls, [] (const QUrl& url) { return url.toString (QUrl::PreferLocalFile); });
 		}
 
-		Task<std::optional<QString>> AwaitTextValue (QPointer<QInputDialog> dia)
+		template<typename Dialog, typename Value>
+		Task<std::optional<Value>> AwaitValue (QPointer<Dialog> dia, Value (Dialog::*getter) () const)
 		{
 			const auto code = co_await Exec (*dia);
 			if (!dia)
 				co_return {};
 
 			dia->deleteLater ();
-			co_return code == QDialog::Accepted ? std::optional { dia->textValue () } : std::nullopt;
+			co_return code == QDialog::Accepted ? std::optional { (dia->*getter) () } : std::nullopt;
 		}
 
 		// The label of a `QInputDialog` guesses its format and, having a buddy, reads `&` as a mnemonic marker.
@@ -185,7 +186,7 @@ namespace LC::Util::Dialogs
 		dia->setComboBoxItems (params.Items_);
 		dia->setTextValue (params.Items_.value (params.Current_));
 		dia->setComboBoxEditable (params.Editable_);
-		return AwaitTextValue (dia);
+		return AwaitValue (QPointer { dia }, &QInputDialog::textValue);
 	}
 
 	Task<std::optional<QString>> GetText (const TextDialogParams& params)
@@ -195,6 +196,6 @@ namespace LC::Util::Dialogs
 		dia->setLabelText (ToLabelText (params.Label_));
 		dia->setTextValue (params.Text_);
 		dia->setTextEchoMode (params.Echo_);
-		return AwaitTextValue (dia);
+		return AwaitValue (QPointer { dia }, &QInputDialog::textValue);
 	}
 }
