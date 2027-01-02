@@ -20,27 +20,24 @@
 
 namespace LC::Util
 {
-	namespace
+	std::optional<QString> GetStoredPassword (const QByteArray& key, const ICoreProxy_ptr& proxy)
 	{
-		QString GetPasswordHelper (const QByteArray& key, const ICoreProxy_ptr& proxy)
-		{
-			const auto& result = GetPersistentData (key, proxy);
-			if (!result.isValid ())
-			{
-				qWarning () << "invalid result for key" << key;
-				return {};
-			}
+		const auto& result = GetPersistentData (key, proxy);
+		if (!result.isValid ())
+			return {};
 
-			return HandleQVariant (result,
-					[] (const QString& str) { return str; },
-					[] (const QVariantList& list) { return list.value (0).toString (); },
-					[] (const QStringList& list) { return list.value (0); },
-					[&]
-					{
-						qWarning () << "unknown result type" << result.metaType () << result << "for key" << key;
-						return QString {};
-					});
-		}
+		const auto& password = HandleQVariant (result,
+				[] (const QString& str) { return str; },
+				[] (const QVariantList& list) { return list.value (0).toString (); },
+				[] (const QStringList& list) { return list.value (0); },
+				[&]
+				{
+					qWarning () << "unknown result type" << result.metaType () << result << "for key" << key;
+					return QString {};
+				});
+		if (password.isNull ())
+			return {};
+		return password;
 	}
 
 	QString GetPassword (const QByteArray& key, const QString& diaText,
@@ -48,9 +45,9 @@ namespace LC::Util
 	{
 		if (useStored)
 		{
-			const auto& result = GetPasswordHelper (key, proxy);
-			if (!result.isNull ())
-				return result;
+			const auto& result = GetStoredPassword (key, proxy);
+			if (result)
+				return *result;
 		}
 
 		const auto& result = QInputDialog::getText (nullptr,
@@ -70,10 +67,10 @@ namespace LC::Util
 	{
 		if (useStored)
 		{
-			const auto& result = GetPasswordHelper (key, proxy);
-			if (!result.isNull ())
+			const auto& result = GetStoredPassword (key, proxy);
+			if (result)
 			{
-				cont.Right (result);
+				cont.Right (*result);
 				return;
 			}
 		}

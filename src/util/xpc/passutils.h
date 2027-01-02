@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <optional>
 #include "xpcconfig.h"
 #include <interfaces/core/icoreproxy.h>
 
@@ -59,6 +60,23 @@ namespace LC::Util
 			const EitherCont<void (), void (QString)>& cont,
 			QObject *depender = nullptr,
 			bool useStore = true);
+
+	/** @brief Returns the password stored under the key.
+	 *
+	 * The counterpart of `SavePassword()`: unlike `GetPassword()`, it never
+	 * asks the user.
+	 *
+	 * @param[in] keyName The name of the key uniquely identifying the
+	 * password.
+	 * @param[in] proxy The core proxy used to communicate with other
+	 * plugins.
+	 * @return The stored password, or nothing if no storage plugin has
+	 * one.
+	 *
+	 * @sa SavePassword()
+	 */
+	UTIL_XPC_API std::optional<QString> GetStoredPassword (const QByteArray& keyName,
+			const ICoreProxy_ptr& proxy);
 
 	/** @brief Saves the password to be retrieved later via GetPassword().
 	 *

@@ -26,6 +26,7 @@ add_util_library (util-gui
 		geometry.cpp
 		lineeditbuttonmanager.cpp
 		pagenotification.cpp
+		passwords.cpp
 		selectablebrowser.cpp
 		sslcertificateinfowidget.cpp
 		unhoverdeletemixin.cpp
