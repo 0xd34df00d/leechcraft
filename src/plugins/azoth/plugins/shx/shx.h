@@ -9,16 +9,15 @@
 #pragma once
 
 #include <QObject>
-#include <QHash>
-#include <QPointer>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include <interfaces/iinfo.h>
 #include <interfaces/iplugin2.h>
 #include <interfaces/azoth/iazothsubplugin.h>
 #include <interfaces/ihavesettings.h>
 #include <interfaces/core/ihookproxy.h>
+#include <interfaces/azoth/azothcommon.h>
 #include <interfaces/azoth/iprovidecommands.h>
-
-class QProcess;
 
 namespace LC
 {
@@ -46,7 +45,6 @@ namespace SHX
 		LC_PLUGIN_METADATA ("org.LeechCraft.Azoth.SHX")
 
 		Util::XmlSettingsDialog_ptr XSD_;
-		QHash<QProcess*, QPointer<QObject>> Process2Entry_;
 
 		StaticCommand ExecCommand_;
 
@@ -68,9 +66,9 @@ namespace SHX
 
 		StaticCommands_t GetStaticCommands (ICLEntry*) override;
 	private:
-		void ExecuteProcess (ICLEntry *entry, const QString& text);
-	private slots:
-		void handleFinished ();
+		Util::ContextTask<void> ExecuteProcess (GlobalStrongestId, QString text);
+
+	LC_CORO_CONTEXT
 	};
 }
 }

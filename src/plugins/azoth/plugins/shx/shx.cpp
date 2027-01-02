@@ -17,7 +17,9 @@
 #include <interfaces/azoth/iproxyobject.h>
 #include <interfaces/azoth/iclentry.h>
 #include <interfaces/azoth/iaccount.h>
+#include <util/gui/asyncdialogs.h>
 #include <util/sll/qtutil.h>
+#include <util/threads/coro.h>
 #include <xmlsettingsdialog/basesettingsmanager.h>
 #include <xmlsettingsdialog/xmlsettingsdialog.h>
 
@@ -49,7 +51,7 @@ namespace SHX
 			{ "/exec" },
 			[this] (ICLEntry *entry, const QString& text)
 			{
-				ExecuteProcess (entry, text.section (' ', 1));
+				ExecuteProcess (entry->GetGlobalStrongestId (), text.section (' ', 1));
 				return true;
 			},
 			tr ("Executes the given command in a shell."),
@@ -107,58 +109,48 @@ namespace SHX
 		return { ExecCommand_ };
 	}
 
-	void Plugin::ExecuteProcess (ICLEntry *entry, const QString& text)
+	Util::ContextTask<void> Plugin::ExecuteProcess (GlobalStrongestId entryId, QString text)
 	{
+		co_await Util::AddContext { CoroContext_ };
+
 		if (XmlSettingsManager::Instance ().property ("WarnAboutExecution").toBool ())
 		{
-			const auto& escaped = text.toHtmlEscaped ();
-			const auto& msgText = tr ("Are you sure you want to execute this command?") +
-					"<blockquote><em>" + escaped + "</em></blockquote>";
-			if (QMessageBox::question (nullptr,
-						"LeechCraft",
-						msgText,
-						QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
-				return;
+			const auto& question = Util::Unlines ({
+						Util::PlainTextString { tr ("Are you sure you want to execute this command?") },
+						Util::PlainTextString { text },
+					});
+			if (!co_await Util::Dialogs::Confirm (nullptr, "LeechCraft", question) || !AzothProxy_->GetEntry (entryId))
+				co_return;
 		}
-
-		auto proc = new QProcess ();
-		Process2Entry_ [proc] = entry->GetQObject ();
-		connect (proc,
-				SIGNAL (finished (int, QProcess::ExitStatus)),
-				this,
-				SLOT (handleFinished ()));
 
 		const auto& commandParts = XmlSettingsManager::Instance ()
 				.property ("Command").toString ().split (" ", Qt::SkipEmptyParts);
 		const auto& command = commandParts.value (0);
 		if (command.isEmpty ())
 		{
-			qWarning () << Q_FUNC_INFO
-					<< "empty command";
-			return;
+			qWarning () << "empty command";
+			co_return;
 		}
-		proc->start (command, commandParts.mid (1) << text);
-	}
 
-	void Plugin::handleFinished ()
-	{
-		auto proc = qobject_cast<QProcess*> (sender ());
-		proc->deleteLater ();
-
-		const auto entryObj = Process2Entry_.take (proc);
-		if (!entryObj)
+		QProcess proc;
+		proc.start (command, commandParts.mid (1) << text);
+		const auto outcome = co_await proc;
+		if (const auto failed = std::get_if<Util::ProcessFailedToStart> (&outcome))
 		{
-			qWarning () << Q_FUNC_INFO
-					<< "no entry for process"
-					<< proc;
-			return;
+			Util::Dialogs::ShowMessageBox (QMessageBox::Critical,
+					nullptr,
+					"LeechCraft",
+					Util::PlainTextString { tr ("Unable to run %1: %2") }
+						.Arg (Util::Name (command), Util::PlainTextString { failed->Error_ }));
+			co_return;
 		}
+
 #ifdef Q_OS_WIN32
-		auto out = QString::fromUtf16 (reinterpret_cast<const ushort*> (proc->readAllStandardOutput ().constData ()));
+		auto out = QString::fromUtf16 (reinterpret_cast<const ushort*> (proc.readAllStandardOutput ().constData ()));
 #else
-		auto out = QString::fromUtf8 (proc->readAllStandardOutput ());
+		auto out = QString::fromUtf8 (proc.readAllStandardOutput ());
 #endif
-		const auto& err = proc->readAllStandardError ();
+		const auto& err = proc.readAllStandardError ();
 
 		if (!err.isEmpty ())
 #ifdef Q_OS_WIN32
@@ -167,8 +159,7 @@ namespace SHX
 			out.prepend (tr ("Error: %1").arg (QString::fromUtf8 (err)) + "\n");
 #endif
 
-		const auto entry = qobject_cast<ICLEntry*> (entryObj);
-		AzothProxy_->OpenChat (entry->GetGlobalStrongestId (), out);
+		AzothProxy_->OpenChat (entryId, out);
 	}
 }
 }
