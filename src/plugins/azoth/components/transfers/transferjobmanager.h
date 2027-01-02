@@ -11,6 +11,8 @@
 #include <QObject>
 #include <QHash>
 #include <QModelIndex>
+#include <util/threads/coro/corocontext.h>
+#include <util/threads/coro/taskfwd.h>
 #include "interfaces/azoth/itransfermanager.h"
 #include "types.h"
 
@@ -44,7 +46,7 @@ namespace Azoth
 	public:
 		explicit TransferJobManager (AvatarsManager*, const AccountsManager&, QObject* = nullptr);
 
-		void AcceptOffer (IncomingOffer, QString savePath = {});
+		Util::ContextTask<void> AcceptOffer (IncomingOffer, QString savePath = {});
 		void DeclineOffer (IncomingOffer);
 		QList<IncomingOffer> GetIncomingOffers (const ICLEntry&);
 
@@ -63,6 +65,7 @@ namespace Azoth
 
 		void HandleJob (ITransferJob*, const Transfers::JobContext&);
 
+		bool IsPending (const IncomingOffer&) const;
 		void Deoffer (const IncomingOffer&, Transfers::DeofferReason);
 		void NotifyDeoffer (const IncomingOffer&, Transfers::DeofferReason);
 
@@ -74,6 +77,8 @@ namespace Azoth
 		void jobDeoffered (const IncomingOffer&, Transfers::DeofferReason);
 
 		void jobInitialized (ITransferJob&, const Transfers::JobContext&);
+
+	LC_CORO_CONTEXT
 	};
 }
 }

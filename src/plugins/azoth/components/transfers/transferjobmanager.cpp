@@ -10,15 +10,18 @@
 #include <QUrl>
 #include <QDesktopServices>
 #include <QMessageBox>
-#include <QFileDialog>
+#include <QDir>
+#include <QFileInfo>
 #include <interfaces/ijobholder.h>
 #include <util/xpc/an/constants.h>
 #include <util/xpc/an/entityfields.h>
 #include <interfaces/core/icoreproxy.h>
 #include <interfaces/core/ientitymanager.h>
+#include <util/gui/asyncdialogs.h>
 #include <util/sll/qobjectrefcast.h>
 #include <util/sll/qtutil.h>
 #include <util/sll/visitor.h>
+#include <util/threads/coro.h>
 #include <util/xpc/notificationactionhandler.h>
 #include <util/xpc/progressmanager.h>
 #include <util/xpc/util.h>
@@ -135,48 +138,54 @@ namespace Azoth
 
 	namespace
 	{
-		QString GetDefaultPath ()
+		Util::Task<QString> GetDefaultPath ()
 		{
 			auto path = XmlSettingsManager::Instance ().property ("DefaultXferSavePath").toString ();
 			if (const QFileInfo pathInfo { path };
 				!pathInfo.exists () && !QDir {}.mkpath (path))
 			{
 				qWarning () << "unable to create" << path;
-				return {};
+				co_return {};
 			}
 
 			if (const QFileInfo pathInfo { path };
 				pathInfo.exists () && pathInfo.isDir () && pathInfo.isWritable ())
-				return path;
+				co_return path;
 
-			if (QMessageBox::warning (nullptr,
+			const Util::PlainTextString question { TransferJobManager::tr ("Default path for incoming files "
+						"doesn't exist, is not a directory or is unwritable. "
+						"Would you like to change the path now? Refusing will abort the transfer.") };
+			const auto answer = co_await Util::Dialogs::ShowMessageBox (QMessageBox::Warning,
+					nullptr,
 					"Azoth",
-					TransferJobManager::tr ("Default path for incoming files doesn't exist, is not a directory or is unwritable. "
-						"Would you like to change the path now? Refusing will abort the transfer."),
-					QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
-				return QString ();
+					question,
+					QMessageBox::Yes | QMessageBox::No);
+			if (answer != QMessageBox::Yes)
+				co_return {};
 
-			path = QFileDialog::getExistingDirectory (nullptr,
-					TransferJobManager::tr ("Select default path for incoming files"),
-					path);
+			path = co_await Util::Dialogs::GetExistingDirectory ({
+						.Caption_ = TransferJobManager::tr ("Select default path for incoming files"),
+						.Dir_ = path,
+					});
 			if (!path.isEmpty ())
 				XmlSettingsManager::Instance ().setProperty ("DefaultXferSavePath", path);
 
-			return path;
+			co_return path;
 		}
 
-		QString GetSavePath (const QString& dirPath, const QString& filename)
+		Util::Task<QString> GetSavePath (QString dirPath, QString filename)
 		{
 			if (dirPath.isEmpty ())
-				return {};
+				co_return {};
 
 			if (const QDir dir { dirPath };
 				!dir.exists (filename))
-				return dir.filePath (filename);
+				co_return dir.filePath (filename);
 
-			return QFileDialog::getSaveFileName (nullptr,
-					TransferJobManager::tr ("Select save path"),
-					dirPath);
+			co_return co_await Util::Dialogs::GetSaveFileName ({
+						.Caption_ = TransferJobManager::tr ("Select save path"),
+						.Dir_ = dirPath,
+					});
 		}
 
 		QString GetTransferEventId (const IncomingOffer& offer)
@@ -186,26 +195,31 @@ namespace Azoth
 		}
 	}
 
-	void TransferJobManager::AcceptOffer (IncomingOffer offer, QString savePath)
+	Util::ContextTask<void> TransferJobManager::AcceptOffer (IncomingOffer offer, QString savePath)
 	{
-		if (savePath.isEmpty ())
-			savePath = GetSavePath (GetDefaultPath (), offer.Name_);
+		co_await Util::AddContext { CoroContext_ };
 
-		if (savePath.isEmpty ())
+		if (savePath.isEmpty () && IsPending (offer))
 		{
-			DeclineOffer (offer);
-			return;
+			const auto& dirPath = co_await GetDefaultPath ();
+			savePath = co_await GetSavePath (dirPath, offer.Name_);
+			if (savePath.isEmpty ())
+			{
+				DeclineOffer (offer);
+				co_return;
+			}
 		}
 
-		if (!offer.Entry_)
+		if (!IsPending (offer))
 		{
-			DeclineOffer (offer);
+			const auto& text = offer.Entry_ ?
+					tr ("Unable to accept %1: it is no longer offered.") :
+					tr ("Unable to accept %1: the contact is no longer available.");
 			const auto& e = Util::MakeNotification ("Azoth",
-					Util::PlainTextString { tr ("Unable to accept %1: the contact is no longer available.") }
-						.Arg (Util::Name (offer.Name_)),
+					Util::PlainTextString { text }.Arg (Util::Name (offer.Name_)),
 					Priority::Critical);
 			GetProxyHolder ()->GetEntityManager ()->HandleEntity (e);
-			return;
+			co_return;
 		}
 
 		if (const auto job = offer.Manager_->Accept (offer, savePath))
@@ -231,6 +245,9 @@ namespace Azoth
 
 	void TransferJobManager::DeclineOffer (IncomingOffer offer)
 	{
+		if (!IsPending (offer))
+			return;
+
 		offer.Manager_->Decline (offer);
 		Deoffer (offer, DeofferReason::Declined);
 	}
@@ -262,6 +279,11 @@ namespace Azoth
 					.EventId_ = GenerateTransferEventId (offer),
 				});
 		return true;
+	}
+
+	bool TransferJobManager::IsPending (const IncomingOffer& offer) const
+	{
+		return offer.Entry_ && Entry2Incoming_.value (&*offer.Entry_).contains (offer);
 	}
 
 	void TransferJobManager::Deoffer (const IncomingOffer& offer, DeofferReason reason)

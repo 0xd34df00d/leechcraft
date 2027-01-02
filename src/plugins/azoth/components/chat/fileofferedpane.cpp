@@ -10,6 +10,7 @@
 #include <QFileDialog>
 #include <QMimeDatabase>
 #include <util/sll/qtutil.h>
+#include <util/threads/coro.h>
 #include <util/util.h>
 #include "interfaces/azoth/itransfermanager.h"
 #include "components/transfers/transferjobmanager.h"
